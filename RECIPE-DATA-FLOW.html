@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真实配方 → 出料流程图（13 个 SKU）</title>
+<style>
+  :root{
+    --ds-bg:#F1F1F1; --ds-surface:#fff; --ds-surface-2:#F7F7F7;
+    --ds-border:#E3E3E3; --ds-border-input:#8A8A8A;
+    --ds-text:#303030; --ds-text-2:#616161; --ds-text-3:#8A8A8A;
+    --ds-brand:#3b5bdb; --ds-brand-bg:#EEF2FF; --ds-brand-border:#C7D2FE;
+    --ds-success:#047B5D; --ds-success-bg:#E8F5F0;
+    --ds-caution-bg:#FFF4D6; --ds-caution-text:#B87700;
+    --r-sm:8px; --r-lg:12px; --r-pill:999px;
+    --sh-card:0 1px 0 rgba(26,26,26,.05); --sh-pop:0 8px 28px rgba(0,0,0,.10);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --border:var(--ds-border); --text:var(--ds-text); --text-2:var(--ds-text-2); --text-3:var(--ds-text-3);
+    --accent:var(--ds-brand); --accent-weak:var(--ds-brand-bg); --accent-line:var(--ds-brand-border);
+    --surface-2:var(--ds-surface-2);
+    --t-sugar:#B87700; --t-sugar-bg:#FFF4D6; --t-sugar-line:#F0C36A;
+    --t-bean:#7A4E2D;  --t-bean-bg:#F5EADF;  --t-bean-line:#D9BBA0;
+    --t-milk:#0F6B54;  --t-milk-bg:#E5F4EE;  --t-milk-line:#A9D6C6;
+    --t-ice:#3b5bdb;   --t-ice-bg:#EEF2FF;   --t-ice-line:#B9C6F2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--ds-bg);color:var(--text);font-size:14px;line-height:22px;-webkit-font-smoothing:antialiased}
+  .page{max-width:1240px;margin:0 auto;padding:26px 28px 56px}
+  header h1{font-size:18px;font-weight:600;letter-spacing:-.2px}
+  header p{font-size:12.5px;color:var(--text-2);margin-top:6px;max-width:940px}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .pill{font-size:11px;padding:2px 9px;border-radius:var(--r-pill);background:var(--ds-surface);
+    color:var(--text-2);border:1px solid var(--border);display:inline-flex;align-items:center;gap:5px}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .sec{margin-top:24px}
+  .sec-hd{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+  .sec-hd h2{font-size:13.5px;font-weight:600}
+  .sec-hd span{font-size:11.5px;color:var(--text-3)}
+  .card{background:var(--ds-surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-card)}
+
+  /* 族切换 */
+  .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{border:1px solid var(--border);background:var(--ds-surface);border-radius:var(--r-pill);
+    padding:5px 13px;font-size:12.5px;color:var(--text-2);cursor:pointer;font-family:inherit;display:flex;gap:7px;align-items:center}
+  .tab:hover{border-color:var(--ds-border-input)}
+  .tab.on{background:var(--accent-weak);border-color:var(--accent-line);color:var(--accent);font-weight:600}
+  .tab em{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--text-3)}
+  .tab.on em{color:var(--accent)}
+
+  /* 流程链 */
+  .famcard{padding:16px 18px 18px}
+  .famcard .note{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-3);margin-bottom:14px}
+  .famcard .note b{color:var(--t-sugar);font-weight:600}
+  .row{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;padding:9px 0;border-top:1px dashed var(--border)}
+  .row:first-of-type{border-top:0}
+  .rl .nm{font-size:12.5px;font-weight:600}
+  .rl .sm{font-size:10.5px;color:var(--text-3);font-variant-numeric:tabular-nums;margin-top:2px}
+  .chain{display:flex;align-items:center;min-width:0}
+  .fnode{width:170px;flex:0 0 auto;height:78px;border:1px solid var(--border);border-radius:10px;background:var(--ds-surface);
+    padding:8px 9px;display:flex;flex-direction:column;gap:5px;position:relative;transition:border-color .12s,box-shadow .12s}
+  .fnode:hover{border-color:var(--ds-border-input);box-shadow:var(--sh-pop)}
+  .fnode .fh{display:flex;align-items:center;gap:6px;height:12px}
+  .fnode .sq{font-family:var(--mono);font-size:10px;color:var(--text-3)}
+  .fnode .ty{width:6px;height:6px;border-radius:50%;margin-left:auto}
+  .fnode .nm{font-size:13.5px;font-weight:600;line-height:1.2;display:flex;align-items:center;gap:6px}
+  .fnode .nm .badge{font-size:9.5px;font-weight:500;padding:0 5px;border-radius:4px;border:1px solid;line-height:14px}
+  .fnode .vals{display:flex;gap:5px}
+  .fnode .v{flex:1;min-width:0;display:flex;align-items:baseline;gap:3px;border:1px solid var(--border);border-radius:5px;
+    padding:1px 5px;background:var(--surface-2);height:22px}
+  .fnode .v b{font-family:var(--mono);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
+  .fnode .v i{font-style:normal;font-size:9.5px;color:var(--text-3)}
+  .fnode .v.na{border-style:dashed;background:none;justify-content:center}
+  .fnode .v.na b{font-weight:400;color:var(--text-3)}
+  .fnode .v.diff{border-color:var(--t-sugar-line);background:var(--ds-caution-bg)}
+  .fnode .v.diff b{color:var(--t-sugar-text,#8A5A00)}
+  .edge{width:34px;flex:0 0 auto;height:78px;position:relative;display:flex;align-items:center;justify-content:center}
+  .edge:before{content:'';position:absolute;left:4px;right:10px;top:50%;height:1px;background:var(--ds-border-input)}
+  .edge:after{content:'';position:absolute;right:7px;top:50%;margin-top:-3px;border:3px solid transparent;border-left-color:var(--ds-border-input)}
+  .edge span{position:relative;z-index:1;font-size:9.5px;color:var(--text-3);background:var(--ds-bg);
+    border:1px solid var(--border);border-radius:var(--r-pill);padding:0 5px;line-height:14px}
+
+  /* 矩阵 */
+  .mx-wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+  thead th{background:var(--surface-2);color:var(--text-3);font-size:11px;font-weight:600;white-space:nowrap;position:sticky;top:0}
+  tbody tr:hover{background:#FAFAFA}
+  td.name{font-weight:600;font-size:12.5px;white-space:nowrap}
+  td.name .t{font-size:10px;font-weight:400;color:var(--text-3);margin-left:5px}
+  .cell{display:inline-flex;flex-direction:column;gap:1px;line-height:1.35}
+  .cell .c1{font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:4px}
+  .cell .c1 .dot{width:5px;height:5px}
+  .cell .c2{font-family:var(--mono);font-size:10px;color:var(--text-3);font-variant-numeric:tabular-nums}
+  .cell.diff .c2{color:#8A5A00}
+  .empty{color:#C9C9C9;font-size:11px}
+  td.tot{font-family:var(--mono);font-size:11px;color:var(--text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--text-2);margin-top:10px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+
+  /* 规律 / 缺口 */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pt{padding:14px 16px}
+  .pt h3{font-size:12.5px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+  .pt h3 .n{width:17px;height:17px;border-radius:5px;background:var(--accent-weak);color:var(--accent);
+    font-size:10px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono)}
+  .pt p{font-size:12px;color:var(--text-2);line-height:1.65}
+  .pt code{font-family:var(--mono);font-size:11px;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:4px;padding:0 4px}
+  .warnbox{border-color:#F0C36A;background:#FFFBF0}
+  .warnbox h3 .n{background:var(--ds-caution-bg);color:var(--ds-caution-text)}
+  .warnbox ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:2px}
+  .warnbox li{font-size:12px;color:var(--text-2);padding-left:13px;position:relative;line-height:1.6}
+  .warnbox li:before{content:'';position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:var(--t-sugar-line)}
+  footer{margin-top:26px;font-size:11px;color:var(--text-3);line-height:1.7}
+  @media (max-width:900px){ .grid2{grid-template-columns:1fr} .row{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>真实配方 → 出料流程图</h1>
+    <p>数据来自你提供的 13 条成品配方。纵向是「一个 SKU 的下发顺序」，每个节点是一种配料及其水量/下粉时间。同一族（如黑咖啡·冰）的 3 个甜度并排，可以直接看出到底哪个参数在变。</p>
+    <div class="meta">
+      <span class="pill">13 个 SKU</span>
+      <span class="pill">5 个族：意式浓缩 / 黑咖啡·热 / 黑咖啡·冰 / 拿铁·热 / 拿铁·冰</span>
+      <span class="pill">步骤数 1 ~ 4</span>
+      <span class="pill"><span class="dot" style="background:var(--t-sugar)"></span>糖</span>
+      <span class="pill"><span class="dot" style="background:var(--t-bean)"></span>咖啡豆</span>
+      <span class="pill"><span class="dot" style="background:var(--t-milk)"></span>奶粉</span>
+      <span class="pill"><span class="dot" style="background:var(--t-ice)"></span>冰</span>
+    </div>
+  </header>
+
+  <section class="sec">
+    <div class="sec-hd"><h2>一、按族看下发顺序</h2><span>同族 3 个甜度对齐排列；高亮格 = 族内取值不同的参数</span></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="card famcard">
+      <div class="note" id="famNote"></div>
+      <div id="rows"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-hd"><h2>二、13 个 SKU 全量矩阵</h2><span>行 = 品名，列 = 出料顺序，格内：配料 / 水量 / 下粉时间</span></div>
+    <div class="card mx-wrap">
+      <table id="mx"></table>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--t-sugar)"></span>糖</span>
+      <span><span class="dot" style="background:var(--t-bean)"></span>咖啡豆</span>
+      <span><span class="dot" style="background:var(--t-milk)"></span>奶粉</span>
+      <span><span class="dot" style="background:var(--t-ice)"></span>冰</span>
+      <span>「—」= 该步在配方里没有这个数值</span>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-hd"><h2>三、从数据里读出来的规律</h2><span>这几条决定了界面的数据结构</span></div>
+    <div class="grid2">
+      <div class="card pt">
+        <h3><span class="n">1</span>甜度只改一个参数</h3>
+        <p>3 / 5 / 7 分甜，唯一的差别是<b>糖的下粉时间</b>：<code>1.4s</code> → <code>2.2s</code> → <code>2.8s</code>（+0.8、+0.6，并非等差）。水量、步数、其它配料完全不变。所以 3 个 SKU 可以共用同一份步骤结构，只覆盖一个值。</p>
+      </div>
+      <div class="card pt">
+        <h3><span class="n">2</span>顺序是主键，配料不是</h3>
+        <p>黑咖啡的咖啡豆出现<b>两次</b>（热 60+60、冰 30+30）；拿铁的咖啡豆同样单独占一步（40ml），不与糖合并。所以节点必须按「第几步」识别，不能用配料名做键——这正是列表/卡片式界面容易出错的地方。</p>
+      </div>
+      <div class="card pt">
+        <h3><span class="n">3</span>热 → 冰不是「加一块冰」</h3>
+        <p>冰饮固定多一个第 1 步「冰」（无水量、无时间），同时水量整体下调：糖 <code>100→60</code>（拿铁 <code>50→30</code>）、咖啡豆 <code>60+60→30+30</code>、奶粉 <code>100→80</code>。总水量 220ml → 120ml（黑咖啡）、190ml → 135ml（拿铁）。</p>
+      </div>
+      <div class="card pt">
+        <h3><span class="n">4</span>奶粉是拿铁族专属，且与甜度无关</h3>
+        <p>只有拿铁有「奶粉」步，热饮 100ml / 6.7s、冰饮 80ml / 6.7s，下粉时间恒定。也就是说它跟甜度正交，可以当成「族级常量」而不是「SKU 级参数」。</p>
+      </div>
+      <div class="card pt">
+        <h3><span class="n">5</span>意式浓缩是单步基底</h3>
+        <p>只有一步：咖啡豆 40ml，且<b>没有下粉时间</b>。说明「下粉时间」只对粉料（糖、奶粉）有意义；咖啡豆走的是研磨/萃取参数，而这批表里没有。</p>
+      </div>
+      <div class="card pt warnbox">
+        <h3><span class="n">!</span>这批数据还缺的字段</h3>
+        <ul>
+          <li><b>咖啡豆</b>：研磨时间、刀盘粗细、粉量——表里只有水量。</li>
+          <li><b>冰</b>：出冰时长 / 落冰数量，现在是一个空参步骤。</li>
+          <li><b>糖、奶粉</b>：没写哪个仓（粉料仓 1~6）、转速百分比。</li>
+          <li>界面上这些格会显示「—」，需要你再补一版明细表才能下发到机器。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    口径说明：格内「100 / 1.4」= 水量 100ml、下粉时间 1.4s。原表「下粉时间」为空的步骤（咖啡豆、冰）在图中标「—」，不臆造数值。<br>
+    若「顺序」列的语义是「同一杯内的投料次序」而非机器的物理动作序列，第 2 步与第 3 步的咖啡豆需要确认是「两次研磨」还是「一次研磨分两次落粉」。
+  </footer>
+</div>
+
+<script>
+/* ================= 真实数据 ================= */
+const S = (g,w,t)=>({g:g,w:w,t:t});
+const SKUS=[
+  {id:'esp', fam:'esp', name:'意式浓缩咖啡', temp:'—', sweet:null,
+   steps:[S('咖啡豆',40,null)]},
+
+  {id:'bh3', fam:'bh', name:'黑咖啡（热）', temp:'热', sweet:3, steps:[S('糖',100,1.4),S('咖啡豆',60,null),S('咖啡豆',60,null)]},
+  {id:'bh5', fam:'bh', name:'黑咖啡（热）', temp:'热', sweet:5, steps:[S('糖',100,2.2),S('咖啡豆',60,null),S('咖啡豆',60,null)]},
+  {id:'bh7', fam:'bh', name:'黑咖啡（热）', temp:'热', sweet:7, steps:[S('糖',100,2.8),S('咖啡豆',60,null),S('咖啡豆',60,null)]},
+
+  {id:'bi3', fam:'bi', name:'黑咖啡（冰）', temp:'冰', sweet:3, steps:[S('冰',null,null),S('糖',60,1.4),S('咖啡豆',30,null),S('咖啡豆',30,null)]},
+  {id:'bi5', fam:'bi', name:'黑咖啡（冰）', temp:'冰', sweet:5, steps:[S('冰',null,null),S('糖',60,2.2),S('咖啡豆',30,null),S('咖啡豆',30,null)]},
+  {id:'bi7', fam:'bi', name:'黑咖啡（冰）', temp:'冰', sweet:7, steps:[S('冰',null,null),S('糖',60,2.8),S('咖啡豆',30,null),S('咖啡豆',30,null)]},
+
+  {id:'lh3', fam:'lh', name:'拿铁咖啡（热）', temp:'热', sweet:3, steps:[S('糖',50,1.4),S('咖啡豆',40,null),S('奶粉',100,6.7)]},
+  {id:'lh5', fam:'lh', name:'拿铁咖啡（热）', temp:'热', sweet:5, steps:[S('糖',50,2.2),S('咖啡豆',40,null),S('奶粉',100,6.7)]},
+  {id:'lh7', fam:'lh', name:'拿铁咖啡（热）', temp:'热', sweet:7, steps:[S('糖',50,2.8),S('咖啡豆',40,null),S('奶粉',100,6.7)]},
+
+  {id:'li3', fam:'li', name:'拿铁咖啡（冰）', temp:'冰', sweet:3, steps:[S('冰',null,null),S('糖',30,1.4),S('咖啡豆',25,null),S('奶粉',80,6.7)]},
+  {id:'li5', fam:'li', name:'拿铁咖啡（冰）', temp:'冰', sweet:5, steps:[S('冰',null,null),S('糖',30,2.2),S('咖啡豆',25,null),S('奶粉',80,6.7)]},
+  {id:'li7', fam:'li', name:'拿铁咖啡（冰）', temp:'冰', sweet:7, steps:[S('冰',null,null),S('糖',30,2.8),S('咖啡豆',25,null),S('奶粉',80,6.7)]}
+];
+const FAMS=[
+  {k:'esp', name:'意式浓缩', sub:'单步基底', n:1},
+  {k:'bh',  name:'黑咖啡 · 热', sub:'3 步', n:3},
+  {k:'bi',  name:'黑咖啡 · 冰', sub:'4 步', n:3},
+  {k:'lh',  name:'拿铁 · 热', sub:'3 步', n:3},
+  {k:'li',  name:'拿铁 · 冰', sub:'4 步', n:3}
+];
+const TONE={'糖':['var(--t-sugar)','var(--t-sugar-bg)','var(--t-sugar-line)'],
+            '咖啡豆':['var(--t-bean)','var(--t-bean-bg)','var(--t-bean-line)'],
+            '奶粉':['var(--t-milk)','var(--t-milk-bg)','var(--t-milk-line)'],
+            '冰':['var(--t-ice)','var(--t-ice-bg)','var(--t-ice-line)']};
+let cur='bh';
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function sumW(s){ return s.steps.reduce(function(a,x){ return a+(x.w||0); },0); }
+function sumT(s){ return s.steps.reduce(function(a,x){ return a+(x.t||0); },0); }
+function famSkus(k){ return SKUS.filter(function(s){ return s.fam===k; }); }
+
+/* 族内逐字段差异 */
+function famDiff(skus){
+  var maxLen=0; skus.forEach(function(s){ maxLen=Math.max(maxLen,s.steps.length); });
+  var d=[];
+  for(var i=0;i<maxLen;i++){
+    d[i]={g:false,w:false,t:false};
+    ['g','w','t'].forEach(function(f){
+      var seen={}, has=false;
+      skus.forEach(function(s){
+        var st=s.steps[i]; if(!st){ has=true; return; }
+        seen[String(st[f])]=1;
+      });
+      d[i][f]= has || Object.keys(seen).length>1;
+    });
+  }
+  return d;
+}
+
+/* ================= 族视图 ================= */
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = FAMS.map(function(f){
+    return '<button class="tab'+(f.k===cur?' on':'')+'" data-fam="'+f.k+'">'+esc(f.name)
+      +'<em>'+f.n+' SKU</em></button>';
+  }).join('');
+}
+function renderFamily(){
+  var skus=famSkus(cur), diff=famDiff(skus), f=FAMS.filter(function(x){ return x.k===cur; })[0];
+  var changed=[];
+  if(diff.length){
+    if(diff[0].t&&!diff[0].w&&!diff[0].g) changed.push('<b>糖 · 下粉时间</b> 1.4 → 2.2 → 2.8 s');
+    if(diff.some(function(d){ return d.w; })) changed.push('水量有差异');
+  }
+  document.getElementById('famNote').innerHTML = skus.length>1
+    ? '族内对比 · '+esc(f.name)+'　'+(changed.length?('仅 '+changed.join('、')+'；其余参数三个甜度完全一致'):'三个甜度参数完全相同')
+    : '单 SKU · 无族内对比';
+
+  document.getElementById('rows').innerHTML = skus.map(function(s){
+    var chain='';
+    s.steps.forEach(function(st,i){
+      if(i) chain+='<span class="edge"><span>'+i+'→'+(i+1)+'</span></span>';
+      var tone=TONE[st.g]||['var(--text-2)','var(--surface-2)','var(--border)'];
+      var d=diff[i]||{};
+      var w=st.w==null
+        ? '<span class="v na"><b>—</b></span>'
+        : '<span class="v'+(d.w?' diff':'')+'"><b>'+st.w+'</b><i>ml</i></span>';
+      var t=st.t==null
+        ? '<span class="v na"><b>—</b></span>'
+        : '<span class="v'+(d.t?' diff':'')+'"><b>'+st.t+'</b><i>s</i></span>';
+      chain += '<div class="fnode">'
+        + '<div class="fh"><span class="sq">'+String(i+1).padStart(2,'0')+'</span>'
+        +   '<span class="ty" style="background:'+tone[0]+'"></span></div>'
+        + '<div class="nm">'+esc(st.g)
+        +   '<span class="badge" style="color:'+tone[0]+';background:'+tone[1]+';border-color:'+tone[2]+'">'
+        +   (st.g==='冰'?'不计量':(st.t==null?'无下粉':'粉料'))+'</span></div>'
+        + '<div class="vals">'+w+t+'</div>'
+        + '</div>';
+    });
+    return '<div class="row"><div class="rl"><div class="nm">'
+      +(s.sweet?(s.sweet+' 分甜'):'标准')+'</div><div class="sm">水量 '+sumW(s)+' ml · 下粉 '
+      +(sumT(s)?sumT(s).toFixed(1)+' s':'—')+'</div></div>'
+      + '<div class="chain">'+chain+'</div></div>';
+  }).join('');
+}
+
+/* ================= 矩阵 ================= */
+function renderMatrix(){
+  var maxLen=0; SKUS.forEach(function(s){ maxLen=Math.max(maxLen,s.steps.length); });
+  var th='<thead><tr><th style="width:210px">品名</th>';
+  for(var i=1;i<=maxLen;i++) th+='<th style="width:150px">顺序 '+i+'</th>';
+  th+='<th style="width:130px">合计</th></tr></thead>';
+  var tb='<tbody>';
+  SKUS.forEach(function(s){
+    tb+='<tr><td class="name">'+esc(s.name)+'<span class="t">'
+      +(s.sweet?(s.sweet+'分甜'):'基底')+'</span></td>';
+    for(var i=0;i<maxLen;i++){
+      var st=s.steps[i];
+      if(!st){ tb+='<td><span class="empty">—</span></td>'; continue; }
+      var tone=TONE[st.g]||['var(--text-2)','#fff','var(--border)'];
+      var parts=[];
+      if(st.w!=null) parts.push(st.w+'ml');
+      if(st.t!=null) parts.push(st.t+'s');
+      var isDiff = st.g==='糖';
+      tb+='<td><span class="cell'+(isDiff?' diff':'')+'">'
+        + '<span class="c1"><span class="dot" style="background:'+tone[0]+'"></span>'+esc(st.g)+'</span>'
+        + '<span class="c2">'+(parts.length?parts.join(' / '):'不计量')+'</span></span></td>';
+    }
+    tb+='<td class="tot">水 '+sumW(s)+' ml<br>粉 '+(sumT(s)?sumT(s).toFixed(1)+' s':'—')+'</td></tr>';
+  });
+  tb+='</tbody>';
+  document.getElementById('mx').innerHTML=th+tb;
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-fam]');
+  if(!t) return;
+  cur=t.dataset.fam; renderTabs(); renderFamily();
+});
+renderTabs(); renderFamily(); renderMatrix();
+</script>
+</body>
+</html>

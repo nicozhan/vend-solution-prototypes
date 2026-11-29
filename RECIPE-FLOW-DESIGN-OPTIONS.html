@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>现制商品2 · 机型配方 · Flow 方案对照</title>
+<style>
+  :root{
+    --ds-bg:#F1F1F1; --ds-surface:#FFFFFF; --ds-surface-2:#F7F7F7; --ds-surface-sel:#EEF2FF;
+    --ds-border:#E3E3E3; --ds-border-input:#8A8A8A; --ds-border-hover:#616161;
+    --ds-text:#303030; --ds-text-2:#616161; --ds-text-3:#8A8A8A;
+    --ds-brand:#3b5bdb; --ds-brand-hover:#2f4ab8; --ds-brand-bg:#EEF2FF; --ds-brand-border:#C7D2FE;
+    --ds-success:#047B5D; --ds-success-bg:#E8F5F0; --ds-caution-bg:#FFF4D6; --ds-caution-text:#B87700;
+    --ds-critical:#C70A24; --ds-critical-bg:#FEE8EB;
+    --r-sm:8px; --r-lg:12px; --r-pill:999px;
+    --sh-card:0 1px 0 rgba(26,26,26,.05); --sh-pop:0 4px 16px rgba(26,26,26,.14); --sh-modal:0 20px 60px rgba(0,0,0,.16);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --border:var(--ds-border); --border-strong:var(--ds-border-input);
+    --text:var(--ds-text); --text-2:var(--ds-text-2); --text-3:var(--ds-text-3);
+    --accent:var(--ds-brand); --accent-weak:var(--ds-brand-bg); --accent-line:var(--ds-brand-border);
+    --surface-2:var(--ds-surface-2); --danger:var(--ds-critical);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--ds-bg);color:var(--text);font-size:14px;line-height:22px;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit}
+  .top{background:var(--ds-surface);border-bottom:1px solid var(--border);padding:18px 28px}
+  .top h1{font-size:16px;font-weight:600}
+  .top p{font-size:12.5px;color:var(--text-2);margin-top:4px;max-width:900px}
+  .top .meta{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .pill{font-size:11px;padding:2px 8px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--text-2);border:1px solid var(--border)}
+  .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-pill);padding:2px;margin-top:12px;gap:2px}
+  .seg button{border:0;background:none;font-size:12px;color:var(--text-2);padding:5px 14px;border-radius:var(--r-pill);cursor:pointer}
+  .seg button.on{background:var(--ds-surface);color:var(--accent);font-weight:600;box-shadow:var(--sh-card)}
+  .wrap{display:grid;grid-template-columns:minmax(0,1000px) 320px;gap:24px;padding:24px 28px 8px;align-items:start}
+  .stage-hd{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+  .stage-hd h2{font-size:13.5px;font-weight:600}
+  .stage-hd span{font-size:11.5px;color:var(--text-3)}
+
+  /* ===== 抽屉壳 ===== */
+  .dmock{position:relative;width:960px;height:760px;background:var(--ds-surface);border:1px solid var(--border);border-radius:14px;
+    box-shadow:var(--sh-modal);display:flex;flex-direction:column;overflow:hidden}
+  .dm-hd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border)}
+  .dm-hd h3{font-size:14px;font-weight:600}
+  .dm-hd .sub{font-size:11.5px;color:var(--text-3);margin-top:2px}
+  .dm-x{margin-left:auto;width:26px;height:26px;border:0;background:none;font-size:17px;color:var(--text-3);cursor:pointer;border-radius:6px}
+  .dm-x:hover{background:var(--surface-2);color:var(--text)}
+  .dm-bd{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 18px 0}
+  .dm-ft{display:flex;align-items:center;gap:8px;padding:10px 18px;border-top:1px solid var(--border)}
+  .dm-ft .sum{font-size:11.5px;color:var(--text-3)}
+  .sp{flex:1}
+  .btn{height:30px;padding:0 14px;border:1px solid var(--border-strong);background:var(--ds-surface);border-radius:6px;
+    font-size:12.5px;color:var(--text);cursor:pointer}
+  .btn:hover{border-color:var(--border-hover)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:hover{background:var(--ds-brand-hover);border-color:var(--ds-brand-hover)}
+
+  /* 机型 tabs / 规格 */
+  .mtabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:10px}
+  .mtab{background:none;border:0;border-bottom:2px solid transparent;padding:7px 11px 8px;font-size:12.5px;color:var(--text-2);
+    cursor:pointer;margin-bottom:-1px}
+  .mtab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+  .mtab i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--text-3);margin-left:4px}
+  .chips{display:flex;gap:6px;margin-bottom:12px}
+  .chip{height:26px;padding:0 11px;border:1px solid var(--border);border-radius:var(--r-pill);background:var(--ds-surface);
+    font-size:11.5px;color:var(--text-2);cursor:pointer}
+  .chip.on{border-color:var(--accent);background:var(--accent-weak);color:var(--accent);font-weight:600}
+
+  /* ===== 方案 A：横向图 + 下方检查器 ===== */
+  .flow-bar{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-3);padding:0 2px 6px}
+  .flow-bar code{font-family:var(--mono);font-size:10.5px;color:var(--text-2);background:var(--surface-2);
+    border:1px solid var(--border);border-radius:4px;padding:0 5px}
+  .flow-scroll{flex:1 1 auto;min-height:120px;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;padding:12px 12px 14px;border:1px solid var(--border);
+    border-radius:10px;background:
+      radial-gradient(circle at 1px 1px, #E9E9E9 1px, transparent 0) 0 0/14px 14px, var(--ds-surface-2)}
+  .chain{display:flex;align-items:center;gap:0;width:max-content}
+  .node{position:relative;width:120px;height:64px;flex:0 0 auto;border:1px solid var(--border);border-radius:8px;
+    background:var(--ds-surface);padding:7px 9px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px;
+    transition:border-color .12s,box-shadow .12s}
+  .node:hover{border-color:var(--border-strong)}
+  .node.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-weak)}
+  .node .n-top{display:flex;align-items:center;gap:5px;height:12px}
+  .node .n-idx{font-family:var(--mono);font-size:9.5px;color:var(--text-3);letter-spacing:.4px}
+  .node .n-dot{width:5px;height:5px;border-radius:50%;background:var(--ds-border-input);margin-left:auto}
+  .node .n-dot.part{background:var(--ds-caution-text)}
+  .node .n-dot.ok{background:var(--ds-success)}
+  .node .n-nm{font-size:12.5px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node .n-ft{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text-3);line-height:1.3;min-width:0}
+  .node .n-loc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node .n-cnt{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--text-2);flex:0 0 auto}
+  .node.add{width:104px;border-style:dashed;color:var(--text-2);align-items:center;justify-content:center;
+    font-size:11.5px;height:64px;padding:0;gap:0}
+  .node.add:hover{border-color:var(--accent-line);color:var(--accent);background:var(--accent-weak)}
+  .edge{position:relative;width:26px;height:64px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+  .edge:before{content:'';position:absolute;left:3px;right:8px;top:50%;height:1px;background:var(--border-strong)}
+  .edge:after{content:'';position:absolute;right:5px;top:50%;margin-top:-3px;border:3px solid transparent;
+    border-left-color:var(--border-strong)}
+  .edge .ep{position:relative;z-index:1;width:16px;height:16px;border-radius:50%;border:1px solid var(--border);
+    background:var(--ds-surface);color:var(--text-3);font-size:11px;line-height:14px;text-align:center;cursor:pointer;
+    opacity:0;transition:opacity .12s}
+  .edge:hover .ep,.edge .ep:focus{opacity:1}
+  .edge .ep:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-weak)}
+
+  .insp{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:10px;border:1px solid var(--border);border-radius:10px;
+    background:var(--ds-surface);overflow:hidden}
+  .insp-hd{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+  .insp-hd .no{font-family:var(--mono);font-size:10.5px;color:var(--text-3);background:var(--ds-surface);
+    border:1px solid var(--border);border-radius:4px;padding:0 5px}
+  .insp-hd b{font-size:13px}
+  .tag{font-size:10.5px;padding:1px 6px;border-radius:4px;background:var(--ds-surface);color:var(--text-2);
+    border:1px solid var(--border);white-space:nowrap}
+  .acts{margin-left:auto;display:flex;gap:10px;font-size:11.5px}
+  .lnk{color:var(--accent);cursor:pointer;border-bottom:1px dashed var(--accent-line)}
+  .lnk.danger{color:var(--danger);border-bottom-color:#F3C6CE}
+  .insp-sub{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px solid var(--border)}
+  .srch{display:flex;align-items:center;gap:5px;height:26px;border:1px solid var(--border);border-radius:6px;padding:0 7px;
+    background:var(--ds-surface);width:220px}
+  .srch input{border:0;outline:none;background:none;font:inherit;font-size:11.5px;color:var(--text);width:100%}
+  .srch span{font-size:11px;color:var(--text-3)}
+  .fill{font-size:11px;color:var(--text-3);margin-left:auto;font-variant-numeric:tabular-nums}
+  .pwrap{flex:0 1 auto;min-height:0;overflow-y:auto;padding:10px 12px 10px}
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:5px 14px}
+  .pf{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px;min-width:0;height:28px}
+  .pf .pl{font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf:hover .pl{color:var(--text)}
+  .pi{display:flex;align-items:center;gap:5px;height:26px;min-width:0;border:1px solid var(--border);border-radius:5px;
+    padding:0 7px;background:var(--ds-surface)}
+  .pi:focus-within{border-color:var(--accent-line);box-shadow:0 0 0 2px var(--accent-weak)}
+  .pi input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:12.5px;color:var(--text);outline:none;
+    font-variant-numeric:tabular-nums}
+  .pi i{font-style:normal;font-size:10.5px;color:var(--text-3);flex:0 0 auto}
+  .none{font-size:11.5px;color:var(--text-3);padding:8px 2px}
+  .cmds{display:flex;align-items:center;gap:6px;padding:6px 12px;margin-top:8px;border-top:1px solid var(--border);
+    font-size:10.5px;color:var(--text-3);overflow-x:auto;white-space:nowrap}
+  .cmds code{font-family:var(--mono);font-size:10px;color:var(--text-2);background:var(--surface-2);
+    border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+  .cmds .ar{color:var(--text-3)}
+
+  /* ===== 方案 B：纵向链 + 右栏 ===== */
+  .bsplit{flex:1;min-height:0;display:grid;grid-template-columns:496px minmax(0,1fr);gap:14px}
+  .bcol{display:flex;flex-direction:column;min-height:0}
+  .bscroll{flex:1;min-height:0;overflow-y:auto;padding:12px;border:1px solid var(--border);border-radius:10px;
+    background:radial-gradient(circle at 1px 1px,#E9E9E9 1px,transparent 0) 0 0/14px 14px,var(--ds-surface-2)}
+  .node.v{width:100%;height:54px;flex-direction:row;align-items:center;gap:9px;padding:0 12px}
+  .node.v .n-top{height:auto;width:auto;gap:0;flex:0 0 auto}
+  .node.v .n-dot{margin-left:0;order:-1}
+  .node.v .n-idx{order:0}
+  .node.v .n-nm{flex:0 0 auto;order:1}
+  .node.v .n-ft{margin-left:auto;flex:0 0 auto;order:2;gap:10px}
+  .node.v .n-loc{overflow:visible}
+  .vlink{display:flex;align-items:center;justify-content:center;height:18px;position:relative}
+  .vlink:before{content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--border-strong)}
+  .vlink .ep{position:relative;z-index:1;width:16px;height:16px;border-radius:50%;border:1px solid var(--border);
+    background:var(--ds-surface);font-size:11px;line-height:14px;color:var(--text-3);text-align:center;cursor:pointer;opacity:0}
+  .vlink:hover .ep{opacity:1}
+  .insp.b{margin-top:0;flex:1;max-height:100%}
+  .insp.b .pwrap{flex:1}
+  .insp.b .pgrid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:5px 10px}
+  .insp.b .pf{grid-template-columns:72px 1fr;gap:6px}
+
+  /* ===== 方案 C：现状对照 ===== */
+  .cscroll{flex:1;min-height:0;overflow-y:auto;padding-right:2px}
+  .ccard{border:1px solid var(--border);border-radius:8px;background:var(--ds-surface);margin-bottom:6px}
+  .chd{display:flex;align-items:center;gap:8px;padding:7px 12px}
+  .chd .no{font-family:var(--mono);font-size:11px;color:var(--text-3)}
+  .chd b{font-size:13px;font-weight:600}
+  .chd .cnt{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--text-3);
+    border:1px solid var(--border);border-radius:4px;padding:1px 6px;background:var(--surface-2)}
+  .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:5px 14px;padding:0 12px 11px}
+  .cgrid .pf{grid-template-columns:84px 1fr}
+
+  /* ===== 侧栏 ===== */
+  .notes{position:sticky;top:16px;display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--ds-surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:var(--sh-card)}
+  .card h4{font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:8px}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+  .card li{font-size:12px;color:var(--text-2);line-height:1.55;padding-left:14px;position:relative}
+  .card li:before{content:'';position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:var(--border-strong)}
+  .card li b{color:var(--text);font-weight:600}
+  .kv{display:grid;grid-template-columns:88px 1fr;gap:6px 8px;font-size:12px}
+  .kv span{color:var(--text-3)}
+  .kv b{font-weight:600;font-variant-numeric:tabular-nums}
+  .ok{color:var(--ds-success)}
+  .warn{color:var(--ds-caution-text)}
+  .bad{color:var(--danger)}
+
+  /* 对比表 */
+  .cmp{margin:8px 28px 40px;max-width:1400px;background:var(--ds-surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .cmp h3{font-size:12.5px;font-weight:600;padding:14px 16px 0}
+  .cmp table{width:100%;border-collapse:collapse;font-size:12px}
+  .cmp th,.cmp td{text-align:left;padding:9px 16px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.6}
+  .cmp th{color:var(--text-3);font-weight:600;font-size:11px;background:var(--surface-2)}
+  .cmp tr:last-child td{border-bottom:0}
+  .cmp td:first-child{color:var(--text-2);width:150px}
+  .cmp code{font-family:var(--mono);font-size:10.5px;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:4px;padding:0 4px}
+  @media (max-width:1400px){ .wrap{grid-template-columns:minmax(0,1fr);} .dmock{transform:scale(.92);transform-origin:top left} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>现制商品2 · 第二步「机型配方」· Flow 方案对照</h1>
+  <p>参照 Databricks Lakeflow Jobs 的 Tasks 结构：<b>图只放摘要（任务名、依赖、状态），参数进下方的检查器</b>，一次只展开一个任务的配置。我们把它映射成「步骤链 + 参数检查器」。</p>
+  <div class="meta">
+    <span class="pill">参照 docs.databricks.com/aws/en/jobs</span>
+    <span class="pill">抽屉 960 × 760</span>
+    <span class="pill">样例：燕麦拿铁 · 5 步 · 50 个参数（含 1 步 20 个）</span>
+  </div>
+  <div class="seg" id="seg">
+    <button data-v="a" class="on">方案 A · 横向步骤图 + 下方检查器</button>
+    <button data-v="b">方案 B · 纵向链 + 右栏检查器</button>
+    <button data-v="c">对照 · 现在的卡片堆叠</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div>
+    <div class="stage-hd">
+      <h2 id="stageTitle">方案 A</h2>
+      <span id="stageSub">画布在上、检查器在下：5 步全貌与当前步的 20 个参数同屏</span>
+    </div>
+    <div class="dmock" id="mock">
+      <div class="dm-hd">
+        <div><h3>燕麦拿铁</h3><div class="sub">P-OL-001 · 冷饮 · 在售 · 3 个机型在架</div></div>
+        <button class="dm-x">×</button>
+      </div>
+      <div class="dm-bd">
+        <div class="mtabs">
+          <button class="mtab on">WSD1008I<i>5/5</i></button>
+          <button class="mtab">WSD1008C<i>5/5</i></button>
+          <button class="mtab">Smooder S2<i>3/5</i></button>
+        </div>
+        <div class="chips">
+          <button class="chip on">中杯 · 400ml · ¥18.00</button>
+          <button class="chip">大杯 · 500ml · ¥21.00</button>
+        </div>
+        <div id="stage-body" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
+      </div>
+      <div class="dm-ft">
+        <span class="sum" id="footSum">本格 5 步 · 4/5 步参数填满 · 可下发</span>
+        <span class="sp"></span>
+        <button class="btn">取消</button>
+        <button class="btn primary">保存</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px" id="metrics"></div>
+  </div>
+
+  <aside class="notes" id="notes"></aside>
+</main>
+
+<section class="cmp">
+  <h3>Databricks 概念 → 我们的映射</h3>
+  <table>
+    <thead><tr><th>Databricks</th><th>我们的对应</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>Job</td><td>一个「商品 × 规格 × 机型」的配方格</td><td>切换规格胶囊 = 换一个 Job，步骤结构共享、参数各自填</td></tr>
+      <tr><td>Task</td><td>一个步骤（下一种原料）</td><td>节点名 = 原料名，副行 = 仓位</td></tr>
+      <tr><td>Task type</td><td>原料类型（粉料 / 咖啡豆 / 液体 / 水冰）</td><td>决定参数模板，也决定节点的分组标签</td></tr>
+      <tr><td>依赖箭头 / Depends on</td><td>下发顺序</td><td>线性链，节点顺序即执行顺序</td></tr>
+      <tr><td>Tasks 页签的「图 + 下方配置面板」</td><td>步骤图 + 参数检查器</td><td><b>核心借鉴点</b>：参数不在节点里展开</td></tr>
+      <tr><td>Add task（虚线节点）</td><td>＋ 添加原料</td><td>链尾虚线节点；节点之间 hover 出现 ＋ 用于插入</td></tr>
+      <tr><td>Clone task / Disable / Delete</td><td>复制 / 上移下移 / 删除</td><td>检查器右上角行内操作</td></tr>
+      <tr><td>Graph ↔ List 视图</td><td>图 ↔ 列表（二期）</td><td>步骤超过 8 个时列表更好找</td></tr>
+      <tr><td>Run if / 条件分支</td><td>二期：条件跳过（如「去冰」跳过冰路）</td><td>图结构天然能承载，卡片列表不能</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script>
+/* ========== 数据 ========== */
+const M = {
+  kk:  {n:'可可粉',loc:'粉料仓 1',g:'粉料',cmd:'cmd_disp1',p:[
+        ['出粉量','g',16],['出料速度','%',70],['振动时长','s',1.2],['振动频率','Hz',30],
+        ['落粉延时','ms',200],['余粉吹扫','s',0.8]]},
+  milk:{n:'燕麦奶',loc:'奶路',g:'液体',cmd:'cmd_milk',p:[
+        ['出奶量','ml',150],['奶泵转速','%',60],['预热温度','℃',60],['出奶时长','s',6.5],
+        ['管路冲刷','ml',20],['冲刷间隔','s',3],['奶温上限','℃',8],['缺料报警','%',15]]},
+  esp: {n:'浓缩咖啡',loc:'豆仓 A',g:'咖啡豆',cmd:'cmd_grind',p:[
+        ['研磨时间','s',8.5],['刀盘粗细','档',8],['粉量','g',18],['压粉压力','bar',9],
+        ['萃取水温','℃',92],['预浸泡时长','s',2],['预浸水量','ml',8],['萃取时长','s',25],
+        ['萃取液量','ml',36],['泵压','bar',9],['泄压时长','ms',500],['冲洗水量','ml',30]]},
+  water:{n:'水',loc:'水路',g:'水 / 冰',cmd:'cmd_water',p:[
+        ['进水量','ml',140],['注水温度','℃',93],['注水速度','ml/s',6],['注水时长','s',23],
+        ['分段次数','次',3],['一段水量','ml',50],['二段水量','ml',50],['三段水量','ml',40],
+        ['段间间隔','s',1.5],['预热管路','ml',10],['水位下限','%',20],['进水压力','bar',2],
+        ['排气时长','ms',300],['防溢延时','ms',150],['温差补偿','℃',1],['TDS 目标','%',1.2],
+        ['搅拌脉冲','次',2],['脉冲间隔','s',0.8],['静置时长','s',1],['余水排放','ml',5]]},
+  ice: {n:'冰',loc:'冰路',g:'水 / 冰',cmd:'cmd_ice',p:[
+        ['出冰时长','s',3.5],['落冰数量','个',6],['冰块规格','档',2],['抖冰时长','s',0.6]]}
+};
+const ORDER=['kk','milk','esp','water','ice'];
+let steps = ORDER.map(function(k){ return {m:k, v:{}}; });
+let sel = 2;          // 当前选中：浓缩咖啡
+let view = 'a';
+let picking = -1;     // 插入位置
+let q = '';
+
+/* 预填：前 3 步填满，水 14/20，冰 3/4 */
+steps.forEach(function(st,i){
+  var p=M[st.m].p, lim = i===3?14:(i===4?3:p.length);
+  p.forEach(function(f,j){ if(j<lim) st.v[f[0]]=String(f[2]); });
+});
+
+/* ========== 工具 ========== */
+const $ = function(s,r){ return (r||document).querySelector(s); };
+const $$ = function(s,r){ return [].slice.call((r||document).querySelectorAll(s)); };
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function cnt(st){ var n=0; M[st.m].p.forEach(function(f){ var v=st.v[f[0]]; if(v!=null&&String(v).trim()!=='') n++; }); return n; }
+function dotClass(c,t){ return c===t?'ok':(c?'part':''); }
+
+/* ========== 渲染 ========== */
+function render(){
+  var body=$('#stage-body');
+  if(view==='a') body.innerHTML = viewA();
+  else if(view==='b') body.innerHTML = viewB();
+  else body.innerHTML = viewC();
+  renderNotes();
+  measure();
+  updFoot();
+}
+function viewA(){
+  var chain='';
+  steps.forEach(function(st,i){
+    if(i) chain += '<span class="edge"><span class="ep" data-ins="'+i+'" title="在此插入步骤">＋</span></span>';
+    chain += node(st,i,false);
+  });
+  chain += '<span class="edge"></span><button class="node add" data-add="1">＋ 添加原料</button>';
+  var cmds = steps.map(function(st){ return '<code>'+M[st.m].cmd+'</code>'; }).join('<span class="ar">→</span>');
+  return '<div class="flow-bar">执行顺序 · 按箭头依次下发 <code>'+steps.length+' 步</code><span class="sp"></span>'
+      + '<span>点击节点编辑参数 · 箭头上的 ＋ 可插入</span></div>'
+    + '<div class="flow-scroll"><div class="chain">'+chain+'</div></div>'
+    + '<div class="insp" id="insp">'+inspector(sel,false)+'</div>'
+    + '<div class="cmds">下发指令：'+cmds+'</div>'
+    + (picking>=0?picker():'');
+}
+function viewB(){
+  var chain='';
+  steps.forEach(function(st,i){
+    if(i) chain += '<div class="vlink"><span class="ep" data-ins="'+i+'" title="在此插入步骤">＋</span></div>';
+    chain += node(st,i,true);
+  });
+  chain += '<div class="vlink"></div><button class="node add v" data-add="1">＋ 添加原料</button>';
+  return '<div class="bsplit">'
+    + '<div class="bcol"><div class="flow-bar">执行顺序 · 自上而下 <code>'+steps.length+' 步</code></div>'
+    +   '<div class="bscroll">'+chain+'</div></div>'
+    + '<div class="bcol"><div class="insp b" id="insp">'+inspector(sel,true)+'</div></div>'
+    + '</div>'+(picking>=0?picker():'');
+}
+function viewC(){
+  var h='<div class="cscroll">';
+  steps.forEach(function(st,i){
+    var m=M[st.m], c=cnt(st);
+    h += '<div class="ccard"><div class="chd"><span class="no">'+String(i+1).padStart(2,'0')+'</span><b>'+esc(m.n)+'</b>'
+      +  '<span class="tag">'+esc(m.g)+'</span><span class="tag">'+esc(m.loc)+'</span>'
+      +  '<span class="cnt">'+c+'/'+m.p.length+'</span></div>'
+      +  '<div class="cgrid">'+m.p.map(function(f){
+           var v=st.v[f[0]]!=null?st.v[f[0]]:'';
+           return '<label class="pf"><span class="pl" title="'+esc(f[0])+'">'+esc(f[0])+'</span>'
+             + '<span class="pi"><input type="number" value="'+esc(v)+'"><i>'+esc(f[1])+'</i></span></label>';
+         }).join('')+'</div></div>';
+  });
+  return h+'</div>';
+}
+function node(st,i,v){
+  var m=M[st.m], c=cnt(st);
+  return '<button class="node'+(i===sel?' on':'')+(v?' v':'')+'" data-node="'+i+'">'
+    + '<span class="n-top"><span class="n-idx">'+String(i+1).padStart(2,'0')+'</span>'
+    +   '<span class="n-dot '+dotClass(c,m.p.length)+'"></span></span>'
+    + '<span class="n-nm">'+esc(m.n)+'</span>'
+    + '<span class="n-ft"><span class="n-loc">'+esc(m.loc)+'</span><span class="n-cnt">'+c+'/'+m.p.length+'</span></span>'
+    + '</button>';
+}
+function inspector(i,b){
+  if(i<0||!steps[i]) return '<div class="none">还没有步骤，点链尾的「＋ 添加原料」开始。</div>';
+  var st=steps[i], m=M[st.m], c=cnt(st);
+  var list=m.p.filter(function(f){ return !q || f[0].indexOf(q)>=0 || f[1].indexOf(q)>=0; });
+  var grid = list.length ? '<div class="pgrid">'+list.map(function(f){
+        var v=st.v[f[0]]!=null?st.v[f[0]]:'';
+        return '<label class="pf"><span class="pl" title="'+esc(f[0])+'">'+esc(f[0])+'</span>'
+          + '<span class="pi"><input type="number" data-p="'+esc(f[0])+'" value="'+esc(v)+'"><i>'+esc(f[1])+'</i></span></label>';
+      }).join('')+'</div>' : '<div class="none">没有匹配「'+esc(q)+'」的参数</div>';
+  return '<div class="insp-hd"><span class="no">'+String(i+1).padStart(2,'0')+'</span><b>'+esc(m.n)+'</b>'
+    + '<span class="tag">'+esc(m.g)+'</span><span class="tag">'+esc(m.loc)+'</span>'
+    + '<span class="acts"><span class="lnk" data-up>上移</span><span class="lnk" data-down>下移</span>'
+    + '<span class="lnk" data-dup>复制</span><span class="lnk danger" data-del>删除</span></span></div>'
+    + '<div class="insp-sub"><label class="srch"><span>⌕</span><input placeholder="筛选参数（'+m.p.length+' 个）" value="'+esc(q)+'" data-q></label>'
+    + '<span class="fill">已填 '+c+' / '+m.p.length+'　·　'+esc(m.cmd)+'</span></div>'
+    + '<div class="pwrap">'+grid+'</div>';
+}
+function picker(){
+  var groups={}; Object.keys(M).forEach(function(k){ (groups[M[k].g]=groups[M[k].g]||[]).push(k); });
+  var h='<div class="pickmask" style="position:absolute;inset:0;background:rgba(48,48,48,.28);display:flex;'
+    + 'align-items:center;justify-content:center;z-index:9;border-radius:14px" data-mask="1">'
+    + '<div style="width:520px;background:#fff;border-radius:12px;box-shadow:var(--sh-pop);overflow:hidden">'
+    + '<div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)">'
+    + '<b style="font-size:13px">在位置 '+(picking+1)+' 插入原料</b>'
+    + '<button class="dm-x" style="margin-left:auto" data-close="1">×</button></div>'
+    + '<div style="padding:12px 16px;max-height:420px;overflow:auto">';
+  Object.keys(groups).forEach(function(g){
+    h += '<div style="margin-bottom:12px"><div style="font-size:11px;color:var(--text-3);margin-bottom:6px">'+esc(g)+'</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
+      + groups[g].map(function(k){
+          return '<button data-pick="'+k+'" style="text-align:left;border:1px solid var(--border);background:#fff;'
+            + 'border-radius:7px;padding:7px 10px;cursor:pointer;font-size:12.5px">'+esc(M[k].n)
+            + '<span style="display:block;font-size:10.5px;color:var(--text-3);margin-top:1px">'+esc(M[k].loc)+' · '+M[k].p.length+' 个参数</span></button>';
+        }).join('')+'</div></div>';
+  });
+  return h+'</div></div></div>';
+}
+
+/* ========== 交互 ========== */
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var n=t.closest('[data-node]');
+  if(n){ sel=Number(n.dataset.node); q=''; render(); return; }
+  if(t.closest('[data-add]')){ picking=steps.length; render(); return; }
+  var ins=t.closest('[data-ins]');
+  if(ins){ picking=Number(ins.dataset.ins); render(); return; }
+  var pk=t.closest('[data-pick]');
+  if(pk){ steps.splice(picking,0,{m:pk.dataset.pick,v:{}}); sel=picking; picking=-1; q=''; render(); return; }
+  if(t.closest('[data-close]')||(t.dataset&&t.dataset.mask)){ picking=-1; render(); return; }
+  if(t.closest('[data-up]')){ if(sel>0){ var s=steps[sel]; steps[sel]=steps[sel-1]; steps[sel-1]=s; sel--; render(); } return; }
+  if(t.closest('[data-down]')){ if(sel<steps.length-1){ var s2=steps[sel]; steps[sel]=steps[sel+1]; steps[sel+1]=s2; sel++; render(); } return; }
+  if(t.closest('[data-dup]')){ steps.splice(sel+1,0,{m:steps[sel].m,v:Object.assign({},steps[sel].v)}); sel++; render(); return; }
+  if(t.closest('[data-del]')){ if(steps.length<2){ return; } steps.splice(sel,1); if(sel>=steps.length) sel=steps.length-1; render(); return; }
+  var seg=t.closest('.seg button');
+  if(seg){ view=seg.dataset.v; $$('.seg button').forEach(function(b){ b.classList.toggle('on',b===seg); }); render(); return; }
+  var chip=t.closest('.chip');
+  if(chip){ $$('.chip').forEach(function(c){ c.classList.toggle('on',c===chip); }); return; }
+  var mtab=t.closest('.mtab');
+  if(mtab){ $$('.mtab').forEach(function(c){ c.classList.toggle('on',c===mtab); }); return; }
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.dataset.p){
+    var st=steps[sel]; if(!st) return;
+    st.v[t.dataset.p]=t.value;
+    var m=M[st.m], c=cnt(st);
+    var fill=$('#insp .fill'); if(fill) fill.textContent='已填 '+c+' / '+m.p.length+'　·　'+m.cmd;
+    var nodes=$$('[data-node]');
+    var nd=nodes[sel];
+    if(nd){ var d=nd.querySelector('.n-dot'); d.className='n-dot '+dotClass(c,m.p.length);
+      var cc=nd.querySelector('.n-cnt'); if(cc) cc.textContent=c+'/'+m.p.length; }
+    updFoot(); return;
+  }
+  if(t.dataset.q!==undefined){ q=t.value; var i=sel; render(); var inp=$('[data-q]'); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length); } return; }
+});
+function updFoot(){
+  var full=steps.filter(function(st){ return cnt(st)===M[st.m].p.length; }).length;
+  var el=$('#footSum');
+  if(el) el.textContent='本格 '+steps.length+' 步 · '+full+'/'+steps.length+' 步参数填满'+(steps.length&&full===steps.length?' · 可下发':'');
+}
+
+/* ========== 量测 ========== */
+function gridInfo(){
+  var els=$$('.pgrid .pf'), tops={};
+  els.forEach(function(el){ var t=Math.round(el.getBoundingClientRect().top); tops[t]=(tops[t]||0)+1; });
+  var ks=Object.keys(tops);
+  return {n:els.length, cols:ks.length?Math.max.apply(null,ks.map(function(k){return tops[k]})):0, rows:ks.length};
+}
+function measure(){
+  var bd=$('.dm-bd'), insp=$('#insp'), stage=$('#stage-body');
+  var rows=[];
+  if(view==='c'){
+    var cs=$('.cscroll');
+    var total=0; $$('.ccard').forEach(function(c){ total+=c.getBoundingClientRect().height; });
+    rows.push(['5 步卡片总高', Math.round(total)+' px']);
+    rows.push(['可视高度', Math.round(cs.clientHeight)+' px']);
+    rows.push(['结论', total>cs.clientHeight?('<b class="warn">需滚动 '+Math.round(total-cs.clientHeight)+' px（约 '+((total/cs.clientHeight).toFixed(1))+' 屏）</b>'):'<b class="ok">一屏内</b>']);
+  } else if(view==='a'){
+    var sc=$('.flow-scroll'), pw=$('.pwrap');
+    var g=gridInfo();
+    rows.push(['步骤图画布', Math.round(sc.getBoundingClientRect().height)+' px'+(sc.scrollWidth>sc.clientWidth+1?' · 横向可滚':'')]);
+    rows.push(['本步参数 '+g.n+' 个', g.rows+' 行 × '+g.cols+' 列']);
+    rows.push(['检查器内容高', Math.round(pw.scrollHeight)+' px（可视 '+Math.round(pw.clientHeight)+'）']);
+    rows.push(['结论', pw.scrollHeight>pw.clientHeight+1?('<b class="warn">需滚动 '+Math.round(pw.scrollHeight-pw.clientHeight)+' px</b>'):'<b class="ok">本步参数一屏放得下</b>']);
+  } else {
+    var bs=$('.bscroll'), pw2=$('.pwrap'), g2=gridInfo();
+    rows.push(['纵向链画布', Math.round(bs.clientHeight)+' px（内容 '+Math.round(bs.scrollHeight)+'）']);
+    rows.push(['本步参数 '+g2.n+' 个', g2.rows+' 行 × '+g2.cols+' 列']);
+    rows.push(['检查器内容高', Math.round(pw2.scrollHeight)+' px（可视 '+Math.round(pw2.clientHeight)+'）']);
+    rows.push(['结论', pw2.scrollHeight>pw2.clientHeight+1?('<b class="warn">参数区需滚动 '+Math.round(pw2.scrollHeight-pw2.clientHeight)+' px</b>'):'<b class="ok">一屏内</b>']);
+  }
+  var h='<h4>实测（当前方案）</h4><div class="kv">'+rows.map(function(r){
+    return '<span>'+r[0]+'</span><b>'+r[1]+'</b>'; }).join('')+'</div>';
+  $('#metrics').innerHTML=h;
+}
+
+/* ========== 侧栏说明 ========== */
+const NOTES={
+  a:[
+    ['推荐','A 与 Databricks 的 Tasks 页签同构：图在上、配置在下。区别只是他们把图画成任意 DAG，我们是一条线性链。'],
+    ['为什么现在的版不好','5 张卡片各自展开参数，等于 5 个配置面板同时铺开：结构看不见、重复的卡片头占位、20 参数那一步把页面拉长到 3.5 屏。'],
+    ['结构收益','一屏内同时看到「宏观顺序」与「当前步的全部参数」；节点连续加长时只需横向滚动，不再纵向失控。'],
+    ['代价','新增一层「选中」状态（点节点切换检查器）；拖拽排序先不做，保留上移/下移。']
+  ],
+  b:[
+    ['次选','B 是 n8n / Zapier 的经典分栏：左链右栏。在 960 宽度里，画布吃掉 496，检查器只剩 380。'],
+    ['代价','检查器变窄 → 参数只能排 2 列 → 20 个参数要滚动；而 A 用的是全宽 897，4 列排得下。'],
+    ['何时选 B','如果以后步骤要显示更多节点内信息（如每一步的料量/时长摘要），纵向链每行更宽，能放下。']
+  ],
+  c:[
+    ['现状问题 1','结构不可见：要判断「先粉后奶再水」只能靠卡片顺序，且每张卡都有相同的头部与操作区。'],
+    ['现状问题 2','纵向失控：20 个参数 × 1 步就 213px，5 步 1065px；再叠加机型 tabs、规格胶囊，一屏放不下。'],
+    ['现状问题 3','无法承载分支：以后要支持「去冰跳过冰路」「双杯并行」时，卡片列表没有位置表达。'],
+    ['保留的部分','紧凑行内本身没问题——A 的检查器继续沿用（4 列、行高 28），只是不再把 5 份同时铺开。']
+  ]
+};
+function renderNotes(){
+  var arr=NOTES[view];
+  $('#notes').innerHTML = arr.map(function(x){
+    return '<div class="card"><h4>'+x[0]+'</h4><ul><li>'+x[1]+'</li></ul></div>'; }).join('')
+    + '<div class="card"><h4>建议的落地顺序</h4><ul>'
+    + '<li>先只替换第二步内部布局，<b>不动第一步</b>与数据模型：<code>fm2Steps</code> 仍是同一份数组。</li>'
+    + '<li>节点 = <code>.fm2-node</code>，检查器复用现有 4 列参数网格与 <code>fm2LiveCnt</code>。</li>'
+    + '<li>排序/插入/删除沿用现有「同机型跨规格同步结构」逻辑，不新增数据字段。</li>'
+    + '</ul></div>';
+}
+const TITLES={
+  a:['方案 A','画布在上、检查器在下：5 步全貌与当前步的 20 个参数同屏'],
+  b:['方案 B','纵向链 + 右栏检查器：结构更像流水线，但参数区被压到 380 宽'],
+  c:['对照 · 现状','5 张卡片同时展开参数，5 步需要约 1.7 屏']
+};
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.seg button'); if(!b) return;
+  var t=TITLES[view]; $('#stageTitle').textContent=t[0]; $('#stageSub').textContent=t[1];
+});
+render();
+</script>
+</body>
+</html>

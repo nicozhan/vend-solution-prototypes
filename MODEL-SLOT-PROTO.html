@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>组件库三 · 机型与料仓（可点原型）</title>
+<style>
+:root{
+  --bg:#F6F7F9; --surface:#fff; --surface-2:#FBFCFD;
+  --border:#E4E6EA; --border-strong:#CBD0D8;
+  --text:#1C1F23; --text-2:#5A616B; --text-3:#8A9099; --text-4:#B4BAC2;
+  --accent:#2B6CF6; --accent-bg:#EEF3FE; --accent-line:#A9C2FB;
+  --warn:#9A5B00; --warn-bg:#FDF4E3; --warn-line:#EBD3A0;
+  --danger:#B03227; --danger-bg:#FBEDEB; --danger-line:#EFC5C0;
+  --ok:#1B6E45; --ok-bg:#EAF6EF; --ok-line:#B9DCC8;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --k-bean:#2B6CF6; --k-powder:#7B61FF; --k-syrup:#B4700F; --k-ice:#2AA6C7; --k-water:#2E9186;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono);font-size:11.5px;background:#F2F4F7;padding:1px 4px;border-radius:4px;color:var(--text-2)}
+
+/* ---------- 壳 ---------- */
+.app{height:100%;display:flex;flex-direction:column;min-height:0}
+.top{flex:0 0 auto;height:52px;display:flex;align-items:center;gap:12px;padding:0 18px;
+  background:var(--surface);border-bottom:1px solid var(--border)}
+.logo{width:24px;height:24px;border-radius:7px;background:linear-gradient(140deg,#2B6CF6,#7B61FF);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex:0 0 auto}
+.crumb{font-size:12.5px;color:var(--text-3)}
+.crumb b{color:var(--text);font-weight:600}
+.topr{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn{height:29px;padding:0 11px;border:1px solid var(--border);border-radius:7px;background:#fff;
+  font-size:12.5px;color:var(--text-2);display:inline-flex;align-items:center;gap:5px;transition:.12s}
+.btn:hover{border-color:var(--border-strong);color:var(--text)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:#1F5CE0;border-color:#1F5CE0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled:hover{border-color:var(--border);color:var(--text-2)}
+.btn.sm{height:25px;padding:0 8px;font-size:11.5px}
+
+.shell{flex:1;display:flex;min-height:0}
+.side{width:198px;flex:0 0 auto;background:var(--surface);border-right:1px solid var(--border);
+  padding:10px 8px 16px;overflow:auto}
+.side .grp{font-size:10.5px;color:var(--text-3);padding:8px 9px 5px;letter-spacing:.02em}
+.mi{padding:8px 9px;border-radius:8px;cursor:pointer;margin-bottom:2px;border:1px solid transparent}
+.mi:hover{background:var(--surface-2);border-color:var(--border)}
+.mi.on{background:var(--accent-bg);border-color:var(--accent-line)}
+.mi .mn{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.mi .mm{font-size:10.5px;color:var(--text-3);margin-top:2px;font-variant-numeric:tabular-nums}
+.mi.add{color:var(--accent);font-size:12px;border:1px dashed var(--border-strong);text-align:center;font-weight:500}
+.mi.add:hover{background:var(--accent-bg);border-color:var(--accent-line)}
+.mi.dim{color:var(--text-4);cursor:default}
+.mi.dim:hover{background:none;border-color:transparent}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.mhd{flex:0 0 auto;padding:14px 22px 0;background:var(--surface);border-bottom:1px solid var(--border)}
+.mh1{display:flex;align-items:center;gap:9px}
+.mh1 .nm{font-size:16.5px;font-weight:650;letter-spacing:-.01em}
+.mh2{font-size:12px;color:var(--text-3);margin-top:3px}
+.tabs{display:flex;gap:2px;margin-top:12px}
+.tab{padding:7px 12px 9px;font-size:12.5px;color:var(--text-2);border-bottom:2px solid transparent;
+  cursor:pointer;white-space:nowrap;transition:.12s}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tab .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--danger);
+  margin-left:5px;vertical-align:1px}
+
+.view{flex:1;min-height:0;overflow:auto;padding:16px 22px 30px}
+
+/* ---------- 通用 ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.card .hd{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--border)}
+.card .hd .t{font-size:12.5px;font-weight:650}
+.card .hd .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+.card .bd{padding:14px}
+.tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:4px;font-size:10.5px;
+  font-weight:600;white-space:nowrap;border:1px solid transparent}
+.tag.g{background:var(--ok-bg);color:var(--ok)}
+.tag.w{background:var(--warn-bg);color:var(--warn)}
+.tag.d{background:var(--danger-bg);color:var(--danger)}
+.tag.n{background:#F2F4F7;color:var(--text-3)}
+.tag.a{background:var(--accent-bg);color:var(--accent)}
+.mu{color:var(--text-3)}
+hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
+
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+.t th{text-align:left;font-weight:600;font-size:10.5px;color:var(--text-3);padding:0 10px 8px;
+  border-bottom:1px solid var(--border);white-space:nowrap}
+.t td{padding:7px 10px;border-bottom:1px solid #F1F2F4;vertical-align:middle}
+.t tbody tr:hover td{background:var(--surface-2)}
+.t td.n{font-variant-numeric:tabular-nums}
+.t td.b{font-weight:650}
+
+select.sel,input.inp{font:inherit;font-size:12.5px;height:28px;padding:0 7px;border:1px solid var(--border);
+  border-radius:6px;background:#fff;color:var(--text);outline:none;transition:.12s}
+select.sel:focus,input.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+select.sel{min-width:112px;cursor:pointer}
+input.inp{width:100%}
+input.inp.sm{height:26px;font-size:12px}
+
+.callout{display:flex;gap:8px;padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.6;
+  background:var(--accent-bg);border:1px solid var(--accent-line);color:#1D4FA8}
+.callout.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.callout.dang{background:var(--danger-bg);border-color:var(--danger-line);color:var(--danger)}
+.callout b{font-weight:650}
+
+/* ---------- 拓扑 ---------- */
+.topo{display:flex;gap:14px;align-items:flex-start}
+.cv{flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  background-image:radial-gradient(circle,#E9EBEF 1px,transparent 1px);background-size:16px 16px;
+  padding:18px 18px 20px}
+.tsec{font-size:10.5px;font-weight:600;color:var(--text-3);letter-spacing:.03em;
+  display:flex;align-items:center;gap:7px;margin:0 0 10px}
+.tsec .hint{font-weight:400;letter-spacing:0;color:var(--text-4)}
+.tsec:not(:first-child){margin-top:20px}
+.trow{display:flex;align-items:center;gap:0;flex-wrap:nowrap;margin-bottom:10px}
+.slot{position:relative;width:126px;flex:0 0 auto;padding:8px 9px;border:1px solid var(--border);
+  border-radius:9px;background:#fff;cursor:pointer;transition:.12s;user-select:none}
+.slot:hover{border-color:var(--border-strong);box-shadow:0 1px 3px rgba(20,25,35,.05)}
+.slot.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.slot .sid{font:600 10.5px var(--mono);color:var(--text-3);display:flex;align-items:center;gap:5px}
+.slot .sid i{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+.slot .smat{display:block;font-size:12.5px;font-weight:650;margin-top:2px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.slot .smeta{display:block;font-size:10px;color:var(--text-3);margin-top:1px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.slot.empty{border-style:dashed;background:rgba(255,255,255,.6)}
+.slot.empty .smat{color:var(--text-4);font-weight:400}
+.slot.drag{opacity:.4}
+.k-bean{border-left:3px solid var(--k-bean)}
+.k-powder{border-left:3px solid var(--k-powder)}
+.k-syrup{border-left:3px solid var(--k-syrup)}
+.k-ice{border-left:3px solid var(--k-ice)}
+.k-water{border-left:3px solid var(--k-water)}
+.grpbox{position:relative;display:flex;gap:7px;align-items:center;padding:9px;border:1px solid var(--border);
+  border-radius:12px;background:rgba(252,252,253,.9);transition:.12s}
+.grpbox.over{border-color:var(--accent);background:var(--accent-bg);border-style:dashed}
+.grpbox .gl{position:absolute;top:-7px;left:10px;font-size:9.5px;color:var(--text-3);background:#fff;
+  padding:0 5px;border-radius:3px}
+.grpbox.over .gl{color:var(--accent)}
+.arw{width:30px;height:1px;background:var(--border-strong);position:relative;flex:0 0 auto}
+.arw:after{content:'';position:absolute;right:-1px;top:-3.5px;border:4px solid transparent;
+  border-left-color:var(--border-strong)}
+.act{width:106px;flex:0 0 auto;padding:8px 9px;border:1px solid #D9DFE8;border-radius:9px;
+  background:#F7F9FC;text-align:center;font-size:11.5px;font-weight:650;color:var(--text-2)}
+.act small{display:block;font-weight:400;font-size:9.5px;color:var(--text-3);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act.soft{background:transparent;border-style:dashed;color:var(--text-3);font-weight:400}
+.sp{width:22px;flex:0 0 auto}
+.vsep{width:1px;height:36px;background:var(--border);margin:0 14px;flex:0 0 auto}
+
+/* 检查器 */
+.insp{width:322px;flex:0 0 auto;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;position:sticky;top:0}
+.insp .ih{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.insp .ih .no{font:600 12px var(--mono);background:#F2F4F7;border-radius:5px;padding:2px 6px;color:var(--text-2)}
+.insp .ih b{font-size:13px;font-weight:650}
+.insp .ih .tag{margin-left:auto}
+.insp .is{padding:9px 14px;font-size:11px;color:var(--text-3);border-bottom:1px solid var(--border);
+  background:var(--surface-2)}
+.insp .sec{font-size:10.5px;font-weight:600;color:var(--text-3);padding:12px 14px 7px;
+  letter-spacing:.02em;display:flex;align-items:center}
+.insp .sec .r{margin-left:auto;font-weight:400;color:var(--text-4)}
+.insp .row{display:flex;align-items:center;gap:10px;padding:4px 14px;font-size:12px;min-height:30px}
+.insp .row>span:first-child{color:var(--text-2);flex:0 0 84px}
+.insp .row .v{margin-left:auto;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.insp .row select,.insp .row input{width:126px;margin-left:auto}
+.insp .ft{padding:11px 14px;border-top:1px solid var(--border);display:flex;gap:7px;background:var(--surface-2)}
+.insp .empty{padding:40px 22px;text-align:center;color:var(--text-3);font-size:12px;line-height:1.9}
+.chips{display:flex;flex-wrap:wrap;gap:5px;padding:2px 14px 10px}
+.chip{font-size:11px;padding:3px 8px;border-radius:20px;border:1px solid var(--border);
+  color:var(--text-3);background:#fff}
+.chip.on{border-color:var(--accent-line);background:var(--accent-bg);color:var(--accent);font-weight:600}
+.chip[data-setmat]{cursor:pointer;transition:.12s}
+.chip[data-setmat]:hover{border-color:var(--accent-line);color:var(--accent)}
+
+/* ---------- 表单 ---------- */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+.f-lab{font-size:11.5px;color:var(--text-2);margin-bottom:5px;display:flex;gap:5px;align-items:center}
+.f-lab .req{color:var(--danger)}
+.f-help{font-size:10.5px;color:var(--text-3);margin-top:4px;line-height:1.5}
+.fld.full{grid-column:1/-1}
+.radio-row{display:flex;gap:8px;flex-wrap:wrap}
+.radio{flex:1;min-width:150px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;
+  cursor:pointer;background:#fff;transition:.12s}
+.radio:hover{border-color:var(--border-strong)}
+.radio.on{border-color:var(--accent);background:var(--accent-bg)}
+.radio b{display:block;font-size:12.5px;margin-bottom:2px}
+.radio span{font-size:10.5px;color:var(--text-3);line-height:1.5;display:block}
+.radio.on span{color:#3B63A8}
+
+/* ---------- 指标条 ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.kpi .k{font-size:10.5px;color:var(--text-3)}
+.kpi .v{font-size:19px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums;
+  letter-spacing:-.01em;display:flex;align-items:baseline;gap:5px}
+.kpi .v small{font-size:11px;font-weight:500;color:var(--text-3)}
+.kpi.warn .v{color:var(--warn)}
+.kpi.dang .v{color:var(--danger)}
+
+/* ---------- 机构卡片 ---------- */
+.orgs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.org{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:0 0 6px}
+.org .oh{padding:11px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px}
+.org .oh b{font-size:12.5px;font-weight:650}
+.org .oh .tag{margin-left:auto}
+.org .orow{display:flex;align-items:center;gap:8px;padding:5px 13px;font-size:12px;min-height:31px}
+.org .orow>span:first-child{color:var(--text-2);flex:1}
+.org .orow .from{font-size:9.5px;color:var(--text-4);margin-left:4px}
+.org .orow select{width:92px;min-width:92px}
+.org .orow .uin{display:flex;align-items:center;gap:4px;width:92px}
+.org .orow .uin input{flex:1;min-width:0;width:auto;text-align:right;font-variant-numeric:tabular-nums}
+.org .orow .uin i{font-style:normal;font-size:10px;color:var(--text-3);flex:0 0 auto;width:26px}
+.lnk{color:var(--accent);font-size:11.5px;cursor:pointer}
+.lnk:hover{text-decoration:underline}
+.org .of{padding:9px 13px 4px;font-size:10.5px;color:var(--text-3);border-top:1px dashed var(--border);
+  margin-top:6px;line-height:1.6}
+
+/* ---------- 校验 ---------- */
+.rule{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid #F1F2F4}
+.rule:last-child{border-bottom:0}
+.rule .ic{width:16px;height:16px;border-radius:50%;flex:0 0 auto;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:#fff}
+.rule .ic.p{background:var(--ok)} .rule .ic.w{background:#C98A16} .rule .ic.b{background:var(--danger)}
+.rule .tx{flex:1;min-width:0;font-size:12px;line-height:1.6}
+.rule .tx b{font-weight:650}
+.rule .tx .sub{display:block;font-size:11px;color:var(--text-3);margin-top:2px}
+.rule .lv{flex:0 0 38px;text-align:right}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);z-index:99;
+  background:#20242A;color:#fff;padding:9px 15px;border-radius:9px;font-size:12.5px;
+  box-shadow:0 10px 30px rgba(10,15,25,.22);opacity:0;transition:.2s;pointer-events:none;max-width:72vw}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.warn{background:#8A4A0A}
+.toast.bad{background:#8E2A20}
+
+@media (max-width:1240px){
+  .insp{width:300px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .orgs{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:1080px){
+  .topo{flex-direction:column}
+  .insp{width:100%;position:static}
+  .form{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo">仓</div>
+    <div class="crumb" id="crumb">组件库三 / 机型</div>
+    <div class="topr" id="topr"></div>
+  </header>
+  <div class="shell">
+    <nav class="side" id="nav"></nav>
+    <div class="main">
+      <div class="mhd" id="mhd"></div>
+      <div class="view" id="view"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   数据层
+   ============================================================ */
+var DRINKS = [[1,"A","意式浓缩咖啡",["咖啡豆"]],[2,"A","黑咖啡（热）3分甜",["糖","咖啡豆"]],[3,"A","黑咖啡（热）5分甜",["糖","咖啡豆"]],[4,"A","黑咖啡（热）7分甜",["糖","咖啡豆"]],[5,"A","黑咖啡（冰）3分甜",["冰","糖","咖啡豆"]],[6,"A","黑咖啡（冰）5分甜",["冰","糖","咖啡豆"]],[7,"A","黑咖啡（冰）7分甜",["冰","糖","咖啡豆"]],[8,"A","拿铁咖啡（热）3分甜",["糖","咖啡豆","奶粉"]],[9,"A","拿铁咖啡（热）5分甜",["糖","咖啡豆","奶粉"]],[10,"A","拿铁咖啡（热）7分甜",["糖","咖啡豆","奶粉"]],[11,"A","拿铁咖啡（冰）3分甜",["冰","糖","咖啡豆","奶粉"]],[12,"A","拿铁咖啡（冰）5分甜",["冰","糖","咖啡豆","奶粉"]],[13,"A","拿铁咖啡（冰）7分甜",["冰","糖","咖啡豆","奶粉"]],[14,"A","卡布奇诺（热）3分甜",["糖","奶粉","咖啡豆"]],[15,"A","卡布奇诺（热）5分甜",["糖","奶粉","咖啡豆"]],[16,"A","卡布奇诺（热）7分甜",["糖","奶粉","咖啡豆"]],[17,"A","卡布奇诺（冰）3分甜",["冰","糖","奶粉","咖啡豆"]],[18,"A","卡布奇诺（冰）5分甜",["冰","糖","奶粉","咖啡豆"]],[19,"A","卡布奇诺（冰）7分甜",["冰","糖","奶粉","咖啡豆"]],[20,"A","抹茶拿铁（热）3分甜",["糖","抹茶粉","奶粉"]],[21,"A","抹茶拿铁（热）5分甜",["糖","抹茶粉","奶粉"]],[22,"A","抹茶拿铁（热）7分甜",["糖","抹茶粉","奶粉"]],[23,"A","抹茶拿铁（冰）3分甜",["冰","糖","抹茶粉","奶粉"]],[24,"A","抹茶拿铁（冰）5分甜",["冰","糖","抹茶粉","奶粉"]],[25,"A","抹茶拿铁（冰）7分甜",["冰","糖","抹茶粉","奶粉"]],[26,"A","可可（热）",["可可粉"]],[27,"A","可可（冰）",["冰","可可粉"]],[28,"A","丝袜奶茶（热）",["奶茶粉"]],[29,"A","丝袜奶茶（冰）",["冰","奶茶粉"]],[30,"A","鸡蛋咖啡（热）",["鸡蛋咖啡粉"]],[31,"A","鸡蛋咖啡（冰）",["冰","鸡蛋咖啡粉"]],[32,"B","香草拿铁（热）",["咖啡豆","奶粉","香草糖浆"]],[33,"B","香草拿铁（冰）",["冰","咖啡豆","奶粉","香草糖浆"]],[34,"B","焦糖拿铁（热）",["咖啡豆","奶粉","焦糖糖浆"]],[35,"B","焦糖拿铁（冰）",["冰","咖啡豆","奶粉","焦糖糖浆"]],[36,"B","西瓜焦糖拿铁（热）",["咖啡豆","奶粉","焦糖糖浆","西瓜糖浆"]],[37,"B","西瓜焦糖拿铁（冰）",["冰","咖啡豆","奶粉","焦糖糖浆","西瓜糖浆"]],[38,"B","西瓜香草拿铁（热）",["咖啡豆","奶粉","香草糖浆","西瓜糖浆"]],[39,"B","西瓜香草拿铁（冰）",["冰","咖啡豆","奶粉","香草糖浆","西瓜糖浆"]],[40,"B","香草焦糖拿铁（热）",["咖啡豆","奶粉","香草糖浆","焦糖糖浆"]],[57,"B","香草焦糖拿铁（冰）",["冰","咖啡豆","奶粉","香草糖浆","焦糖糖浆"]],[58,"B","茉莉拿铁（热）",["茉莉花茶","奶粉"]],[59,"B","茉莉拿铁（冰）",["冰","茉莉花茶","奶粉"]]];
+
+/* 物料 → 承载仓位类型（兼容域的唯一真源） */
+var MATK = {
+  '咖啡豆':'bean','糖':'powder','奶粉':'powder','抹茶粉':'powder','可可粉':'powder',
+  '奶茶粉':'powder','鸡蛋咖啡粉':'powder','茉莉花茶':'powder',
+  '焦糖糖浆':'syrup','香草糖浆':'syrup','西瓜糖浆':'syrup','冰':'ice','水':'water'
+};
+var KIND = {
+  bean:{n:'咖啡豆仓',cls:'k-bean',c:'var(--k-bean)'},
+  powder:{n:'粉料仓',cls:'k-powder',c:'var(--k-powder)'},
+  syrup:{n:'糖浆仓',cls:'k-syrup',c:'var(--k-syrup)'},
+  ice:{n:'冰仓',cls:'k-ice',c:'var(--k-ice)'},
+  water:{n:'水路',cls:'k-water',c:'var(--k-water)'}
+};
+var FAMN = {A:'1008 系列 · 31 杯',B:'6008 系列 · 12 杯'};
+var CATALOG = {
+  A:['咖啡豆','糖','奶粉','抹茶粉','可可粉','奶茶粉','鸡蛋咖啡粉','冰','水'],
+  B:['咖啡豆','奶粉','茉莉花茶','焦糖糖浆','香草糖浆','西瓜糖浆','冰','水']
+};
+
+function S(id,kind,o){
+  o=o||{};
+  return {id:id,kind:kind,grp:o.grp||null,mat:o.mat||'',
+    cap:(o.cap!=null?o.cap:1.2),max:(o.max!=null?o.max:30),speed:(o.speed||3),
+    warn:(o.warn||15),grinder:!!o.grinder};
+}
+function newMach(id,brand,name,family,slots,status){
+  return {
+    id:id,brand:brand,name:name,family:family||'',status:status||'draft',
+    vol:240,autoTail:true,
+    mixers:['M1','M2','M3'],
+    slots:slots,
+    organs:{
+      brewer:{grind:3,water:92,pre:1.5,brew:8,rate:6},
+      ice:{speed:3,block:8,max:150},
+      pump:{press:1.2,flush:0},
+      mixers:{M1:{speed:3,dur:8,delay:0},M2:{speed:3,dur:8,delay:0},M3:{speed:3,dur:8,delay:0}}
+    }
+  };
+}
+
+var MACHINES = [
+  newMach('1008i','WSD','1008i','A',[
+    S('D1','bean',{mat:'咖啡豆',cap:1.5,grinder:true}),
+    S('C1','powder',{grp:'M1',mat:'糖',cap:1.2}),
+    S('C2','powder',{grp:'M1',mat:'奶粉',cap:1.0}),
+    S('C3','powder',{grp:'M2',mat:'抹茶粉',cap:0.8}),
+    S('C4','powder',{grp:'M2',mat:'可可粉',cap:0.8}),
+    S('C5','powder',{grp:'M3',mat:'奶茶粉',cap:0.8}),
+    S('C6','powder',{grp:'M3',mat:'鸡蛋咖啡粉',cap:0.8}),
+    S('I1','ice',{mat:'冰',cap:3.0}),
+    S('W','water',{mat:'水',cap:0})
+  ],'published'),
+  newMach('6008','WSD','6008','B',[
+    S('D1','bean',{mat:'咖啡豆',cap:1.5,grinder:true}),
+    S('C1','powder',{grp:'M1',mat:'奶粉',cap:1.0}),
+    S('C2','powder',{grp:'M1',mat:'茉莉花茶',cap:0.8}),
+    S('C3','powder',{grp:'M2',mat:'',cap:0.8}),
+    S('C4','powder',{grp:'M2',mat:'',cap:0.8}),
+    S('Y1','syrup',{mat:'焦糖糖浆',cap:1.0}),
+    S('Y2','syrup',{mat:'香草糖浆',cap:1.0}),
+    S('Y3','syrup',{mat:'西瓜糖浆',cap:1.0}),
+    S('I1','ice',{mat:'冰',cap:3.0}),
+    S('W','water',{mat:'水',cap:0})
+  ],'published'),
+  newMach('1008s','WSD','1008s','A',[
+    S('D1','bean',{mat:'咖啡豆',cap:1.5,grinder:true}),
+    S('C1','powder',{grp:'M1',mat:'',cap:1.2}),
+    S('C2','powder',{grp:'M1',mat:'',cap:1.2}),
+    S('I1','ice',{mat:'冰',cap:3.0}),
+    S('W','water',{mat:'水',cap:0})
+  ],'draft')
+];
+
+var state = {m:'1008i',tab:'topo',sel:'C1',draft:{}};
+
+/* ============================================================
+   计算层
+   ============================================================ */
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function machine(id){var r=null;MACHINES.forEach(function(m){if(m.id===id)r=m;});return r;}
+function cur(){return machine(state.m);}
+function slot(id){var r=null;cur().slots.forEach(function(s){if(s.id===id)r=s;});return r;}
+
+function calc(m){
+  var fam=m.family, ds=fam?DRINKS.filter(function(d){return d[1]===fam;}):[];
+  var kinds={},loaded={};
+  m.slots.forEach(function(s){ kinds[s.kind]=1; if(s.mat) loaded[s.mat]=1; });
+  var needKind={};
+  ds.forEach(function(d){d[3].forEach(function(mm){
+    var k=MATK[mm]; if(!kinds[k]) needKind[k]=1;
+  });});
+  var ok=[],bad=[],why={};
+  ds.forEach(function(d){
+    var miss=[];
+    d[3].forEach(function(mm){
+      var k=MATK[mm];
+      if(!kinds[k]){miss.push(mm+' 无对应仓位');return;}
+      if(k==='ice'||k==='water')return;
+      if(!loaded[mm]) miss.push(mm);
+    });
+    if(miss.length){bad.push(d);why[d[0]]=miss;} else ok.push(d);
+  });
+  return {total:ds.length,ok:ok.length,bad:bad,why:why,needKind:Object.keys(needKind),
+    loaded:loaded,syrupSlots:m.slots.filter(function(s){return s.kind==='syrup';}).length};
+}
+
+/* 每杯用到的物料是否都能落位（用于校验页第 8 条） */
+function kindGap(m){
+  var c=calc(m);return c.needKind;
+}
+function dupMats(m){
+  var seen={},dup=[];
+  m.slots.forEach(function(s){
+    if(!s.mat)return;
+    if(seen[s.mat]) dup.push(s.mat); else seen[s.mat]=1;
+  });
+  return dup;
+}
+function matOptions(kind,curId){
+  var out=[];
+  for(var k in MATK){ if(MATK[k]===kind) out.push(k); }
+  return out;
+}
+
+/* ============================================================
+   渲染 · 壳
+   ============================================================ */
+function render(){
+  var m=cur(), isNew=(state.tab==='new');
+  document.getElementById('crumb').innerHTML='组件库三 / 机型 / <b>'+esc(isNew?'新建':(m?m.name:''))+'</b>';
+  document.getElementById('nav').innerHTML=navHTML();
+  document.getElementById('topr').innerHTML=isNew?'':topRightHTML(m);
+  document.getElementById('mhd').innerHTML=isNew
+    ?'<div class="mh1"><span class="nm">新建机型</span><span class="tag n">草稿</span></div>'+
+     '<div class="mh2">选模板生成拓扑，再配料仓、配机构、校验发布</div>'
+    :mhdHTML(m);
+  document.getElementById('view').innerHTML=viewHTML(m);
+}
+
+function navHTML(){
+  return MACHINES.map(function(m){
+    var c=calc(m);
+    var st=m.status==='published'?'<span class="tag g">已发布</span>':'<span class="tag n">草稿</span>';
+    return '<div class="mi'+(m.id===state.m?' on':'')+'" data-m="'+m.id+'">'+
+      '<div class="mn">'+esc(m.name)+st+'</div>'+
+      '<div class="mm">'+esc(m.brand)+' · '+m.slots.length+' 仓位 · '+
+        (c.total?(c.ok+'/'+c.total+' 杯'):'未绑定目录')+'</div></div>';
+  }).join('')+
+  '<div class="mi add" data-act="new">＋ 新建机型</div>'+
+  '<div class="grp">只读参考</div>'+
+  '<div class="mi dim"><div class="mn">组件库</div><div class="mm">旧模型 · 仅对比</div></div>'+
+  '<div class="mi dim"><div class="mn">品牌型号</div><div class="mm">旧模型 · 仅对比</div></div>';
+}
+
+function topRightHTML(m){
+  if(!m) return '';
+  var c=calc(m), blk=kindGap(m).length>0, dup=dupMats(m).length>0;
+  var canPublish=!blk&&!dup;
+  return (m.status==='published'?'<span class="tag g">已发布 v3</span>':'<span class="tag n">草稿</span>')+
+    '<span class="tag '+(c.ok===c.total?'g':'w')+'">可制作 '+c.ok+'/'+c.total+'</span>'+
+    '<button class="btn" data-act="dup">另存为副本</button>'+
+    '<button class="btn pri" data-act="publish"'+(canPublish?'':' disabled')+'>'+
+      (m.status==='published'?'重新发布':'发布机型')+'</button>';
+}
+
+var TABS=[
+  ['info','基本信息'],['topo','仓位拓扑'],['load','装载表'],
+  ['organ','机构与参数'],['check','校验与发布']
+];
+
+function mhdHTML(m){
+  if(!m) return '<div class="mh1"><span class="nm">新建机型</span></div>';
+  var c=calc(m);
+  var mixersUsed={};
+  m.slots.forEach(function(s){if(s.grp)mixersUsed[s.grp]=1;});
+  var meta=[esc(m.brand),'杯量 '+m.vol+' ml',
+    m.slots.filter(function(s){return s.kind==='bean';}).length+' 豆仓',
+    m.slots.filter(function(s){return s.kind==='powder';}).length+' 粉仓',
+    Object.keys(mixersUsed).length+' 搅拌组',
+    m.slots.filter(function(s){return s.kind==='syrup';}).length+' 糖浆仓',
+    m.family?FAMN[m.family]:'未绑定商品目录'];
+  var gap=kindGap(m);
+  return '<div class="mh1"><span class="nm">'+esc(m.name)+'</span>'+
+    (m.status==='published'?'<span class="tag g">已发布</span>':'<span class="tag n">草稿</span>')+
+    (gap.length?'<span class="tag d">缺 '+gap.map(function(k){return KIND[k].n;}).join('、')+'</span>':'')+
+    '</div>'+
+    '<div class="mh2">'+meta.join(' · ')+'</div>'+
+    '<div class="tabs">'+TABS.map(function(t){
+      var dot = (t[0]==='check' && (gap.length||c.ok<c.total))?'<span class="dot"></span>':'';
+      return '<div class="tab'+(state.tab===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+dot+'</div>';
+    }).join('')+'</div>';
+}
+
+function viewHTML(m){
+  if(state.tab==='new') return vNew();
+  if(!m) return '<div class="card"><div class="bd mu">请选择左侧机型</div></div>';
+  if(state.tab==='info') return vInfo(m);
+  if(state.tab==='topo') return vTopo(m);
+  if(state.tab==='load') return vLoad(m);
+  if(state.tab==='organ') return vOrgan(m);
+  if(state.tab==='check') return vCheck(m);
+  return '';
+}
+
+/* ============================================================
+   页 1 · 基本信息
+   ============================================================ */
+function vInfo(m){
+  var c=calc(m);
+  var bean=m.slots.filter(function(s){return s.kind==='bean';});
+  var pw=m.slots.filter(function(s){return s.kind==='powder';});
+  var sy=m.slots.filter(function(s){return s.kind==='syrup';});
+  return ''+
+  '<div class="kpis">'+
+    kpi('仓位总数',m.slots.length,'个')+
+    kpi('粉料仓',pw.length+' / 6','')+
+    kpi('可制作商品',c.ok,c.total?('/ '+c.total+' 杯'):'')+
+    kpi('装载空缺',m.slots.filter(function(s){return !s.mat;}).length,'个',m.slots.filter(function(s){return !s.mat;}).length?'warn':'')+
+  '</div>'+
+  '<div class="card"><div class="hd"><span class="t">机型档案</span>'+
+    '<span class="r"><button class="btn sm" data-act="save">保存</button></span></div>'+
+    '<div class="bd"><div class="form">'+
+      fld('品牌',m.brand,'text','brand',true)+
+      fld('型号名',m.name,'text','name',true)+
+      fld('杯量（ml）',m.vol,'number','vol',true)+
+      fld('适配商品目录',m.family?FAMN[m.family]:'未绑定','ro','','')+
+      '<div class="fld full"><div class="f-lab">默认尾步</div>'+
+        '<div class="radio-row">'+
+          '<div class="radio'+(m.autoTail?' on':'')+'" data-act="tail" data-v="1"><b>启用落杯 + 压盖</b>'+
+            '<span>每条配方自动追加两步，不占编辑位，参数 P1 再开</span></div>'+
+          '<div class="radio'+(m.autoTail?'':' on')+'" data-act="tail" data-v="0"><b>不启用</b>'+
+            '<span>该机型不支持自动落杯压盖，需人工处理</span></div>'+
+        '</div></div>'+
+    '</div></div></div>'+
+  '<div class="card" style="margin-top:12px"><div class="hd"><span class="t">拓扑摘要</span>'+
+    '<span class="r mu" style="font-size:11px">由仓位拓扑页自动生成，只读</span></div>'+
+    '<div class="bd" style="padding:0"><table class="t"><thead><tr>'+
+      '<th style="width:150px">区段</th><th>构成</th><th style="width:92px">数量</th>'+
+      '<th style="width:150px">说明</th></tr></thead><tbody>'+
+      '<tr><td class="b">咖啡</td><td>'+bean.map(function(s){return s.id+' '+s.mat;}).join('、')+
+        ' → 冲泡器 B1</td><td class="n">'+bean.length+'</td><td class="mu">强制接研磨</td></tr>'+
+      '<tr><td class="b">粉料</td><td>'+pw.map(function(s){return s.id+' '+(s.mat||'空');}).join(' · ')+
+        '</td><td class="n">'+pw.length+'</td><td class="mu">两仓一组接搅拌器</td></tr>'+
+      (sy.length?'<tr><td class="b">糖浆</td><td>'+sy.map(function(s){return s.id+' '+(s.mat||'空');}).join(' · ')+
+        '</td><td class="n">'+sy.length+'</td><td class="mu">多路泵，需冲洗</td></tr>':'')+
+      '<tr><td class="b">固定资源</td><td>I1 冰仓 · W 水路</td><td class="n">2</td>'+
+        '<td class="mu">物理上装不了别的</td></tr>'+
+    '</tbody></table></div></div>'+
+  '<div class="card" style="margin-top:12px"><div class="hd"><span class="t">危险操作</span></div>'+
+    '<div class="bd" style="display:flex;align-items:center;gap:12px">'+
+      '<div style="flex:1;font-size:12px;color:var(--text-2)">删除后，引用该机型的配方需重新绑定。已发布的机型建议先下线。</div>'+
+      '<button class="btn" data-act="delmach" style="color:var(--danger);border-color:var(--danger-line)">删除机型</button>'+
+    '</div></div>';
+}
+function kpi(k,v,u,cls){
+  return '<div class="kpi'+(cls?' '+cls:'')+'"><div class="k">'+k+'</div>'+
+    '<div class="v">'+v+(u?'<small>'+u+'</small>':'')+'</div></div>';
+}
+function fld(lab,val,type,key,req){
+  if(type==='ro')
+    return '<div class="fld"><div class="f-lab">'+lab+'</div>'+
+      '<div style="height:30px;display:flex;align-items:center;font-size:12.5px;color:var(--text-3)">'+esc(val)+'</div></div>';
+  return '<div class="fld"><div class="f-lab">'+lab+(req?'<span class="req">*</span>':'')+'</div>'+
+    '<input class="inp" type="'+type+'" value="'+esc(val)+'" data-mf="'+key+'"></div>';
+}
+
+/* ============================================================
+   页 2 · 仓位拓扑
+   ============================================================ */
+function slotHTML(s,m){
+  var k=KIND[s.kind];
+  var empty=!s.mat&&s.kind!=='water'&&s.kind!=='ice';
+  var draggable=s.kind==='powder'?' draggable="true"':'';
+  var sub=s.kind==='water'?'单锅炉':
+    (s.kind==='ice'?s.cap+' kg':
+      (empty?'未装载':(s.cap+' kg'+(s.grp?' · '+s.grp:''))));
+  return '<div class="slot '+k.cls+(state.sel===s.id?' on':'')+(empty?' empty':'')+'"'+
+    ' data-slot="'+s.id+'"'+draggable+'>'+
+    '<span class="sid"><i style="background:'+k.c+'"></i>'+s.id+'</span>'+
+    '<span class="smat">'+esc(empty?'空仓位':(s.mat||'—'))+'</span>'+
+    '<span class="smeta">'+esc(sub)+'</span></div>';
+}
+
+function vTopo(m){
+  var bean=m.slots.filter(function(s){return s.kind==='bean';});
+  var pw=m.slots.filter(function(s){return s.kind==='powder';});
+  var sy=m.slots.filter(function(s){return s.kind==='syrup';});
+  var ice=m.slots.filter(function(s){return s.kind==='ice';});
+  var water=m.slots.filter(function(s){return s.kind==='water';});
+
+  var h='<div class="topo"><div class="cv">';
+
+  /* 咖啡 + 固定资源 */
+  h+='<div class="tsec">咖啡与固定资源 <span class="hint">豆仓接研磨，冰与水不可改物料</span></div>';
+  h+='<div class="trow">';
+  h+=bean.length?bean.map(function(s){return slotHTML(s,m);}).join('')
+    :'<div class="slot empty" data-act="addbean"><span class="sid">＋</span><span class="smat">加豆仓</span></div>';
+  h+='<span class="arw"></span><div class="act">冲泡器 B1<small>研磨 '+m.organs.brewer.grind+' 档 · '+m.organs.brewer.water+'℃</small></div>';
+  h+='<span class="vsep"></span>';
+  h+=ice.map(function(s){return slotHTML(s,m);}).join('')+
+     water.map(function(s){return slotHTML(s,m);}).join('');
+  h+='</div>';
+
+  /* 粉料组 */
+  h+='<div class="tsec">粉料仓 · 每组两仓接一个搅拌器 <span class="hint">拖动仓位可换组，拖到已满的组会互换</span></div>';
+  m.mixers.forEach(function(gid,gi){
+    var ss=pw.filter(function(s){return s.grp===gid;});
+    var org=m.organs.mixers[gid]||{speed:3,dur:8};
+    h+='<div class="trow"><div class="grpbox" data-drop="'+gid+'">'+
+      '<span class="gl">组 '+(gi+1)+'</span>';
+    if(ss.length) h+=ss.map(function(s){return slotHTML(s,m);}).join('');
+    else h+='<div class="slot empty" data-add="'+gid+'"><span class="sid">＋</span><span class="smat">加粉仓</span><span class="smeta">该组为空</span></div>';
+    h+='</div><span class="arw"></span><div class="act">搅拌器 '+gid+
+      '<small>'+org.speed+' 档 · '+org.dur+' s</small></div>'+
+      '<span class="sp"></span>'+
+      '<span style="font-size:10.5px;color:var(--text-4)">'+ss.length+' / 2 仓</span></div>';
+  });
+
+  /* 糖浆 */
+  if(sy.length){
+    h+='<div class="tsec">糖浆 · 多路泵，连续两步之间按冲洗量执行</div>';
+    h+='<div class="trow">'+sy.map(function(s){return slotHTML(s,m);}).join('')+
+      '<span class="arw"></span><div class="act">糖浆泵 P1<small>'+
+      (m.organs.pump.flush?('冲洗 '+m.organs.pump.flush+' ml'):'不冲洗')+'</small></div></div>';
+  }
+
+  /* 出口 */
+  h+='<div class="tsec">出杯</div>';
+  h+='<div class="trow"><div class="act soft" style="width:132px">出杯口 O1<small>落杯 + 压盖</small></div>'+
+    '<span style="font-size:10.5px;color:var(--text-3);margin-left:10px">默认尾步 · '+
+    (m.autoTail?'已启用':'未启用')+' · 不占编辑位</span></div>';
+
+  h+='</div>'+inspHTML(m)+'</div>';
+  return h;
+}
+
+function inspHTML(m){
+  var s=slot(state.sel);
+  if(!s) return '<div class="insp"><div class="empty">选中左侧任一仓位<br>'+
+    '<span style="font-size:11px;color:var(--text-4)">属性属于这台机器，物料属于装载</span></div></div>';
+  var k=KIND[s.kind];
+  var typ=s.kind==='bean'?'锁死仓':(s.kind==='powder'||s.kind==='syrup'?'可换仓':'固定资源');
+  var typCls=s.kind==='bean'?'a':(s.kind==='powder'||s.kind==='syrup'?'g':'n');
+  var opts=matOptions(s.kind);
+  var usedBy={};
+  m.slots.forEach(function(x){ if(x.mat&&x.id!==s.id) usedBy[x.mat]=x.id; });
+
+  var h='<div class="insp">'+
+    '<div class="ih"><span class="no">'+s.id+'</span><b>'+k.n+'</b>'+
+    '<span class="tag '+typCls+'">'+typ+'</span></div>'+
+    '<div class="is">'+(s.grp?('组 '+s.grp+' · 搅拌器 '+s.grp):(s.kind==='bean'?'接冲泡器 B1':(s.kind==='ice'?'出冰机构':'直连水路')))+
+      ' · 来自机型拓扑</div>';
+
+  /* 仓位属性 */
+  h+='<div class="sec">仓位属性 <span class="r">属于这台机器</span></div>';
+  if(s.kind==='water'){
+    h+='<div class="row"><span>锅炉容量</span><span class="v">'+(m.organs.brewer.rate*100)+' ml</span></div>'+
+       '<div class="row"><span>进水方式</span><span class="v">直连</span></div>';
+  } else if(s.kind==='ice'){
+    h+='<div class="row"><span>冰仓容量</span><span class="v">'+s.cap+' kg</span></div>'+
+       '<div class="row"><span>单次上限</span><span class="v">'+m.organs.ice.max+' g</span></div>';
+  } else {
+    h+='<div class="row"><span>单仓容量</span><span class="v">'+s.cap+' kg</span></div>';
+    if(s.kind!=='bean'){
+      h+='<div class="row"><span>出料速度</span><select class="sel" data-sa="speed">'+
+        [1,2,3,4,5].map(function(i){return '<option value="'+i+'"'+(s.speed===i?' selected':'')+'>'+i+' 档</option>';}).join('')+
+        '</select></div>';
+    }
+    h+='<div class="row"><span>单次上限</span><select class="sel" data-sa="max">'+
+      [10,20,30,40,50].map(function(i){return '<option value="'+i+'"'+(s.max===i?' selected':'')+'>'+i+' g</option>';}).join('')+
+      '</select></div>'+
+      '<div class="row"><span>余量告警</span><select class="sel" data-sa="warn">'+
+      [10,15,20,25].map(function(i){return '<option value="'+i+'"'+(s.warn===i?' selected':'')+'>'+i+'%</option>';}).join('')+
+      '</select></div>';
+  }
+  if(s.kind==='bean'){
+    h+='<div class="row"><span>接研磨</span><span class="v">是 · 强制</span></div>';
+  }
+  if(s.kind==='powder'||s.kind==='syrup'){
+    h+='<div class="row"><span>所属组</span><select class="sel" data-sa="grp">'+
+      m.mixers.map(function(g){return '<option value="'+g+'"'+(s.grp===g?' selected':'')+'>'+g+'</option>';}).join('')+
+      '</select></div>';
+  }
+
+  /* 装载 */
+  h+='<div class="sec">装载物料 <span class="r">运营可随时更换</span></div>';
+  if(s.kind==='ice'||s.kind==='water'){
+    h+='<div class="row"><span>物料</span><span class="v">'+esc(s.mat)+' · 锁定</span></div>'+
+       '<div class="chips"><span class="chip on">'+esc(s.mat)+'</span>'+
+       '<span class="chip">物理上不可更换</span></div>';
+  } else {
+    h+='<div class="row"><span>当前物料</span>'+
+      '<select class="sel" data-load="'+s.id+'"><option value="">— 空仓 —</option>'+
+      opts.map(function(o){
+        return '<option value="'+esc(o)+'"'+(s.mat===o?' selected':'')+'>'+esc(o)+
+          (usedBy[o]?('（在 '+usedBy[o]+'，选此项即移过来）'):'')+'</option>';
+      }).join('')+'</select></div>';
+    h+='<div class="chips">'+opts.map(function(o){
+      return '<span class="chip'+(s.mat===o?' on':'')+'" data-setmat="'+esc(o)+'">'+esc(o)+'</span>';
+    }).join('')+'</div>';
+    h+='<div class="f-help" style="padding:0 14px 10px">兼容域由仓位类型决定：'+
+      (s.kind==='bean'?'咖啡豆只能装这里，且强制接研磨。':(s.kind==='powder'?'粉料仓可在糖、奶粉、抹茶粉、可可粉、奶茶粉、鸡蛋咖啡粉之间互换。':'糖浆仓只装糖浆，不可与粉料互通。'))+
+      '</div>';
+  }
+
+  h+='<div class="ft"><button class="btn sm" data-act="dup">复制仓位</button>'+
+    (s.kind==='powder'||s.kind==='syrup'?'<button class="btn sm" data-act="delslot" style="color:var(--danger);border-color:var(--danger-line)">删除仓位</button>':'')+
+    '</div></div>';
+  return h;
+}
+
+/* ============================================================
+   页 3 · 装载表
+   ============================================================ */
+function vLoad(m){
+  var c=calc(m);
+  var empty=m.slots.filter(function(s){return !s.mat;});
+  var rows=m.slots.map(function(s){
+    var k=KIND[s.kind];
+    var typ=k.n+(s.grp?(' · 组 '+s.grp):'');
+    var fixed=(s.kind==='ice'||s.kind==='water');
+    var sel='';
+    if(fixed){
+      sel='<span style="font-size:12.5px;font-weight:600">'+esc(s.mat)+'</span> '+
+        '<span class="tag n">锁定</span>';
+    } else {
+      var opts=matOptions(s.kind);
+      var h2={}; m.slots.forEach(function(x){ if(x.mat&&x.id!==s.id) h2[x.mat]=x.id; });
+      sel='<select class="sel" data-load="'+s.id+'"><option value="">— 未配置 —</option>'+
+        opts.map(function(o){
+          return '<option value="'+esc(o)+'"'+(s.mat===o?' selected':'')+'>'+esc(o)+
+            (h2[o]?('（在 '+h2[o]+'）'):'')+'</option>';
+        }).join('')+'</select>';
+    }
+    var st = fixed?'<span class="tag g">已接</span>'
+      :(s.mat?'<span class="tag g">正常</span>':'<span class="tag w">空仓</span>');
+    var pct = fixed?'—':(s.mat?Math.round(40+((s.id.charCodeAt(1)*7)%45))+'%':'—');
+    return '<tr><td class="b" style="font-family:var(--mono)">'+s.id+'</td>'+
+      '<td>'+typ+'</td><td>'+sel+'</td>'+
+      '<td class="n">'+(s.kind==='water'?'—':Number(s.cap).toFixed(1)+' kg')+'</td>'+
+      '<td class="n mu">'+pct+'</td><td>'+st+'</td>'+
+      '<td>'+(fixed?'<span class="mu" style="font-size:11.5px">不可改</span>':'<span class="lnk" data-slot="'+s.id+'">定位</span>')+'</td></tr>';
+  }).join('');
+
+  var bad=c.bad.slice(0,6).map(function(d){
+    return '<span class="chip" title="'+esc((c.why[d[0]]||[]).join('、'))+'">'+esc(d[2])+'</span>';
+  }).join('');
+
+  return '<div class="kpis">'+
+    kpi('可制作',c.ok,c.total?('/ '+c.total+' 杯'):'',c.ok===c.total?'':'warn')+
+    kpi('不可制作',c.bad.length,'杯',c.bad.length?'dang':'')+
+    kpi('空仓',empty.length,'个',empty.length?'warn':'')+
+    kpi('已装物料',Object.keys(c.loaded).length,'种')+
+  '</div>'+
+  '<div class="card"><div class="hd"><span class="t">装载表 · '+esc(m.name)+'</span>'+
+    '<span class="r"><span class="mu" style="font-size:11px">一料一仓 · 选已装物料即从原仓移过来</span>'+
+    '<button class="btn sm" data-act="fill">按目录补全</button>'+
+    '<button class="btn sm pri" data-act="save">保存装载</button></span></div>'+
+    '<div class="bd" style="padding:0"><table class="t"><thead><tr>'+
+      '<th style="width:62px">仓位</th><th style="width:132px">类型</th><th style="width:190px">装载物料</th>'+
+      '<th style="width:82px">容量</th><th style="width:72px">余量</th><th style="width:82px">状态</th><th></th>'+
+      '</tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div style="padding:8px 14px;border-top:1px solid var(--border);font-size:10.5px;color:var(--text-3)">'+
+      '余量为示例数据，接入后由设备实时上报；原型不连接设备。一料一仓与兼容域已在下拉中强制过滤。'+
+    '</div></div></div>'+
+  (c.bad.length?
+    '<div class="callout warn" style="margin-top:12px"><div><b>当前装载下 '+
+      (c.total-c.bad.length)+' / '+c.total+' 杯可制作。</b>'+
+      (kindGap(m).length?('缺承载仓位类型：'+kindGap(m).map(function(k){return KIND[k].n;}).join('、')+'，属阻断项。')
+        :('其余 '+c.bad.length+' 杯因物料未装载而停售，补料即恢复。'))+
+      '<div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap">'+bad+
+      (c.bad.length>6?'<span class="chip">…另 '+(c.bad.length-6)+' 杯</span>':'')+'</div></div></div>'
+    :'<div class="callout" style="margin-top:12px"><b>全部 '+c.total+' 杯可制作。</b>'+
+      '装载完整，无阻断项。</div>');
+}
+
+/* ============================================================
+   页 4 · 机构与参数
+   ============================================================ */
+function vOrgan(m){
+  var b=m.organs.brewer, ic=m.organs.ice;
+  var h='<div class="orgs">';
+  h+='<div class="org"><div class="oh"><b>冲泡器 B1</b><span class="tag a">机构级</span></div>'+
+    orow('研磨档位',selNum('brewer.grind',b.grind,[1,2,3,4,5,6,7,8,9,10],' 档'))+
+    orow('水温',selNum('brewer.water',b.water,[88,90,92,94,96],' ℃'))+
+    orow('预浸泡',numIn('brewer.pre',b.pre,' s'))+
+    orow('冲泡时长',numIn('brewer.brew',b.brew,' s'))+
+    orow('注水速率',numIn('brewer.rate',b.rate,' ml/s'))+
+    '<div class="of">咖啡豆仓 D1 强制接本机。刀盘、水温、时长属机构，不属仓位。</div></div>';
+
+  h+='<div class="org"><div class="oh"><b>出冰机构 I1</b><span class="tag a">机构级</span></div>'+
+    orow('出冰速度',selNum('ice.speed',ic.speed,[1,2,3,4,5],' 档'))+
+    orow('单块重量',numIn('ice.block',ic.block,' g'))+
+    orow('单杯上限',numIn('ice.max',ic.max,' g'))+
+    '<div class="of">冰仓容量属仓位（I1），出冰速度属机构，两者分开存。</div></div>';
+
+  if(m.slots.filter(function(s){return s.kind==='syrup';}).length){
+    var p=m.organs.pump;
+    h+='<div class="org"><div class="oh"><b>糖浆泵 P1</b><span class="tag a">机构级</span></div>'+
+      orow('泵压',numIn('pump.press',p.press,' bar'))+
+      orow('两步间冲洗',numIn('pump.flush',p.flush,' ml'))+
+      orow('通道数',m.slots.filter(function(s){return s.kind==='syrup';}).length+' 路')+
+      '<div class="of">多路阀连续出两种糖浆必须冲洗，否则串味。这条是 6008 独有的字段。</div></div>';
+  }
+
+  m.mixers.forEach(function(gid){
+    var o=m.organs.mixers[gid];
+    h+='<div class="org"><div class="oh"><b>搅拌器 '+gid+'</b><span class="tag a">机构级</span></div>'+
+      orow('档位',selNum('mixers.'+gid+'.speed',o.speed,[1,2,3,4,5],' 档'))+
+      orow('默认时长',numIn('mixers.'+gid+'.dur',o.dur,' s'))+
+      orow('启动延时',numIn('mixers.'+gid+'.delay',o.delay,' s'))+
+      '<div class="of">服务组 '+gid+' 内所有粉仓。配方只说「这一步要搅拌」，具体工位由调度器分配。</div></div>';
+  });
+  h+='</div>';
+
+  h+='<div class="callout" style="margin-top:14px"><div><b>取值优先级：配方值 &gt; 仓位级默认 &gt; 机构级默认。</b>'+
+    '界面上每个字段都标了「来自哪一层」，现场调试时才知道该改哪。出料速度属仓位（螺杆跟着仓走），'+
+    '档位与时长属机构（跟着搅拌器走）。</div></div>';
+  return h;
+}
+function orow(lab,inner){
+  return '<div class="orow"><span>'+lab+'</span>'+inner+'</div>';
+}
+function selNum(key,val,list,unit){
+  return '<select class="sel" style="width:92px" data-org="'+key+'">'+
+    list.map(function(v){return '<option value="'+v+'"'+(String(val)===String(v)?' selected':'')+'>'+v+unit+'</option>';}).join('')+
+    '</select>';
+}
+function numIn(key,val,unit){
+  return '<span class="uin"><input class="inp sm" type="number" step="0.1" value="'+esc(val)+
+    '" data-org="'+key+'"><i>'+esc(unit||'')+'</i></span>';
+}
+
+/* ============================================================
+   页 5 · 校验与发布
+   ============================================================ */
+function vCheck(m){
+  var c=calc(m), gap=kindGap(m), dup=dupMats(m), empty=m.slots.filter(function(s){return !s.mat;});
+  var bean=m.slots.filter(function(s){return s.kind==='bean';});
+  var noGrp=m.slots.filter(function(s){return s.kind==='powder'&&!s.grp;});
+  var badKind=m.slots.filter(function(s){return s.mat&&MATK[s.mat]!==s.kind;});
+
+  var R=[];
+  R.push(['豆仓存在且接研磨', (bean.length&&bean.every(function(s){return s.grinder;}))?'p':'b',
+    bean.length?('D1 咖啡豆 · 强制研磨档 '+m.organs.brewer.grind):'本机型没有咖啡豆仓，含咖啡豆的商品无法制作', '阻断']);
+  R.push(['每个粉仓归属搅拌组', noGrp.length?'b':'p',
+    noGrp.length?('未分组：'+noGrp.map(function(s){return s.id;}).join('、')):(m.mixers.length+' 组搅拌器全部有归属'), '阻断']);
+  R.push(['一料一仓', dup.length?'b':'p',
+    dup.length?('重复装载：'+dup.join('、')):'无重复物料，机器能唯一定位到仓位', '阻断']);
+  R.push(['兼容域合法', badKind.length?'b':'p',
+    badKind.length?('物料与仓位类型不符：'+badKind.map(function(s){return s.id+' '+s.mat;}).join('、'))
+      :'所有物料都落在类型匹配的仓位里', '阻断']);
+  R.push(['粉仓组数不超过搅拌器数', (Object.keys((function(){var o={};m.slots.forEach(function(s){if(s.grp)o[s.grp]=1;});return o;})()).length<=m.mixers.length)?'p':'b',
+    '已用组数 ≤ '+m.mixers.length, '阻断']);
+  R.push(['固定资源存在', (m.slots.some(function(s){return s.kind==='ice';})&&m.slots.some(function(s){return s.kind==='water';}))?'p':'b',
+    'I1 冰仓 · W 水路，物料锁定不可改', '阻断']);
+  R.push(['默认尾步已启用', m.autoTail?'p':'w',
+    m.autoTail?'落杯 + 压盖随配方自动追加，不占编辑位':'未启用，需人工确认落杯压盖', '告警']);
+  R.push(['商品引用的物料有承载仓位类型', gap.length?'b':'p',
+    gap.length?('缺少：'+gap.map(function(k){return KIND[k].n;}).join('、')+'。这些商品在本机型物理上做不出来，需停售或换机型。')
+      :(FAMN[m.family]||'未绑定目录')+' 所需物料类型全部具备', '阻断']);
+  R.push(['装载完整度', c.ok===c.total?'p':(c.ok===0?'b':'w'),
+    c.ok===c.total?('全部 '+c.total+' 杯可制作'):(c.ok+' / '+c.total+' 杯可制作，'+(c.total-c.ok)+' 杯因缺料停售'),
+    '告警']);
+  if(empty.length) R.push(['空仓位提示', 'w', empty.map(function(s){return s.id;}).join('、')+' 未装载物料', '告警']);
+
+  var block=R.filter(function(r){return r[1]==='b';}).length;
+  var warn=R.filter(function(r){return r[1]==='w';}).length;
+
+  var rows=R.map(function(r,i){
+    return '<div class="rule"><span class="ic '+(r[1]==='p'?'p':(r[1]==='w'?'w':'b'))+'">'+
+      (r[1]==='p'?'✓':(r[1]==='w'?'!':'×'))+'</span>'+
+      '<span class="tx"><b>'+esc(r[0])+'</b><span class="sub">'+esc(r[2])+'</span></span>'+
+      '<span class="lv"><span class="tag '+(r[1]==='p'?'g':(r[1]==='w'?'w':'d'))+'">'+
+      (r[1]==='p'?'通过':(r[1]==='w'?'告警':'阻断'))+'</span></span></div>';
+  }).join('');
+
+  return '<div class="kpis">'+
+    kpi('阻断项',block,'条',block?'dang':'')+
+    kpi('告警项',warn,'条',warn?'warn':'')+
+    kpi('可制作',c.ok,c.total?('/ '+c.total):'',c.ok===c.total?'':'warn')+
+    kpi('仓位',m.slots.length,'个')+
+  '</div>'+
+  '<div class="card"><div class="hd"><span class="t">发布前校验 · '+esc(m.name)+'</span>'+
+    '<span class="r">'+(block?'<span class="mu" style="font-size:11px">存在阻断项，无法发布</span>'
+      :'<span class="mu" style="font-size:11px">全部阻断项通过</span>')+
+    '<button class="btn sm pri" data-act="publish"'+(block?' disabled':'')+'>'+
+      (m.status==='published'?'重新发布':'发布机型')+'</button></span></div>'+
+    '<div style="padding:0">'+rows+'</div></div>'+
+  '<div class="callout '+(block?'dang':'')+'" style="margin-top:12px"><div>'+
+    (block?'<b>先修阻断项再发布。</b>阻断项是物理上做不出来的问题——缺仓位类型、物料与仓位类型不匹配、一料多仓。'
+      :'<b>可以发布。</b>告警项不影响发布，但会在商品目录里标黄，提示这些商品当前不可制作。')+
+  '</div></div>';
+}
+
+/* ============================================================
+   页 0 · 新建机型
+   ============================================================ */
+function vNew(){
+  var d=state.draft;
+  if(!d.__init){
+    d={brand:'WSD',name:'',tpl:'copy1008',family:'A',vol:240,__init:true};
+    state.draft=d;
+  }
+  return '<div class="card" style="max-width:880px"><div class="hd"><span class="t">新建机型</span>'+
+    '<span class="r mu" style="font-size:11px">选模板 → 生成拓扑 → 配料仓 → 配机构 → 校验发布</span></div>'+
+    '<div class="bd">'+
+    '<div class="form">'+
+      '<div class="fld"><div class="f-lab">品牌<span class="req">*</span></div>'+
+        '<input class="inp" data-nf="brand" value="'+esc(d.brand)+'"></div>'+
+      '<div class="fld"><div class="f-lab">型号名<span class="req">*</span></div>'+
+        '<input class="inp" data-nf="name" value="'+esc(d.name)+'" placeholder="如 1008i Plus"></div>'+
+      '<div class="fld"><div class="f-lab">杯量（ml）</div>'+
+        '<input class="inp" type="number" data-nf="vol" value="'+esc(d.vol)+'"></div>'+
+      '<div class="fld"><div class="f-lab">适配商品目录</div>'+
+        '<select class="sel" data-nf="family" style="width:100%">'+
+        '<option value="A"'+(d.family==='A'?' selected':'')+'>1008 系列 · 31 杯</option>'+
+        '<option value="B"'+(d.family==='B'?' selected':'')+'>6008 系列 · 12 杯</option>'+
+        '<option value=""'+(d.family===''?' selected':'')+'>暂不绑定</option></select></div>'+
+      '<div class="fld full"><div class="f-lab">起始拓扑</div><div class="radio-row">'+
+        tplRadio(d.tpl,'copy1008','复制 1008i 拓扑','1 豆仓 + 6 粉仓（3 组）+ 冰 + 水')+
+        tplRadio(d.tpl,'copy6008','复制 6008 拓扑','1 豆仓 + 4 粉仓 + 3 糖浆 + 冰 + 水')+
+        tplRadio(d.tpl,'blank','空白','1 豆仓 + 2 粉仓（1 组）+ 冰 + 水')+
+      '</div></div>'+
+    '</div>'+
+    '<div class="callout" style="margin-top:14px"><div><b>拓扑是型号自带的属性。</b>'+
+      '建完之后不再有「关联组件」这一步——机型的仓位数、分组、搅拌器由这张拓扑决定，'+
+      '运营在装载表里决定每个仓装什么料。</div></div>'+
+    '<div style="display:flex;gap:8px;margin-top:16px">'+
+      '<button class="btn pri" data-act="create">创建并进入拓扑</button>'+
+      '<button class="btn" data-act="cancel">取消</button></div>'+
+    '</div></div>';
+}
+function tplRadio(cur,v,t,s){
+  return '<div class="radio'+(cur===v?' on':'')+'" data-tpl="'+v+'"><b>'+t+'</b><span>'+s+'</span></div>';
+}
+
+/* ============================================================
+   交互
+   ============================================================ */
+var toastTimer=null;
+function toast(msg,cls){
+  var t=document.getElementById('toast');
+  t.className='toast'+(cls?' '+cls:'');
+  t.textContent=msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('on');},2600);
+}
+function goTab(tab){state.tab=tab;state.sel=null;render();}
+function selectSlot(id){
+  state.sel=id;
+  if(state.tab!=='topo') state.tab='topo';
+  render();
+}
+
+/* 装载（含一料一仓拦截与影响提示） */
+function setMat(sid,mat){
+  var m=cur(), s=slot(sid);
+  if(!s) return;
+  var movedFrom=null;
+  if(mat){
+    if(MATK[mat]!==s.kind){
+      toast('「'+mat+'」需要 '+KIND[MATK[mat]].n+'，本仓是 '+KIND[s.kind].n,'bad');
+      render(); return;
+    }
+    var owner=null;
+    m.slots.forEach(function(x){ if(x.mat===mat&&x.id!==sid) owner=x; });
+    if(owner){ owner.mat=''; movedFrom=owner.id; }
+  }
+  var before=calc(m);
+  var oldName=s.mat;
+  s.mat=mat;
+  var after=calc(m);
+  state.sel=sid;
+  var newly=after.bad.filter(function(d){return before.bad.indexOf(d)<0;});
+  render();
+  if(movedFrom){
+    var bits=['「'+mat+'」已从 '+movedFrom+' 移到 '+sid];
+    if(oldName&&oldName!==mat) bits.push(sid+' 原「'+oldName+'」已卸载');
+    bits.push(movedFrom+' 现为空仓');
+    if(newly.length) bits.push(newly.length+' 杯停售：'+
+      newly.slice(0,2).map(function(d){return d[2];}).join('、')+(newly.length>2?' 等':''));
+    toast(bits.join(' · '),'warn');
+    return;
+  }
+  if(newly.length){
+    toast((oldName?'「'+oldName+'」→「'+(mat||'未装载')+'」':'装载「'+mat+'」')+
+      ' · '+newly.length+' 杯停售：'+newly.slice(0,2).map(function(d){return d[2];}).join('、')+
+      (newly.length>2?' 等':''),'warn');
+  } else {
+    toast(mat?('已装载「'+mat+'」 · 可制作 '+after.ok+'/'+after.total):'已清空仓位');
+  }
+}
+
+/* 换组（拖拽与下拉共用）：目标组已满则互换 */
+function moveSlot(sid,target){
+  var m=cur(), s=slot(sid);
+  if(!s||s.kind!=='powder') return;
+  if(s.grp===target) return;
+  var occ=m.slots.filter(function(x){return x.kind==='powder'&&x.grp===target;});
+  var from=s.grp;
+  if(occ.length>=2){
+    var swap=occ[occ.length-1];
+    swap.grp=from;
+    s.grp=target;
+    toast(s.id+' 与 '+swap.id+' 已互换分组');
+  } else {
+    s.grp=target;
+    toast(s.id+' 已移到组 '+target);
+  }
+  render();
+}
+
+function addPowder(grp){
+  var m=cur(), pw=m.slots.filter(function(s){return s.kind==='powder';});
+  var maxN=0;
+  m.slots.forEach(function(s){
+    var n=Number(String(s.id).replace(/[^0-9]/g,''))||0;
+    if(n>maxN) maxN=n;
+  });
+  var id='C'+(maxN+1);
+  var target=grp;
+  if(!target){
+    for(var i=0;i<m.mixers.length;i++){
+      var c=m.slots.filter(function(s){return s.kind==='powder'&&s.grp===m.mixers[i];}).length;
+      if(c<2){target=m.mixers[i];break;}
+    }
+  }
+  if(!target){ toast('各组已满，先删一个仓或加搅拌组','warn'); return; }
+  var idx=-1;
+  m.slots.forEach(function(x,i){ if(x.kind==='powder'||x.kind==='bean') idx=i; });
+  m.slots.splice(idx+1,0,S(id,'powder',{grp:target,cap:0.8}));
+  state.sel=id; state.tab='topo';
+  render(); toast('已新增粉仓 '+id+' · 组 '+target);
+}
+
+function publish(){
+  var m=cur();
+  if(kindGap(m).length||dupMats(m).length){ toast('存在阻断项，不能发布','bad'); return; }
+  m.status='published';
+  render(); toast('已发布 · 商品目录已同步可制作状态');
+}
+
+function createMachine(){
+  var d=state.draft;
+  if(!d.name){ toast('请填型号名','bad'); return; }
+  var id=d.name.toLowerCase().replace(/\s+/g,'-');
+  if(machine(id)){ toast('型号名已存在','bad'); return; }
+  var slots;
+  if(d.tpl==='copy1008'){
+    slots=[S('D1','bean',{mat:'咖啡豆',cap:1.5,grinder:true}),
+      S('C1','powder',{grp:'M1',mat:'',cap:1.2}),S('C2','powder',{grp:'M1',mat:'',cap:1.2}),
+      S('C3','powder',{grp:'M2',mat:'',cap:0.8}),S('C4','powder',{grp:'M2',mat:'',cap:0.8}),
+      S('C5','powder',{grp:'M3',mat:'',cap:0.8}),S('C6','powder',{grp:'M3',mat:'',cap:0.8}),
+      S('I1','ice',{mat:'冰',cap:3.0}),S('W','water',{mat:'水'})];
+  } else if(d.tpl==='copy6008'){
+    slots=[S('D1','bean',{mat:'咖啡豆',cap:1.5,grinder:true}),
+      S('C1','powder',{grp:'M1',mat:'',cap:1.0}),S('C2','powder',{grp:'M1',mat:'',cap:0.8}),
+      S('C3','powder',{grp:'M2',mat:'',cap:0.8}),S('C4','powder',{grp:'M2',mat:'',cap:0.8}),
+      S('Y1','syrup',{mat:'',cap:1.0}),S('Y2','syrup',{mat:'',cap:1.0}),S('Y3','syrup',{mat:'',cap:1.0}),
+      S('I1','ice',{mat:'冰',cap:3.0}),S('W','water',{mat:'水'})];
+  } else {
+    slots=[S('D1','bean',{mat:'咖啡豆',grinder:true}),
+      S('C1','powder',{grp:'M1',mat:'',cap:1.0}),S('C2','powder',{grp:'M1',mat:'',cap:1.0}),
+      S('I1','ice',{mat:'冰',cap:3.0}),S('W','water',{mat:'水'})];
+  }
+  var m=newMach(id,d.brand,d.name,d.family,slots,'draft');
+  m.vol=Number(d.vol)||240;
+  MACHINES.push(m);
+  state.m=id; state.tab='topo'; state.sel=null; state.draft={};
+  render();
+  toast('已创建 '+d.name+' · 下一步配料仓');
+}
+
+/* 事件委托 */
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var mi=t.closest('[data-m]');
+  if(mi){ state.m=mi.dataset.m; state.tab='topo'; state.sel=null; render(); return; }
+
+  var tab=t.closest('[data-tab]');
+  if(tab){ state.tab=tab.dataset.tab; state.sel=null; render(); return; }
+
+  var sl=t.closest('[data-slot]');
+  if(sl){ selectSlot(sl.dataset.slot); return; }
+
+  var addp=t.closest('[data-add]');
+  if(addp){ addPowder(addp.dataset.add); return; }
+
+  var tp=t.closest('[data-tpl]');
+  if(tp){ state.draft.tpl=tp.dataset.tpl; render(); return; }
+
+  var cm=t.closest('[data-setmat]');
+  if(cm){ if(state.sel) setMat(state.sel,cm.dataset.setmat); return; }
+
+  var act=t.closest('[data-act]');
+  if(!act) return;
+  var a=act.dataset.act;
+  if(a==='new'){ state.draft={}; state.tab='new'; render(); }
+  else if(a==='cancel'){ state.tab='topo'; render(); }
+  else if(a==='create'){ createMachine(); }
+  else if(a==='publish'){ publish(); }
+  else if(a==='save'){ toast('已保存草稿'); }
+  else if(a==='dup'){ toast('已复制为新机型（草稿）'); }
+  else if(a==='fill'){
+    var m=cur(), cat=CATALOG[m.family]||[], n=0;
+    var used={}; m.slots.forEach(function(s){if(s.mat)used[s.mat]=1;});
+    ['powder','syrup'].forEach(function(kind){
+      var pool=cat.filter(function(x){return MATK[x]===kind&&!used[x];});
+      m.slots.forEach(function(s){
+        if(s.kind===kind&&!s.mat&&pool.length){
+          s.mat=pool.shift(); used[s.mat]=1; n++;
+        }
+      });
+    });
+    render();
+    toast(n?('已按商品目录补全 '+n+' 个仓位'):'没有可补的仓位', n?'':'warn');
+  }
+  else if(a==='tail'){ cur().autoTail=act.dataset.v==='1'; render(); }
+  else if(a==='addbean'){
+    var mm=cur();
+    mm.slots.unshift(S('D'+(mm.slots.filter(function(x){return x.kind==='bean';}).length+1),'bean',{mat:'咖啡豆',grinder:true}));
+    render(); toast('已新增豆仓');
+  }
+  else if(a==='delslot'){
+    var mm2=cur(), sid=state.sel;
+    mm2.slots=mm2.slots.filter(function(x){return x.id!==sid;});
+    state.sel=null; render(); toast('已删除仓位 '+sid,'warn');
+  }
+  else if(a==='delmach'){
+    MACHINES=MACHINES.filter(function(x){return x.id!==state.m;});
+    state.m=MACHINES[0]?MACHINES[0].id:''; state.tab='topo'; state.sel=null;
+    render(); toast('已删除机型','warn');
+  }
+});
+
+document.addEventListener('change',function(e){
+  var t=e.target;
+
+  if(t.dataset.load){ setMat(t.dataset.load,t.value); return; }
+
+  if(t.dataset.sa){
+    var s=slot(state.sel);
+    if(!s) return;
+    if(t.dataset.sa==='grp'){ moveSlot(s.id,t.value); return; }
+    s[t.dataset.sa]=Number(t.value);
+    render(); toast('已更新仓位属性');
+    return;
+  }
+
+  if(t.dataset.org){
+    var m=cur(), p=t.dataset.org.split('.');
+    var obj=m.organs;
+    if(p[0]==='mixers'){ obj=obj.mixers[p[1]]; p=[p[2]]; }
+    else { obj=obj[p[0]]; p=[p[1]]; }
+    obj[p[0]]=Number(t.value);
+    render(); toast('已更新机构参数');
+    return;
+  }
+
+  if(t.dataset.mf){
+    var m2=cur(), k=t.dataset.mf;
+    m2[k]=(k==='vol')?Number(t.value):t.value;
+    render(); return;
+  }
+
+  if(t.dataset.nf){
+    state.draft[t.dataset.nf]=t.value; return;
+  }
+});
+
+document.addEventListener('input',function(e){
+  if(e.target.dataset.nf){ state.draft[e.target.dataset.nf]=e.target.value; }
+  if(e.target.dataset.mf==='brand'||e.target.dataset.mf==='name'){
+    var m=cur(); if(m) m[e.target.dataset.mf]=e.target.value;
+    document.getElementById('crumb').innerHTML='组件库三 / 机型 / <b>'+esc(e.target.value)+'</b>';
+  }
+});
+
+/* 拖拽换组 */
+document.addEventListener('dragstart',function(e){
+  var s=e.target.closest('[data-slot]');
+  if(!s) return;
+  var sl=slot(s.dataset.slot);
+  if(!sl||sl.kind!=='powder'){ e.preventDefault(); return; }
+  e.dataTransfer.setData('text/plain',s.dataset.slot);
+  e.dataTransfer.effectAllowed='move';
+  s.classList.add('drag');
+});
+document.addEventListener('dragend',function(e){
+  var s=e.target.closest('[data-slot]');
+  if(s) s.classList.remove('drag');
+  [].forEach.call(document.querySelectorAll('.grpbox.over'),function(x){x.classList.remove('over');});
+});
+document.addEventListener('dragover',function(e){
+  var g=e.target.closest('[data-drop]');
+  if(!g) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect='move';
+  g.classList.add('over');
+});
+document.addEventListener('dragleave',function(e){
+  var g=e.target.closest('[data-drop]');
+  if(g&&!g.contains(e.relatedTarget)) g.classList.remove('over');
+});
+document.addEventListener('drop',function(e){
+  var g=e.target.closest('[data-drop]');
+  if(!g) return;
+  e.preventDefault();
+  g.classList.remove('over');
+  var sid=e.dataTransfer.getData('text/plain');
+  if(sid) moveSlot(sid,g.dataset.drop);
+});
+
+/* 启动 */
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>越南自动售卖机饮品配方 · 出料任务图</title>
+<style>
+  :root{
+    --ds-bg:#F1F1F1; --ds-surface:#fff; --ds-surface-2:#F7F7F7;
+    --ds-border:#E3E3E3; --ds-border-input:#8A8A8A;
+    --ds-text:#303030; --ds-text-2:#616161; --ds-text-3:#8A8A8A;
+    --ds-brand:#3b5bdb; --ds-brand-bg:#EEF2FF; --ds-brand-border:#C7D2FE;
+    --ds-success:#047B5D; --ds-success-bg:#E8F5F0;
+    --ds-caution-bg:#FFF4D6; --ds-caution-text:#B87700;
+    --r-sm:8px; --r-lg:12px; --r-pill:999px;
+    --sh-card:0 1px 0 rgba(26,26,26,.05); --sh-pop:0 8px 28px rgba(0,0,0,.10);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --border:var(--ds-border); --border-strong:#C9C9C9; --text:var(--ds-text); --text-2:var(--ds-text-2); --text-3:var(--ds-text-3);
+    --accent:var(--ds-brand); --accent-weak:var(--ds-brand-bg); --accent-line:var(--ds-brand-border);
+    --surface-2:var(--ds-surface-2);
+    --diff-line:#F0C36A; --diff-bg:#FFF4D6; --diff-text:#8A5A00;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--ds-bg);color:var(--text);font-size:14px;line-height:22px;-webkit-font-smoothing:antialiased}
+  .page{max-width:1240px;margin:0 auto;padding:24px 28px 52px}
+  header h1{font-size:18px;font-weight:600;letter-spacing:-.2px}
+  header p{font-size:12.5px;color:var(--text-2);margin-top:6px;max-width:920px;line-height:1.7}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+  .pill{font-size:11px;padding:2px 9px;border-radius:var(--r-pill);background:var(--ds-surface);
+    color:var(--text-2);border:1px solid var(--border);display:inline-flex;align-items:center;gap:5px}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:0 0 auto}
+  .sec{margin-top:24px}
+  .sec-hd{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+  .sec-hd h2{font-size:13.5px;font-weight:600}
+  .sec-hd span{font-size:11.5px;color:var(--text-3)}
+
+  /* ===== 应用 ===== */
+  .app{background:var(--ds-surface);border:1px solid var(--border);border-radius:var(--r-lg);
+    box-shadow:0 2px 10px rgba(0,0,0,.06);overflow:hidden}
+  .app-bar{height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--border)}
+  .crumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3);min-width:0}
+  .crumb b{color:var(--text);font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crumb .sep{color:#C9C9C9}
+  .app-bar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .btn{height:27px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:var(--ds-surface);
+    font:inherit;font-size:12px;color:var(--text-2);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+  .btn:hover{border-color:var(--ds-border-input);color:var(--text)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:hover{background:#2f4bc4;border-color:#2f4bc4}
+
+  /* 选择条 */
+  .picker{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--border);background:var(--ds-surface)}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--ds-surface);flex:0 0 auto}
+  .seg button{height:26px;padding:0 10px;border:0;background:none;font:inherit;font-size:11.5px;color:var(--text-2);cursor:pointer;white-space:nowrap}
+  .seg button.on{background:var(--accent-weak);color:var(--accent);font-weight:600}
+  select.pk{height:28px;border:1px solid var(--border);border-radius:6px;background:var(--ds-surface);
+    font:inherit;font-size:12.5px;color:var(--text);padding:0 6px;max-width:290px;outline:none}
+  select.pk:focus{border-color:var(--accent-line);box-shadow:0 0 0 2px var(--accent-weak)}
+  .nav2{display:inline-flex;gap:2px}
+  .nav2 button{width:26px;height:28px;border:1px solid var(--border);background:var(--ds-surface);border-radius:5px;
+    font:inherit;font-size:12px;color:var(--text-2);cursor:pointer}
+  .nav2 button:hover{border-color:var(--ds-border-input);color:var(--text)}
+  .picker .sum{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:11px;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .picker .sum b{font-family:var(--mono);font-size:11px;color:var(--text-2);font-weight:600}
+
+  .body{display:flex;align-items:stretch;height:452px;min-height:0}
+  .canvas-wrap{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+  .cv-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--border);font-size:11.5px;color:var(--text-3)}
+  .canvas{position:relative;flex:1 1 auto;min-height:0;padding:14px 12px;overflow:auto;display:flex;align-items:center;
+    background:radial-gradient(circle at 1px 1px,#E6E6E6 1px,transparent 0) 0 0/14px 14px,var(--ds-surface-2)}
+  .chain{display:flex;align-items:center;width:max-content}
+  .lv{flex:1 1 auto;min-height:0;overflow:auto;background:var(--ds-surface)}
+
+  /* 节点 */
+  .node{position:relative;width:140px;height:92px;flex:0 0 auto;border:1px solid var(--border);border-radius:9px;
+    background:var(--ds-surface);padding:8px 9px;display:flex;flex-direction:column;gap:3px;cursor:pointer;
+    transition:border-color .12s,box-shadow .12s}
+  .node:hover{border-color:var(--border-strong);box-shadow:var(--sh-pop)}
+  .node.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-weak)}
+  .node .nt{display:flex;align-items:center;gap:5px;height:11px}
+  .node .idx{font-family:var(--mono);font-size:9.5px;color:var(--text-3);letter-spacing:.4px}
+  .node .dot2{width:6px;height:6px;border-radius:50%;margin-left:auto;flex:0 0 auto;background:var(--ds-success)}
+  .node .nm{font-size:12.5px;font-weight:600;line-height:1.25;display:flex;align-items:center;gap:5px;min-width:0}
+  .node .nm > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node .ty{font-size:9px;font-weight:500;line-height:13px;padding:0 4px;border:1px solid;border-radius:4px;flex:0 0 auto}
+  .node .chips{display:flex;gap:4px}
+  .node .chips span{flex:1;min-width:0;display:flex;align-items:baseline;gap:2px;height:20px;border:1px solid var(--border);
+    border-radius:4px;background:var(--surface-2);padding:0 4px;overflow:hidden}
+  .node .chips b{font-family:var(--mono);font-size:10px;font-weight:600;font-variant-numeric:tabular-nums}
+  .node .chips i{font-style:normal;font-size:8.5px;color:var(--text-3);flex:0 0 auto}
+  .node .chips .z b{color:var(--text-3);font-weight:500}
+  .node .chips .fab{border-style:dashed;border-color:var(--diff-line);background:#FFFBF0}
+  .node .tm{font-size:9px;color:var(--text-3);line-height:11px;height:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .edge{position:relative;width:28px;height:92px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+  .edge:before{content:'';position:absolute;left:2px;right:8px;top:50%;height:1px;background:var(--border-strong)}
+  .edge:after{content:'';position:absolute;right:4px;top:50%;margin-top:-3px;border:3px solid transparent;border-left-color:var(--border-strong)}
+  .edge span{position:relative;z-index:1;font-size:8.5px;color:var(--text-3);background:var(--ds-surface-2);
+    border:1px solid var(--border);border-radius:var(--r-pill);padding:0 4px;line-height:13px}
+
+  /* 检查器 */
+  .panel{width:300px;flex:0 0 auto;border-left:1px solid var(--border);display:flex;flex-direction:column;background:var(--ds-surface)}
+  .phd{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+  .phd .no{font-family:var(--mono);font-size:9.5px;color:var(--text-3);background:var(--ds-surface);
+    border:1px solid var(--border);border-radius:4px;padding:0 5px;line-height:15px}
+  .phd b{font-size:12.5px}
+  .pbody{flex:1 1 auto;overflow-y:auto;padding:10px 12px 12px}
+  .fld{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px;min-height:26px;margin-bottom:5px}
+  .fld > label{font-size:11.5px;color:var(--text-3)}
+  .fld .v{font-size:12px;color:var(--text);display:flex;align-items:baseline;gap:4px}
+  .fld .v b{font-family:var(--mono);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+  .fld .v .u{font-size:9.5px;color:var(--text-3)}
+  .fld .v.mu{color:var(--text-3);font-size:11.5px}
+  .fld .v .fab{font-size:9px;color:var(--diff-text);background:var(--diff-bg);border:1px dashed var(--diff-line);
+    border-radius:3px;padding:0 4px;line-height:13px}
+  .sect{margin-top:11px;padding-top:9px;border-top:1px solid var(--border)}
+  .sect .st{font-size:10.5px;color:var(--text-3);margin-bottom:6px;letter-spacing:.2px}
+  .kv2{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:var(--text-2);margin-bottom:3px}
+  .kv2 b{font-family:var(--mono);font-size:11.5px;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+  .kv2 .r{margin-left:auto;color:var(--text-3);font-size:10.5px;font-variant-numeric:tabular-nums}
+  .fam{display:flex;flex-direction:column;gap:3px}
+  .fam .fr{display:flex;align-items:baseline;gap:6px;font-size:11px;color:var(--text-2);
+    padding:2px 5px;border-radius:4px}
+  .fam .fr.on{background:var(--accent-weak);color:var(--accent);font-weight:600}
+  .fam .fr .s{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--text-3)}
+  .fam .fr.on .s{color:var(--accent)}
+  .flagbox{font-size:10.5px;color:var(--diff-text);background:#FFFBF0;border:1px solid var(--diff-line);
+    border-radius:6px;padding:6px 8px;line-height:1.5;margin-top:8px}
+
+  /* 总览矩阵 */
+  .mx-wrap{background:var(--ds-surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:auto;box-shadow:var(--sh-card)}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  .mx th,.mx td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+  .mx thead th{background:var(--surface-2);color:var(--text-3);font-size:10.5px;font-weight:600;white-space:nowrap;position:sticky;top:0;z-index:2}
+  .mx tbody tr{cursor:pointer}
+  .mx tbody tr:hover{background:#FAFAFA}
+  .mx tbody tr.on{background:var(--accent-weak)}
+  .mx td.n{font-family:var(--mono);font-size:10.5px;color:var(--text-3);white-space:nowrap}
+  .mx td.nm{font-weight:600;white-space:nowrap;font-size:12px}
+  .mx td.nm .fx{font-size:8.5px;font-weight:500;color:var(--diff-text);background:var(--diff-bg);
+    border:1px solid var(--diff-line);border-radius:3px;padding:0 3px;margin-left:4px;line-height:12px;display:inline-block}
+  .mx td.sr{font-size:10px;color:var(--text-3);white-space:nowrap}
+  .mx td.steps{min-width:420px}
+  .mc{display:inline-flex;align-items:baseline;gap:3px;padding:1px 5px;border:1px solid var(--border);border-radius:4px;
+    background:var(--surface-2);margin:1px 2px 1px 0;font-size:10px;white-space:nowrap}
+  .mc .g{font-weight:600}
+  .mc .v{font-family:var(--mono);color:var(--text-2);font-size:9.5px}
+  .mc .f{border-bottom:1px dashed var(--diff-line)}
+  .arw{color:#C9C9C9;font-size:9px;margin-right:2px}
+  .mx td.num{font-family:var(--mono);font-size:11px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .mx td.num .u{font-style:normal;font-size:9px;color:var(--text-3)}
+  .mx tr.grp td{background:#FBFBFB;font-size:10.5px;color:var(--text-3);font-weight:600;
+    position:sticky;left:0;letter-spacing:.2px;padding:5px 10px}
+
+  /* 规律 */
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .card{background:var(--ds-surface);border:1px solid var(--border);border-radius:10px;padding:13px 15px;box-shadow:var(--sh-card)}
+  .card h3{font-size:12.5px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+  .card h3 .n{width:17px;height:17px;border-radius:5px;background:var(--accent-weak);color:var(--accent);
+    font-size:10px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);flex:0 0 auto}
+  .card p{font-size:11.5px;color:var(--text-2);line-height:1.7}
+  .card p + p{margin-top:5px}
+  .card code{font-family:var(--mono);font-size:10.5px;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:3px;padding:0 3px}
+  .warnbox{border-color:#F0C36A;background:#FFFBF0}
+  .warnbox h3 .n{background:var(--ds-caution-bg);color:var(--ds-caution-text)}
+  .warnbox ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .warnbox li{font-size:11.5px;color:var(--text-2);padding-left:12px;position:relative;line-height:1.6}
+  .warnbox li:before{content:'';position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:var(--diff-line)}
+  .warnbox li b{color:var(--text)}
+  footer{margin-top:22px;font-size:11px;color:var(--text-3);line-height:1.75}
+  @media (max-width:1080px){
+    .body{flex-direction:column;height:auto}
+    .canvas{min-height:240px}
+    .panel{width:auto;border-left:0;border-top:1px solid var(--border)}
+    .grid3{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>越南自动售卖机饮品配方 · 出料任务图</h1>
+    <p>数据来自 <b>越南自动售卖机标配饮品配方 2026.8.11.xlsx</b>（1 张表、43 杯、146 个出料步骤）。每杯按 Databricks 任务图的方式画：画布上只放「第几步、什么料、水多少、粉多少、下粉几秒」，参数明细在右侧。缺的字段我按你允许的方式补了，页尾逐条标出补了什么、改了什么。</p>
+    <div class="meta">
+      <span class="pill">43 杯配方</span>
+      <span class="pill">146 个出料步骤</span>
+      <span class="pill">12 种物料</span>
+      <span class="pill">2 个机型系列</span>
+      <span class="pill">杯量 240 ml</span>
+      <span class="pill"><span class="dot" style="background:var(--ds-caution-text)"></span>虚线框 = 我推测的数值</span>
+    </div>
+  </header>
+
+  <section class="sec">
+    <div class="sec-hd"><h2>一、逐杯任务图</h2><span>选一杯看它的出料顺序；点节点看该步明细</span></div>
+    <div class="app">
+      <div class="app-bar">
+        <div class="crumb">
+          <span>配方任务</span><span class="sep">/</span><span id="crumbSeries">1008I 机型</span><span class="sep">/</span>
+          <b id="crumbName">意式浓缩咖啡</b>
+        </div>
+        <div class="right">
+          <button class="btn" id="btnPrev">上一杯</button>
+          <button class="btn" id="btnNext">下一杯</button>
+          <button class="btn primary">下发到机器 ▾</button>
+        </div>
+      </div>
+
+      <div class="picker">
+        <div class="seg" id="segSeries">
+          <button data-s="A" class="on">1008I · 31 杯</button>
+          <button data-s="B">6008 · 12 杯</button>
+        </div>
+        <select class="pk" id="pk"></select>
+        <div class="nav2">
+          <button id="pkPrev" title="上一杯">‹</button>
+          <button id="pkNext" title="下一杯">›</button>
+        </div>
+        <div class="sum" id="sum"></div>
+      </div>
+
+      <div class="body">
+        <div class="canvas-wrap">
+          <div class="cv-bar">
+            <div class="seg" id="segView">
+              <button data-view="graph" class="on">图</button>
+              <button data-view="list">列表</button>
+            </div>
+            <span id="cvHint">箭头 = 下发顺序</span>
+          </div>
+          <div class="canvas" id="canvas"></div>
+          <div class="lv" id="lv" style="display:none"></div>
+        </div>
+        <div class="panel" id="panel"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-hd"><h2>二、43 杯总览</h2><span>一行一杯；点行可跳到上方任务图</span></div>
+    <div class="mx-wrap">
+      <table class="mx" id="mx"></table>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-hd"><h2>三、从全表读出来的规律</h2><span>这些是 43 杯的共同结构，不是单杯特例</span></div>
+    <div class="grid3">
+      <div class="card">
+        <h3><span class="n">1</span>甜度只动糖的两个值</h3>
+        <p>黑咖啡、拿铁、卡布奇诺三族的 3/5/7 分甜，唯一差别是糖的<b>克重</b>与<b>下粉时间</b>：<code>10 / 15 / 20 g</code> 对 <code>1.4 / 2.2 / 2.8 s</code>。水量、步数、其它配料完全不动。</p>
+        <p>抹茶族是另一套：<code>6 / 8 / 10 g</code> 对 <code>0.7 / 1.1 / 1.4 s</code>，抹茶粉同步变。</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">2</span>冰饮 = 热水砍半 + 等量冰</h3>
+        <p>黑咖啡 220 → 120 ml（冰 120 g）、拿铁 190 → 135 ml（冰 100 g）、卡布奇诺 190 → 140 ml（冰 100 g）、抹茶 190 → 140 ml（冰 100 g）。</p>
+        <p>冰本身不占水量、不下粉，只是替你省掉的那部分水。</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">3</span>咖啡豆固定拆两次</h3>
+        <p>黑咖啡热 60+60 ml、冰 30+30；卡布奇诺热 30+30、冰 20+20；拿铁只给 40（冰 25）。同一杯里咖啡豆出现两次，<b>顺序才是主键</b>，不能按配料名合并。</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">4</span>糖浆不占水、不下粉</h3>
+        <p>香草 / 焦糖 / 西瓜糖浆统一 <code>0 ml</code>、<code>17 g</code>、无下粉时间——按泵计量的液体料，和粉料是两种完全不同的下发参数。</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">5</span>6008 是另一套结构</h3>
+        <p>1008I 以「糖 → 咖啡豆 → 奶粉」开头；6008 反过来「咖啡豆先、奶粉后、糖浆收尾」，而且<b>没有糖步骤</b>（表头写可选择甜度，但这 12 杯没有糖行）。</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">6</span>杯量 240 ml，但水从 120 到 240</h3>
+        <p>表头写容量 240 ml，实际总水量跨度 <code>120 ~ 240 ml</code>。差额由冰（80~120 g）和糖浆（17 g）补齐，所以「杯量」不能直接当「水量」校验。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-hd"><h2>四、我补的 / 我改的</h2><span>原始表里的缺口与矛盾，逐条处理结果</span></div>
+    <div class="grid3">
+      <div class="card warnbox" style="grid-column:1 / -1">
+        <h3><span class="n">!</span>七处需要你确认的处理</h3>
+        <ul>
+          <li><b>序号 25 抹茶（冰）7 分甜</b>：I 列克重写成 <code>糖 8 g / 抹茶粉 8 g</code>（与 5 分甜相同），但下粉时间是 7 分甜的 1.4 / 2.6 s。我按规律<b>补为 10 g / 10 g</b>，图上带虚线框。</li>
+          <li><b>序号 58 茉莉拿铁（热）</b>：I 列只写了奶粉 23 g，缺茉莉花茶克重。我<b>补 10 g</b>（100 ml 茶汤）。</li>
+          <li><b>序号 59 茉莉拿铁（冰）</b>：同样缺克重。我<b>补 4 g</b>（40 ml 茶汤）。</li>
+          <li><b>序号 33 / 35 香草·焦糖拿铁（冰）</b>：F 列各步相加 140 ml，I 列却写「水 230 ml」（那是热饮值）。我<b>采用 140 ml</b>，判定 I 列为复制残留。</li>
+          <li><b>序号 35 焦糖拿铁（冰）</b>：I 列写「香草糖浆 17 g」，实际步骤是<b>焦糖糖浆</b>。我按步骤采用焦糖。</li>
+          <li><b>序号 37</b>：品名「西瓜香草拿铁（冰）」但配料是焦糖糖浆，且与序号 39 重名。按配料<b>改为「西瓜焦糖拿铁（冰）」</b>，图上带「改」标记。</li>
+          <li><b>序号 41–56</b>：表内共 16 个编号完全缺失。我没有编造这 16 杯，只处理实际存在的 43 杯。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    口径：节点上两个小格 = 该步注水量（ml）与投料克重（g）；有下粉时间的粉料在节点底部标「下粉 n s」，冰标「不计量」，糖浆标「泵送」。<br>
+    冰的克重（120 / 100 / 90 / 80 g）原表只在「计重测量g」文本里，没有独立列，本页已按文本解析后填入结构化字段。<br>
+    出冰时长、糖浆泵速全表均未给出，图上不作臆造，统一显示「无时间」。
+  </footer>
+</div>
+
+<script>
+/* ==================== 原始配方（逐行转录） ====================
+   格式：序号 | 系列 | 品名 | 步骤（配料,水ml,下粉s,克重[,补] 用 | 分隔）
+   A = 1008I 机型；B = 6008 机型
+================================================================ */
+var RAW=[
+[1,'A','意式浓缩咖啡','咖啡豆,40,0,14'],
+[2,'A','黑咖啡（热）3分甜','糖,100,1.4,10|咖啡豆,60,0,12|咖啡豆,60,0,12'],
+[3,'A','黑咖啡（热）5分甜','糖,100,2.2,15|咖啡豆,60,0,12|咖啡豆,60,0,12'],
+[4,'A','黑咖啡（热）7分甜','糖,100,2.8,20|咖啡豆,60,0,12|咖啡豆,60,0,12'],
+[5,'A','黑咖啡（冰）3分甜','冰,0,0,120|糖,60,1.4,10|咖啡豆,30,0,12|咖啡豆,30,0,12'],
+[6,'A','黑咖啡（冰）5分甜','冰,0,0,120|糖,60,2.2,15|咖啡豆,30,0,12|咖啡豆,30,0,12'],
+[7,'A','黑咖啡（冰）7分甜','冰,0,0,120|糖,60,2.8,20|咖啡豆,30,0,12|咖啡豆,30,0,12'],
+[8,'A','拿铁咖啡（热）3分甜','糖,50,1.4,10|咖啡豆,40,0,12|奶粉,100,6.7,30'],
+[9,'A','拿铁咖啡（热）5分甜','糖,50,2.2,15|咖啡豆,40,0,12|奶粉,100,6.7,30'],
+[10,'A','拿铁咖啡（热）7分甜','糖,50,2.8,20|咖啡豆,40,0,12|奶粉,100,6.7,30'],
+[11,'A','拿铁咖啡（冰）3分甜','冰,0,0,100|糖,30,1.4,10|咖啡豆,25,0,12|奶粉,80,6.7,30'],
+[12,'A','拿铁咖啡（冰）5分甜','冰,0,0,100|糖,30,2.2,15|咖啡豆,25,0,12|奶粉,80,6.7,30'],
+[13,'A','拿铁咖啡（冰）7分甜','冰,0,0,100|糖,30,2.8,20|咖啡豆,25,0,12|奶粉,80,6.7,30'],
+[14,'A','卡布奇诺（热）3分甜','糖,30,1.4,10|奶粉,100,6.7,30|咖啡豆,30,0,10|咖啡豆,30,0,10'],
+[15,'A','卡布奇诺（热）5分甜','糖,30,2.2,15|奶粉,100,6.7,30|咖啡豆,30,0,10|咖啡豆,30,0,10'],
+[16,'A','卡布奇诺（热）7分甜','糖,30,2.8,20|奶粉,100,6.7,30|咖啡豆,30,0,10|咖啡豆,30,0,10'],
+[17,'A','卡布奇诺（冰）3分甜','冰,0,0,100|糖,20,1.4,10|奶粉,80,6.7,30|咖啡豆,20,0,12|咖啡豆,20,0,12'],
+[18,'A','卡布奇诺（冰）5分甜','冰,0,0,100|糖,20,2.2,15|奶粉,80,6.7,30|咖啡豆,20,0,12|咖啡豆,20,0,12'],
+[19,'A','卡布奇诺（冰）7分甜','冰,0,0,100|糖,20,2.8,20|奶粉,80,6.7,30|咖啡豆,20,0,12|咖啡豆,20,0,12'],
+[20,'A','抹茶拿铁（热）3分甜','糖,30,0.7,6|抹茶粉,60,1.3,6|奶粉,100,6.7,30'],
+[21,'A','抹茶拿铁（热）5分甜','糖,30,1.1,8|抹茶粉,60,1.9,8|奶粉,100,6.7,30'],
+[22,'A','抹茶拿铁（热）7分甜','糖,30,1.4,10|抹茶粉,60,2.6,10|奶粉,100,6.7,30'],
+[23,'A','抹茶拿铁（冰）3分甜','冰,0,0,100|糖,20,0.7,6|抹茶粉,40,1.3,6|奶粉,80,6.7,30'],
+[24,'A','抹茶拿铁（冰）5分甜','冰,0,0,100|糖,20,1.1,8|抹茶粉,40,1.9,8|奶粉,80,6.7,30'],
+[25,'A','抹茶拿铁（冰）7分甜','冰,0,0,100|糖,20,1.4,10,补|抹茶粉,40,2.6,10,补|奶粉,80,6.7,30'],
+[26,'A','可可（热）','可可粉,230,8.5,45'],
+[27,'A','可可（冰）','冰,0,0,100|可可粉,130,8.5,45'],
+[28,'A','丝袜奶茶（热）','奶茶粉,230,8.4,45'],
+[29,'A','丝袜奶茶（冰）','冰,0,0,100|奶茶粉,130,8.4,45'],
+[30,'A','鸡蛋咖啡（热）','鸡蛋咖啡粉,240,10.8,60'],
+[31,'A','鸡蛋咖啡（冰）','冰,0,0,100|鸡蛋咖啡粉,140,10.8,60'],
+
+[32,'B','香草拿铁（热）','咖啡豆,80,0,10|奶粉,150,6.4,23|香草糖浆,0,0,17'],
+[33,'B','香草拿铁（冰）','冰,0,0,90|咖啡豆,30,0,10|奶粉,110,6.4,23|香草糖浆,0,0,17'],
+[34,'B','焦糖拿铁（热）','咖啡豆,80,0,10|奶粉,150,6.4,23|焦糖糖浆,0,0,17'],
+[35,'B','焦糖拿铁（冰）','冰,0,0,90|咖啡豆,30,0,10|奶粉,110,6.4,23|焦糖糖浆,0,0,17'],
+[36,'B','西瓜焦糖拿铁（热）','咖啡豆,80,0,10|奶粉,140,6.4,23|焦糖糖浆,0,0,17|西瓜糖浆,0,0,17'],
+[37,'B','西瓜焦糖拿铁（冰）','冰,0,0,80|咖啡豆,30,0,10|奶粉,130,6.4,23|焦糖糖浆,0,0,17|西瓜糖浆,0,0,17'],
+[38,'B','西瓜香草拿铁（热）','咖啡豆,80,0,10|奶粉,140,6.4,23|香草糖浆,0,0,17|西瓜糖浆,0,0,17'],
+[39,'B','西瓜香草拿铁（冰）','冰,0,0,80|咖啡豆,30,0,10|奶粉,130,6.4,23|香草糖浆,0,0,17|西瓜糖浆,0,0,17'],
+[40,'B','香草焦糖拿铁（热）','咖啡豆,80,0,10|奶粉,140,6.4,23|香草糖浆,0,0,17|焦糖糖浆,0,0,17'],
+[57,'B','香草焦糖拿铁（冰）','冰,0,0,80|咖啡豆,30,0,10|奶粉,130,6.4,23|香草糖浆,0,0,17|焦糖糖浆,0,0,17'],
+[58,'B','茉莉拿铁（热）','茉莉花茶,100,0,10,补|奶粉,140,6.4,23'],
+[59,'B','茉莉拿铁（冰）','冰,0,0,80|茉莉花茶,40,0,4,补|奶粉,140,6.4,23']
+];
+
+/* 需要标注的改动 */
+var FIX={
+  25:'克重按 7 分甜规律补为 10 g（原表沿用了 5 分甜的 8 g）',
+  33:'I 列写「水 230 ml」与各步相加 140 ml 冲突，采用 140 ml',
+  35:'I 列写「香草糖浆」，实际步骤为焦糖糖浆，按步骤采用；水量采用 140 ml',
+  37:'原品名「西瓜香草拿铁（冰）」与配料（焦糖糖浆）不符且与序号 39 重名，改为「西瓜焦糖拿铁（冰）」',
+  58:'缺茉莉花茶克重，按 100 ml 茶汤补 10 g',
+  59:'缺茉莉花茶克重，按 40 ml 茶汤补 4 g'
+};
+
+/* 物料色板 */
+var TONE={
+  '咖啡豆':['#7A4E2D','#F5EADF','#D9BBA0'],
+  '糖':['#B87700','#FFF4D6','#F0C36A'],
+  '奶粉':['#0F6B54','#E5F4EE','#A9D6C6'],
+  '抹茶粉':['#3F7D20','#EDF6E3','#B9D89A'],
+  '可可粉':['#6B3F2A','#F4E9E1','#D3B49E'],
+  '奶茶粉':['#A0714F','#F7EEE6','#DCC1A9'],
+  '鸡蛋咖啡粉':['#A8862B','#FBF3DC','#E4CE93'],
+  '冰':['#3b5bdb','#EEF2FF','#B9C6F2'],
+  '香草糖浆':['#8A6D1F','#FAF3DE','#E0CB94'],
+  '焦糖糖浆':['#9A5B1E','#FBEEE0','#E2BE96'],
+  '西瓜糖浆':['#C2416B','#FDECF1','#F0B9C9'],
+  '茉莉花茶':['#2F7A6B','#E7F4F1','#A9D3C9']
+};
+function tone(g){ return TONE[g]||['#616161','#F7F7F7','#E3E3E3']; }
+function typeOf(g){
+  if(g==='冰') return '冰块';
+  if(/糖浆$/.test(g)) return '糖浆';
+  if(g==='茉莉花茶') return '茶汤';
+  return '粉料';
+}
+
+/* ==================== 建模 ==================== */
+var D=RAW.map(function(r){
+  var steps=r[3].split('|').map(function(x){
+    var p=x.split(',');
+    return {g:p[0], w:Number(p[1])||0, t:Number(p[2])||0, gr:Number(p[3])||0, fab:p[4]==='补'};
+  });
+  return {n:r[0], s:r[1], name:r[2], st:steps, fix:FIX[r[0]]||''};
+});
+function byId(n){ for(var i=0;i<D.length;i++) if(D[i].n===n) return D[i]; return null; }
+function totalW(d){ return d.st.reduce(function(a,s){ return a+s.w; },0); }
+function totalG(d){ return d.st.reduce(function(a,s){ return a+s.gr; },0); }
+function iceG(d){ var t=0; d.st.forEach(function(s){ if(s.g==='冰') t=s.gr; }); return t; }
+function cup(d){ return totalW(d)+totalG(d); }
+function tempOf(d){ return /（冰）/.test(d.name)?'冰':(/（热）/.test(d.name)?'热':''); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function fmt(n){ var v=Number(n); if(!isFinite(v)) v=0; return (Math.round(v*100)/100).toString(); }
+
+/* ==================== 状态 ==================== */
+var st={series:'A', id:2, sel:0, view:'graph'};
+function cur(){ return byId(st.id)||D[0]; }
+function listOf(s){ return D.filter(function(d){ return d.s===s; }); }
+
+/* ==================== 选择条 ==================== */
+function renderPicker(){
+  var arr=listOf(st.series);
+  document.getElementById('segSeries').querySelectorAll('button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.s===st.series);
+  });
+  document.getElementById('pk').innerHTML = arr.map(function(d){
+    return '<option value="'+d.n+'"'+(d.n===st.id?' selected':'')+'>'
+      + String(d.n).padStart(2,'0')+' · '+esc(d.name)+'（'+d.st.length+' 步）</option>';
+  }).join('');
+  document.getElementById('crumbSeries').textContent = st.series==='A'?'1008I 机型':'6008 机型';
+  document.getElementById('crumbName').textContent = cur().name;
+  var d=cur();
+  document.getElementById('sum').innerHTML =
+    '<span>步数</span> <b>'+d.st.length+'</b>'
+    + '<span>总水</span> <b>'+fmt(totalW(d))+' ml</b>'
+    + (iceG(d)?'<span>冰</span> <b>'+fmt(iceG(d))+' g</b>':'')
+    + '<span>投料</span> <b>'+fmt(totalG(d))+' g</b>'
+    + '<span>出杯</span> <b>'+fmt(cup(d))+' g</b>';
+}
+
+/* ==================== 画布 ==================== */
+function nodeHTML(s,i){
+  var tn=tone(s.g), ty=typeOf(s.g);
+  var tm = s.t>0 ? ('下粉 '+s.t+' s') : (s.g==='冰'?'不计量 · 冰块':(ty==='糖浆'?'泵送 · 不计水':(ty==='茶汤'?'茶汤 · 无时间':'研磨 · 无时间')));
+  return '<div class="node'+(st.sel===i?' on':'')+'" data-node="'+i+'">'
+    + '<div class="nt"><span class="idx">'+String(i+1).padStart(2,'0')+'</span><span class="dot2"></span></div>'
+    + '<div class="nm"><span>'+esc(s.g)+'</span>'
+    +   '<span class="ty" style="color:'+tn[0]+';background:'+tn[1]+';border-color:'+tn[2]+'">'+ty+'</span></div>'
+    + '<div class="chips">'
+    +   '<span class="'+(s.w===0?'z':'')+'"><b>'+fmt(s.w)+'</b><i>ml 水</i></span>'
+    +   '<span class="'+(s.gr===0?'z ':'')+(s.fab?'fab':'')+'"><b>'+fmt(s.gr)+'</b><i>g</i></span>'
+    + '</div>'
+    + '<div class="tm">'+tm+'</div>'
+    + '</div>';
+}
+function chainHTML(d){
+  var h='';
+  d.st.forEach(function(s,i){
+    if(i) h+='<span class="edge"><span>'+(i+1)+'</span></span>';
+    h+=nodeHTML(s,i);
+  });
+  return h;
+}
+function renderCanvas(){
+  var cv=document.getElementById('canvas'), lv=document.getElementById('lv');
+  var graph=st.view!=='list';
+  cv.style.display=graph?'flex':'none';
+  lv.style.display=graph?'none':'block';
+  document.getElementById('segView').querySelectorAll('button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.view===st.view);
+  });
+  var d=cur();
+  if(graph){
+    cv.innerHTML='<div class="chain">'+chainHTML(d)+'</div>';
+    document.getElementById('cvHint').textContent='箭头 = 下发顺序';
+  } else {
+    lv.innerHTML=listHTML(d);
+    document.getElementById('cvHint').textContent='按步骤展开全部参数';
+  }
+}
+function listHTML(d){
+  var accW=0, accG=0, rows='';
+  d.st.forEach(function(s,i){
+    accW+=s.w; accG+=s.gr;
+    rows+='<tr class="'+(st.sel===i?'on':'')+'" data-node="'+i+'">'
+      + '<td class="n">'+String(i+1).padStart(2,'0')+'</td>'
+      + '<td style="font-weight:600">'+esc(s.g)+(s.fab?' <span class="mc" style="padding:0 3px"><span class="f">补</span></span>':'')+'</td>'
+      + '<td>'+typeOf(s.g)+'</td>'
+      + '<td class="num">'+fmt(s.w)+'<span class="u"> ml</span></td>'
+      + '<td class="num">'+(s.t>0?fmt(s.t)+'<span class="u"> s</span>':'<span style="color:#C9C9C9">—</span>')+'</td>'
+      + '<td class="num">'+fmt(s.gr)+'<span class="u"> g</span></td>'
+      + '<td class="num" style="color:var(--text-3)">'+fmt(accW)+' / '+fmt(accG)+'</td></tr>';
+  });
+  return '<table class="mx" style="font-size:12px"><thead><tr><th style="width:48px">#</th><th>配料</th><th>类型</th>'
+    + '<th style="width:80px">水量</th><th style="width:80px">下粉时间</th><th style="width:80px">克重</th><th style="width:120px">累计 水/粉</th></tr></thead>'
+    + '<tbody>'+rows+'</tbody></table>';
+}
+
+/* ==================== 检查器 ==================== */
+function famOf(d){
+  if(!/\d分甜/.test(d.name)) return [];
+  var base=d.name.replace(/\d分甜$/,'');
+  return D.filter(function(x){ return /\d分甜/.test(x.name) && x.name.replace(/\d分甜$/,'')===base; });
+}
+function renderPanel(){
+  var d=cur(), s=d.st[st.sel], p=document.getElementById('panel');
+  if(!s){ p.innerHTML=''; return; }
+  var accW=0, accG=0;
+  for(var i=0;i<=st.sel;i++){ accW+=d.st[i].w; accG+=d.st[i].gr; }
+  var fam=famOf(d), famHTML='';
+  if(fam.length>1){
+    famHTML='<div class="sect"><div class="st">同款不同甜度（糖的这一格）</div><div class="fam">'
+      + fam.map(function(x){
+          var sug=null; x.st.forEach(function(y){ if(y.g==='糖'||y.g==='抹茶粉') sug=sug||y; });
+          var sgr=0, stt=0;
+          x.st.forEach(function(y){ if(y.g==='糖'){ sgr=y.gr; stt=y.t; } });
+          var mm=x.name.match(/(\d)分甜/);
+          return '<div class="fr'+(x.n===d.n?' on':'')+'">'+esc(mm?mm[1]+' 分甜':'其它')
+            + '<span class="s">糖 '+fmt(sgr)+' g / '+fmt(stt)+' s</span></div>';
+        }).join('')
+      + '</div></div>';
+  }
+  p.innerHTML=
+    '<div class="phd"><span class="no">步骤 '+String(st.sel+1).padStart(2,'0')+'</span><b>'+esc(s.g)+'</b>'
+    + '<span style="font-size:10.5px;color:var(--text-3)">'+typeOf(s.g)+'</span></div>'
+    + '<div class="pbody">'
+    + '<div class="fld"><label>配方</label><div class="v">'+esc(d.name)+'</div></div>'
+    + '<div class="fld"><label>机型</label><div class="v">'+(d.s==='A'?'1008I':'6008')+'</div></div>'
+    + '<div class="fld"><label>水量</label><div class="v"><b>'+fmt(s.w)+'</b><span class="u">ml</span></div></div>'
+    + '<div class="fld"><label>下粉时间</label><div class="v'+(s.t>0?'':' mu')+'">'
+    +   (s.t>0?'<b>'+fmt(s.t)+'</b><span class="u">s</span>':'—')
+    + '</div></div>'
+    + '<div class="fld"><label>克重</label><div class="v"><b>'+fmt(s.gr)+'</b><span class="u">g</span>'
+    +   (s.fab?'<span class="fab">推测</span>':'')+'</div></div>'
+    + '<div class="fld"><label>前置</label><div class="v'+(st.sel?'':' mu')+'">'
+    +   (st.sel?('步骤 '+String(st.sel).padStart(2,'0')+' · '+esc(d.st[st.sel-1].g)):'—（起始步骤）')+'</div></div>'
+    + '<div class="sect"><div class="st">累计</div>'
+    +   '<div class="kv2">水 <b>'+fmt(accW)+' ml</b><span class="r">整杯 '+fmt(totalW(d))+' ml</span></div>'
+    +   '<div class="kv2">投料 <b>'+fmt(accG)+' g</b><span class="r">整杯 '+fmt(totalG(d))+' g</span></div>'
+    +   '<div class="kv2">出杯 <b>'+fmt(cup(d))+' g</b><span class="r">杯量 240 ml</span></div>'
+    + '</div>'
+    + famHTML
+    + (d.fix?'<div class="flagbox">已修正：'+esc(d.fix)+'</div>':'')
+    + '</div>';
+}
+
+/* ==================== 总览矩阵 ==================== */
+function renderMatrix(){
+  var h='<thead><tr><th style="width:40px">#</th><th style="width:190px">品名</th><th style="width:64px">系列</th>'
+    + '<th>出料顺序（配料 · 水 / 克重）</th><th style="width:64px;text-align:right">总水</th>'
+    + '<th style="width:64px;text-align:right">冰</th><th style="width:70px;text-align:right">出杯</th></tr></thead><tbody>';
+  ['A','B'].forEach(function(s){
+    h+='<tr class="grp"><td colspan="7">'+(s==='A'?'1008I 机型咖啡饮品（可选择甜度）· 31 杯':'6008 机型可增加的咖啡饮品 · 12 杯')+'</td></tr>';
+    listOf(s).forEach(function(d){
+      var steps=d.st.map(function(x,i){
+        var tn=tone(x.g);
+        return (i?'<span class="arw">→</span>':'')
+          + '<span class="mc"><span class="g" style="color:'+tn[0]+'">'+esc(x.g)+'</span>'
+          + '<span class="v'+(x.fab?' f':'')+'">'+fmt(x.w)+'/'+fmt(x.gr)+'</span></span>';
+      }).join('');
+      h+='<tr data-id="'+d.n+'" class="'+(d.n===st.id?'on':'')+'">'
+        + '<td class="n">'+d.n+'</td>'
+        + '<td class="nm">'+esc(d.name)+(d.fix?'<span class="fx" title="'+esc(d.fix)+'">改</span>':'')+'</td>'
+        + '<td class="sr">'+(d.s==='A'?'1008I':'6008')+'</td>'
+        + '<td class="steps">'+steps+'</td>'
+        + '<td class="num">'+fmt(totalW(d))+'<span class="u"> ml</span></td>'
+        + '<td class="num">'+(iceG(d)?fmt(iceG(d))+'<span class="u"> g</span>':'<span style="color:#C9C9C9">—</span>')+'</td>'
+        + '<td class="num">'+fmt(cup(d))+'<span class="u"> g</span></td></tr>';
+    });
+  });
+  h+='</tbody>';
+  document.getElementById('mx').innerHTML=h;
+}
+
+/* ==================== 渲染 & 交互 ==================== */
+function renderAll(){
+  renderPicker(); renderCanvas(); renderPanel(); renderMatrix();
+}
+function go(id){
+  var d=byId(id); if(!d) return;
+  st.id=id; st.series=d.s; st.sel=0;
+  renderAll();
+}
+document.getElementById('segSeries').addEventListener('click',function(e){
+  var b=e.target.closest('[data-s]'); if(!b) return;
+  st.series=b.dataset.s;
+  var arr=listOf(st.series);
+  st.id=arr[0].n; st.sel=0;
+  renderAll();
+});
+document.getElementById('segView').addEventListener('click',function(e){
+  var b=e.target.closest('[data-view]'); if(!b) return;
+  st.view=b.dataset.view; renderCanvas(); renderPanel();
+});
+document.getElementById('pk').addEventListener('change',function(e){ go(Number(e.target.value)); });
+function step_(dir){
+  var arr=listOf(st.series), i=arr.findIndex(function(d){ return d.n===st.id; });
+  i=(i+dir+arr.length)%arr.length; go(arr[i].n);
+}
+document.getElementById('btnPrev').onclick=function(){ step_(-1); };
+document.getElementById('btnNext').onclick=function(){ step_(1); };
+document.getElementById('pkPrev').onclick=function(){ step_(-1); };
+document.getElementById('pkNext').onclick=function(){ step_(1); };
+
+function pickNode(e){
+  var n=e.target.closest('[data-node]'); if(!n) return;
+  st.sel=Number(n.dataset.node); renderCanvas(); renderPanel();
+}
+document.getElementById('canvas').addEventListener('click',pickNode);
+document.getElementById('lv').addEventListener('click',pickNode);
+document.getElementById('mx').addEventListener('click',function(e){
+  var tr=e.target.closest('[data-id]'); if(!tr) return;
+  go(Number(tr.dataset.id));
+  document.querySelector('.app').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+renderAll();
+</script>
+</body>
+</html>

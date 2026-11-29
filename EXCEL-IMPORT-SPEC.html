@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>机型配置 · Excel 导入格式</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --panel:#fff; --line:#e3e5e9; --line2:#eef0f3;
+    --t1:#16181d; --t2:#5b6270; --t3:#8a919e;
+    --acc:#1e5eff; --acc-bg:#eef3ff;
+    --warn:#b45309; --warn-bg:#fff8e8;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1115; --panel:#16191f; --line:#282d36; --line2:#1f242c;
+      --t1:#e9ecf2; --t2:#9aa2b1; --t3:#6f7787; --acc:#6c9bff; --acc-bg:#182233;
+      --warn:#e2a75a; --warn-bg:#241c0f; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--t1);
+    font:13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1320px;margin:0 auto;padding:34px 28px 80px}
+
+  /* head */
+  .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+      padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:22px}
+  h1{margin:0 0 6px;font-size:23px;font-weight:650;letter-spacing:-.2px}
+  .sub{color:var(--t2);font-size:12.5px}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .tag{font-size:11.5px;color:var(--t2);background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:3px 10px;white-space:nowrap}
+
+  /* rules */
+  .rules{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 20px 14px;margin-bottom:24px}
+  .rules h2{font-size:11px;letter-spacing:.14em;color:var(--t3);font-weight:600;
+    margin:16px 0 10px;text-transform:uppercase}
+  .rg{display:grid;grid-template-columns:1fr 1fr;gap:2px 34px}
+  .ri{display:flex;gap:9px;padding:5px 0;font-size:12.5px;color:var(--t2);line-height:1.7}
+  .ri b{flex:none;color:var(--t1);font-weight:600}
+  .ri i{flex:none;font-style:normal;color:var(--t3);font-family:var(--mono);font-size:11px;min-width:14px;text-align:right}
+  .ri code{font-family:var(--mono);font-size:11.5px;background:var(--acc-bg);color:var(--acc);
+    padding:1px 5px;border-radius:4px}
+
+  /* tabs */
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:0}
+  .tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;
+    font:inherit;font-size:13.5px;font-weight:500;color:var(--t2);padding:10px 16px 11px;margin-bottom:-1px}
+  .tab:hover{color:var(--t1)}
+  .tab.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+  .tab small{display:inline-block;margin-left:6px;font-size:11px;color:var(--t3);font-weight:400}
+
+  /* section */
+  .sec{padding-top:22px}
+  .sec-hd{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+  .sec-hd h3{margin:0;font-size:16px;font-weight:650}
+  .sec-hd .fname{font-family:var(--mono);font-size:11.5px;color:var(--t3)}
+  .grain{color:var(--t2);font-size:12.5px;margin:0 0 4px}
+  .grain b{color:var(--t1);font-weight:600}
+  .warn{background:var(--warn-bg);border:1px solid color-mix(in srgb,var(--warn) 26%,transparent);
+    color:var(--warn);border-radius:7px;padding:7px 11px;font-size:12px;margin:10px 0 0}
+  .warn b{font-weight:650}
+
+  .lbl{display:flex;align-items:center;gap:8px;margin:24px 0 8px;font-size:12px;color:var(--t3)}
+  .lbl .ln{flex:1;height:1px;background:var(--line2)}
+  .lbl b{color:var(--t1);font-size:12.5px;font-weight:600}
+
+  /* tables */
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .scroll{overflow-x:auto}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
+  th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line2);white-space:nowrap;vertical-align:top}
+  thead th{background:var(--panel);color:var(--t2);font-weight:600;font-size:11.5px;
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:color-mix(in srgb,var(--acc) 4%,transparent)}
+  td{color:var(--t1)}
+  td.num{font-family:var(--mono);font-size:11.5px;text-align:right}
+  table.data th,table.data td{padding:6px 8px;font-size:11.5px}
+  table.data td.num{font-size:11px}
+  td.auto{color:var(--t3)}
+  td.e{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line2) 6px 7px)}
+  .req{color:#c0392b;font-weight:600}
+  @media (prefers-color-scheme: dark){ .req{color:#ff8a7a} }
+  .opt{color:var(--t3)}
+  .code{font-family:var(--mono);font-size:11.5px;color:var(--acc)}
+  .enum{font-family:var(--mono);font-size:11px;color:var(--t2)}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 0;font-size:11.5px;color:var(--t3)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .sw{width:14px;height:14px;border-radius:3px;border:1px solid var(--line)}
+  .sw.e{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line2) 6px 7px)}
+  .foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--t3);font-size:12px}
+  .foot b{color:var(--t2);font-weight:600}
+  @media (max-width:820px){ .rg{grid-template-columns:1fr} .wrap{padding:22px 16px 60px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hd">
+    <div>
+      <h1>机型配置 · Excel 导入格式</h1>
+      <div class="sub">一个型号一本工作簿，四个页签。列名按下表取值，列顺序可调整。</div>
+    </div>
+    <div class="meta">
+      <span class="tag">4 个页签</span>
+      <span class="tag">长表：一行一个参数</span>
+      <span class="tag">示例取自 1008I / smooder-1</span>
+    </div>
+  </div>
+
+  <div class="rules">
+    <h2>通用规则</h2>
+    <div class="rg">
+      <div class="ri"><i>1</i><span><b>页签固定四个</b>，名称必须是 <code>组件</code> <code>料仓</code> <code>配方</code> <code>清洗</code>，顺序不限。</span></div>
+      <div class="ri"><i>2</i><span><b>第 1 行是表头</b>，按列名识别；列顺序可调，多出来的列直接忽略。</span></div>
+      <div class="ri"><i>3</i><span><b>长表</b>：一行 = 一个参数 / 一个仓位 / 程序里的一个参数，左侧主信息重复填。</span></div>
+      <div class="ri"><i>4</i><span><b>空格就是留空</b>，表示沿用默认或该字段不适用。不要填 <code>-</code> <code>N/A</code> <code>无</code>。</span></div>
+      <div class="ri"><i>5</i><span><b>型号列</b>必须与系统里的型号编码一致（<code>M-xxx</code>），型号名称只做显示，不参与匹配。</span></div>
+      <div class="ri"><i>6</i><span><b>数字不带单位</b>，单位单独一列；百分比填 <code>20</code> 不填 <code>20%</code>。</span></div>
+      <div class="ri"><i>7</i><span><b>布尔统一是 / 否</b>，不要用 1/0、Y/N、TRUE。</span></div>
+      <div class="ri"><i>8</i><span><b>一个文件只放一个型号</b>；多个型号请拆成多个文件，避免串数据。</span></div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="body"></div>
+
+  <div class="foot">
+    <b>还没进这四页的东西：</b>组件库本体（组件定义、分类、参数范围）、品牌与型号本身、饮品配方（单杯用量）——前两者要先在页面里建好，导入只做引用；饮品配方是另一个页面，若要一起导入需加第 5 个页签「饮品」。<br />
+    <b>说明：</b>当前导出就是这套列；导入（解析 → 差异预览 → 回写）还没实现，这份表是给导入定的口径。
+  </div>
+</div>
+
+<script>
+const SPEC=[
+{
+  key:'comp', title:'组件', file:'sheet「组件」', tag:'',
+  grain:'<b>一行 = 一台组件的一个参数。</b>同一台有几个参数就几行，前 8 列重复；没参数的组件（如水路）也要占一行，参数列留空。',
+  warn:'<b>没有「型号内组件清单」这个独立概念</b>——组件表存在即代表这台机器装了这个组件。删掉某台组件，等于把它从装机清单里移除，料仓、清洗、配方里的引用会一起失效。',
+  cols:[
+    ['型号','必填','型号编码','导入作用域。一本工作簿只允许一个型号，出现第二个型号直接报错。'],
+    ['型号名称','选填','文本','只做显示，不参与匹配。'],
+    ['组件编码','必填','C-xxx','必须已在组件库存在，决定这台带哪些参数定义。'],
+    ['组件名称','自动','文本','由组件编码带出；填了也以组件库为准。'],
+    ['控制编码','必填','cmd_xxx','<b>实例主键</b>，型号内唯一。同一组件多台靠它区分：cmd_disp1 / cmd_disp2。'],
+    ['实例ID','自动','vsxxxxx','导出用，导入留空会自动生成。'],
+    ['分类','自动','分类名，/ 分隔','只读参考，来自组件库。'],
+    ['台序','自动','1..n','同一组件编码在本型号里的第几台，留空按出现顺序生成。'],
+    ['参数编码','条件','字母数字下划线','该实例的参数键。整行无参数时留空。'],
+    ['参数名称','选填','文本','显示名，留空取组件库定义。'],
+    ['单位','选填','ml / s / % / L …','留空取组件库定义。'],
+    ['类型','条件','value / bool / enum / string / raw','value 数字、bool 开关、enum 状态、string 字符串、raw 透传。留空取库定义。'],
+    ['最小值','选填','数字','留空取库定义。'],
+    ['最大值','选填','数字','留空取库定义。'],
+    ['步长','选填','数字','留空取库定义。'],
+    ['默认值','选填','数字','留空取库定义。'],
+    ['参数来源','自动','物模型 / 组件库 / 配方扩展','只读，标明这条参数是哪里来的。'],
+    ['是否启用','选填','是 / 否','默认是。']
+  ],
+  rows:[
+    ['M-WSD1008I','1008I','C-BREW','冲泡器','cmd_brew','vs01234','参与制作类型/清洗类型','1','preMl','预制冲泡量','ml','value','0','200','5','30','组件库','是'],
+    ['M-WSD1008I','1008I','C-BREW','冲泡器','cmd_brew','vs01234','参与制作类型/清洗类型','1','preS','预浸泡时间','s','value','0','25.5','0.5','3.5','组件库','是'],
+    ['M-WSD1008I','1008I','C-MIXL','搅拌器','cmd_stir1','vs01235','参与制作类型/清洗类型','1','mix_speed','出料速度','%','value','0','100','1','60','配方扩展','是'],
+    ['M-WSD1008I','1008I','C-MIXL','搅拌器','cmd_stir2','vs01236','参与制作类型/清洗类型','2','mix_speed','出料速度','%','value','0','100','1','60','配方扩展','是'],
+    ['M-WSD1008I','1008I','C-GRIND','豆仓','cmd_grind','vs01238','咖啡豆仓/清洗类型','1','grind_rate','出料速度','%','value','0','100','1','70','配方扩展','是'],
+    ['M-WSD1008I','1008I','C-GRIND','豆仓','cmd_grind2','vs01239','咖啡豆仓/清洗类型','2','grind_rate','出料速度','%','value','0','100','1','70','配方扩展','是'],
+    ['M-WSD1008I','1008I','C-DISP','料盒','cmd_disp1','vs01240','粉料仓/清洗类型','1','disp_rate','出料速度','%','value','0','100','1','70','物模型','是'],
+    ['M-WSD1008I','1008I','C-DISP','料盒','cmd_disp1','vs01240','粉料仓/清洗类型','1','cap','容量','L','value','4.3','4.3','0.1','4.3','组件库','是'],
+    ['M-SMOODER1','smooder-1','C-WATER','水路','cmd_water','vs01256','水/清洗类型','1','','','','','','','','','',''],
+    ['M-SMOODER1','smooder-1','C-LIFT','升降机构','cmd_lift','vs01257','清洗类型','1','stroke','升降行程','mm','value','0','100','1','20','组件库','是']
+  ]
+},
+{
+  key:'bay', title:'料仓', file:'sheet「料仓」', tag:'',
+  grain:'<b>一行 = 一个仓位。</b>类型只有 6 种，按类型带默认容量；一个仓位最多绑一台下料组件。',
+  warn:'<b>不绑控制编码就是空仓</b>（预留位置），不计入料仓统计；流量计、气泵是管路器件，不建仓位。',
+  cols:[
+    ['型号','必填','型号编码','作用域，同上。'],
+    ['型号名称','选填','文本','仅显示。'],
+    ['序号','选填','数字','只决定页面上的排列顺序，留空按类型自动排。'],
+    ['仓位名称','必填','文本','如「咖啡豆仓 1」「粉料仓 3」，同型号内不要重名。'],
+    ['仓位类型','自动','中文类型名','由类型编码带出，填了也以编码为准。'],
+    ['仓位类型编码','必填','bean / powder / water / ice / cup / lid','咖啡豆仓 / 粉料仓 / 水 / 冰 / 杯子 / 盖子，共 6 种。'],
+    ['绑定控制编码','条件','cmd_xxx 或留空','该仓由哪台组件下料，必须是组件表里存在的实例；留空 = 空仓。'],
+    ['组件','自动','文本','由绑定控制编码带出。'],
+    ['容量','选填','数字','默认按类型：豆 1.2 / 粉 4.3 / 水 8 / 冰 3 / 杯 100。'],
+    ['单位','选填','kg / L / 个','默认随类型。'],
+    ['缺料阈值(%)','选填','0–100','低于该比例算缺料，默认 20。'],
+    ['当前物料','选填','文本','如「巴西豆」「可可粉」，可空。'],
+    ['状态','自动','启用 / 空置','由绑定控制编码是否有值决定，导入时忽略。']
+  ],
+  rows:[
+    ['M-WSD1008I','1008I','1','咖啡豆仓 1','咖啡豆仓','bean','cmd_grind','豆仓','1.2','kg','20','','启用'],
+    ['M-WSD1008I','1008I','2','咖啡豆仓 2','咖啡豆仓','bean','cmd_grind2','豆仓','1.2','kg','20','','启用'],
+    ['M-WSD1008I','1008I','3','粉料仓 1','粉料仓','powder','cmd_disp1','料盒','4.3','L','20','','启用'],
+    ['M-WSD1008I','1008I','4','粉料仓 2','粉料仓','powder','cmd_disp2','料盒','4.3','L','20','','启用'],
+    ['M-WSD1008I','1008I','5','粉料仓 3','粉料仓','powder','cmd_disp3','料盒','4.3','L','20','','启用'],
+    ['M-WSD1008I','1008I','6','粉料仓 4','粉料仓','powder','cmd_disp4','料盒','4.3','L','20','','启用'],
+    ['M-WSD1008I','1008I','7','粉料仓 5','粉料仓','powder','cmd_disp5','料盒','4.3','L','20','','启用'],
+    ['M-WSD1008I','1008I','8','粉料仓 6','粉料仓','powder','cmd_disp6','料盒','4.3','L','20','','启用'],
+    ['M-WSD1008I','1008I','9','水','水','water','cmd_water','水路','8','L','20','','启用'],
+    ['M-WSD1008I','1008I','10','冰','冰','ice','cmd_ice','冰路','3','kg','20','','启用']
+  ]
+},
+{
+  key:'tpl', title:'配方', file:'sheet「配方」', tag:'',
+  grain:'<b>一行 = 模板里一个能力的一个参数。</b>这张表回答「这台机器能做出什么」，不含具体饮品的用量；饮品用量在另一个页面。',
+  warn:'<b>全局动作的三列要留空</b>：能力编码填 wait / cup / flush / preheat，控制编码与实例ID 不填——它们不绑定任何部件。',
+  cols:[
+    ['型号','必填','型号编码','作用域，同上。'],
+    ['型号名称','选填','文本','仅显示。'],
+    ['类别','必填','coffee / powder / liquid / water / mech / global','咖啡豆 / 粉料 / 液体 / 水·冰 / 机构 / 全局动作，共 6 类。'],
+    ['类别名称','自动','中文类名','由类别带出。'],
+    ['能力编码','必填','C-xxx 或动作编码','非全局填组件编码；全局填 wait / cup / flush / preheat。'],
+    ['控制编码','条件','cmd_xxx','非全局必填，指到具体哪一台；全局留空。'],
+    ['实例ID','自动','vsxxxxx','导出用。'],
+    ['参数编码','必填','参数键','如 grind_time / disp_dose / milk_vol。'],
+    ['参数名称','选填','文本','显示名。'],
+    ['单位','选填','s / ml / g / % / 档 …','留空取库定义。'],
+    ['最小值','选填','数字','留空取该实例参数定义。'],
+    ['最大值','选填','数字','同上。'],
+    ['步长','选填','数字','同上。'],
+    ['默认值','选填','数字','同上。'],
+    ['是否启用','选填','是 / 否','否 = 该参数不进默认模板。'],
+    ['引用序号','选填','1..n','默认 1。同一台实例在一次制作里被调用多次时，用 1/2/3 标先后。']
+  ],
+  rows:[
+    ['M-WSD1008I','1008I','coffee','咖啡豆','C-GRIND','cmd_grind','vs01238','grind_time','研磨时间','s','0','30','0.5','8.5','是','1'],
+    ['M-WSD1008I','1008I','coffee','咖啡豆','C-BREW','cmd_brew','vs01234','brew_time','萃取时间','s','0','60','0.5','25','是','1'],
+    ['M-WSD1008I','1008I','powder','粉料','C-DISP','cmd_disp1','vs01240','disp_dose','单份出粉量','g','0','120','1','16','是','1'],
+    ['M-WSD1008I','1008I','powder','粉料','C-MIXL','cmd_stir1','vs01235','mix_level','搅拌档位','档','1','5','1','3','是','1'],
+    ['M-WSD1008I','1008I','liquid','液体','C-MILK','cmd_milk','vs01249','milk_vol','出奶量','ml','0','300','5','150','是','1'],
+    ['M-WSD1008I','1008I','water','水 / 冰','C-WATER','cmd_water','vs01248','base_water_intake','进水量','ml','0','500','5','140','是','1'],
+    ['M-WSD1008I','1008I','water','水 / 冰','C-ICE','cmd_ice','vs01250','ice_disp_time','出冰时长','s','0','15','0.5','4','是','1'],
+    ['M-SMOODER1','smooder-1','mech','机构','C-LIFT','cmd_lift','vs01257','pice_lift_down_count','分段下降次数','次','1','10','1','3','是','1'],
+    ['M-WSD1008I','1008I','global','全局动作','wait','','','wait_s','等待时长','s','0','60','0.5','2','是','1'],
+    ['M-WSD1008I','1008I','global','全局动作','flush','','','flush_ml','冲洗水量','ml','0','200','5','60','是','1']
+  ]
+},
+{
+  key:'clean', title:'清洗', file:'sheet「清洗」', tag:'',
+  grain:'<b>一行 = 一个清洗程序里一台组件的一个参数。</b>程序编号相同的行会合并成一个程序；前 10 列重复填。',
+  warn:'<b>参数值列是文本</b>，枚举直接写中文（冲洗 / 反冲 / 循环 / 浸泡 / 空转排空 / 喷淋、温水 / 热水）；最小值最大值只做校验参考，不改它。',
+  cols:[
+    ['型号','必填','型号编码','作用域，同上。'],
+    ['型号名称','选填','文本','仅显示。'],
+    ['程序编号','必填','CL-01','<b>程序主键</b>，同型号内唯一；同编号多行 = 一个程序的多个步骤参数。'],
+    ['程序名称','必填','文本','如「全局清洗」「深度清洗」。'],
+    ['类型','必填','日常 / 深度',''],
+    ['覆盖范围','必填','整机 / 上部分 / 下部分',''],
+    ['触发方式','必填','每 N 杯 / 每日 / 每周',''],
+    ['触发值','条件','数字 或 HH:MM','每 N 杯填杯数（20）；每日/每周填时间（22:30）。'],
+    ['清洗剂','必填','无 / 清洗粉 / 除垢剂',''],
+    ['剂量','条件','数字（g）','清洗剂为「无」时留空。'],
+    ['组件控制编码','必填','cmd_xxx','必须是该型号已装的实例。'],
+    ['组件名称','自动','文本','由控制编码带出。'],
+    ['参数编码','必填','mode / ml / sec / temp / soak / rate …',''],
+    ['参数名称','选填','文本','显示名。'],
+    ['参数值','必填','数字 或 中文枚举','按参数类型填；枚举写中文。'],
+    ['单位','自动','s / ml / mm / % / ℃ …','由参数定义带出。'],
+    ['最小值','自动','数字','只读，用于校验提示。'],
+    ['最大值','自动','数字','只读。']
+  ],
+  rows:[
+    ['M-WSD1008I','1008I','CL-01','全局清洗','日常','整机','每 N 杯','20','无','','cmd_lift1','升降机构','upper_clean_wait_time','上部分停留时间','1','s','0','60'],
+    ['M-WSD1008I','1008I','CL-01','全局清洗','日常','整机','每 N 杯','20','无','','cmd_water','水路','mode','清洗方式','冲洗','','',''],
+    ['M-WSD1008I','1008I','CL-01','全局清洗','日常','整机','每 N 杯','20','无','','cmd_water','水路','ml','清洗水量','200','ml','0','2000'],
+    ['M-WSD1008I','1008I','CL-02','上部分清洗','日常','上部分','每日','22:30','无','','cmd_brew','冲泡器','mode','清洗方式','反冲','','',''],
+    ['M-WSD1008I','1008I','CL-02','上部分清洗','日常','上部分','每日','22:30','无','','cmd_brew','冲泡器','sec','冲洗时长','30','s','0','300'],
+    ['M-WSD1008I','1008I','CL-03','下部分清洗','日常','下部分','每 N 杯','60','清洗粉','5','cmd_disp1','料盒','mode','清洗方式','空转排空','','',''],
+    ['M-WSD1008I','1008I','CL-03','下部分清洗','日常','下部分','每 N 杯','60','清洗粉','5','cmd_disp1','料盒','sec','时长','45','s','0','180'],
+    ['M-WSD1008I','1008I','CL-03','下部分清洗','日常','下部分','每 N 杯','60','清洗粉','5','cmd_stir1','搅拌器','rate','转速','70','%','0','100'],
+    ['M-WSD1008I','1008I','CL-04','深度清洗','深度','整机','每周','21:00','除垢剂','25','cmd_water','水路','temp','水温','热水','','',''],
+    ['M-WSD1008I','1008I','CL-04','深度清洗','深度','整机','每周','21:00','除垢剂','25','cmd_brew','冲泡器','soak','浸泡时长','600','s','0','3600']
+  ]
+}];
+
+function render(){
+  document.getElementById('tabs').innerHTML=SPEC.map(function(s,i){
+    return '<button class="tab'+(i===0?' on':'')+'" data-t="'+i+'">'+s.title+
+      (s.tag?'<small>'+s.tag+'</small>':'')+'</button>';
+  }).join('');
+  document.getElementById('body').innerHTML=SPEC.map(function(s,i){
+    var colRows=s.cols.map(function(c){
+      var cls=c[1]==='必填'?'req':(c[1]==='自动'?'opt':'');
+      return '<tr><td>'+c[0]+'</td><td class="'+cls+'">'+c[1]+'</td><td class="enum" style="white-space:normal;max-width:280px">'+c[2]+'</td><td style="white-space:normal;min-width:300px;color:var(--t2)">'+c[3]+'</td></tr>';
+    }).join('');
+    var head='<tr>'+s.cols.map(function(c){return '<th>'+c[0]+'</th>';}).join('')+'</tr>';
+    var body=s.rows.map(function(r,ri){
+      return '<tr>'+r.map(function(v,ci){
+        if(v==='') return '<td class="e" title="留空"></td>';
+        if(/^-?[\d.]+$/.test(v)) return '<td class="num">'+v+'</td>';
+        return '<td>'+v+'</td>';
+      }).join('')+'</tr>';
+    }).join('');
+    return '<section class="sec" id="sec-'+i+'" '+(i?'style="display:none"':'')+'>'+
+      '<div class="sec-hd"><h3>'+s.title+'</h3><span class="fname">'+s.file+' · '+s.rows.length+' 行示例</span></div>'+
+      '<p class="grain">'+s.grain+'</p>'+
+      (s.warn?'<div class="warn">'+s.warn+'</div>':'')+
+      '<div class="lbl"><b>列定义</b><span class="ln"></span><span>'+s.cols.length+' 列</span></div>'+
+      '<div class="box"><div class="scroll"><table><thead><tr><th>列名</th><th>必填</th><th>取值 / 类型</th><th>说明</th></tr></thead><tbody>'+colRows+'</tbody></table></div></div>'+
+      '<div class="lbl"><b>示例 10 行</b><span class="ln"></span><span>可横向滚动</span></div>'+
+      '<div class="box"><div class="scroll"><table class="data"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>'+
+      '<div class="legend"><span><i class="sw e"></i>空白 = 留空 / 沿用默认</span><span><i class="sw"></i>数字列右对齐</span><span>灰色 = 自动生成，导入可空</span></div>'+
+    '</section>';
+  }).join('');
+}
+render();
+document.getElementById('tabs').addEventListener('click',function(e){
+  var b=e.target.closest('.tab'); if(!b) return;
+  var n=+b.dataset.t;
+  [].forEach.call(document.querySelectorAll('.tab'),function(x,i){x.classList.toggle('on',i===n);});
+  [].forEach.call(document.querySelectorAll('.sec'),function(x,i){x.style.display=i===n?'':'none';});
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+</script>
+</body>
+</html>

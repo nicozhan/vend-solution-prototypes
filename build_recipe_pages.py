@@ -46,7 +46,7 @@ RECIPES = [
     ('RCP-008', '卡布奇诺', 'COFFEE', 'Tall / Grande', 'WSD 1008, TCN S3', 'DRAFT', '2026/11/17', '香港运营中心'),
     ('RCP-012', '燕麦拿铁', 'COFFEE', 'Tall / Grande', 'TCN S3', 'ACTIVE', '2026/11/15', '香港运营中心'),
     ('RCP-020', '焦糖玛奇朵', 'COFFEE', 'Grande / Venti', 'TCN S3', 'DRAFT', '2026/11/12', '全局'),
-    ('RCP-015', '抹茶拿铁', 'TEA', 'Tall / Grande', 'TCN S3', 'ACTIVE', '2026/11/09', '全局'),
+    ('RCP-015', '抹茶拿铁', 'TEA', 'Tall / Grande / Venti', 'TCN S3, Smooder 001', 'ACTIVE', '2026/11/24', '全局'),
     ('RCP-018', '茉莉绿茶', 'TEA', 'Tall / Grande / Venti', 'WSD 1008', 'ACTIVE', '2026/11/05', '全局'),
 ]
 CAT_LABEL = {'COFFEE': '咖啡', 'TEA': '茶'}
@@ -130,6 +130,60 @@ DETAILS = {
             dict(id='ad-2', ingredientId='MLK-04', name='燕麦奶', amount=150, unit='ml', price=4.0),
         ],
     ),
+    'RCP-015': dict(
+        name='抹茶拿铁', category='TEA', price=18.0, currency='CNY',
+        machines=['TCN S3', 'Smooder 001'], status='ACTIVE', scope='全局',
+        cups=[dict(id='cup-tall', name='Tall', volumeMl=355, isDefault=True, price=18.0),
+              dict(id='cup-grande', name='Grande', volumeMl=473, price=21.0),
+              dict(id='cup-venti', name='Venti', volumeMl=591, price=24.0)],
+        temps=[dict(key='HOT', isDefault=True), dict(key='ICE')],
+        steps={
+            'cup-tall|HOT': [
+                s('抹茶粉', 'TEA-02', 6, 'g', gps=6),
+                s('热水', 'WTR-01', 0, 'ml', hot=60, gap=6, water=True),
+                s('蒸汽牛奶', 'MLK-01', 200, 'ml', gps=18),
+            ],
+            'cup-tall|ICE': [
+                s('抹茶粉', 'TEA-02', 6, 'g', gps=6),
+                s('冷水', 'WTR-01', 0, 'ml', cold=50, gap=6, water=True),
+                s('冷牛奶', 'MLK-01', 180, 'ml', gps=18),
+            ],
+            'cup-grande|HOT': [
+                s('抹茶粉', 'TEA-02', 8, 'g', gps=6),
+                s('热水', 'WTR-01', 0, 'ml', hot=80, gap=6, water=True),
+                s('蒸汽牛奶', 'MLK-01', 265, 'ml', gps=18),
+            ],
+            'cup-grande|ICE': [
+                s('抹茶粉', 'TEA-02', 8, 'g', gps=6),
+                s('冷水', 'WTR-01', 0, 'ml', cold=65, gap=6, water=True),
+                s('冷牛奶', 'MLK-01', 240, 'ml', gps=18),
+            ],
+            'cup-venti|HOT': [
+                s('抹茶粉', 'TEA-02', 10, 'g', gps=6),
+                s('热水', 'WTR-01', 0, 'ml', hot=100, gap=6, water=True),
+                s('蒸汽牛奶', 'MLK-01', 330, 'ml', gps=18),
+            ],
+            'cup-venti|ICE': [
+                s('抹茶粉', 'TEA-02', 10, 'g', gps=6),
+                s('冷水', 'WTR-01', 0, 'ml', cold=80, gap=6, water=True),
+                s('冷牛奶', 'MLK-01', 300, 'ml', gps=18),
+            ],
+        },
+        pers={
+            'cup-tall|HOT': [
+                dict(id='pers-t15', title='抹茶粉', options=[
+                    dict(label='浓郁', delta='+2', unit='g'),
+                    dict(label='清淡', delta='-2', unit='g')]),
+                dict(id='pers-t17', title='蒸汽牛奶', options=[
+                    dict(label='多加奶', delta='+30', unit='ml'),
+                    dict(label='少奶', delta='-30', unit='ml')]),
+            ],
+        },
+        addons=[
+            dict(id='ad-3', ingredientId='MLK-04', name='燕麦奶', amount=150, unit='ml', price=4.0),
+            dict(id='ad-4', ingredientId='ESP-01', name='浓缩咖啡', amount=30, unit='ml', price=3.0),
+        ],
+    ),
 }
 
 # 其余配方：两杯型 + 单温度，工序 3~4 步（未配置个性化 / 加料）
@@ -151,10 +205,6 @@ SIMPLE = {
     'RCP-020': ('焦糖玛奇朵', 'COFFEE', 21.0, ['TCN S3'], [
         s('浓缩咖啡', 'ESP-01', 40, 'ml', gps=8),
         s('焦糖糖浆', 'SYR-05', 12, 'g', gps=10),
-        s('蒸汽牛奶', 'MLK-01', 200, 'ml', gps=18)]),
-    'RCP-015': ('抹茶拿铁', 'TEA', 18.0, ['TCN S3'], [
-        s('抹茶粉', 'TEA-02', 6, 'g', gps=6),
-        s('热水', 'WTR-01', 0, 'ml', hot=60, gap=6, water=True),
         s('蒸汽牛奶', 'MLK-01', 200, 'ml', gps=18)]),
     'RCP-018': ('茉莉绿茶', 'TEA', 11.0, ['WSD 1008'], [
         s('茉莉绿茶包', 'TEA-05', 1, '包', pre=0),

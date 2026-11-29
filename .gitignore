@@ -19,6 +19,9 @@ new/
 # 生产仓库（独立 git，1.5G，不属于本原型仓库）
 jpgk-platform/
 
+# 导入模板解压参考目录（中间产物）
+*.ref/
+
 # OS metadata
 .DS_Store
 .idea/

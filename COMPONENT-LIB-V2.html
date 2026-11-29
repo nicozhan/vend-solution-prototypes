@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>饮品配方配置系统 · 组件库2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#f5f6f8;--card:#fff;--ink:#1c1f23;--muted:#6b7280;--line:#e4e7ec;--line2:#eef0f3;
+--accent:#1f6feb;--accent-soft:#eaf1fe;--ok:#137a4b;--ok-soft:#e8f6ee;--warn:#9a6700;--warn-soft:#fff6e0;--danger:#c0392b;--danger-soft:#fdecea;
+--r:8px;
+}
+body{font:13px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:5px 10px;transition:.12s}
+button:hover{border-color:#c9cfd8;background:#fafbfc}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:#1a5fd0;border-color:#1a5fd0}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+button.ghost:hover{background:#f1f3f5;color:var(--ink)}
+button.danger{color:var(--danger);border-color:#f0c8c3}
+button.danger:hover{background:var(--danger-soft)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input[type=checkbox]{width:auto;margin:0;accent-color:var(--accent)}
+input.bad,select.bad{border-color:#e0a29a;background:#fffafa}
+.app{display:flex;min-height:100vh}
+aside{width:214px;flex:0 0 214px;background:#fff;border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;align-items:center;gap:8px;padding:4px 8px 14px;border-bottom:1px solid var(--line2);margin-bottom:10px}
+.logo b{font-size:13.5px;font-weight:600;letter-spacing:.2px}
+.logo span{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.logo i{width:22px;height:22px;border-radius:6px;background:var(--accent);display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px;font-weight:600}
+nav a{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:6px;color:#3c4148;text-decoration:none;font-size:12.5px;margin-bottom:2px}
+nav a:hover{background:#f5f6f8}
+nav a.on{background:var(--accent-soft);color:#14449c;font-weight:500}
+nav a em{font-style:normal;color:var(--muted);font-size:11px;margin-left:auto}
+nav a.on em{color:#14449c}
+nav .grp{font-size:10.5px;color:#9aa1ab;padding:12px 9px 5px;letter-spacing:.4px}
+main{flex:1;min-width:0;padding:18px 22px 60px}
+.hd{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+.backbar{margin-bottom:9px}
+.backbar button{font-size:12px;padding:3px 10px 3px 8px;color:var(--muted)}
+.backbar button:hover{color:var(--ink)}
+/* 型号详情里编辑清洗程序时的工具条 */
+.clbar{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+.clbar-t{display:flex;align-items:baseline;gap:8px;min-width:0}
+.clbar-t b{font-size:13.5px;font-weight:600}
+.clbar-t span{font-size:11.5px}
+.clbar .sp{flex:1}
+.hd h1{font-size:17px;font-weight:600;letter-spacing:-.1px}
+.hd p{color:var(--muted);font-size:12px;margin-top:2px}
+.hd .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.card-h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line2)}
+.card-h b{font-size:12.5px;font-weight:600}
+.card-h .sp{flex:1}
+.card-b{padding:14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;font-weight:500;color:var(--muted);text-align:left;padding:8px 14px;background:#fafbfc;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:9px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fbfcfd}
+td .acts{display:flex;gap:4px;justify-content:flex-end}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:1px 7px;border-radius:20px;border:1px solid var(--line);color:#4b5158;background:#fafbfc;white-space:nowrap}
+.tag.b{background:var(--accent-soft);border-color:#cfe0fb;color:#14449c}
+.tag.g{background:var(--ok-soft);border-color:#c9e9d7;color:var(--ok)}
+.tag.y{background:var(--warn-soft);border-color:#f0e0b8;color:var(--warn)}
+.tag.r{background:var(--danger-soft);border-color:#f0c8c3;color:var(--danger)}
+.muted{color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{border:none;background:none;padding:8px 12px;border-radius:0;border-bottom:2px solid transparent;color:var(--muted);margin-bottom:-1px}
+.tabs button:hover{background:none;color:var(--ink)}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:11.5px;color:var(--muted)}
+/* 组件「类型」多选 */
+.typebox{display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fafbfc}
+.tpg{display:flex;align-items:flex-start;gap:10px;padding-bottom:7px;border-bottom:1px dashed var(--line2)}
+.tpg:last-child{padding-bottom:0;border-bottom:0}
+.tpchips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.tpchip.tpgroup{flex:0 0 auto;background:#f1f3f5;border-color:#dfe3e8;border-style:dashed;color:#5b636d}
+.tpchip.tpgroup:hover{background:#eef0f3;border-color:#b9c0c9}
+.tpchip.tpgroup.on{background:var(--accent-soft);border-color:var(--accent);border-style:solid;color:#14449c}
+.tpchip{font-size:12px;line-height:20px;padding:1px 10px;border-radius:20px;border:1px solid var(--line);background:#fff;color:#4b5158;font-weight:400}
+.tpchip:hover{border-color:#b9c0c9;background:#fff}
+.tpchip.on{background:var(--accent-soft);border-color:var(--accent);color:#14449c;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+.note{display:flex;gap:8px;padding:9px 12px;border-radius:6px;font-size:12px;line-height:1.6;margin-bottom:12px}
+.note.i{background:var(--accent-soft);color:#14449c}
+.note.w{background:var(--warn-soft);color:var(--warn)}
+.note.e{background:var(--danger-soft);color:var(--danger)}
+.note.s{background:var(--ok-soft);color:var(--ok)}
+.mask{position:fixed;inset:0;background:rgba(20,22,26,.32);display:grid;place-items:center;z-index:50;padding:20px}
+.modal{background:#fff;border-radius:10px;width:440px;max-width:100%;box-shadow:0 16px 50px rgba(0,0,0,.18);overflow:hidden}
+.modal.wide{width:620px}
+.modal h3{font-size:13.5px;padding:12px 16px;border-bottom:1px solid var(--line2);font-weight:600}
+.modal .bd{padding:16px;display:flex;flex-direction:column;gap:12px;max-height:66vh;overflow:auto}
+.modal .ft{padding:11px 16px;border-top:1px solid var(--line2);display:flex;justify-content:flex-end;gap:8px;background:#fafbfc}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1c1f23;color:#fff;font-size:12px;padding:8px 14px;border-radius:6px;z-index:99;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+.split{display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start}
+.pane{border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+.ingtable{table-layout:fixed}
+.tscroll{overflow-x:auto}
+.tscroll>table{min-width:640px}
+.pane-h{padding:8px 12px;border-bottom:1px solid var(--line2);font-size:12px;font-weight:500;display:flex;align-items:center;gap:8px;background:#fafbfc;flex-wrap:wrap;row-gap:6px}
+.pane-h b,.pane-h .mono{white-space:nowrap}
+.pane-h button{white-space:nowrap;flex:0 0 auto}
+.ph-acts{display:flex;gap:8px;flex:0 0 auto;margin-left:auto}
+.pane-b{padding:12px}
+.slotrow{display:grid;grid-template-columns:42px 118px 1fr 30px;gap:8px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line2)}
+.slotrow:last-child{border-bottom:none}
+.slotrow .no{font-size:11.5px;color:var(--muted)}
+.ckrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px}
+.ckrow:hover{background:#f7f8fa}
+.ckrow .nm{font-weight:500}
+.ckrow>div{min-width:0}
+.ckrow .cd{color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editor{display:grid;grid-template-columns:248px minmax(300px,1fr) 392px;gap:12px;align-items:start}
+.editor>.pane{min-width:0}
+.editor>.pane .csv,.editor>.pane .cvswrap{min-width:0;max-width:100%}
+.steps{display:flex;flex-direction:column}
+.step{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line2);cursor:pointer;align-items:flex-start}
+.step:hover{background:#f7f8fa}
+.step.on{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+.step .sq{width:18px;height:18px;border-radius:4px;background:#eceff3;color:#4b5158;font-size:10.5px;display:grid;place-items:center;flex:0 0 18px;margin-top:2px}
+.step.on .sq{background:var(--accent);color:#fff}
+.step .lb{flex:1;min-width:0}
+.step .lb b{font-size:12.5px;font-weight:500;display:block}
+.step .lb span{font-size:11px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.step .ops{display:flex;gap:2px;opacity:0}
+.step:hover .ops,.step.on .ops{opacity:1}
+.step .ops button{padding:0 5px;font-size:11px;border:none;background:transparent;color:var(--muted);line-height:20px}
+.step .ops button:hover{background:#e8ebf0;color:var(--ink)}
+.pblock{border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px}
+.pblock>.t{padding:7px 12px;border-bottom:1px solid var(--line2);font-size:11.5px;color:var(--muted);background:#fafbfc;display:flex;align-items:center;gap:6px}
+.pblock>.t b{color:var(--ink);font-weight:500;font-size:12px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:12px}
+.pf{display:flex;flex-direction:column;gap:3px}
+.pf label{font-size:11.5px;color:#4b5158;display:flex;align-items:center;gap:4px}
+.pf label i{color:var(--danger);font-style:normal}
+.pf .u{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);pointer-events:none}
+.pf .wr{position:relative;display:block}
+.pf .wr input{padding-right:34px}
+.pf .rng{font-size:10.5px;color:#9aa1ab}
+.water{display:flex;gap:10px;align-items:flex-end;padding:12px;border-top:1px solid var(--line2)}
+.json{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.65;white-space:pre;overflow:auto;padding:12px;max-height:calc(100vh - 300px);background:#fbfcfd;color:#24292f}
+.json .k{color:#0a3069}.json .s{color:#0a7a4a}.json .n{color:#b34d00}.json .nl{color:#8250df}
+.ingrow{cursor:pointer}
+.acts.nowrap{flex-wrap:nowrap}
+.acts.nowrap button{white-space:nowrap}
+.ingrow:hover{background:#f7f8fa}
+.ingrow.on{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+.csv{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.7;white-space:pre;overflow:auto;padding:12px;max-height:calc(100vh - 300px);background:#fbfcfd;color:#24292f}
+.csvh{color:#0a3069;font-weight:600}
+.cvswrap{overflow:auto;max-height:calc(100vh - 300px)}
+.cvswrap table{font-size:11.5px;min-width:100%}
+.cvswrap th{white-space:nowrap;position:sticky;top:0;background:#fafbfc;z-index:1}
+.cvswrap td{white-space:nowrap;padding:6px 9px}
+.cvswrap tr.on td{background:var(--accent-soft)}
+@media (max-width:1220px){
+  .editor{grid-template-columns:236px minmax(280px,1fr)}
+  .editor>.pane:last-child{grid-column:1 / -1}
+  .editor>.pane:last-child .csv,.editor>.pane:last-child .cvswrap{max-height:300px}
+}
+@media (max-width:980px){
+  .editor{grid-template-columns:1fr}
+  .editor>.pane{grid-column:1 / -1}
+}
+.wz{max-width:640px;margin:0 auto}
+.wz .bar{display:flex;gap:6px;margin-bottom:16px}
+.wz .bar i{flex:1;height:3px;background:#e4e7ec;border-radius:2px}
+.wz .bar i.on{background:var(--accent)}
+.tpl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tpl div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.tpl div:hover{border-color:#c9cfd8;background:#fbfcfd}
+.tpl div.on{border-color:var(--accent);background:var(--accent-soft)}
+.tpl b{display:block;font-size:12.5px;font-weight:500}
+.tpl span{font-size:11px;color:var(--muted)}
+.kvs{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:12px}
+.kvs dt{color:var(--muted)}
+.kvs dd{color:var(--ink)}
+.empty{padding:34px 14px;text-align:center;color:var(--muted);font-size:12.5px}
+/* 工具栏 / 搜索 */
+.mtab td{padding:8px 10px}
+.mtab th{padding:8px 10px}
+.mtab td button{white-space:nowrap}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.toolbar input[type=search]{width:238px}
+.toolbar select{width:auto;min-width:156px}
+.toolbar .cnt{font-size:11.5px;color:var(--muted);margin-left:auto}
+.compbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line2);background:#fbfcfd;flex-wrap:wrap}
+.compbar .lbl{font-size:11.5px;color:var(--muted)}
+.compbar button{font-size:11.5px;padding:3px 8px}
+/* 缩略图：品牌 Logo 1:1 */
+.thumb{width:36px;height:36px;border-radius:7px;background:#f1f3f5;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:0 0 auto;font-size:12px;font-weight:600;color:#9aa1ab}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.big{width:54px;height:54px;font-size:14px}
+.thumb.ph{background:#fff;color:#b6bcc5;font-size:10.5px;font-weight:400}
+.thumb.ph img{object-fit:contain;padding:2px}
+.tcell{display:flex;align-items:center;gap:10px;min-width:0}
+.tcell .meta{min-width:0}
+.tcell .meta b{display:block;font-weight:600}
+/* 料仓分组 */
+.sgroup{border:1px solid var(--line);border-radius:8px;margin-bottom:12px;overflow:hidden;background:#fff}
+.sgroup>.gh{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#fafbfc;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.sgroup>.gh b{font-size:12.5px;font-weight:600}
+.sgroup>.gh .muted{font-size:11.5px}
+.sgroup>.gh .sp{flex:1}
+.stype>.th2{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line2);background:#f5f8fb;flex-wrap:wrap}
+.stype+.stype>.th2{border-top:1px solid var(--line)}
+.stype>.th2 b{font-size:12.5px;font-weight:600}
+.stype>.th2 .muted{font-size:11px}
+.stype>.th2 .sp{flex:1}
+.stype .none{padding:10px 12px;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:8px;background:#fcfcfd}
+.slotrow2{display:grid;grid-template-columns:46px 1fr 30px;gap:8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line2)}
+.slotrow2:last-child{border-bottom:none}
+.slotrow2 input{max-width:360px}
+.slotrow2 .no{font-size:11.5px;color:var(--muted)}
+.slotrow2 .lk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#3c4148;flex-wrap:wrap}
+.resline{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line2)}
+.resline:last-child{border-bottom:none}
+.resline .nm{font-size:12.5px;flex:0 0 84px}
+.resline .muted{font-size:11.5px;flex:1;min-width:120px}
+.resline .sp{flex:1}
+.sw{position:relative;width:34px;height:19px;flex:0 0 34px;border-radius:20px;background:#dfe3e8;cursor:pointer;transition:.15s}
+.sw.on{background:var(--accent)}
+.sw i{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw.on i{left:17px}
+/* 图片选择 */
+.picker{display:flex;gap:12px;align-items:center}
+.picker .box{width:84px;height:84px;border:1px dashed #cfd5dd;border-radius:8px;background:#fafbfc;display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
+.picker .box.wide{width:124px;height:93px}
+.picker .box img{width:100%;height:100%;object-fit:cover;display:block}
+.picker .box.wide img{object-fit:contain;background:#fff}
+.picker .ph{font-size:10.5px;color:#9aa1ab;text-align:center;line-height:1.5;padding:6px}
+/* 被主原型以 iframe 嵌入时（?embed=1）：隐藏自带品牌条，避免与宿主侧栏重复 */
+body.embed .logo{display:none}
+body.embed aside{padding-top:12px}
+body.embed aside nav .grp:first-child{padding-top:2px}
+/* 嵌入后可用宽度变窄，按钮文字不要折行 */
+body.embed td button,body.embed .acts button{white-space:nowrap}
+/* 嵌入且窗口较窄时，表格横向滚动，避免文字被压成竖排 */
+@media (max-width:1200px){
+  body.embed .hd>div:first-child{min-width:0}
+  body.embed .hd button{white-space:nowrap;flex:0 0 auto}
+  body.embed .compsplit{grid-template-columns:210px 1fr!important}
+  body.embed .card,body.embed .card-b{overflow-x:auto}
+  body.embed .card>table,body.embed .card-b>table{min-width:600px}
+  /* 原料表只有三列，不需要强制 600 宽 */
+  body.embed .card>table.ingtable{min-width:0}
+  body.embed .card th,body.embed .card td{white-space:nowrap}
+  /* 组件参数表列多，窄容器里略微收一收，尽量一屏放下 */
+  body.embed .tscroll td{padding:6px 5px}
+  body.embed .tscroll td input[style*="min-width"],body.embed .tscroll td select[style*="min-width"]{min-width:70px!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo"><i>饮</i><b>配方配置</b><span>组件库2</span></div>
+  <nav id="nav"></nav>
+</aside>
+<main id="main"></main>
+</div>
+<div id="layer"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* 嵌入式渲染：只有带 ?embed=1 打开时才隐藏自带品牌条，单独打开行为完全不变 */
+if(/(?:^|[?&])embed=1(?:&|$)/.test(location.search)) document.body.classList.add('embed');
+</script>
+<script>
+/* ============ 数据层 ============ */
+var uid = function(p){ return (p||'x') + Math.random().toString(36).slice(2,8); };
+var P = function(o){ return o; };
+var TMP = {};   /* 弹窗临时态：图片 / 服务仓位 */
+
+function mkLogo(txt, bg){
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+
+    '<rect width="100" height="100" rx="22" fill="'+bg+'"/>'+
+    '<text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="PingFang SC,Helvetica,sans-serif" font-size="46" font-weight="600" fill="#fff">'+txt+'</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function mkMachine(){
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">'+
+    '<rect width="160" height="120" fill="#dde7f6"/>'+
+    '<rect x="34" y="12" width="92" height="96" rx="10" fill="#fff" stroke="#c9d2dd"/>'+
+    '<rect x="46" y="24" width="68" height="28" rx="4" fill="#1f6feb" opacity=".12"/>'+
+    '<rect x="54" y="33" width="52" height="4" rx="2" fill="#1f6feb" opacity=".45"/>'+
+    '<rect x="58" y="62" width="44" height="26" rx="4" fill="#f4f6f9" stroke="#ccd3dc"/>'+
+    '<rect x="72" y="68" width="16" height="15" rx="3" fill="#fff" stroke="#9aa7b6"/>'+
+    '<circle cx="108" cy="88" r="5" fill="#137a4b" opacity=".65"/></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+
+/* ============ 组件类型（多选） ============ */
+var COMP_TYPES = [
+  { g:'制作', items:['咖啡豆仓','粉料仓','液体仓','BIB','液体','水'] },
+  { g:'清洗', items:[] }
+];
+function compTypes(c){ return (c && c.types && c.types.length)? c.types : []; }
+function typesText(c){ var t=compTypes(c); return t.length? t.join('、') : '—'; }
+function typesTags(c){
+  var t = compTypes(c);
+  if(!t.length) return '<span class="tag">未分类</span>';
+  return t.map(function(x){
+    var cls = x==='清洗'? ' g' : (x==='水'? ' b' : '');
+    return '<span class="tag'+cls+'">'+esc(x)+'</span>';
+  }).join('');
+}
+
+var DB = {
+  brands: [
+    { id:'b1', name:'品牌A', remark:'商用全自动线', logo:mkLogo('A','#1f6feb') },
+    { id:'b2', name:'品牌B', remark:'桌面式', logo:mkLogo('B','#137a4b') }
+  ],
+  components: [
+    { id:'c1', name:'出料器', code:'dispenser', types:['粉料仓'], remark:'粉料/颗粒下料',
+      params:[
+        { id:'p1', name:'出料速度', code:'out_speed', type:'number', unit:'g/s', min:10, max:200, step:5, def:60, required:false, enum:[] },
+        { id:'p2', name:'出料量', code:'out_qty', type:'number', unit:'g', min:1, max:100, step:1, def:15, required:true, enum:[] },
+        { id:'p3', name:'出料时间', code:'out_time', type:'number', unit:'s', min:1, max:30, step:1, def:3, required:false, enum:[] }
+      ]},
+    { id:'c2', name:'冲泡器', code:'brewer', types:['制作','水'], remark:'热水萃取',
+      params:[
+        { id:'p4', name:'冲泡时间', code:'brew_time', type:'number', unit:'s', min:5, max:60, step:1, def:25, required:true, enum:[] },
+        { id:'p5', name:'水温', code:'water_temp', type:'number', unit:'℃', min:80, max:100, step:1, def:92, required:true, enum:[] },
+        { id:'p6', name:'压力', code:'pressure', type:'number', unit:'bar', min:0, max:15, step:0.5, def:9, required:false, enum:[] }
+      ]},
+    { id:'c3', name:'搅拌器', code:'stirrer', types:['制作'], remark:'杯内搅拌',
+      params:[
+        { id:'p7', name:'搅拌速度', code:'stir_speed', type:'enum', unit:'', min:0, max:0, step:0, def:'中', required:true, enum:['低','中','高'] },
+        { id:'p8', name:'搅拌时间', code:'stir_time', type:'number', unit:'s', min:1, max:30, step:1, def:5, required:true, enum:[] }
+      ]},
+    { id:'c4', name:'制冰器', code:'icemaker', types:['制作'], remark:'整机制冰，非料仓',
+      params:[
+        { id:'p9', name:'出冰量', code:'ice_qty', type:'number', unit:'g', min:20, max:200, step:5, def:60, required:true, enum:[] }
+      ]},
+    { id:'c5', name:'液体泵', code:'liquidpump', types:['液体'], remark:'鲜奶等液体抽取',
+      params:[
+        { id:'p10', name:'出液量', code:'liq_qty', type:'number', unit:'ml', min:10, max:300, step:5, def:100, required:true, enum:[] },
+        { id:'p11', name:'出液速度', code:'liq_speed', type:'number', unit:'ml/s', min:5, max:50, step:1, def:20, required:false, enum:[] }
+      ]},
+    { id:'c6', name:'BIB泵', code:'bibpump', types:['BIB'], remark:'糖浆浓缩液',
+      params:[
+        { id:'p12', name:'出浆量', code:'bib_qty', type:'number', unit:'ml', min:10, max:200, step:5, def:40, required:true, enum:[] }
+      ]},
+    { id:'c7', name:'研磨器', code:'grinder', types:['咖啡豆仓'], remark:'咖啡豆研磨',
+      params:[
+        { id:'p13', name:'研磨粗细', code:'grind_size', type:'enum', unit:'', min:0, max:0, step:0, def:'中', required:true, enum:['细','中','粗'] },
+        { id:'p14', name:'研磨时间', code:'grind_time', type:'number', unit:'s', min:1, max:20, step:1, def:8, required:false, enum:[] }
+      ]}
+  ],
+  ingredients: [
+    { id:'i1', name:'糖', code:'sugar', type:'powder', wAllow:true, wCold:true, wHot:true, remark:'白砂糖',
+      comps:[ { componentId:'c1', params:['out_qty'] } ] },
+    { id:'i2', name:'可可粉', code:'cocoa', type:'powder', wAllow:true, wCold:true, wHot:true, remark:'',
+      comps:[ { componentId:'c1', params:['out_speed','out_qty'] }, { componentId:'c3', params:['stir_speed','stir_time'] } ] },
+    { id:'i3', name:'奶粉', code:'milkpowder', type:'powder', wAllow:true, wCold:true, wHot:true, remark:'',
+      comps:[ { componentId:'c1', params:['out_qty'] }, { componentId:'c3', params:['stir_time'] } ] },
+    { id:'i4', name:'冰', code:'ice', type:'ice', wAllow:false, wCold:false, wHot:false, remark:'制冰器产出，非料仓',
+      comps:[ { componentId:'c4', params:['ice_qty'] } ] },
+    { id:'i5', name:'咖啡粉', code:'coffee', type:'coffee', wAllow:true, wCold:false, wHot:true, remark:'含豆→磨→萃',
+      comps:[ { componentId:'c2', params:['brew_time','water_temp'] }, { componentId:'c3', params:['stir_time'] } ] },
+    { id:'i6', name:'鲜奶', code:'freshmilk', type:'liquid', wAllow:true, wCold:false, wHot:true, remark:'',
+      comps:[ { componentId:'c5', params:['liq_qty'] } ] },
+    { id:'i7', name:'浓缩糖浆', code:'syrup', type:'bib', wAllow:true, wCold:true, wHot:false, remark:'BIB 装',
+      comps:[ { componentId:'c6', params:['bib_qty'] } ] }
+  ],
+  models: [
+    { id:'m1', brandId:'b1', name:'1008', code:'WS1008', remark:'全功能咖啡机', img:mkMachine(),
+      slots:[
+        { id:'s1',  group:'tank', type:'coffee', no:1, load:'咖啡豆' },
+        { id:'s2',  group:'tank', type:'powder', no:2, load:'奶粉' },
+        { id:'s3',  group:'tank', type:'powder', no:3, load:'糖' },
+        { id:'s4',  group:'tank', type:'powder', no:4, load:'可可粉' },
+        { id:'s5',  group:'tank', type:'powder', no:5, load:'香草粉' },
+        { id:'s6',  group:'tank', type:'powder', no:6, load:'抹茶粉' },
+        { id:'s7',  group:'tank', type:'powder', no:7, load:'' },
+        { id:'s8',  group:'utility', type:'water_cold', no:0, load:'' },
+        { id:'s9',  group:'utility', type:'water_hot',  no:0, load:'' },
+        { id:'s10', group:'utility', type:'water_room', no:0, load:'' },
+        { id:'s11', group:'utility', type:'ice',        no:0, load:'' },
+        { id:'s12', group:'consumable', type:'cup', no:0, load:'', spec:'16oz' },
+        { id:'s13', group:'consumable', type:'lid', no:0, load:'', spec:'90mm' }
+      ],
+      mounts:[
+        { id:'mt1',  componentId:'c7', slotId:'s1', serve:[] },
+        { id:'mt2',  componentId:'c2', slotId:'',   serve:['s1'] },
+        { id:'mt3',  componentId:'c1', slotId:'s2', serve:[] },
+        { id:'mt4',  componentId:'c1', slotId:'s3', serve:[] },
+        { id:'mt5',  componentId:'c1', slotId:'s4', serve:[] },
+        { id:'mt6',  componentId:'c1', slotId:'s5', serve:[] },
+        { id:'mt7',  componentId:'c1', slotId:'s6', serve:[] },
+        { id:'mt8',  componentId:'c3', slotId:'',   serve:['s2','s3'] },
+        { id:'mt9',  componentId:'c3', slotId:'',   serve:['s4','s5'] },
+        { id:'mt10', componentId:'c3', slotId:'',   serve:['s6','s7'] },
+        { id:'mt11', componentId:'c4', slotId:'',   serve:['s11'] }
+      ]},
+    { id:'m2', brandId:'b2', name:'6008', code:'WS6008', remark:'桌面式双粉仓', img:'',
+      slots:[
+        { id:'s20', group:'tank', type:'coffee', no:1, load:'咖啡豆' },
+        { id:'s21', group:'tank', type:'powder', no:2, load:'糖' },
+        { id:'s22', group:'tank', type:'powder', no:3, load:'奶粉' },
+        { id:'s23', group:'utility', type:'water_room', no:0, load:'' },
+        { id:'s24', group:'utility', type:'ice',        no:0, load:'' },
+        { id:'s25', group:'consumable', type:'cup', no:0, load:'', spec:'12oz' }
+      ],
+      mounts:[
+        { id:'mt20', componentId:'c7', slotId:'s20', serve:[] },
+        { id:'mt21', componentId:'c2', slotId:'',    serve:['s20'] },
+        { id:'mt22', componentId:'c1', slotId:'s21', serve:[] },
+        { id:'mt23', componentId:'c1', slotId:'s22', serve:[] },
+        { id:'mt24', componentId:'c3', slotId:'',    serve:['s21','s22'] },
+        { id:'mt25', componentId:'c4', slotId:'',    serve:['s24'] }
+      ]}
+  ],
+  recipes: [
+    { id:'r1', modelId:'m1', name:'拿铁风味特调', remark:'PRD 示例配方',
+      steps:[
+        { id:'st1', ingredientId:'i1', water:{ type:'热水', volume:50 }, values:{ 'c1.out_qty':8 } },
+        { id:'st2', ingredientId:'i2', water:{ type:'热水', volume:50 }, values:{ 'c1.out_speed':60,'c1.out_qty':15,'c3.stir_speed':'中','c3.stir_time':5 } },
+        { id:'st3', ingredientId:'i4', water:null, values:{ 'c4.ice_qty':60 } },
+        { id:'st4', ingredientId:'i5', water:{ type:'热水', volume:200 }, values:{ 'c2.brew_time':25,'c2.water_temp':92,'c3.stir_time':3 } }
+      ]},
+    { id:'r2', modelId:'m1', name:'冰美式', remark:'',
+      steps:[
+        { id:'st5', ingredientId:'i4', water:null, values:{ 'c4.ice_qty':100 } },
+        { id:'st6', ingredientId:'i1', water:{ type:'热水', volume:20 }, values:{ 'c1.out_qty':4 } },
+        { id:'st7', ingredientId:'i5', water:{ type:'热水', volume:80 }, values:{ 'c2.brew_time':25,'c2.water_temp':92 } }
+      ]}
+  ]
+};
+
+/* 原料参数按机型分库存放：byModel[modelId] = [{componentId, params:[]}] */
+DB.ingredients.forEach(function(ig){
+  if(!ig.byModel){
+    ig.byModel = {};
+    DB.models.forEach(function(m){
+      ig.byModel[m.id] = JSON.parse(JSON.stringify(ig.comps||[]));
+    });
+  }
+});
+
+/* 仓位三组：料仓 / 水冰 / 耗材 */
+var SLOT_GROUPS = [
+  { key:'tank', name:'料仓', note:'装原料，装载物可替换', types:[
+    { type:'coffee', name:'豆仓',   note:'只能放咖啡豆，接研磨器后萃取', locked:true },
+    { type:'powder', name:'粉料仓', note:'奶粉、糖、可可粉、香草粉等粉体' },
+    { type:'bib',    name:'BIB 仓', note:'浓缩液 / 糖浆，BIB 袋装' },
+    { type:'liquid', name:'液体仓', note:'鲜奶、冷藏液体' }
+  ]},
+  { key:'utility', name:'水 / 冰', note:'整机固定资源，不占料仓位', types:[
+    { type:'water_cold', name:'冷水',   note:'经冷水管路输出' },
+    { type:'water_hot',  name:'热水',   note:'经锅炉加热，供萃取 / 冲泡' },
+    { type:'water_room', name:'常温水', note:'不经加热的直饮水' },
+    { type:'ice',        name:'冰',     note:'由制冰器产出，此处仅登记能力' }
+  ]},
+  { key:'consumable', name:'耗材', note:'按杯消耗，不计入料仓', types:[
+    { type:'cup', name:'杯子',  note:'出杯用杯型规格', spec:'16oz' },
+    { type:'lid', name:'杯盖',  note:'封口盖规格',     spec:'90mm' }
+  ]}
+];
+var SLOT_TYPES = {}, TYPE_CN = {}, GROUP_CN = {};
+SLOT_GROUPS.forEach(function(g){
+  GROUP_CN[g.key] = g.name;
+  g.types.forEach(function(t){
+    SLOT_TYPES[t.type] = { type:t.type, name:t.name, note:t.note, group:g.key, locked:!!t.locked, spec:t.spec };
+    TYPE_CN[t.type] = t.name;
+  });
+});
+var ING_CN  = { powder:'粉料', coffee:'咖啡', ice:'冰', liquid:'液体', bib:'BIB' };
+var PTYPE_CN= { number:'数值', enum:'枚举', bool:'布尔', text:'文本' };
+var MOUNT_PREFIX = { brewer:'B', stirrer:'M', dispenser:'D', grinder:'G', icemaker:'I', liquidpump:'P', bibpump:'Q' };
+
+/* ============ 通用工具 ============ */
+var S = { page:'brands', bq:'', mq:'', mBrand:'all', cq:'', compBrand:'', compModel:'', compScope:'model', modelId:null, tab:'slots', ingId:null, ingModel:'m1', recipeId:null, stepId:null, csvTable:false, cleanId:null, cleanStepId:null, cleanCsvTable:false, wz:{ stage:1, modelId:'m1', tplId:'', idx:0, draft:null } };
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function byId(arr,id){ for(var i=0;i<arr.length;i++){ if(arr[i].id===id) return arr[i]; } return null; }
+function comp(id){ return byId(DB.components,id); }
+function ing(id){ return byId(DB.ingredients,id); }
+function model(id){ return byId(DB.models,id); }
+function brand(id){ return byId(DB.brands,id); }
+function cparams(cid, mid){
+  var c = comp(cid); if(!c) return [];
+  if(mid && c.paramsByModel && c.paramsByModel[mid]) return c.paramsByModel[mid];
+  return c.params || [];
+}
+function cparamsW(cid, mid){
+  var c = comp(cid); if(!c) return [];
+  if(!c.paramsByModel) c.paramsByModel = {};
+  if(!c.paramsByModel[mid]) c.paramsByModel[mid] = JSON.parse(JSON.stringify(c.params||[]));
+  return c.paramsByModel[mid];
+}
+function hasOverride(cid, mid){ var c=comp(cid); return !!(c && c.paramsByModel && c.paramsByModel[mid]); }
+function clearCparams(cid, mid){ var c=comp(cid); if(c && c.paramsByModel) delete c.paramsByModel[mid]; }
+function compScopeArr(cid){
+  if(S.compScope==='tpl'){ var c=comp(cid); if(!c.params) c.params=[]; return c.params; }
+  return cparamsW(cid, S.compModel);
+}
+function paramOf(componentId, code, mid){
+  var arr = cparams(componentId, mid);
+  for(var i=0;i<arr.length;i++){ if(arr[i].code===code) return arr[i]; }
+  return null;
+}
+function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },1900); }
+function go(page, opt){
+  S.page = page;
+  if(opt && opt.modelId!==undefined){
+    /* 换型号就丢掉上一个型号的清洗编辑态；从列表进来默认落在「料仓配置」 */
+    if(S.modelId!==opt.modelId){ S.cleanId=null; S.cleanStepId=null; }
+    S.modelId = opt.modelId;
+    if(!opt.tab) S.tab = 'slots';
+  }
+  if(opt && opt.tab) S.tab = opt.tab;
+  if(opt && opt.recipeId!==undefined) S.recipeId = opt.recipeId;
+  if(opt && opt.stepId!==undefined) S.stepId = opt.stepId;
+  if(opt && opt.cleanId!==undefined) S.cleanId = opt.cleanId;
+  if(opt && opt.cleanStepId!==undefined) S.cleanStepId = opt.cleanStepId;
+  render();
+  window.scrollTo(0,0);
+}
+function openModal(html){
+  $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeModal()">'+html+'</div>';
+}
+function closeModal(){ $('layer').innerHTML=''; }
+function stamp(){ return new Date().toISOString().slice(0,10); }
+function slotsOf(m, group){ return m.slots.filter(function(s){ return (s.group||'tank')===group; }).sort(function(a,b){ return (a.no||0)-(b.no||0); }); }
+function hasSlot(m, type){ return !!m && m.slots.some(function(s){ return s.type===type; }); }
+function instLabel(m, x){
+  var c = comp(x.componentId);
+  var pre = c ? (MOUNT_PREFIX[c.code] || c.name.slice(0,1)) : 'X';
+  var same = m.mounts.filter(function(y){ return y.componentId===x.componentId; });
+  var idx = same.map(function(y){ return y.id; }).indexOf(x.id) + 1;
+  return pre + idx;
+}
+function serveTags(m, x){
+  var arr = (x.serve||[]).map(function(id){
+    var s = byId(m.slots, id);
+    return s ? '<span class="tag">'+esc(slotLabel(s))+'</span>' : '';
+  }).filter(Boolean);
+  return arr.length? arr.join(' ') : '<span class="muted" style="font-size:11.5px">—</span>';
+}
+function slotLabel(s){
+  var name = TYPE_CN[s.type] || s.type;
+  return (s.group==='tank')? '#'+s.no+' '+name : name;
+}
+/* 图片：logo 强制 1:1 居中裁切；型号图保留原始比例 */
+function pickSquare(file, size, cb){
+  if(!file) return;
+  var fr = new FileReader();
+  fr.onload = function(e){
+    var im = new Image();
+    im.onload = function(){
+      var s = Math.min(im.width, im.height);
+      var cv = document.createElement('canvas'); cv.width = size; cv.height = size;
+      var cx = cv.getContext('2d');
+      cx.fillStyle = '#fff'; cx.fillRect(0,0,size,size);
+      cx.drawImage(im, (im.width-s)/2, (im.height-s)/2, s, s, 0, 0, size, size);
+      cb(cv.toDataURL('image/jpeg', 0.9));
+    };
+    im.onerror = function(){ toast('图片读取失败'); };
+    im.src = e.target.result;
+  };
+  fr.readAsDataURL(file);
+}
+function pickFit(file, max, cb){
+  if(!file) return;
+  var fr = new FileReader();
+  fr.onload = function(e){
+    var im = new Image();
+    im.onload = function(){
+      var r = Math.min(1, max/Math.max(im.width, im.height));
+      var w = Math.round(im.width*r), h = Math.round(im.height*r);
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      var cx = cv.getContext('2d');
+      cx.fillStyle = '#fff'; cx.fillRect(0,0,w,h);
+      cx.drawImage(im, 0, 0, w, h);
+      cb(cv.toDataURL('image/jpeg', 0.88));
+    };
+    im.onerror = function(){ toast('图片读取失败'); };
+    im.src = e.target.result;
+  };
+  fr.readAsDataURL(file);
+}
+
+/* ============ 清洗：动作库 + 种子程序 ============ */
+/* scope: ['*'] = 整机；['brewer'] = 必须指定一台已挂载的组件实例 */
+var CLEAN_ACTS = [
+  { id:'ca1', name:'清水冲洗', scope:['*'], note:'管路与冲泡腔过水，不带清洁剂', params:[
+      { name:'水温', code:'water_temp', type:'enum', unit:'', min:0, max:0, step:0, def:'热水', required:true, enum:['热水','常温水','冷水'] },
+      { name:'冲洗水量', code:'rinse_vol', type:'number', unit:'ml', min:20, max:600, step:10, def:300, required:true },
+      { name:'冲洗次数', code:'rinse_cnt', type:'number', unit:'次', min:1, max:9, step:1, def:2, required:true }
+  ]},
+  { id:'ca2', name:'反冲洗（冲泡器）', scope:['brewer'], note:'冲泡腔背压冲洗，清残粉', params:[
+      { name:'反冲压力', code:'flush_bar', type:'number', unit:'bar', min:1, max:12, step:0.5, def:6, required:true },
+      { name:'单次时长', code:'flush_time', type:'number', unit:'s', min:2, max:30, step:1, def:8, required:true },
+      { name:'反冲次数', code:'flush_cnt', type:'number', unit:'次', min:1, max:6, step:1, def:3, required:true }
+  ]},
+  { id:'ca3', name:'搅拌腔清洗', scope:['stirrer'], note:'搅拌杯加水空转，逐个清洗', params:[
+      { name:'水温', code:'water_temp', type:'enum', unit:'', min:0, max:0, step:0, def:'热水', required:true, enum:['热水','常温水'] },
+      { name:'清洗水量', code:'stir_vol', type:'number', unit:'ml', min:30, max:400, step:10, def:120, required:true },
+      { name:'搅拌速度', code:'stir_speed', type:'enum', unit:'', min:0, max:0, step:0, def:'中', required:true, enum:['低','中','高'] },
+      { name:'搅拌时长', code:'stir_time', type:'number', unit:'s', min:2, max:60, step:1, def:10, required:true }
+  ]},
+  { id:'ca4', name:'下粉通道吹扫', scope:['dispenser'], note:'气吹粉道，防结块、防串味', params:[
+      { name:'单次吹扫', code:'purge_time', type:'number', unit:'s', min:1, max:20, step:1, def:2, required:true },
+      { name:'吹扫次数', code:'purge_cnt', type:'number', unit:'次', min:1, max:9, step:1, def:2, required:true }
+  ]},
+  { id:'ca5', name:'冰路冲洗', scope:['icemaker'], note:'制冰模具与冰路冲洗，去冰垢', params:[
+      { name:'水温', code:'water_temp', type:'enum', unit:'', min:0, max:0, step:0, def:'常温水', required:true, enum:['常温水','冷水'] },
+      { name:'冲洗水量', code:'ice_rinse', type:'number', unit:'ml', min:50, max:800, step:50, def:200, required:true }
+  ]},
+  { id:'ca6', name:'蒸汽消毒', scope:['brewer'], note:'高温蒸汽过冲泡腔，需锅炉支持', params:[
+      { name:'蒸汽温度', code:'steam_temp', type:'number', unit:'℃', min:100, max:140, step:1, def:120, required:true },
+      { name:'消毒时长', code:'steam_time', type:'number', unit:'s', min:5, max:180, step:5, def:30, required:true }
+  ]},
+  { id:'ca7', name:'清洗剂循环', scope:['*'], note:'人工投药后整机循环，再浸泡', params:[
+      { name:'水温', code:'water_temp', type:'enum', unit:'', min:0, max:0, step:0, def:'热水', required:true, enum:['热水','常温水'] },
+      { name:'清洗剂用量', code:'chem_dose', type:'number', unit:'ml', min:5, max:100, step:5, def:20, required:true },
+      { name:'循环时长', code:'chem_circ', type:'number', unit:'s', min:10, max:300, step:10, def:60, required:true },
+      { name:'浸泡时长', code:'chem_soak', type:'number', unit:'s', min:0, max:1800, step:30, def:300, required:false }
+  ]},
+  { id:'ca8', name:'静置 / 等待', scope:['*'], note:'配合药剂浸泡，机器不动作', params:[
+      { name:'等待时长', code:'wait_time', type:'number', unit:'s', min:5, max:3600, step:5, def:300, required:true }
+  ]},
+  { id:'ca9', name:'排空管路', scope:['*'], note:'吹空残余水，防冻、防霉', params:[
+      { name:'排空时长', code:'purge_line', type:'number', unit:'s', min:3, max:60, step:1, def:10, required:true }
+  ]}
+];
+var CLEAN_TRIGGERS = ['每日开机','每日关机','每 50 杯','每 200 杯','手动'];
+
+DB.cleans = [
+  { id:'cl1', modelId:'m1', name:'每日清洗', trigger:'每日关机', remark:'营业结束执行', steps:[
+      { id:'cs1', actId:'ca1', targetId:'', values:{ water_temp:'热水', rinse_vol:400, rinse_cnt:2 } },
+      { id:'cs2', actId:'ca2', targetId:'mt2', values:{ flush_bar:6, flush_time:8, flush_cnt:3 } },
+      { id:'cs3', actId:'ca3', targetId:'mt8', values:{ water_temp:'热水', stir_vol:120, stir_speed:'中', stir_time:10 } },
+      { id:'cs4', actId:'ca3', targetId:'mt9', values:{ water_temp:'热水', stir_vol:120, stir_speed:'中', stir_time:10 } },
+      { id:'cs5', actId:'ca3', targetId:'mt10', values:{ water_temp:'热水', stir_vol:120, stir_speed:'中', stir_time:10 } },
+      { id:'cs6', actId:'ca4', targetId:'mt3', values:{ purge_time:2, purge_cnt:2 } },
+      { id:'cs7', actId:'ca9', targetId:'', values:{ purge_line:10 } }
+  ]},
+  { id:'cl2', modelId:'m1', name:'周度深度清洗', trigger:'每 200 杯', remark:'含药剂循环与蒸汽消毒', steps:[
+      { id:'cs8',  actId:'ca7', targetId:'', values:{ water_temp:'热水', chem_dose:20, chem_circ:60, chem_soak:300 } },
+      { id:'cs9',  actId:'ca8', targetId:'', values:{ wait_time:300 } },
+      { id:'cs10', actId:'ca1', targetId:'', values:{ water_temp:'热水', rinse_vol:600, rinse_cnt:3 } },
+      { id:'cs11', actId:'ca6', targetId:'mt2', values:{ steam_temp:120, steam_time:30 } },
+      { id:'cs12', actId:'ca9', targetId:'', values:{ purge_line:15 } }
+  ]},
+  { id:'cl3', modelId:'m2', name:'每日清洗', trigger:'每日关机', remark:'6008 无常温水之外的加热水路', steps:[
+      { id:'cs13', actId:'ca1', targetId:'', values:{ water_temp:'常温水', rinse_vol:300, rinse_cnt:1 } },
+      { id:'cs14', actId:'ca2', targetId:'mt21', values:{ flush_bar:6, flush_time:6, flush_cnt:2 } },
+      { id:'cs3x', actId:'ca3', targetId:'mt24', values:{ water_temp:'常温水', stir_vol:100, stir_speed:'中', stir_time:8 } },
+      { id:'cs15', actId:'ca9', targetId:'', values:{ purge_line:8 } }
+  ]}
+];
+
+/* ============ 侧栏 ============ */
+var MENUS = [
+  ['brands','品牌管理',''], ['models','型号管理',''],
+  ['ingredients','原料管理',''], ['components','组件库',''],
+  ['recipes','配方管理',''], ['wizard','饮品向导','']
+];
+function renderNav(){
+  var h = '<div class="grp">基础配置</div>';
+  for(var i=0;i<4;i++){ h += navItem(MENUS[i]); }
+  h += '<div class="grp">配方</div>';
+  for(var j=4;j<MENUS.length;j++){ h += navItem(MENUS[j]); }
+  h += '<div class="grp">说明</div><div style="padding:0 9px;font-size:11px;color:#9aa1ab;line-height:1.7">依据《饮品配方配置系统-PRD》v1.0<br>仓位三组：料仓 / 水冰 / 耗材</div>';
+  $('nav').innerHTML = h;
+}
+function navItem(m){
+  var cnt = m[0]==='brands'?DB.brands.length : m[0]==='models'?DB.models.length : m[0]==='ingredients'?DB.ingredients.length : m[0]==='components'?DB.components.length : m[0]==='recipes'?DB.recipes.length : m[0]==='cleans'?DB.cleans.length : '';
+  return '<a href="javascript:;" class="'+(S.page===m[0]?'on':'')+'" onclick="go(\''+m[0]+'\')">'+m[1]+'<em>'+cnt+'</em></a>';
+}
+function hd(title, sub, right){
+  return '<div class="hd"><div><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div><div class="sp"></div>'+(right||'')+'</div>';
+}
+function render(){
+  renderNav();
+  var v = '';
+  if(S.page==='brands') v = pageBrands();
+  else if(S.page==='models') v = S.modelId ? pageModelDetail() : pageModels();
+  else if(S.page==='ingredients') v = pageIngredients();
+  else if(S.page==='components') v = pageComponents();
+  else if(S.page==='recipes') v = S.recipeId ? pageRecipeEditor() : pageRecipes();
+  else if(S.page==='cleans') v = S.cleanId ? pageCleanEditor() : pageCleans();
+  else if(S.page==='wizard') v = pageWizard();
+  $('main').innerHTML = v;
+  if(S.page==='recipes' && S.recipeId) refreshCsv();
+  if(S.cleanId && (S.page==='cleans' || (S.page==='models' && S.tab==='cleans'))) refreshCleanCsv();
+}
+
+/* ============ 品牌管理 ============ */
+function brandRows(){
+  var kw = (S.bq||'').trim().toLowerCase();
+  var list = DB.brands.filter(function(b){
+    if(!kw) return true;
+    return (b.name+' '+(b.remark||'')).toLowerCase().indexOf(kw) > -1;
+  });
+  if(!list.length) return '<tr><td colspan="5" class="empty">没有匹配「'+esc(kw)+'」的品牌</td></tr>';
+  return list.map(function(b){
+    var mc = DB.models.filter(function(m){ return m.brandId===b.id; }).length;
+    var logo = b.logo? '<img src="'+b.logo+'" alt="">' : esc(b.name.slice(0,1));
+    return '<tr><td><div class="tcell"><div class="thumb" title="1:1 Logo">'+logo+'</div><b>'+esc(b.name)+'</b></div></td>'+
+      '<td>'+mc+'</td><td class="muted">'+esc(b.remark||'—')+'</td><td class="muted">2026-11-01</td>'+
+      '<td><div class="acts"><button onclick="editBrand(\''+b.id+'\')">编辑</button>'+
+      '<button class="danger" '+(mc?'disabled title="品牌下存在型号，不可删除"':'onclick="delBrand(\''+b.id+'\')"')+'>删除</button></div></td></tr>';
+  }).join('');
+}
+function brandCntText(){
+  var kw=(S.bq||'').trim();
+  var shown = DB.brands.filter(function(b){ return !kw || (b.name+' '+(b.remark||'')).toLowerCase().indexOf(kw.toLowerCase())>-1; }).length;
+  return '共 '+DB.brands.length+' 个品牌 · 显示 '+shown;
+}
+function brandKw(v){
+  S.bq = v;
+  var body = $('bBody'); if(body) body.innerHTML = brandRows();
+  var c = $('bCnt'); if(c) c.textContent = brandCntText();
+}
+function pageBrands(){
+  return hd('品牌管理','维护品牌归属，供型号引用','<button class="primary" onclick="editBrand()">+ 新建品牌</button>')+
+    '<div class="toolbar"><input type="search" value="'+esc(S.bq)+'" placeholder="搜索品牌名 / 备注" oninput="brandKw(this.value)">'+
+    '<span class="cnt" id="bCnt">'+brandCntText()+'</span></div>'+
+    '<div class="card"><table><thead><tr><th style="width:230px">品牌 / Logo</th><th>型号数</th><th>备注</th><th>创建时间</th><th style="text-align:right">操作</th></tr></thead><tbody id="bBody">'+
+    brandRows()+'</tbody></table></div>'+
+    '<div class="hint">F1.3 · 品牌下存在型号时禁止删除（按钮置灰并提示原因）。Logo 统一按 1:1 裁切，列表与型号卡片复用。</div>';
+}
+function editBrand(id){
+  var b = id?brand(id):{ name:'', remark:'', logo:'' };
+  TMP.logo = b.logo || '';
+  openModal('<div class="modal"><h3>'+(id?'编辑品牌':'新建品牌')+'</h3><div class="bd">'+
+    '<div class="fld"><label>品牌名称 <i style="color:#c0392b;font-style:normal">*</i></label><input id="bName" value="'+esc(b.name)+'" placeholder="如 品牌A"></div>'+
+    '<div class="fld"><label>品牌 Logo（1:1）</label><div class="picker">'+
+      '<div class="box" id="bLogoBox">'+(b.logo? '<img src="'+b.logo+'" alt="">' : '<span class="ph">未上传<br>1:1</span>')+'</div>'+
+      '<div><div class="row"><button onclick="$(\'bLogoFile\').click()">上传图片</button>'+
+      '<button class="ghost" onclick="clearBrandLogo()">移除</button></div>'+
+      '<div class="hint" style="margin-top:7px">自动居中裁切为正方形<br>建议源图 ≥ 256×256</div></div></div>'+
+      '<input type="file" id="bLogoFile" accept="image/*" style="display:none" onchange="onBrandLogo(this)"></div>'+
+    '<div class="fld"><label>备注</label><input id="bRemark" value="'+esc(b.remark||'')+'" placeholder="选填"></div>'+
+    '</div><div class="ft"><button onclick="closeModal()">取消</button><button class="primary" onclick="saveBrand(\''+(id||'')+'\')">保存</button></div></div>');
+}
+function onBrandLogo(input){
+  var f = input.files && input.files[0];
+  pickSquare(f, 256, function(url){
+    TMP.logo = url;
+    $('bLogoBox').innerHTML = '<img src="'+url+'" alt="">';
+    toast('已裁切为 1:1');
+  });
+  input.value = '';
+}
+function clearBrandLogo(){
+  TMP.logo = '';
+  var box = $('bLogoBox'); if(box) box.innerHTML = '<span class="ph">未上传<br>1:1</span>';
+}
+function saveBrand(id){
+  var n = $('bName').value.trim();
+  if(!n){ toast('请填写品牌名称'); return; }
+  var logo = TMP.logo || '';
+  if(id){ var b=brand(id); b.name=n; b.remark=$('bRemark').value.trim(); b.logo=logo; }
+  else DB.brands.push({ id:uid('b'), name:n, remark:$('bRemark').value.trim(), logo:logo });
+  closeModal(); render(); toast('已保存');
+}
+function delBrand(id){
+  if(DB.models.some(function(m){ return m.brandId===id; })){ toast('品牌下存在型号，不可删除'); return; }
+  DB.brands = DB.brands.filter(function(b){ return b.id!==id; });
+  render(); toast('已删除');
+}
+
+/* ============ 型号列表 ============ */
+function modelRows(){
+  var kw = (S.mq||'').trim().toLowerCase(), bid = S.mBrand||'all';
+  var list = DB.models.filter(function(m){
+    if(bid!=='all' && m.brandId!==bid) return false;
+    if(!kw) return true;
+    return (m.name+' '+(m.code||'')+' '+(m.remark||'')).toLowerCase().indexOf(kw) > -1;
+  });
+  if(!list.length) return '<tr><td colspan="6" class="empty">没有匹配的型号</td></tr>';
+  return list.map(function(m){
+    var b = brand(m.brandId), rc = DB.recipes.filter(function(r){ return r.modelId===m.id; }).length;
+    var tank = slotsOf(m,'tank').length;
+    var img = m.img? '<img src="'+m.img+'" alt="">' : '暂无';
+    return '<tr><td><div class="tcell"><div class="thumb ph" title="型号图片">'+img+'</div><div class="meta">'+
+      '<a href="javascript:;" onclick="go(\'models\',{modelId:\''+m.id+'\'})" style="color:#1f6feb;text-decoration:none"><b>'+esc(m.name)+'</b></a>'+
+      '<span class="muted mono">'+esc(m.code)+'</span></div></div></td>'+
+      '<td>'+(b?(b.logo?'<img src="'+b.logo+'" style="width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px">':'')+esc(b.name):'—')+'</td>'+
+      '<td>'+tank+'</td><td>'+rc+'</td><td class="muted">'+esc(m.remark||'—')+'</td>'+
+      '<td><div class="acts"><button onclick="go(\'models\',{modelId:\''+m.id+'\'})">配置</button>'+
+      '<button class="danger" onclick="delModel(\''+m.id+'\')">删除</button></div></td></tr>';
+  }).join('');
+}
+function modelCntText(){
+  var kw=(S.mq||'').trim(), bid=S.mBrand||'all';
+  var shown = DB.models.filter(function(m){
+    if(bid!=='all' && m.brandId!==bid) return false;
+    return !kw || (m.name+' '+(m.code||'')+' '+(m.remark||'')).toLowerCase().indexOf(kw.toLowerCase())>-1;
+  }).length;
+  return '共 '+DB.models.length+' 个型号 · 显示 '+shown;
+}
+function modelKw(v){
+  S.mq = v;
+  var body = $('mBody'); if(body) body.innerHTML = modelRows();
+  var c = $('mCnt'); if(c) c.textContent = modelCntText();
+}
+function modelBrand(v){
+  S.mBrand = v;
+  var body = $('mBody'); if(body) body.innerHTML = modelRows();
+  var c = $('mCnt'); if(c) c.textContent = modelCntText();
+}
+function pageModels(){
+  var bOpts = '<option value="all">全部品牌</option>'+DB.brands.map(function(b){
+    return '<option value="'+b.id+'" '+(S.mBrand===b.id?'selected':'')+'>'+esc(b.name)+'</option>';
+  }).join('');
+  return hd('型号管理','建机型 → 配料仓 → 挂组件 → 进配方','<button class="primary" onclick="editModel()">+ 新建型号</button>')+
+    '<div class="toolbar"><input type="search" value="'+esc(S.mq)+'" placeholder="搜索型号名 / code / 备注" oninput="modelKw(this.value)">'+
+    '<select onchange="modelBrand(this.value)">'+bOpts+'</select>'+
+    '<span class="cnt" id="mCnt">'+modelCntText()+'</span></div>'+
+    '<div class="card"><table><thead><tr><th style="width:250px">型号</th><th>品牌</th><th>料仓数</th><th>配方数</th><th>备注</th><th style="text-align:right">操作</th></tr></thead><tbody id="mBody">'+
+    modelRows()+'</tbody></table></div>'+
+    '<div class="hint">F2.1 · 料仓数只统计「料仓位」（豆仓 / 粉料仓 / BIB / 液体），水冰与耗材单独登记，不计入仓位。</div>';
+}
+function editModel(id){
+  var m = id?model(id):{ name:'', code:'', brandId:(DB.brands[0]||{}).id, remark:'', img:'' };
+  TMP.img = m.img || '';
+  var opts = DB.brands.map(function(b){ return '<option value="'+b.id+'" '+(b.id===m.brandId?'selected':'')+'>'+esc(b.name)+'</option>'; }).join('');
+  openModal('<div class="modal"><h3>'+(id?'编辑型号':'新建型号')+'</h3><div class="bd">'+
+    '<div class="grid2"><div class="fld"><label>型号名 *</label><input id="mName" value="'+esc(m.name)+'" placeholder="如 1008"></div>'+
+    '<div class="fld"><label>编号 code</label><input id="mCode" value="'+esc(m.code)+'" placeholder="如 WS1008"></div></div>'+
+    '<div class="fld"><label>所属品牌 *</label><select id="mBrand">'+opts+'</select></div>'+
+    '<div class="fld"><label>型号图片</label><div class="picker">'+
+      '<div class="box wide" id="mImgBox">'+(m.img? '<img src="'+m.img+'" alt="">' : '<span class="ph">未上传<br>建议 4:3</span>')+'</div>'+
+      '<div><div class="row"><button onclick="$(\'mImgFile\').click()">上传图片</button>'+
+      '<button class="ghost" onclick="clearModelImg()">移除</button></div>'+
+      '<div class="hint" style="margin-top:7px">保留原始比例，长边压到 640px<br>用于型号列表与详情页头图</div></div></div>'+
+      '<input type="file" id="mImgFile" accept="image/*" style="display:none" onchange="onModelImg(this)"></div>'+
+    '<div class="fld"><label>备注</label><input id="mRemark" value="'+esc(m.remark||'')+'"></div>'+
+    '</div><div class="ft"><button onclick="closeModal()">取消</button><button class="primary" onclick="saveModel(\''+(id||'')+'\')">保存</button></div></div>');
+}
+function onModelImg(input){
+  var f = input.files && input.files[0];
+  pickFit(f, 640, function(url){
+    TMP.img = url;
+    $('mImgBox').innerHTML = '<img src="'+url+'" alt="">';
+    toast('图片已载入');
+  });
+  input.value = '';
+}
+function clearModelImg(){
+  TMP.img = '';
+  var box = $('mImgBox'); if(box) box.innerHTML = '<span class="ph">未上传<br>建议 4:3</span>';
+}
+function saveModel(id){
+  var n = $('mName').value.trim(); if(!n){ toast('请填写型号名'); return; }
+  var img = TMP.img || '';
+  if(id){ var m=model(id); m.name=n; m.code=$('mCode').value.trim(); m.brandId=$('mBrand').value; m.remark=$('mRemark').value.trim(); m.img=img; }
+  else { var nm={ id:uid('m'), name:n, code:$('mCode').value.trim(), brandId:$('mBrand').value, remark:$('mRemark').value.trim(), img:img, slots:[], mounts:[] }; DB.models.push(nm); }
+  closeModal(); render(); toast('已保存');
+}
+function delModel(id){
+  DB.models = DB.models.filter(function(m){ return m.id!==id; });
+  DB.recipes = DB.recipes.filter(function(r){ return r.modelId!==id; });
+  DB.cleans = DB.cleans.filter(function(c){ return c.modelId!==id; });
+  if(S.modelId===id) S.modelId=null;
+  render(); toast('已删除型号及其配方、清洗程序');
+}
+
+/* ============ 型号详情 ============ */
+function pageModelDetail(){
+  var m = model(S.modelId); if(!m){ S.modelId=null; return pageModels(); }
+  var b = brand(m.brandId);
+  var tank = slotsOf(m,'tank').length, util = slotsOf(m,'utility').length, con = slotsOf(m,'consumable').length;
+  var cleanCnt = DB.cleans.filter(function(c){ return c.modelId===m.id; }).length;
+  var tabs = [['slots','料仓配置'],['mounts','组件挂载'],
+    ['recipes','配方 ('+DB.recipes.filter(function(r){return r.modelId===m.id;}).length+')'],
+    ['cleans','清洗 ('+cleanCnt+')']];
+  var th = tabs.map(function(t){ return '<button class="'+(S.tab===t[0]?'on':'')+'" onclick="go(\'models\',{modelId:\''+m.id+'\',tab:\''+t[0]+'\'})">'+t[1]+'</button>'; }).join('');
+  /* 清洗程序在型号下编辑：cleanId 属于别的型号时丢弃 */
+  var editingClean = !!(S.tab==='cleans' && S.cleanId && curClean() && curClean().modelId===m.id);
+  if(S.tab==='cleans' && S.cleanId && !editingClean){ S.cleanId=null; S.cleanStepId=null; }
+  var body = S.tab==='slots'? tabSlots(m) : S.tab==='mounts'? tabMounts(m)
+    : S.tab==='cleans'? (editingClean? pageCleanEditor(true) : tabModelCleans(m))
+    : tabModelRecipes(m);
+  return '<div class="hd">'+
+    (m.img? '<div class="thumb" style="width:66px;height:50px;border-radius:8px"><img src="'+m.img+'" alt=""></div>' : '')+
+    '<div><h1>'+esc(m.name)+' · '+esc(m.remark||'设备型号')+'</h1><p>'+
+    (b? (b.logo?'<img src="'+b.logo+'" style="width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px">':'')+esc(b.name):'—')+
+    ' / '+esc(m.code)+' · 料仓 '+tank+' · 水冰 '+util+'/4 · 耗材 '+con+'/2</p></div><div class="sp"></div>'+
+    '<button onclick="editModel(\''+m.id+'\')">编辑型号</button><button onclick="go(\'models\',{modelId:null})">← 返回列表</button></div>'+
+    '<div class="tabs">'+th+'</div>'+body;
+}
+function tabSlots(m){
+  var tank = slotsOf(m,'tank');
+  var cnt = {}; tank.forEach(function(s){ cnt[s.type]=(cnt[s.type]||0)+1; });
+  var head = '<div class="gh"><b>① 料仓</b><span class="muted">'+SLOT_GROUPS[0].note+' · 共 '+tank.length+' 个</span><div class="sp"></div>'+
+    ['coffee','powder','bib','liquid'].map(function(t){
+      return '<span class="tag '+(cnt[t]?'b':'')+'">'+TYPE_CN[t]+' '+(cnt[t]||0)+'</span>';
+    }).join(' ')+'</div>';
+  var body = ['coffee','powder','bib','liquid'].map(function(t){
+    var info = SLOT_TYPES[t], list = tank.filter(function(s){ return s.type===t; });
+    var rows = list.map(function(s){
+      if(t==='coffee'){
+        return '<div class="slotrow2"><span class="no">#'+s.no+'</span>'+
+          '<div class="lk"><span class="tag y">固定</span>咖啡豆<span class="muted" style="font-size:11px">只能放咖啡豆，接研磨器后萃取</span></div>'+
+          '<button class="ghost" onclick="delSlot(\''+m.id+'\',\''+s.id+'\')" title="删除仓位">×</button></div>';
+      }
+      var ph = t==='powder'? '装载物，如 奶粉 / 糖 / 可可粉 / 香草粉' : (t==='bib'? '装载物，如 浓缩糖浆' : '装载物，如 鲜奶');
+      return '<div class="slotrow2"><span class="no">#'+s.no+'</span>'+
+        '<input value="'+esc(s.load)+'" placeholder="'+ph+'" onchange="setSlotLoad(\''+m.id+'\',\''+s.id+'\',this.value)">'+
+        '<button class="ghost" onclick="delSlot(\''+m.id+'\',\''+s.id+'\')" title="删除仓位">×</button></div>';
+    }).join('');
+    return '<div class="stype"><div class="th2"><b>'+info.name+'</b><span class="muted">'+info.note+'</span><div class="sp"></div>'+
+      '<span class="tag">'+list.length+'</span>'+
+      (t==='coffee' && list.length>=1
+        ? '<button disabled title="一台设备只允许一个豆仓">+ 添加</button>'
+        : '<button onclick="addSlotOfType(\''+m.id+'\',\''+t+'\')">+ 添加</button>')+'</div>'+
+      (rows || '<div class="none">本型号无「'+info.name+'」'+(t==='coffee'?'，无法制作咖啡类饮品':'')+'</div>')+'</div>';
+  }).join('');
+  var group1 = '<div class="sgroup">'+head+body+'</div>';
+
+  var util = slotsOf(m,'utility');
+  var group2 = '<div class="sgroup"><div class="gh"><b>② 水 / 冰</b><span class="muted">'+SLOT_GROUPS[1].note+'</span><div class="sp"></div>'+
+    '<span class="tag">'+util.length+' / 4 已配置</span></div>'+
+    ['water_cold','water_hot','water_room','ice'].map(function(t){
+      var has = hasSlot(m,t), info = SLOT_TYPES[t];
+      return '<div class="resline"><span class="nm">'+info.name+'</span><span class="muted">'+info.note+'</span>'+
+        '<span class="tag '+(has?'g':'')+'">'+(has?'已配置':'未配置')+'</span>'+
+        '<div class="sw '+(has?'on':'')+'" onclick="toggleRes(\''+m.id+'\',\''+t+'\')" title="点击切换"><i></i></div></div>';
+    }).join('')+'</div>';
+
+  var con = slotsOf(m,'consumable');
+  var group3 = '<div class="sgroup"><div class="gh"><b>③ 耗材</b><span class="muted">'+SLOT_GROUPS[2].note+'</span><div class="sp"></div>'+
+    '<span class="tag">'+con.length+' / 2 已配置</span></div>'+
+    ['cup','lid'].map(function(t){
+      var s = m.slots.filter(function(x){ return x.type===t; })[0], info = SLOT_TYPES[t];
+      return '<div class="resline"><span class="nm">'+info.name+'</span>'+
+        (s? '<input style="width:170px;flex:0 0 170px" value="'+esc(s.spec||'')+'" placeholder="'+esc(info.spec)+'" onchange="setResSpec(\''+m.id+'\',\''+t+'\',this.value)">'+
+            '<span class="muted" style="flex:0 0 auto;font-size:11px">规格</span>'
+          : '<span class="muted">'+info.note+'</span>')+
+        '<div class="sp"></div><span class="tag '+(s?'g':'')+'">'+(s?'已配置':'未配置')+'</span>'+
+        '<div class="sw '+(s?'on':'')+'" onclick="toggleRes(\''+m.id+'\',\''+t+'\')" title="点击切换"><i></i></div></div>';
+    }).join('')+'</div>';
+
+  return group1+group2+group3+
+    '<div class="note i"><span>BR1 · 仓位分三组：<b>料仓</b>（豆仓 / 粉料仓 / BIB 仓 / 液体仓，进装载表）｜<b>水 / 冰</b>（整机固定资源，只登记能力，不占料仓位）｜<b>耗材</b>（杯子 / 杯盖，按杯消耗）。BR2 · 粉料仓数量可配；一台设备只允许一个豆仓，且只能放咖啡豆。</span></div>';
+}
+function addSlotOfType(mid, type){
+  var m = model(mid), info = SLOT_TYPES[type];
+  if(!info || info.group!=='tank'){ toast('水 / 冰与耗材请用右侧开关启用'); return; }
+  if(type==='coffee' && hasSlot(m,'coffee')){ toast('一台设备只允许一个豆仓'); return; }
+  var tank = slotsOf(m,'tank');
+  var no = tank.length? Math.max.apply(null, tank.map(function(s){ return s.no; }))+1 : 1;
+  m.slots.push({ id:uid('s'), group:'tank', type:type, no:no, load:(type==='coffee'?'咖啡豆':'') });
+  render(); toast('已添加 '+info.name+' #'+no);
+}
+function addSlot(mid){ addSlotOfType(mid,'powder'); }
+function toggleRes(mid, type){
+  var m = model(mid), has = hasSlot(m,type), info = SLOT_TYPES[type];
+  if(has){
+    var removed = m.slots.filter(function(s){ return s.type===type; }).map(function(s){ return s.id; });
+    m.slots = m.slots.filter(function(s){ return s.type!==type; });
+    var alive = {}; m.slots.forEach(function(s){ alive[s.id]=1; });
+    m.mounts.forEach(function(x){
+      if(removed.indexOf(x.slotId)>-1) x.slotId='';
+      x.serve = (x.serve||[]).filter(function(id){ return alive[id]; });
+    });
+    toast('已移除「'+info.name+'」，相关安装位置重置为整机');
+  } else {
+    m.slots.push({ id:uid('s'), group:info.group, type:type, no:0, load:'', spec:info.spec||'' });
+    toast('已启用「'+info.name+'」');
+  }
+  render();
+}
+function setResSpec(mid,type,v){
+  var s = model(mid).slots.filter(function(x){ return x.type===type; })[0];
+  if(s) s.spec = v;
+}
+function delSlot(mid,sid){
+  var m = model(mid);
+  var used = m.mounts.filter(function(x){ return x.slotId===sid; });
+  if(used.length){ toast('该仓位安装了 '+used.map(function(x){ return instLabel(m,x); }).join('、')+'，请先改安装位置'); return; }
+  m.slots = m.slots.filter(function(s){ return s.id!==sid; });
+  m.mounts.forEach(function(x){ x.serve = (x.serve||[]).filter(function(id){ return id!==sid; }); });
+  render(); toast('已删除仓位');
+}
+function setSlotLoad(mid,sid,v){ var s = byId(model(mid).slots,sid); s.load = v; }
+
+function tabMounts(m){
+  var cat = DB.components.map(function(c){
+    var n = m.mounts.filter(function(x){ return x.componentId===c.id; }).length;
+    return '<div class="ckrow"><div style="flex:1"><div class="nm">'+esc(c.name)+'</div><div class="cd mono" title="'+esc(c.code)+' · '+esc(typesText(c))+'">'+esc(c.code)+' · '+typesText(c)+'</div></div>'+
+      (n? '<span class="tag g">×'+n+'</span>' : '')+
+      '<button onclick="addMount(\''+m.id+'\',\''+c.id+'\')">+ 添加</button></div>';
+  }).join('');
+  var tank = slotsOf(m,'tank');
+  var rows = m.mounts.map(function(x){
+    var c = comp(x.componentId); if(!c) return '';
+    var slotOpts = '<option value="">整机</option>'+tank.map(function(s){
+      return '<option value="'+s.id+'" '+(x.slotId===s.id?'selected':'')+'>#'+s.no+' '+TYPE_CN[s.type]+(s.load?' · '+esc(s.load):'')+'</option>';
+    }).join('');
+    return '<tr><td><span class="tag b mono">'+instLabel(m,x)+'</span></td>'+
+      '<td><b>'+esc(c.name)+'</b><div class="muted mono">'+esc(c.code)+'</div></td>'+
+      '<td><select onchange="setMountSlot(\''+m.id+'\',\''+x.id+'\',this.value)">'+slotOpts+'</select></td>'+
+      '<td>'+(x.slotId
+        ? '<span class="muted" style="font-size:11.5px">随安装位置</span>'
+        : '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">'+serveTags(m,x)+
+          '<button class="ghost" style="font-size:11px;padding:2px 6px" onclick="pickServe(\''+m.id+'\',\''+x.id+'\')">选择</button></div>')+'</td>'+
+      '<td><button class="ghost" onclick="delMount(\''+m.id+'\',\''+x.id+'\')">解挂</button></td></tr>';
+  }).join('');
+  var byComp = DB.components.map(function(c){
+    var n = m.mounts.filter(function(x){ return x.componentId===c.id; }).length;
+    return n? c.name+' ×'+n : '';
+  }).filter(Boolean).join(' · ');
+  return '<div class="split"><div class="pane"><div class="pane-h">全局组件库（可重复添加）</div><div class="pane-b" style="padding:6px">'+cat+'</div></div>'+
+    '<div class="pane"><div class="pane-h">已挂载实例 <span class="tag">'+m.mounts.length+'</span>'+
+    (byComp? '<span class="muted" style="font-size:11.5px">'+esc(byComp)+'</span>' : '')+'</div>'+
+    '<table class="mtab"><thead><tr><th style="width:56px">实例</th><th>组件</th><th style="width:172px">安装位置</th><th style="width:214px">服务料仓</th><th style="width:72px"></th></tr></thead><tbody>'+
+    (rows || '<tr><td colspan="5" class="empty">尚未挂载组件</td></tr>')+'</tbody></table></div></div>'+
+    '<div class="hint">F2.4 · 同一组件可挂多个实例：1008 = 1 个冲泡器 B1 + 3 个搅拌器 M1~M3 + 6 个出料器 D1~D5。安装位置为「整机」时才需要指定服务料仓；出料器 / 研磨器直接绑定到具体仓位。</div>';
+}
+function addMount(mid, cid){
+  var m = model(mid), c = comp(cid);
+  var x = { id:uid('mt'), componentId:cid, slotId:'', serve:[] };
+  if(c && c.code==='grinder'){
+    var bean = m.slots.filter(function(s){ return s.type==='coffee'; })[0];
+    if(bean) x.slotId = bean.id;
+  } else if(c && (c.code==='dispenser' || c.code==='liquidpump' || c.code==='bibpump')){
+    var want = c.code==='dispenser'? 'powder' : (c.code==='liquidpump'? 'liquid' : 'bib');
+    var free = m.slots.filter(function(s){
+      return s.group==='tank' && s.type===want && !m.mounts.some(function(y){ return y.slotId===s.id; });
+    })[0];
+    if(free) x.slotId = free.id;
+  }
+  m.mounts.push(x);
+  var target = x.slotId? '#'+(byId(m.slots,x.slotId)||{}).no : '（整机）';
+  render(); toast('已添加 '+instLabel(m,x)+' → '+target);
+}
+function setMountSlot(mid, instId, sid){
+  var x = byId(model(mid).mounts, instId); if(!x) return;
+  x.slotId = sid; render();
+}
+function delMount(mid, instId){
+  var m = model(mid), x = byId(m.mounts, instId);
+  var label = x? instLabel(m,x) : '';
+  var used = DB.cleans.filter(function(c){ return c.modelId===mid && c.steps.some(function(s){ return s.targetId===instId; }); }).length;
+  m.mounts = m.mounts.filter(function(a){ return a.id!==instId; });
+  render();
+  toast('已解挂 '+label+(used? '，'+used+' 个清洗步骤需重选设备':''));
+}
+function pickServe(mid, instId){
+  var m = model(mid), x = byId(m.mounts, instId); if(!x) return;
+  TMP.serve = (x.serve||[]).slice();
+  var tank = slotsOf(m,'tank');
+  var html = tank.map(function(s){
+    return '<label class="ckrow" style="cursor:pointer"><input type="checkbox" value="'+s.id+'" '+(TMP.serve.indexOf(s.id)>-1?'checked':'')+' onchange="tglServe(this)">'+
+      '<span class="nm">'+esc(slotLabel(s))+'</span><span class="cd">'+esc(s.load||'空仓')+'</span></label>';
+  }).join('') || '<div class="empty">本型号没有料仓位</div>';
+  var c = comp(x.componentId);
+  openModal('<div class="modal"><h3>'+esc(c?c.name:'组件')+' '+instLabel(m,x)+' · 服务料仓</h3><div class="bd">'+
+    '<div class="hint">搅拌器可服务多个粉仓（如 M1 → #2、#3）；冲泡器一般服务豆仓。安装位置为「整机」时才需要选择。</div>'+html+
+    '</div><div class="ft"><button onclick="closeModal()">取消</button>'+
+    '<button class="primary" onclick="saveServe(\''+mid+'\',\''+instId+'\')">保存</button></div></div>');
+}
+function tglServe(el){
+  var id = el.value;
+  if(el.checked){ if(TMP.serve.indexOf(id)<0) TMP.serve.push(id); }
+  else TMP.serve = TMP.serve.filter(function(x){ return x!==id; });
+}
+function saveServe(mid, instId){
+  var x = byId(model(mid).mounts, instId); if(!x) return;
+  x.serve = TMP.serve.slice();
+  closeModal(); render(); toast('已保存服务料仓');
+}
+function tabModelRecipes(m){
+  var rs = DB.recipes.filter(function(r){ return r.modelId===m.id; });
+  var rows = rs.map(function(r){
+    return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+r.steps.length+'</td><td class="muted">'+esc(r.remark||'—')+'</td>'+
+      '<td><div class="acts"><button onclick="S.recipeFrom=\'model\';go(\'recipes\',{recipeId:\''+r.id+'\'})">编辑步骤</button></div></td></tr>';
+  }).join('');
+  return '<div class="card"><div class="card-h"><b>该型号配方</b><div class="sp"></div>'+
+    '<button onclick="newRecipe(\''+m.id+'\')">+ 新建配方</button></div>'+
+    '<table><thead><tr><th>配方</th><th>步骤数</th><th>备注</th><th></th></tr></thead><tbody>'+
+    (rows||'<tr><td colspan="4" class="empty">还没有配方</td></tr>')+'</tbody></table></div>';
+}
+function newRecipe(mid){
+  var r = { id:uid('r'), modelId:mid, name:'新配方', remark:'', steps:[] };
+  DB.recipes.push(r); S.recipeFrom='model'; go('recipes',{ recipeId:r.id });
+}
+
+/* 型号 · 清洗（原独立页面的「清洗管理」并到这里，按型号隔离） */
+function tabModelCleans(m){
+  var list = DB.cleans.filter(function(c){ return c.modelId===m.id; });
+  var sec = list.reduce(function(a,c){ return a + cleanDuration(c); }, 0);
+  var rows = list.map(function(c){
+    return '<tr><td><b>'+esc(c.name)+'</b></td><td><span class="tag">'+esc(c.trigger||'手动')+'</span></td>'+
+      '<td>'+c.steps.length+'</td><td>'+durText(cleanDuration(c))+'</td><td class="muted">'+esc(c.remark||'—')+'</td>'+
+      '<td><div class="acts"><button onclick="openCleanProgram(\''+c.id+'\')">编辑步骤</button>'+
+      '<button class="danger" onclick="delClean(\''+c.id+'\')">删除</button></div></td></tr>';
+  }).join('');
+  return '<div class="card"><div class="card-h"><b>该型号清洗程序</b>'+
+    '<span class="muted" style="font-size:11.5px">'+list.length+' 个 · 理论合计 '+(list.length? durText(sec) : '—')+'</span><div class="sp"></div>'+
+    '<button onclick="newCleanForModel(\''+m.id+'\')">+ 新建清洗程序</button></div>'+
+    '<table><thead><tr><th>程序</th><th>触发</th><th>步骤数</th><th>理论时长</th><th>备注</th><th style="text-align:right">操作</th></tr></thead><tbody>'+
+    (rows||'<tr><td colspan="6" class="empty">这个型号还没有清洗程序</td></tr>')+'</tbody></table></div>'+
+    '<div class="hint">清洗与售卖配方是两套东西：清洗不进饮品列表、不参与出杯计量，只校验「动作需要的设备是否安装」「设定的水温本机是否有对应水路」。程序挂在型号下，换型号就是另一套程序。</div>';
+}
+function openCleanProgram(id){ S.cleanId=id; S.cleanStepId=null; render(); }
+function backCleanList(){ S.cleanId=null; S.cleanStepId=null; render(); }
+function newCleanForModel(mid){
+  var trg = CLEAN_TRIGGERS.map(function(t){ return '<option>'+esc(t)+'</option>'; }).join('');
+  openModal('<div class="modal"><h3>新建清洗程序</h3><div class="bd">'+
+    '<div class="fld"><label>程序名 *</label><input id="clName2" placeholder="如 每日清洗"></div>'+
+    '<div class="fld"><label>触发方式</label><select id="clTrigger2">'+trg+'</select></div>'+
+    '<div class="hint">型号：'+esc(model(mid)? model(mid).name : '—')+'（程序只在这个型号下生效）</div>'+
+    '</div><div class="ft"><button onclick="closeModal()">取消</button><button class="primary" onclick="createCleanForModel(\''+mid+'\')">创建并编辑</button></div></div>');
+}
+function createCleanForModel(mid){
+  var n = $('clName2').value.trim(); if(!n){ toast('请填写程序名'); return; }
+  var c = { id:uid('cl'), modelId:mid, name:n, trigger:$('clTrigger2').value, remark:'', steps:[] };
+  DB.cleans.push(c); closeModal();
+  S.tab='cleans'; S.cleanId=c.id; S.cleanStepId=null; render(); toast('已创建，开始加步骤');
+}
+
+/* ============ 原料管理 ============ */
+/* 某机型下该原料关联的组件（该机型未配置过时回退到默认 coms） */
+function ingComps(ig, mid){
+  if(!ig) return [];
+  if(mid && ig.byModel && ig.byModel[mid]) return ig.byModel[mid];
+  return ig.comps || [];
+}
+/* 某机型下真正可调的参数 = 关联组件 × 已启用参数 × 该机型已安装 */
+function ingParams(ig, mid){
+  var out = [];
+  var m = mid? model(mid) : null;
+  ingComps(ig, mid).forEach(function(g){
+    var c = comp(g.componentId); if(!c) return;
+    if(m && !m.mounts.some(function(x){ return x.componentId===c.id; })) return;
+    cparams(c.id, mid).forEach(function(p){ if(g.params.indexOf(p.code)>-1) out.push({ comp:c, p:p }); });
+  });
+  return out;
+}
+function ingSlotsOf(m, ig){
+  if(!m || !ig || ig.type==='ice') return [];
+  return m.slots.filter(function(s){ return (s.group||'tank')==='tank' && s.type===ig.type; })
+    .sort(function(a,b){ return (a.no||0)-(b.no||0); });
+}
+function ingSlotText(m, ig){
+  if(!m || !ig) return '<span class="muted">—</span>';
+  if(ig.type==='ice') return '<span class="tag b">整机制冰器</span>';
+  var arr = ingSlotsOf(m, ig);
+  if(!arr.length) return '<span class="tag r">本机型无「'+ING_CN[ig.type]+'」仓</span>';
+  var hit = arr.filter(function(s){ return s.load && s.load===ig.name; });
+  if(hit.length) arr = hit;
+  return arr.map(function(s){ return '<span class="tag b">#'+s.no+' '+TYPE_CN[s.type]+(s.load?' · '+esc(s.load):'')+'</span>'; }).join(' ');
+}
+function pageIngredients(){
+  var rows = DB.ingredients.map(function(ig){
+    return '<tr>'+
+      '<td><b>'+esc(ig.name)+'</b></td>'+
+      '<td><span class="tag">'+ING_CN[ig.type]+'</span></td>'+
+      '<td><div class="acts nowrap" style="justify-content:flex-end"><button onclick="editIng(\''+ig.id+'\')">编辑</button>'+
+      '<button class="danger" onclick="delIng(\''+ig.id+'\')">删除</button></div></td></tr>';
+  }).join('') || '<tr><td colspan="3" class="empty">暂无原料</td></tr>';
+  return hd('原料管理','原料只维护名称与类型；配方步骤里的可调参数由组件库按机型决定','<button class="primary" onclick="editIng()">+ 新建原料</button>')+
+    '<div class="card"><table class="ingtable"><thead><tr><th style="width:30%">名称</th><th>类型</th><th style="width:160px;text-align:right">操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function editIng(id){
+  var ig = id? ing(id) : { name:'', type:'powder' };
+  var tOpts = Object.keys(ING_CN).map(function(k){ return '<option value="'+k+'" '+(k===ig.type?'selected':'')+'>'+ING_CN[k]+'</option>'; }).join('');
+  openModal('<div class="modal"><h3>'+(id?'编辑原料':'新建原料')+'</h3><div class="bd">'+
+    '<div class="fld"><label>名称 *</label><input id="igName" value="'+esc(ig.name)+'" placeholder="如 糖 / 可可粉"></div>'+
+    '<div class="fld"><label>类型 *</label><select id="igType">'+tOpts+'</select><span class="rng">类型决定需要的仓型 / 整机组件</span></div>'+
+    '</div><div class="ft"><button onclick="closeModal()">取消</button><button class="primary" onclick="saveIng(\''+(id||'')+'\')">保存</button></div></div>');
+}
+function saveIng(id){
+  var n = $('igName').value.trim(); if(!n){ toast('请填写名称'); return; }
+  var t = $('igType').value;
+  if(id){ var ig=ing(id); ig.name=n; ig.type=t; }
+  else {
+    var obj = { id:uid('i'), name:n, code:'', type:t, wAllow:true, wCold:true, wHot:true, remark:'', comps:[], byModel:{} };
+    DB.models.forEach(function(mm){ obj.byModel[mm.id] = []; });
+    DB.ingredients.push(obj); S.ingId = obj.id;
+    closeModal(); render(); toast('已创建'); return;
+  }
+  closeModal(); render(); toast('已保存');
+}
+function delIng(id){
+  var used = DB.recipes.some(function(r){ return r.steps.some(function(s){ return s.ingredientId===id; }); });
+  if(used){ toast('该原料已被配方引用，不可删除'); return; }
+  DB.ingredients = DB.ingredients.filter(function(x){ return x.id!==id; });
+  if(S.ingId===id) S.ingId = (DB.ingredients[0]||{}).id;
+  render(); toast('已删除');
+}
+
+/* ============ 组件库 ============ */
+function pageComponents(){
+  if(!S.compBrand || !brand(S.compBrand)){
+    var fm = model(S.compModel) || DB.models[0];
+    S.compBrand = fm? fm.brandId : ((DB.brands[0]||{}).id || '');
+  }
+  var cm = model(S.compModel);
+  if(!cm || cm.brandId!==S.compBrand){
+    var f2 = DB.models.filter(function(m){ return m.brandId===S.compBrand; })[0];
+    S.compModel = f2? f2.id : '';
+    cm = model(S.compModel);
+  }
+  if(!S.compId || !comp(S.compId)) S.compId = (DB.components[0]||{}).id;
+  var bOpts = DB.brands.map(function(b){ return '<option value="'+b.id+'" '+(b.id===S.compBrand?'selected':'')+'>'+esc(b.name)+'</option>'; }).join('');
+  var sameBrand = DB.models.filter(function(m){ return m.brandId===S.compBrand; });
+  var mOpts = sameBrand.length
+    ? sameBrand.map(function(m){ return '<option value="'+m.id+'" '+(m.id===S.compModel?'selected':'')+'>'+esc(m.name)+'</option>'; }).join('')
+    : '<option value="">该品牌暂无型号</option>';
+  var c = comp(S.compId);
+  var detail = c ? compDetail(c, S.compModel) : '<div class="empty">选择左侧组件</div>';
+  return hd('组件库','同一组件在不同机型可各自定义参数；没改过的机型继承组件模板','<button class="primary" onclick="editComp()">+ 新建组件</button>')+
+    '<div class="toolbar"><label style="font-size:12px;color:var(--muted)">参数归属机型</label>'+
+      '<select onchange="pickCompBrand(this.value)" title="品牌">'+bOpts+'</select>'+
+      '<select onchange="pickCompModel(this.value)" title="型号">'+mOpts+'</select>'+
+      '<span class="cnt">当前：'+(cm? esc(brand(cm.brandId)?brand(cm.brandId).name:'')+' / '+esc(cm.name) : '未选择型号')+'</span></div>'+
+    '<div class="split compsplit" style="grid-template-columns:276px 1fr">'+
+      '<div class="pane"><div class="pane-h">组件 <span class="tag">'+DB.components.length+'</span></div>'+
+        '<div style="padding:8px 8px 2px"><input type="search" value="'+esc(S.cq)+'" placeholder="搜索组件名 / code / 类型" oninput="compKw(this.value)" style="width:100%"></div>'+
+        '<div class="pane-b" style="padding:4px 5px 8px" id="cList">'+compList()+'</div></div>'+
+      '<div class="pane" id="cDetail">'+detail+'</div></div>';
+}
+function compList(){
+  var kw = (S.cq||'').trim().toLowerCase();
+  var list = DB.components.filter(function(c){
+    if(!kw) return true;
+    return (c.name+' '+c.code+' '+(c.types||[]).join(' ')).toLowerCase().indexOf(kw) > -1;
+  });
+  if(!list.length) return '<div class="empty">没有匹配「'+esc(kw)+'」的组件</div>';
+  return list.map(function(c){
+    var n = cparams(c.id, S.compModel).length, ov = hasOverride(c.id, S.compModel);
+    return '<div class="ckrow" style="cursor:pointer;'+(S.compId===c.id?'background:var(--accent-soft)':'')+'" onclick="S.compId=\''+c.id+'\';render()">'+
+      '<div style="flex:1"><div class="nm">'+esc(c.name)+(ov?' <span class="tag b" style="font-size:9.5px;padding:0 4px">改</span>':'')+'</div>'+
+      '<div class="cd mono" title="'+esc(c.code)+' · '+esc(typesText(c))+'">'+esc(c.code)+' · '+typesText(c)+'</div></div>'+
+      '<span class="tag">'+n+'</span></div>';
+  }).join('');
+}
+function compKw(v){
+  S.cq = v;
+  var kw = (v||'').trim().toLowerCase();
+  var vis = DB.components.filter(function(c){ return !kw || (c.name+' '+c.code+' '+(c.types||[]).join(' ')).toLowerCase().indexOf(kw)>-1; });
+  var el = $('cList');
+  if(vis.length && !vis.some(function(c){ return c.id===S.compId; })) S.compId = vis[0].id;
+  if(el) el.innerHTML = compList();
+  var d = $('cDetail');
+  if(d){ var c = comp(S.compId); d.innerHTML = c? compDetail(c, S.compModel) : '<div class="empty">选择左侧组件</div>'; }
+}
+function pickCompBrand(bid){
+  S.compBrand = bid;
+  var first = DB.models.filter(function(m){ return m.brandId===bid; })[0];
+  S.compModel = first? first.id : '';
+  render();
+}
+function pickCompModel(mid){ if(mid) S.compModel = mid; render(); }
+function resetCompParams(){
+  clearCparams(S.compId, S.compModel);
+  render(); toast('已恢复为组件模板参数');
+}
+function compDetail(c, mid){
+  var m = model(mid), ov = hasOverride(c.id, mid);
+  var head = '<div class="pane-h"><b>'+esc(c.name)+'</b><span class="muted mono">'+esc(c.code)+'</span>'+typesTags(c)+'<div class="sp" style="flex:1"></div>'+
+    '<div class="ph-acts"><button onclick="editComp(\''+c.id+'\')">编辑信息</button><button class="danger" onclick="delComp(\''+c.id+'\')">删除组件</button></div></div>'+
+    '<div class="compbar"><span class="lbl">参数作用域</span>'+
+      '<span class="tag '+(ov?'b':'')+'">'+(S.compScope==='tpl'? '组件模板（未覆盖的机型共用）' : (m? (ov? '已按「'+esc(m.name)+'」覆盖':'继承组件模板') : '未选择型号'))+'</span>'+
+      '<div class="sp" style="flex:1"></div>'+
+      '<button onclick="S.compScope=(S.compScope===\'tpl\'?\'model\':\'tpl\');render()">'+(S.compScope==='tpl'? '← 返回机型参数':'编辑组件模板')+'</button>'+
+      (ov && S.compScope!=='tpl'? '<button onclick="resetCompParams()">恢复继承模板</button>' : '')+'</div>';
+  if(!m) return head+'<div class="empty">请先在上面选择一个型号</div>';
+  var rows = (S.compScope==='tpl'? (c.params||[]) : cparams(c.id, mid)).map(function(p){
+    var tOpts = Object.keys(PTYPE_CN).map(function(k){ return '<option value="'+k+'" '+(k===p.type?'selected':'')+'>'+PTYPE_CN[k]+'</option>'; }).join('');
+    var range = p.type==='number' ? '<input type="number" value="'+p.min+'" onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'min\',this.value)" style="width:58px"> ~ <input type="number" value="'+p.max+'" onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'max\',this.value)" style="width:58px">' : (p.type==='enum'? '<input value="'+esc(p.enum.join('/'))+'" onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'enum\',this.value)" placeholder="低/中/高" style="min-width:110px">' : '<span class="muted">—</span>');
+    var defv = p.type==='bool' ? '<select onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'def\',this.value)"><option '+(p.def?'selected':'')+'>true</option><option '+(p.def?'':'selected')+'>false</option></select>'
+      : '<input value="'+esc(p.def)+'" onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'def\',this.value)" style="width:76px">';
+    return '<tr><td><input value="'+esc(p.name)+'" onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'name\',this.value)" style="min-width:88px"></td>'+
+      '<td><input class="mono" value="'+esc(p.code)+'" onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'code\',this.value)" style="min-width:88px"></td>'+
+      '<td><select style="min-width:74px" onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'type\',this.value)">'+tOpts+'</select></td>'+
+      '<td><input value="'+esc(p.unit)+'" onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'unit\',this.value)" style="width:56px" placeholder="—"></td>'+
+      '<td style="white-space:nowrap">'+range+'</td><td>'+defv+'</td>'+
+      '<td style="text-align:center"><input type="checkbox" '+(p.required?'checked':'')+' onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'required\',this.checked)"></td>'+
+      '<td><button class="ghost" onclick="delParam(\''+c.id+'\',\''+p.id+'\')">×</button></td></tr>';
+  }).join('');
+  return head+'<div class="tscroll"><table><thead><tr><th>参数名</th><th>code</th><th>类型</th><th>单位</th><th>范围</th><th>默认值</th><th>必填</th><th></th></tr></thead><tbody>'+
+    (rows||'<tr><td colspan="8" class="empty">该组件在「'+esc(m.name)+'」下还没有参数</td></tr>')+'</tbody></table></div>'+
+    '<div style="padding:10px 14px;border-top:1px solid var(--line2)"><button onclick="addParam(\''+c.id+'\')">+ 添加参数</button>'+
+    '<span class="hint" style="margin-left:10px">'+(S.compScope==='tpl'
+      ? '模板是所有未覆盖机型的默认值，改这里会同步过去；改 code 会影响已引用的原料。'
+      : '这里的改动只作用于「'+esc(m.name)+'」；改过一次即与模板脱钩，可点上方「恢复继承模板」撤回。改 code 会影响已引用的原料。')+'</span></div>';
+}
+function setParam(cid,pid,k,v){
+  var arr = compScopeArr(cid), p = byId(arr,pid);
+  if(!p) return;
+  if(k==='enum') p.enum = String(v).split('/').map(function(x){ return x.trim(); }).filter(Boolean);
+  else if(k==='min'||k==='max') p[k]=Number(v);
+  else if(k==='required') p[k]=!!v;
+  else if(k==='code'){ p.code = v.trim(); }
+  else p[k]=v;
+  render();
+}
+function addParam(cid){
+  var c = comp(cid); if(!c) return;
+  /* 模板为空时先落到模板，避免新建组件只有单机型有参数 */
+  var arr = (S.compScope==='tpl' || !(c.params||[]).length) ? (c.params = c.params||[]) : compScopeArr(cid);
+  var code = 'new_param_'+(arr.length+1);
+  while(arr.some(function(x){ return x.code===code; })){ code = 'new_param_'+(Number(code.split('_').pop())+1); }
+  arr.push({ id:uid('p'), name:'新参数', code:code, type:'number', unit:'', min:0, max:100, step:1, def:0, required:false, enum:[] });
+  render();
+}
+function delParam(cid,pid){
+  var arr = compScopeArr(cid);
+  var p = byId(arr,pid);
+  if(p){ var i = arr.indexOf(p); arr.splice(i,1); }
+  DB.ingredients.forEach(function(ig){
+    if(ig.comps) ig.comps.forEach(function(g){
+      if(g.componentId!==cid) return;
+      var codes = (comp(cid).params||[]).map(function(x){ return x.code; });
+      g.params = g.params.filter(function(code){ return codes.indexOf(code)>-1; });
+    });
+    Object.keys(ig.byModel||{}).forEach(function(m2){
+      var codes = cparams(cid, m2).map(function(x){ return x.code; });
+      ig.byModel[m2].forEach(function(g){
+        if(g.componentId!==cid) return;
+        g.params = g.params.filter(function(code){ return codes.indexOf(code)>-1; });
+      });
+    });
+  });
+  render();
+}
+function editComp(id){
+  var c = id? comp(id) : { name:'', code:'', types:[], remark:'' };
+  var cur = compTypes(c);
+  var groups = COMP_TYPES.map(function(g){
+    var gchip = '<button type="button" class="tpchip tpgroup'+(cur.indexOf(g.g)>-1?' on':'')+'" data-v="'+esc(g.g)+'" onclick="tglCompType(this)">'+esc(g.g)+'</button>';
+    var chips = g.items.filter(function(v){ return v!==g.g; }).map(function(v){
+      return '<button type="button" class="tpchip'+(cur.indexOf(v)>-1?' on':'')+'" data-v="'+esc(v)+'" onclick="tglCompType(this)">'+esc(v)+'</button>';
+    }).join('');
+    return '<div class="tpg">'+gchip+'<div class="tpchips">'+chips+'</div></div>';
+  }).join('');
+  openModal('<div class="modal wide"><h3>'+(id?'编辑组件':'新建组件')+'</h3><div class="bd">'+
+    '<div class="grid2"><div class="fld"><label>名称 *</label><input id="cName" value="'+esc(c.name)+'"></div>'+
+    '<div class="fld"><label>code</label><input id="cCode" value="'+esc(c.code)+'"></div></div>'+
+    '<div class="fld"><label>类型 <span class="muted">可多选</span></label><div class="typebox" id="cTypes">'+groups+'</div></div>'+
+    '<div class="fld"><label>备注</label><input id="cRemark" value="'+esc(c.remark||'')+'"></div>'+
+    '</div><div class="ft"><button onclick="closeModal()">取消</button><button class="primary" onclick="saveComp(\''+(id||'')+'\')">保存</button></div></div>');
+}
+function tglCompType(el){ el.classList.toggle('on'); }
+function pickedCompTypes(){
+  var box = $('cTypes'); if(!box) return [];
+  return [].slice.call(box.querySelectorAll('.tpchip.on')).map(function(b){ return b.getAttribute('data-v'); });
+}
+function saveComp(id){
+  var n=$('cName').value.trim(); if(!n){ toast('请填写名称'); return; }
+  var types = pickedCompTypes();
+  if(id){
+    var c=comp(id); c.name=n; c.code=$('cCode').value.trim(); c.types=types; delete c.cat; c.remark=$('cRemark').value.trim();
+  } else {
+    var nc={ id:uid('c'), name:n, code:$('cCode').value.trim(), types:types, remark:$('cRemark').value.trim(), params:[] };
+    DB.components.push(nc); S.compId=nc.id;
+  }
+  closeModal(); render(); toast(types.length? '已保存：'+types.join('、') : '已保存（未选类型）');
+}
+function delComp(id){
+  var used = DB.models.some(function(m){ return m.mounts.some(function(x){ return x.componentId===id; }); });
+  if(used){ toast('组件已被型号挂载，不可删除'); return; }
+  DB.components = DB.components.filter(function(c){ return c.id!==id; });
+  DB.ingredients.forEach(function(ig){
+    ig.comps = (ig.comps||[]).filter(function(g){ return g.componentId!==id; });
+    Object.keys(ig.byModel||{}).forEach(function(k){ ig.byModel[k] = ig.byModel[k].filter(function(g){ return g.componentId!==id; }); });
+  });
+  S.compId = (DB.components[0]||{}).id;
+  render(); toast('已删除');
+}
+
+/* ============ 配方列表 ============ */
+function pageRecipes(){
+  var rows = DB.recipes.map(function(r){
+    var m = model(r.modelId);
+    return '<tr><td><a href="javascript:;" onclick="S.recipeFrom=\'list\';go(\'recipes\',{recipeId:\''+r.id+'\'})" style="color:#1f6feb;text-decoration:none"><b>'+esc(r.name)+'</b></a></td>'+
+      '<td>'+(m?esc(m.name):'—')+'</td><td>'+r.steps.length+'</td><td class="muted">'+esc(r.remark||'—')+'</td>'+
+      '<td><div class="acts"><button onclick="S.recipeFrom=\'list\';go(\'recipes\',{recipeId:\''+r.id+'\'})">编辑步骤</button>'+
+      '<button class="danger" onclick="delRecipe(\''+r.id+'\')">删除</button></div></td></tr>';
+  }).join('');
+  return hd('配方管理','原料驱动：选原料 → 带出可调范围 → 填值 → 每步加水','<button class="primary" onclick="newRecipePick()">+ 新建配方</button>')+
+    '<div class="card"><table><thead><tr><th>配方</th><th>所属型号</th><th>步骤数</th><th>备注</th><th style="text-align:right">操作</th></tr></thead><tbody>'+
+    (rows||'<tr><td colspan="5" class="empty">暂无配方</td></tr>')+'</tbody></table></div>';
+}
+function newRecipePick(){
+  var opts = DB.models.map(function(m){ return '<option value="'+m.id+'">'+esc(m.name)+' · '+esc(m.remark||'')+'</option>'; }).join('');
+  openModal('<div class="modal"><h3>新建配方</h3><div class="bd">'+
+    '<div class="fld"><label>配方名 *</label><input id="rName" placeholder="如 燕麦拿铁"></div>'+
+    '<div class="fld"><label>所属型号 *</label><select id="rModel">'+opts+'</select></div>'+
+    '</div><div class="ft"><button onclick="closeModal()">取消</button><button class="primary" onclick="createRecipe()">创建并编辑</button></div></div>');
+}
+function createRecipe(){
+  var n=$('rName').value.trim(); if(!n){ toast('请填写配方名'); return; }
+  var r = { id:uid('r'), modelId:$('rModel').value, name:n, remark:'', steps:[] };
+  DB.recipes.push(r); S.recipeFrom='list'; closeModal(); go('recipes',{ recipeId:r.id });
+}
+function delRecipe(id){
+  DB.recipes = DB.recipes.filter(function(r){ return r.id!==id; });
+  if(S.recipeId===id){ S.recipeId=null; S.stepId=null; }
+  render(); toast('已删除配方');
+}
+
+/* ============ 配方编辑器 ============ */
+function curRecipe(){ return byId(DB.recipes,S.recipeId); }
+function stepSummary(s, mid){
+  var ig = ing(s.ingredientId); if(!ig) return '未选择原料';
+  var arr = [];
+  ingParams(ig, mid).forEach(function(x){
+    var v = s.values[x.comp.id+'.'+x.p.code];
+    if(v===undefined||v==='') v=x.p.def;
+    arr.push(x.p.name+' '+v+(x.p.unit||''));
+  });
+  return arr.join(' · ') + (s.water? ' ｜ '+s.water.type+' '+s.water.volume+'ml' : '');
+}
+function validateRecipe(r){
+  var out = [], m = model(r.modelId);
+  r.steps.forEach(function(s,i){
+    var ig = ing(s.ingredientId);
+    if(!ig){ out.push('第 '+(i+1)+' 步：未选择原料'); return; }
+    var w = checkFeasible(m, ig);
+    if(w) out.push('第 '+(i+1)+' 步：'+w.replace('BR7 · ',''));
+    ingParams(ig, r.modelId).forEach(function(x){
+      var raw = s.values[x.comp.id+'.'+x.p.code];
+      var v = (raw===undefined || raw==='') ? x.p.def : raw;
+      if(x.p.required && (v===undefined || v==='')) out.push('第 '+(i+1)+' 步：'+x.p.name+' 必填');
+      else if(x.p.type==='number' && v!==undefined && v!=='' && (Number(v)<x.p.min || Number(v)>x.p.max)) out.push('第 '+(i+1)+' 步：'+x.p.name+' 超出范围 '+x.p.min+'~'+x.p.max);
+    });
+    if(ig.wAllow && s.water && s.water.type!=='不加水'){
+      var ws = waterSlotOf(s.water.type);
+      if(ws && m && !hasSlot(m, ws)) out.push('第 '+(i+1)+' 步：该型号「水 / 冰」未配置「'+s.water.type+'」');
+      if(!(Number(s.water.volume)>0)) out.push('第 '+(i+1)+' 步：选了'+s.water.type+'但水量为 0');
+    }
+  });
+  return out;
+}
+function checkRecipe(){
+  var r = curRecipe(), list = validateRecipe(r);
+  if(!list.length){ toast('校验通过，可以导出'); return; }
+  openModal('<div class="modal"><h3>校验发现 '+list.length+' 处问题</h3><div class="bd">'+
+    list.map(function(t){ return '<div class="note w" style="margin:0">'+esc(t)+'</div>'; }).join('')+
+    '</div><div class="ft"><button class="primary" onclick="closeModal()">知道了</button></div></div>');
+}
+function pageRecipeEditor(){
+  var r = curRecipe(); if(!r){ S.recipeId=null; return pageRecipes(); }
+  if(!S.stepId && r.steps.length) S.stepId = r.steps[0].id;
+  var m = model(r.modelId);
+  var issues = validateRecipe(r).length;
+  var stepsHtml = r.steps.map(function(s,i){
+    var ig = ing(s.ingredientId);
+    return '<div class="step '+(S.stepId===s.id?'on':'')+'" onclick="pickStep(\''+s.id+'\')">'+
+      '<span class="sq">'+(i+1)+'</span><div class="lb"><b>'+(ig?esc(ig.name):'未选择')+'</b><span>'+esc(stepSummary(s, r.modelId))+'</span></div>'+
+      '<div class="ops"><button onclick="event.stopPropagation();moveStep(\''+s.id+'\',-1)" title="上移">↑</button>'+
+      '<button onclick="event.stopPropagation();moveStep(\''+s.id+'\',1)" title="下移">↓</button>'+
+      '<button onclick="event.stopPropagation();delStep(\''+s.id+'\')" title="删除">×</button></div></div>';
+  }).join('');
+  var step = byId(r.steps,S.stepId);
+  return '<div class="backbar"><button onclick="backRecipes()">'+recipeBackLabel()+'</button></div>'+
+    '<div class="hd"><div><h1>'+esc(r.name)+'</h1><p>'+esc(m?m.name:'—')+' · '+r.steps.length+' 步 · 串行执行</p></div>'+
+    '<div class="sp"></div><button onclick="checkRecipe()">校验'+(issues?' <span class="tag r">'+issues+'</span>':'')+'</button>'+
+    '<button onclick="renameRecipe()">重命名</button></div>'+
+    '<div class="editor">'+
+      '<div class="pane"><div class="pane-h">步骤 <span class="tag">'+r.steps.length+'</span><div class="sp" style="flex:1"></div><button onclick="addStep()">+ 添加步骤</button></div><div class="steps">'+
+        (stepsHtml||'<div class="empty">还没有步骤<br>点「添加步骤」开始</div>')+'</div></div>'+
+      '<div class="pane"><div class="pane-h">步骤配置</div>'+(step? stepConfig(r,step) : '<div class="empty">选择左侧步骤</div>')+'</div>'+
+      '<div class="pane"><div class="pane-h">配方 CSV（实时预览）<div class="sp" style="flex:1"></div>'+
+        '<button onclick="S.csvTable=!S.csvTable;render()">'+(S.csvTable?'CSV 文本':'表格')+'</button>'+
+        '<button onclick="copyCsv()">复制</button><button onclick="exportCsv()">导出</button></div>'+
+        '<div id="csvView"></div></div>'+
+    '</div>';
+}
+function backRecipes(){
+  var from = S.recipeFrom;
+  S.recipeId = null; S.stepId = null;
+  if(from==='model' && S.modelId){ go('models',{ modelId:S.modelId, tab:'recipes' }); return; }
+  go('recipes');
+}
+function recipeBackLabel(){
+  var m = (S.recipeFrom==='model' && S.modelId)? model(S.modelId) : null;
+  return m? '← 返回 '+esc(m.name)+' 配方' : '← 返回配方列表';
+}
+function pickStep(id){ S.stepId=id; render(); }
+function addStep(){
+  var r=curRecipe();
+  var s={ id:uid('st'), ingredientId:(DB.ingredients[0]||{}).id, water:null, values:{} };
+  initStepVals(s, r.modelId); r.steps.push(s); S.stepId=s.id; render(); toast('已添加第 '+r.steps.length+' 步');
+}
+function delStep(id){
+  var r=curRecipe(); var i=r.steps.findIndex(function(s){return s.id===id;});
+  r.steps.splice(i,1); if(S.stepId===id) S.stepId = r.steps.length? r.steps[Math.max(0,i-1)].id : null;
+  render();
+}
+function moveStep(id,dir){
+  var r=curRecipe(); var i=r.steps.findIndex(function(s){return s.id===id;}); var j=i+dir;
+  if(j<0||j>=r.steps.length) return;
+  var t=r.steps[i]; r.steps[i]=r.steps[j]; r.steps[j]=t; render();
+}
+function renameRecipe(){
+  var r=curRecipe();
+  openModal('<div class="modal"><h3>重命名配方</h3><div class="bd"><div class="fld"><label>名称</label><input id="rnName" value="'+esc(r.name)+'"></div>'+
+    '<div class="fld"><label>备注</label><input id="rnRemark" value="'+esc(r.remark||'')+'"></div></div>'+
+    '<div class="ft"><button onclick="closeModal()">取消</button><button class="primary" onclick="doRename()">保存</button></div></div>');
+}
+function doRename(){ var r=curRecipe(); r.name=$('rnName').value.trim()||r.name; r.remark=$('rnRemark').value.trim(); closeModal(); render(); }
+function initStepVals(s, mid){
+  var ig = ing(s.ingredientId); if(!ig) return;
+  var m = mid? model(mid) : null;
+  ingParams(ig, mid).forEach(function(x){
+    var k = x.comp.id+'.'+x.p.code;
+    if(s.values[k]===undefined) s.values[k]= x.p.def;
+  });
+  if(!ig.wAllow) s.water = null;
+  else if(!s.water){
+    var canHot = ig.wHot && (!m || hasSlot(m,'water_hot'));
+    var canCold = ig.wCold && (!m || hasSlot(m,'water_cold'));
+    s.water = { type: canHot? '热水' : (canCold? '冷水':'不加水'), volume: 50 };
+  }
+}
+function stepConfig(r, s){
+  var m = model(r.modelId);
+  var ig = ing(s.ingredientId);
+  var opts = DB.ingredients.map(function(x){ return '<option value="'+x.id+'" '+(x.id===s.ingredientId?'selected':'')+'>'+esc(x.name)+' · '+ING_CN[x.type]+'</option>'; }).join('');
+  var warn = checkFeasible(m, ig);
+  var blocks = '';
+  if(ig){
+    var groups = {};
+    ingParams(ig, r.modelId).forEach(function(x){
+      if(!groups[x.comp.id]) groups[x.comp.id] = { comp:x.comp, ps:[] };
+      groups[x.comp.id].ps.push(x.p);
+    });
+    Object.keys(groups).forEach(function(cid){
+      var g = groups[cid];
+      blocks += '<div class="pblock"><div class="t"><b>'+esc(g.comp.name)+'</b>'+esc(g.comp.code)+'</div><div class="pgrid">'+
+        g.ps.map(function(p){ return pfHTML(g.comp.id, p, s.values[g.comp.id+'.'+p.code], 'setStepVal'); }).join('')+'</div></div>';
+    });
+    if(!blocks) blocks = '<div class="note w">该原料在「'+esc(m?m.name:'当前机型')+'」下没有启用任何参数，去「原料管理」勾选后这里才会出现。</div>';
+  }
+  var waterBlock;
+  if(!ig || !ig.wAllow){
+    waterBlock = '<div class="water"><span class="tag">💧 该原料不可加水</span><span class="muted" style="font-size:11.5px">BR4 · 水量固定为 0，JSON 中 water 输出 null</span></div>';
+  } else {
+    var wo = '<option value="不加水" '+(s.water&&s.water.type==='不加水'?'selected':'')+'>不加水</option>';
+    if(ig.wCold) wo += '<option value="冷水" '+(s.water&&s.water.type==='冷水'?'selected':'')+'>冷水'+(hasSlot(m,'water_cold')?'':'（本机未配置）')+'</option>';
+    if(ig.wHot) wo += '<option value="热水" '+(s.water&&s.water.type==='热水'?'selected':'')+'>热水'+(hasSlot(m,'water_hot')?'':'（本机未配置）')+'</option>';
+    var dis = (s.water && s.water.type==='不加水')? 'disabled':'';
+    var ws = s.water? waterSlotOf(s.water.type) : '';
+    var wMissing = !!(ws && m && !hasSlot(m, ws));
+    waterBlock = '<div class="water"><div class="pf" style="width:150px"><label>水类型</label><select onchange="setWaterType(this.value)">'+wo+'</select></div>'+
+      '<div class="pf" style="width:130px"><label>水量</label><span class="wr"><input type="number" value="'+((s.water&&s.water.volume)||0)+'" '+dis+' onchange="setWaterVol(this.value)"><span class="u">ml</span></span></div>'+
+      '<span class="muted" style="font-size:11px;padding-bottom:6px">'+(wMissing? '<span style="color:#9a6700">本机未配置「'+esc(s.water.type)+'」</span>':'按原料水规则展示冷/热选项')+'</span></div>';
+  }
+  return '<div style="padding:12px 12px 0"><div class="fld"><label>选择原料 *</label>'+
+    '<select onchange="setStepIng(this.value)">'+opts+'</select></div></div>'+
+    (warn? '<div style="padding:10px 12px 0"><div class="note w">'+warn+'</div></div>' : '')+
+    blocks + waterBlock +
+    '<div style="padding:14px 12px 18px;border-top:1px solid var(--line2);margin-top:12px">'+
+    '<div class="hint" style="line-height:1.9">'+
+    '<b style="color:#3c4148;font-weight:500">BR5</b> 参数来自「原料 × 当前机型 → 已安装组件 → 启用参数」，换机型可调项会变<br>'+
+    '<b style="color:#3c4148;font-weight:500">BR6</b> 数值受组件定义的范围约束，必填项为空即校验不通过<br>'+
+    '<b style="color:#3c4148;font-weight:500">BR8</b> 组件定「范围」，步骤填「具体值」；范围改动会即时反映到本页</div></div>';
+}
+function checkFeasible(m, ig){
+  if(!m || !ig) return '';
+  var need = ig.type;
+  if(!hasSlot(m, need)){
+    if(need==='ice') return 'BR7 · 该型号「水 / 冰」未开启「冰」，此步无法出冰';
+    if(need==='liquid') return 'BR7 · 该型号没有「液体仓」，液体原料无承接仓位';
+    if(need==='bib') return 'BR7 · 该型号没有「BIB 仓」，BIB 原料无承接仓位';
+    return 'BR7 · 该型号没有「'+TYPE_CN[need]+'」，此步无承接仓位';
+  }
+  var miss = ingComps(ig, m.id).filter(function(g){ return !m.mounts.some(function(x){ return x.componentId===g.componentId; }); });
+  if(miss.length) return 'BR7 · 该型号未挂载：'+miss.map(function(g){ var c=comp(g.componentId); return c?c.name:''; }).join('、');
+  return '';
+}
+function waterSlotOf(type){ return type==='冷水'? 'water_cold' : (type==='热水'? 'water_hot' : (type==='常温水'? 'water_room' : '')); }
+function pfHTML(cid, p, val, setter){
+  var key = cid+'.'+p.code;
+  var id = 'f_'+key.replace(/\./g,'_');
+  var inner;
+  if(p.type==='enum'){
+    inner = '<select id="'+id+'" onchange="'+setter+'(\''+key+'\',this.value)">'+p.enum.map(function(e){ return '<option '+(String(val)===e?'selected':'')+'>'+esc(e)+'</option>'; }).join('')+'</select>';
+  } else if(p.type==='bool'){
+    inner = '<select id="'+id+'" onchange="'+setter+'(\''+key+'\',this.value)"><option '+(val?'selected':'')+'>true</option><option '+(val?'':'selected')+'>false</option></select>';
+  } else if(p.type==='number'){
+    inner = '<span class="wr"><input id="'+id+'" type="number" value="'+(val===undefined?'':val)+'" min="'+p.min+'" max="'+p.max+'" step="'+(p.step||1)+'" onchange="'+setter+'(\''+key+'\',this.value)"><span class="u">'+esc(p.unit)+'</span></span>';
+  } else {
+    inner = '<input id="'+id+'" value="'+esc(val)+'" onchange="'+setter+'(\''+key+'\',this.value)">';
+  }
+  var rng = p.type==='number' ? p.min+'~'+p.max+' '+esc(p.unit) : (p.type==='enum'? p.enum.join(' / ') : '');
+  return '<div class="pf"><label>'+esc(p.name)+(p.required?' <i>*</i>':'')+'</label>'+inner+(rng?'<span class="rng">'+rng+'</span>':'')+'</div>';
+}
+function setStepVal(key, v){
+  var r=curRecipe(), s=byId(r.steps,S.stepId); if(!s) return;
+  var parts = key.split('.'), p = paramOf(parts[0], parts[1], r.modelId);
+  if(p && p.type==='number'){
+    var n = Number(v);
+    if(isNaN(n)||v===''){ toast('请输入数字'); render(); return; }
+    if(n<p.min||n>p.max){ toast(p.name+' 应在 '+p.min+'~'+p.max+' 之间'); s.values[key]=n; render(); return; }
+    s.values[key]=n;
+  } else s.values[key]=v;
+  render();
+}
+function setStepIng(iid){
+  var r=curRecipe(), s=byId(r.steps,S.stepId);
+  s.ingredientId=iid; s.values={}; s.water=null; initStepVals(s, r.modelId); render();
+}
+function setWaterType(t){
+  var r=curRecipe(), s=byId(r.steps,S.stepId);
+  if(t==='不加水') s.water={ type:'不加水', volume:0 }; else s.water={ type:t, volume:(s.water&&s.water.volume)||50 };
+  render();
+}
+function setWaterVol(v){
+  var r=curRecipe(), s=byId(r.steps,S.stepId);
+  if(!s.water) s.water={ type:'热水', volume:0 };
+  s.water.volume = Number(v)||0; refreshCsv();
+}
+/* ---------- CSV 导出：一行一步，一列一个参数 ---------- */
+function csvCell(v){
+  var s = String(v==null? '' : v);
+  return /[",\n]/.test(s)? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function recipeTable(r){
+  var mid = r.modelId, cols = [], seen = {};
+  r.steps.forEach(function(s){
+    ingParams(ing(s.ingredientId), mid).forEach(function(x){
+      var k = x.comp.id+'.'+x.p.code;
+      if(seen[k]) return; seen[k] = 1;
+      cols.push({ k:k, label:x.p.name+(x.p.unit? '('+x.p.unit+')':''), comp:x.comp.name });
+    });
+  });
+  var cnt = {};
+  cols.forEach(function(c){ cnt[c.label] = (cnt[c.label]||0)+1; });
+  cols.forEach(function(c){ if(cnt[c.label]>1) c.label = c.comp+'.'+c.label; });
+  var head = ['步骤','原料','类型'].concat(cols.map(function(c){ return c.label; })).concat(['水类型','水量(ml)']);
+  var rows = r.steps.map(function(s,i){
+    var ig = ing(s.ingredientId), ps = {};
+    if(ig) ingParams(ig, mid).forEach(function(x){
+      var v = s.values[x.comp.id+'.'+x.p.code];
+      if(v===undefined || v==='') v = x.p.def;
+      ps[x.comp.id+'.'+x.p.code] = (v===undefined||v===null)? '' : v;
+    });
+    var hasW = !!(s.water && s.water.type!=='不加水');
+    return { id:s.id, cells:[i+1, ig?ig.name:'', ig?ING_CN[ig.type]:'']
+      .concat(cols.map(function(c){ return ps[c.k]===undefined? '' : ps[c.k]; }))
+      .concat([ hasW? s.water.type : '', hasW? Number(s.water.volume||0) : 0 ]) };
+  });
+  return { head:head, rows:rows, cols:cols };
+}
+function recipeCSV(r){
+  var t = recipeTable(r);
+  return [t.head.map(csvCell).join(',')].concat(t.rows.map(function(x){ return x.cells.map(csvCell).join(','); })).join('\n');
+}
+function csvTableHTML(r){
+  var t = recipeTable(r);
+  return '<div class="cvswrap"><table><thead><tr>'+t.head.map(function(h){ return '<th>'+esc(h)+'</th>'; }).join('')+'</tr></thead><tbody>'+
+    t.rows.map(function(x){ return '<tr class="'+(S.stepId===x.id?'on':'')+'" onclick="pickStep(\''+x.id+'\')" style="cursor:pointer">'+
+      x.cells.map(function(c){ return '<td>'+esc(c)+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>';
+}
+function refreshCsv(){
+  var el=$('csvView'); if(!el) return;
+  var r=curRecipe(); if(!r) return;
+  if(S.csvTable){ el.innerHTML = csvTableHTML(r); return; }
+  var txt = recipeCSV(r), nl = txt.indexOf('\n');
+  var head = nl<0? txt : txt.slice(0,nl), rest = nl<0? '' : txt.slice(nl);
+  el.innerHTML = '<pre class="csv"><span class="csvh">'+esc(head)+'</span>'+esc(rest)+'</pre>';
+}
+function copyCsv(){
+  var r=curRecipe(); if(!r) return;
+  var t = recipeCSV(r);
+  if(navigator.clipboard){ navigator.clipboard.writeText(t).then(function(){ toast('CSV 已复制'); },function(){ toast('复制失败，请手动选择'); }); }
+  else toast('当前环境不支持自动复制');
+}
+function csvDownload(r){
+  if(!r) return;
+  var blob = new Blob(['\ufeff'+recipeCSV(r)],{ type:'text/csv;charset=utf-8' });
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(r.name||'recipe')+'.csv'; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },1500);
+}
+function exportCsv(){
+  var r=curRecipe(); if(!r) return;
+  csvDownload(r); toast('已导出 CSV');
+}
+
+/* ============ 清洗管理 ============ */
+var CODE_CN = {};
+DB.components.forEach(function(c){ CODE_CN[c.code] = c.name; });
+function compNameByCode(code){ return CODE_CN[code] || code; }
+function cleanAct(id){ for(var i=0;i<CLEAN_ACTS.length;i++){ if(CLEAN_ACTS[i].id===id) return CLEAN_ACTS[i]; } return null; }
+function curClean(){ return byId(DB.cleans, S.cleanId); }
+function mountsByCode(m, code){
+  if(!m) return [];
+  return m.mounts.filter(function(x){ var c=comp(x.componentId); return c && c.code===code; });
+}
+function cleanActUseDevice(a){ return !!(a && a.scope[0]!=='*'); }
+function cleanStepLabel(c, s){
+  var a = cleanAct(s.actId); if(!a) return '未选择动作';
+  var m = model(c.modelId);
+  if(!cleanActUseDevice(a)) return '整机';
+  var x = byId(m?m.mounts:[], s.targetId);
+  return x ? (instLabel(m,x)+' '+compNameByCode(a.scope[0])) : '未指定设备';
+}
+function cleanVal(s, p){
+  var v = s.values[p.code];
+  if(v===undefined || v==='') v = p.def;
+  return v;
+}
+function cleanStepSeconds(s){
+  var a = cleanAct(s.actId); if(!a) return 0;
+  var base = 0, ml = 0, cnt = 1;
+  a.params.forEach(function(p){
+    var v = cleanVal(s, p);
+    if(p.unit==='s') base += Number(v)||0;
+    if(p.unit==='ml') ml += Number(v)||0;
+    if(/_cnt$/.test(p.code)) cnt = Number(v)||1;
+  });
+  if(!base) base = ml/10;
+  return Math.round(base*cnt);
+}
+function cleanDuration(c){
+  var t = 0; (c.steps||[]).forEach(function(s){ t += cleanStepSeconds(s); });
+  return t;
+}
+function durText(sec){
+  if(!sec) return '—';
+  var m = Math.floor(sec/60), r = Math.round(sec%60);
+  return m? (m+' 分'+(r? ' '+r+' 秒':'') ) : (r+' 秒');
+}
+function cleanSummary(c, s){
+  var a = cleanAct(s.actId); if(!a) return '未选择动作';
+  var arr = a.params.map(function(p){ var v=cleanVal(s,p); return p.name+' '+v+(p.unit||''); });
+  return arr.join(' · ');
+}
+function validateClean(c){
+  var out = [], m = model(c.modelId);
+  if(!c.steps.length) out.push('程序还没有步骤');
+  c.steps.forEach(function(s,i){
+    var pre = '第 '+(i+1)+' 步：', a = cleanAct(s.actId);
+    if(!a){ out.push(pre+'未选择清洗动作'); return; }
+    if(cleanActUseDevice(a)){
+      var list = mountsByCode(m, a.scope[0]);
+      var nm = compNameByCode(a.scope[0]);
+      if(!list.length) out.push(pre+'本机未安装「'+nm+'」，该动作无法执行');
+      else if(!s.targetId) out.push(pre+'请选择要清洗的'+nm+'（本机 '+list.length+' 台）');
+      else if(!byId(m.mounts, s.targetId)) out.push(pre+'目标设备已被卸载，请重新选择');
+    }
+    a.params.forEach(function(p){
+      var v = cleanVal(s, p);
+      if(p.required && (v===undefined || v==='')) out.push(pre+p.name+' 必填');
+      else if(p.type==='number' && v!=='' && (Number(v)<p.min || Number(v)>p.max)) out.push(pre+p.name+' 超出范围 '+p.min+'~'+p.max);
+      else if(p.unit==='ml' && Number(v)<=0) out.push(pre+p.name+'需大于 0');
+    });
+    if(s.values.water_temp && m){
+      var ws = waterSlotOf(s.values.water_temp);
+      if(ws && !hasSlot(m, ws)) out.push(pre+'本机未配置「'+s.values.water_temp+'」水路');
+    }
+  });
+  return out;
+}
+function checkClean(){
+  var c = curClean(), list = validateClean(c);
+  if(!list.length){ toast('校验通过，可以导出'); return; }
+  openModal('<div class="modal"><h3>清洗程序有 '+list.length+' 处问题</h3><div class="bd">'+
+    list.map(function(t){ return '<div class="note w" style="margin:0">'+esc(t)+'</div>'; }).join('')+
+    '</div><div class="ft"><button class="primary" onclick="closeModal()">知道了</button></div></div>');
+}
+function pageCleans(){
+  var rows = DB.cleans.map(function(c){
+    var m = model(c.modelId);
+    return '<tr><td><a href="javascript:;" onclick="go(\'cleans\',{cleanId:\''+c.id+'\'})" style="color:#1f6feb;text-decoration:none"><b>'+esc(c.name)+'</b></a></td>'+
+      '<td>'+(m?esc(m.name):'—')+'</td><td><span class="tag">'+esc(c.trigger||'手动')+'</span></td>'+
+      '<td>'+c.steps.length+'</td><td>'+durText(cleanDuration(c))+'</td><td class="muted">'+esc(c.remark||'—')+'</td>'+
+      '<td><div class="acts"><button onclick="go(\'cleans\',{cleanId:\''+c.id+'\'})">编辑步骤</button>'+
+      '<button class="danger" onclick="delClean(\''+c.id+'\')">删除</button></div></td></tr>';
+  }).join('');
+  return hd('清洗管理','按机型维护清洗程序：动作 → 目标设备 → 参数，步骤顺序即执行顺序','<button class="primary" onclick="newCleanPick()">+ 新建清洗程序</button>')+
+    '<div class="card"><table><thead><tr><th>程序</th><th>所属型号</th><th>触发</th><th>步骤数</th><th>理论时长</th><th>备注</th><th style="text-align:right">操作</th></tr></thead><tbody>'+
+    (rows||'<tr><td colspan="7" class="empty">暂无清洗程序</td></tr>')+'</tbody></table></div>'+
+    '<div class="hint">清洗与售卖配方是两套东西：清洗不进饮品列表、不参与出杯计量，只校验「动作需要的设备是否安装」「设定的水温本机是否有对应水路」。</div>';
+}
+function newCleanPick(){
+  var opts = DB.models.map(function(m){ return '<option value="'+m.id+'">'+esc(m.name)+' · '+esc(m.remark||'')+'</option>'; }).join('');
+  var trg = CLEAN_TRIGGERS.map(function(t){ return '<option>'+esc(t)+'</option>'; }).join('');
+  openModal('<div class="modal"><h3>新建清洗程序</h3><div class="bd">'+
+    '<div class="fld"><label>程序名 *</label><input id="clName" placeholder="如 每日清洗"></div>'+
+    '<div class="grid2"><div class="fld"><label>所属型号 *</label><select id="clModel">'+opts+'</select></div>'+
+    '<div class="fld"><label>触发方式</label><select id="clTrigger">'+trg+'</select></div></div>'+
+    '</div><div class="ft"><button onclick="closeModal()">取消</button><button class="primary" onclick="createClean()">创建并编辑</button></div></div>');
+}
+function createClean(){
+  var n = $('clName').value.trim(); if(!n){ toast('请填写程序名'); return; }
+  var c = { id:uid('cl'), modelId:$('clModel').value, name:n, trigger:$('clTrigger').value, remark:'', steps:[] };
+  DB.cleans.push(c); closeModal(); go('cleans',{ cleanId:c.id });
+}
+function delClean(id){
+  DB.cleans = DB.cleans.filter(function(c){ return c.id!==id; });
+  if(S.cleanId===id){ S.cleanId=null; S.cleanStepId=null; }
+  render(); toast('已删除清洗程序');
+}
+
+/* ---------- 清洗编辑器 ---------- */
+function pageCleanEditor(inModel){
+  var c = curClean();
+  if(!c){
+    S.cleanId=null; S.cleanStepId=null;
+    if(!inModel) return pageCleans();
+    var mm0 = model(S.modelId);
+    return mm0? tabModelCleans(mm0) : '';
+  }
+  if(!S.cleanStepId && c.steps.length) S.cleanStepId = c.steps[0].id;
+  var m = model(c.modelId);
+  var issues = validateClean(c).length;
+  var stepsHtml = c.steps.map(function(s,i){
+    var a = cleanAct(s.actId);
+    return '<div class="step '+(S.cleanStepId===s.id?'on':'')+'" onclick="pickCleanStep(\''+s.id+'\')">'+
+      '<span class="sq">'+(i+1)+'</span><div class="lb"><b>'+(a?esc(a.name):'未选择动作')+'</b><span>'+esc(cleanStepLabel(c,s)+' ｜ '+cleanSummary(c,s))+'</span></div>'+
+      '<div class="ops"><button onclick="event.stopPropagation();moveCleanStep(\''+s.id+'\',-1)" title="上移">↑</button>'+
+      '<button onclick="event.stopPropagation();moveCleanStep(\''+s.id+'\',1)" title="下移">↓</button>'+
+      '<button onclick="event.stopPropagation();delCleanStep(\''+s.id+'\')" title="删除">×</button></div></div>';
+  }).join('');
+  var step = byId(c.steps, S.cleanStepId);
+  /* 在型号详情里编辑时用轻量工具条，页头让给型号本身 */
+  var head = inModel
+    ? '<div class="clbar"><div class="clbar-t"><b>'+esc(c.name)+'</b><span class="muted">'+c.steps.length+' 步 · '+esc(c.trigger||'手动')+' · 理论 '+durText(cleanDuration(c))+'</span></div>'+
+      '<div class="sp"></div><button onclick="checkClean()">校验'+(issues?' <span class="tag r">'+issues+'</span>':'')+'</button>'+
+      '<button onclick="cleanSettings()">程序设置</button><button onclick="backCleanList()">← 清洗列表</button></div>'
+    : '<div class="hd"><div><h1>'+esc(c.name)+'</h1><p>'+esc(m?m.name:'—')+' · '+c.steps.length+' 步 · '+esc(c.trigger||'手动')+' · 理论 '+durText(cleanDuration(c))+'</p></div>'+
+      '<div class="sp"></div><button onclick="checkClean()">校验'+(issues?' <span class="tag r">'+issues+'</span>':'')+'</button>'+
+      '<button onclick="cleanSettings()">程序设置</button><button onclick="go(\'cleans\')">← 返回列表</button></div>';
+  return head+
+    '<div class="editor">'+
+      '<div class="pane"><div class="pane-h">步骤 <span class="tag">'+c.steps.length+'</span><div class="sp" style="flex:1"></div><button onclick="addCleanStep()">+ 添加步骤</button></div><div class="steps">'+
+        (stepsHtml||'<div class="empty">还没有清洗步骤<br>点「添加步骤」开始</div>')+'</div></div>'+
+      '<div class="pane"><div class="pane-h">步骤配置</div>'+(step? cleanStepConfig(c,step) : '<div class="empty">选择左侧步骤</div>')+'</div>'+
+      '<div class="pane"><div class="pane-h">清洗 CSV（实时预览）<div class="sp" style="flex:1"></div>'+
+        '<button onclick="S.cleanCsvTable=!S.cleanCsvTable;render()">'+(S.cleanCsvTable?'CSV 文本':'表格')+'</button>'+
+        '<button onclick="copyCleanCsv()">复制</button><button onclick="exportCleanCsv()">导出</button></div>'+
+        '<div id="cleanCsvView"></div></div>'+
+    '</div>';
+}
+function pickCleanStep(id){ S.cleanStepId=id; render(); }
+function addCleanStep(){
+  var c = curClean();
+  var s = { id:uid('cs'), actId:'ca1', targetId:'', values:{} };
+  var a = cleanAct('ca1');
+  a.params.forEach(function(p){ s.values[p.code] = p.def; });
+  c.steps.push(s); S.cleanStepId = s.id; render(); toast('已添加第 '+c.steps.length+' 步');
+}
+function delCleanStep(id){
+  var c = curClean(), i = c.steps.findIndex(function(s){ return s.id===id; });
+  c.steps.splice(i,1);
+  if(S.cleanStepId===id) S.cleanStepId = c.steps.length? c.steps[Math.max(0,i-1)].id : null;
+  render();
+}
+function moveCleanStep(id, dir){
+  var c = curClean(), i = c.steps.findIndex(function(s){ return s.id===id; }), j = i+dir;
+  if(j<0 || j>=c.steps.length) return;
+  var t = c.steps[i]; c.steps[i] = c.steps[j]; c.steps[j] = t; render();
+}
+function cleanSettings(){
+  var c = curClean();
+  var trg = CLEAN_TRIGGERS.map(function(t){ return '<option '+(t===c.trigger?'selected':'')+'>'+esc(t)+'</option>'; }).join('');
+  openModal('<div class="modal"><h3>程序设置</h3><div class="bd">'+
+    '<div class="fld"><label>名称</label><input id="csName" value="'+esc(c.name)+'"></div>'+
+    '<div class="fld"><label>触发方式</label><select id="csTrigger">'+trg+'</select></div>'+
+    '<div class="fld"><label>备注</label><input id="csRemark" value="'+esc(c.remark||'')+'" placeholder="如 营业结束执行"></div>'+
+    '</div><div class="ft"><button onclick="closeModal()">取消</button><button class="primary" onclick="saveCleanSettings()">保存</button></div></div>');
+}
+function saveCleanSettings(){
+  var c = curClean();
+  c.name = $('csName').value.trim() || c.name;
+  c.trigger = $('csTrigger').value;
+  c.remark = $('csRemark').value.trim();
+  closeModal(); render();
+}
+function setCleanAct(aid){
+  var c = curClean(), s = byId(c.steps, S.cleanStepId); if(!s) return;
+  var a = cleanAct(aid), m = model(c.modelId);
+  s.actId = aid; s.values = {}; s.targetId = '';
+  if(a){
+    a.params.forEach(function(p){ s.values[p.code] = p.def; });
+    if(cleanActUseDevice(a)){ var l = mountsByCode(m, a.scope[0]); if(l.length) s.targetId = l[0].id; }
+  }
+  render();
+}
+function setCleanTarget(tid){
+  var s = byId(curClean().steps, S.cleanStepId); s.targetId = tid; render();
+}
+function setCleanVal(code, v){
+  var s = byId(curClean().steps, S.cleanStepId); if(!s) return;
+  var a = cleanAct(s.actId), p = null;
+  if(a) a.params.forEach(function(x){ if(x.code===code) p = x; });
+  if(p && p.type==='number'){
+    var n = Number(v);
+    if(v==='' || isNaN(n)){ toast('请输入数字'); render(); return; }
+    s.values[code] = n;
+    if(n<p.min || n>p.max) toast(p.name+' 应在 '+p.min+'~'+p.max+' '+p.unit+' 之间');
+  } else s.values[code] = v;
+  render();
+}
+function cpfHTML(p, s, m){
+  var val = cleanVal(s, p), id = 'cf_'+p.code, inner;
+  if(p.type==='enum'){
+    inner = '<select id="'+id+'" onchange="setCleanVal(\''+p.code+'\',this.value)">'+p.enum.map(function(e){
+      var lack = (p.code==='water_temp') && m && !hasSlot(m, waterSlotOf(e));
+      return '<option value="'+esc(e)+'" '+(String(val)===e?'selected':'')+'>'+esc(e)+(lack?'（本机未配置）':'')+'</option>';
+    }).join('')+'</select>';
+  } else if(p.type==='number'){
+    inner = '<span class="wr"><input id="'+id+'" type="number" value="'+(val===undefined?'':val)+'" min="'+p.min+'" max="'+p.max+'" step="'+(p.step||1)+'" onchange="setCleanVal(\''+p.code+'\',this.value)"><span class="u">'+esc(p.unit)+'</span></span>';
+  } else {
+    inner = '<input id="'+id+'" value="'+esc(val)+'" onchange="setCleanVal(\''+p.code+'\',this.value)">';
+  }
+  var rng = p.type==='number'? p.min+'~'+p.max+' '+esc(p.unit) : (p.type==='enum'? p.enum.join(' / ') : '');
+  return '<div class="pf"><label>'+esc(p.name)+(p.required?' <i>*</i>':'')+'</label>'+inner+(rng?'<span class="rng">'+rng+'</span>':'')+'</div>';
+}
+function cleanStepConfig(c, s){
+  var m = model(c.modelId), a = cleanAct(s.actId);
+  var opts = CLEAN_ACTS.map(function(x){ return '<option value="'+x.id+'" '+(x.id===s.actId?'selected':'')+'>'+esc(x.name)+'</option>'; }).join('');
+  var targetBlock = '';
+  if(a && cleanActUseDevice(a)){
+    var list = mountsByCode(m, a.scope[0]);
+    var nm = compNameByCode(a.scope[0]);
+    if(!list.length){
+      targetBlock = '<div style="padding:10px 12px 0"><div class="note w">本机未安装「'+esc(nm)+'」，这个动作没有可执行对象。请到「型号管理 → 组件挂载」添加，或换一个动作。</div></div>';
+    } else {
+      var to = list.map(function(x){ return '<option value="'+x.id+'" '+(x.id===s.targetId?'selected':'')+'>'+esc(instLabel(m,x))+' · 服务 '+(x.serve&&x.serve.length? x.serve.map(function(id){ var sl=byId(m.slots,id); return sl?slotLabel(sl):''; }).filter(Boolean).join(' / ') : '整机')+'</option>'; }).join('');
+      targetBlock = '<div style="padding:10px 12px 0"><div class="fld"><label>清洗对象（本机 '+list.length+' 台'+esc(nm)+'）*</label>'+
+        '<select onchange="setCleanTarget(this.value)">'+to+'</select>'+
+        '<span class="rng">多台设备要分行配置，一台一个步骤，便于单独跳过或重试</span></div></div>';
+    }
+  } else if(a){
+    targetBlock = '<div style="padding:10px 12px 0"><div class="water"><span class="tag">整机</span><span class="muted" style="font-size:11.5px">该动作直接走整机水路，无需指定设备</span></div></div>';
+  }
+  var blocks = '';
+  if(a){
+    blocks = '<div class="pblock"><div class="t"><b>'+esc(a.name)+'</b>'+esc(a.note||'')+'</div><div class="pgrid">'+
+      a.params.map(function(p){ return cpfHTML(p, s, m); }).join('')+'</div></div>';
+  }
+  return '<div style="padding:12px 12px 0"><div class="fld"><label>清洗动作 *</label>'+
+    '<select onchange="setCleanAct(this.value)">'+opts+'</select></div></div>'+
+    targetBlock + blocks +
+    '<div style="padding:14px 12px 18px;border-top:1px solid var(--line2);margin-top:12px">'+
+    '<div class="hint" style="line-height:1.9">'+
+    '<b style="color:#3c4148;font-weight:500">BR9</b> 清洗动作来自固定动作库，参数随动作变化；目标设备只列本机已挂载的实例<br>'+
+    '<b style="color:#3c4148;font-weight:500">BR10</b> 动作需要设备却未挂载时阻断执行；水温对应的水路本机不存在时校验报错<br>'+
+    '<b style="color:#3c4148;font-weight:500">BR11</b> 清洗程序不绑定原料与料仓，不产生出杯记录</div></div>';
+}
+/* ---------- 清洗 CSV ---------- */
+function cleanTable(c){
+  var m = model(c.modelId), cols = [], seen = {};
+  c.steps.forEach(function(s){
+    var a = cleanAct(s.actId); if(!a) return;
+    a.params.forEach(function(p){
+      if(seen[p.code]) return; seen[p.code]=1;
+      cols.push({ code:p.code, label:p.name+(p.unit? '('+p.unit+')':''), act:a.name });
+    });
+  });
+  var cnt = {};
+  cols.forEach(function(x){ cnt[x.label] = (cnt[x.label]||0)+1; });
+  cols.forEach(function(x){ if(cnt[x.label]>1) x.label = x.act+'.'+x.label; });
+  var head = ['步骤','动作','目标设备'].concat(cols.map(function(x){ return x.label; }));
+  var rows = c.steps.map(function(s,i){
+    var a = cleanAct(s.actId), vals = {};
+    if(a) a.params.forEach(function(p){ var v = cleanVal(s,p); vals[p.code] = (v===undefined||v===null)?'':v; });
+    return { id:s.id, cells:[i+1, a?a.name:'', cleanStepLabel(c,s)].concat(cols.map(function(x){ return vals[x.code]===undefined?'':vals[x.code]; })) };
+  });
+  return { head:head, rows:rows };
+}
+function cleanCSV(c){
+  var t = cleanTable(c);
+  return [t.head.map(csvCell).join(',')].concat(t.rows.map(function(x){ return x.cells.map(csvCell).join(','); })).join('\n');
+}
+function refreshCleanCsv(){
+  var el = $('cleanCsvView'); if(!el) return;
+  var c = curClean(); if(!c) return;
+  if(S.cleanCsvTable){
+    var t = cleanTable(c);
+    el.innerHTML = '<div class="cvswrap"><table><thead><tr>'+t.head.map(function(h){ return '<th>'+esc(h)+'</th>'; }).join('')+'</tr></thead><tbody>'+
+      t.rows.map(function(x){ return '<tr class="'+(S.cleanStepId===x.id?'on':'')+'" onclick="pickCleanStep(\''+x.id+'\')" style="cursor:pointer">'+
+        x.cells.map(function(v){ return '<td>'+esc(v)+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>';
+    return;
+  }
+  var txt = cleanCSV(c), nl = txt.indexOf('\n');
+  var head = nl<0? txt : txt.slice(0,nl), rest = nl<0? '' : txt.slice(nl);
+  el.innerHTML = '<pre class="csv"><span class="csvh">'+esc(head)+'</span>'+esc(rest)+'</pre>';
+}
+function copyCleanCsv(){
+  var c = curClean(); if(!c) return;
+  var t = cleanCSV(c);
+  if(navigator.clipboard){ navigator.clipboard.writeText(t).then(function(){ toast('CSV 已复制'); },function(){ toast('复制失败，请手动选择'); }); }
+  else toast('当前环境不支持自动复制');
+}
+function exportCleanCsv(){
+  var c = curClean(); if(!c) return;
+  var blob = new Blob(['\ufeff'+cleanCSV(c)], { type:'text/csv;charset=utf-8' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (c.name||'clean')+'.csv'; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },1500);
+  toast('已导出 CSV');
+}
+
+/* ============ 饮品向导 ============ */
+function pageWizard(){
+  var w = S.wz;
+  if(w.stage===1){
+    var mOpts = DB.models.map(function(m){ return '<option value="'+m.id+'" '+(m.id===w.modelId?'selected':'')+'>'+esc(m.name)+' · '+esc(m.remark||'')+'</option>'; }).join('');
+    var tpls = DB.recipes.filter(function(r){ return r.modelId===w.modelId; });
+    var cards = '<div class="tpl"><div class="'+(w.tplId===''?'on':'')+'" onclick="S.wz.tplId=\'\';render()"><b>空白配方</b><span>从第一步开始自己加</span></div>'+
+      tpls.map(function(r){ return '<div class="'+(w.tplId===r.id?'on':'')+'" onclick="S.wz.tplId=\''+r.id+'\';render()"><b>'+esc(r.name)+'</b><span>模板 · '+r.steps.length+' 步</span></div>'; }).join('')+'</div>';
+    return hd('饮品向导','模板起步，一步一屏，只选下一步 + 填参数','')+
+      '<div class="wz"><div class="bar"><i class="on"></i><i></i><i></i></div>'+
+      '<div class="card"><div class="card-h"><b>1. 选择型号 + 模板</b></div><div class="card-b">'+
+      '<div class="fld" style="margin-bottom:14px"><label>型号</label><select onchange="S.wz.modelId=this.value;S.wz.tplId=\'\';render()">'+mOpts+'</select></div>'+
+      '<div class="fld"><label>饮品模板</label>'+cards+'</div></div>'+
+      '<div class="card-h" style="border-top:1px solid var(--line2);border-bottom:none;justify-content:flex-end"><button class="primary" onclick="wzStart()">开始配置 →</button></div></div></div>';
+  }
+  if(w.stage===2){
+    var r = w.draft; var s = r.steps[w.idx];
+    var ig = s? ing(s.ingredientId):null;
+    var counter = '<span class="tag b">第 '+(w.idx+1)+' 步 / 共 '+r.steps.length+' 步</span>';
+    if(!s) return hd('饮品向导','','')+'<div class="wz"><div class="note w">没有步骤了，可以结束。</div><button class="primary" onclick="wzFinish()">完成 →</button></div>';
+    var blocks='';
+    var groups={};
+    ingParams(ig, w.draft.modelId).forEach(function(x){ (groups[x.comp.id]=groups[x.comp.id]||{comp:x.comp,ps:[]}).ps.push(x.p); });
+    Object.keys(groups).forEach(function(cid){
+      var g=groups[cid];
+      blocks += '<div class="pblock"><div class="t"><b>'+esc(g.comp.name)+'</b></div><div class="pgrid">'+
+        g.ps.map(function(p){ return pfHTML(g.comp.id,p,s.values[g.comp.id+'.'+p.code],'setWzVal'); }).join('')+'</div></div>';
+    });
+    var water;
+    if(!ig.wAllow) water = '<div class="water"><span class="tag">该原料不可加水</span></div>';
+    else {
+      var wo='<option>不加水</option>'; if(ig.wCold) wo+='<option '+(s.water&&s.water.type==='冷水'?'selected':'')+'>冷水</option>';
+      if(ig.wHot) wo+='<option '+(s.water&&s.water.type==='热水'?'selected':'')+'>热水</option>';
+      water='<div class="water"><div class="pf" style="width:120px"><label>水</label><select onchange="setWzWater(this.value)">'+wo+'</select></div>'+
+        '<div class="pf" style="width:130px"><label>水量</label><span class="wr"><input type="number" value="'+((s.water&&s.water.volume)||0)+'" onchange="setWzVol(this.value)"><span class="u">ml</span></span></div></div>';
+    }
+    return hd('饮品向导','只改参数，不用管结构','')+
+      '<div class="wz"><div class="bar"><i class="on"></i><i class="on"></i><i></i></div>'+
+      '<div class="card"><div class="card-h">'+counter+'<b>当前步骤：'+esc(ig?ig.name:'—')+'</b><div class="sp" style="flex:1"></div>'+
+      '<button onclick="wzInsert()">+ 在此后插入一步</button></div>'+
+      '<div style="padding:0 12px">'+blocks+water+'</div>'+
+      '<div class="card-h" style="border-top:1px solid var(--line2);border-bottom:none"><button onclick="wzBack()">← 上一步</button><div class="sp" style="flex:1"></div>'+
+      '<button onclick="wzFinish()">结束并预览</button><button class="primary" onclick="wzNext()">确认此步 → 下一步</button></div></div></div>';
+  }
+  var r = w.draft;
+  return hd('饮品向导','完成 · 预览并保存','')+
+    '<div class="wz"><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i></div>'+
+    '<div class="card"><div class="card-h"><b>3. 完成</b><span class="tag g">'+r.steps.length+' 步</span></div>'+
+    '<div class="card-b"><dl class="kvs"><dt>配方名</dt><dd><input value="'+esc(r.name)+'" onchange="S.wz.draft.name=this.value" style="max-width:260px"></dd>'+
+    '<dt>型号</dt><dd>'+esc((model(r.modelId)||{}).name||'')+'</dd>'+
+    '<dt>步骤</dt><dd>'+r.steps.map(function(s,i){ var ig=ing(s.ingredientId); return (i+1)+'. '+esc(ig?ig.name:'')+' <span class="muted">'+esc(stepSummary(s, r.modelId))+'</span>'; }).join('<br>')+'</dd></dl></div>'+
+    '<div class="card-h" style="border-top:1px solid var(--line2)"><b>配方 CSV</b><span class="tag">'+r.steps.length+' 行</span><div class="sp" style="flex:1"></div>'+
+    '<button onclick="csvDownload(S.wz.draft)">下载 CSV</button></div>'+
+    '<pre class="csv" style="max-height:260px">'+esc(recipeCSV(r))+'</pre>'+
+    '<div class="card-h" style="border-top:1px solid var(--line2);border-bottom:none"><button onclick="S.wz.stage=2;S.wz.idx=0;render()">← 回去改</button><div class="sp" style="flex:1"></div>'+
+    '<button onclick="wzReset()">重新开始</button><button class="primary" onclick="wzSave()">保存为我的配方</button></div></div></div>';
+}
+function wzStart(){
+  var w=S.wz;
+  var tpl = w.tplId? byId(DB.recipes,w.tplId) : null;
+  var draft = { id:uid('r'), modelId:w.modelId, name:(tpl? tpl.name+' 副本':'新饮品'), remark:'向导创建', steps:[] };
+  if(tpl){ draft.steps = tpl.steps.map(function(s){ return { id:uid('st'), ingredientId:s.ingredientId, water:s.water?{type:s.water.type,volume:s.water.volume}:null, values:JSON.parse(JSON.stringify(s.values||{})) }; }); }
+  else { var s={ id:uid('st'), ingredientId:(DB.ingredients[0]||{}).id, water:null, values:{} }; initStepVals(s, w.modelId); draft.steps.push(s); }
+  w.draft=draft; w.idx=0; w.stage=2; render();
+}
+function setWzVal(key,v){
+  var w=S.wz, s=w.draft.steps[w.idx];
+  var parts=key.split('.'), p=paramOf(parts[0],parts[1]);
+  s.values[key] = (p&&p.type==='number')? Number(v) : v; render();
+}
+function setWzWater(t){ var s=S.wz.draft.steps[S.wz.idx]; s.water = t==='不加水'? null : { type:t, volume:(s.water&&s.water.volume)||50 }; render(); }
+function setWzVol(v){ var s=S.wz.draft.steps[S.wz.idx]; s.water={ type:(s.water&&s.water.type)||'热水', volume:Number(v)||0 }; }
+function wzNext(){ var w=S.wz; if(w.idx<w.draft.steps.length-1){ w.idx++; } else { w.stage=3; } render(); }
+function wzBack(){ var w=S.wz; if(w.idx>0){ w.idx--; } else { w.stage=1; } render(); }
+function wzInsert(){
+  var w=S.wz; var s={ id:uid('st'), ingredientId:(DB.ingredients[0]||{}).id, water:null, values:{} };
+  initStepVals(s, w.modelId); w.draft.steps.splice(w.idx+1,0,s); w.idx++; render(); toast('已插入一步');
+}
+function wzFinish(){ S.wz.stage=3; render(); }
+function wzReset(){ S.wz={ stage:1, modelId:'m1', tplId:'', idx:0, draft:null }; render(); }
+function wzSave(){
+  var d=S.wz.draft; d.id=uid('r'); DB.recipes.push(d);
+  toast('已保存为配方：'+d.name);
+  go('recipes',{ recipeId:d.id });
+}
+
+/* ============ 启动 ============ */
+render();
+
+</script>
+</body>
+</html>
