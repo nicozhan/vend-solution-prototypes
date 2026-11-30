@@ -1388,11 +1388,11 @@ function pageModels(){
       '<div class="bm-l">'+
         '<div class="ab-h">品牌 <span class="tag" id="bCnt">'+brandCntText()+'</span><div class="sp"></div>'+
           '<button class="plus" title="新建品牌" onclick="editBrand()">+</button></div>'+
-        '<div class="bm-s"><input type="search" value="'+esc(S.bq||'')+'" placeholder="搜索品牌 / 备注" oninput="brandKw(this.value)"></div>'+
+        '<div class="bm-s"><input type="search" value="'+esc(S.bq||'')+'" placeholder="搜索品牌" oninput="brandKw(this.value)"></div>'+
         '<div class="bm-list" id="bList">'+brandListHTML()+'</div>'+
       '</div>'+
       '<div class="bm-r">'+bar+
-        '<div class="bm-tb"><input type="search" value="'+esc(S.mq)+'" placeholder="搜索型号名 / code / 备注" oninput="modelKw(this.value)">'+
+        '<div class="bm-tb"><input type="search" value="'+esc(S.mq)+'" placeholder="搜索型号名" oninput="modelKw(this.value)">'+
           '<span class="cnt" id="mCnt">'+modelCntText()+'</span></div>'+
         '<div class="bm-tbody"><div class="tscroll"><table><thead>'+heads+'</thead><tbody id="mBody">'+modelRows()+'</tbody></table></div></div>'+
       '</div>'+
