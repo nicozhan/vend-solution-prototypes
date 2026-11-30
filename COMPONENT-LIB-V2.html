@@ -447,7 +447,7 @@ body.embed td button,body.embed .acts button{white-space:nowrap}
 .ab-chipf{border:1px solid var(--line);border-radius:20px;padding:2px 9px;font-size:11.5px;color:#4b5158;background:#fff;cursor:pointer;white-space:nowrap}
 .ab-chipf.on{background:var(--accent-soft);border-color:#cfe0fb;color:#14449c}
 .ab-tw{overflow-x:auto;flex:1}
-.ab-t{width:100%;border-collapse:collapse;min-width:340px;table-layout:fixed}
+.ab-t{width:100%;border-collapse:collapse;min-width:420px;table-layout:fixed}
 .ab-t th{padding:6px 8px;text-align:left;font-size:11px;color:var(--muted);font-weight:400;border-bottom:1px solid var(--line2);background:#fff;white-space:nowrap}
 .ab-t td{padding:6px 8px;border-bottom:1px solid var(--line2);font-size:12px;vertical-align:middle}
 .ab-t tr:last-child td{border-bottom:none}
@@ -1809,10 +1809,10 @@ function abRight(m){
   var bar = '<div class="ab-bar">'+
     '<span class="ab-chipf'+(slot?'':' on')+'" onclick="abClear()">全部 '+all.length+'</span>'+
     (slot? '<span class="ab-chipf on">'+esc(slotLabel(slot))+' · '+view.length+'</span>':'')+
-    '<span style="flex:1"></span>'+abBalTag(m)+
+    '<span style="flex:1"></span>'+
     '<button class="plus" title="添加组件" onclick="abCompPick()">+</button></div>';
   var rows = view.map(function(x){ return abRow(m,x); }).join('') ||
-    '<tr><td colspan="4"><div class="ab-empty">'+
+    '<tr><td colspan="5"><div class="ab-empty">'+
       (slot? ((slot.group||'tank')==='tank'
         ? '「'+esc(slotLabel(slot))+'」还没有组件，点右上角 + 添加'
         : (slot.group==='utility'
@@ -1820,7 +1820,7 @@ function abRight(m){
           : '「'+esc(slotLabel(slot))+'」还没有关联组件，点右上角 + 添加'))
         : '尚未挂载组件，点右上角 + 添加')+'</div></td></tr>';
   return bar+'<div class="ab-tw"><table class="ab-t"><thead><tr>'+
-    '<th style="width:44px">实例</th><th>组件</th><th style="width:58px">参数</th><th style="width:60px"></th>'+
+    '<th style="width:44px">实例</th><th>组件</th><th style="width:118px">驱动编码</th><th style="width:58px">参数</th><th style="width:60px"></th>'+
     '</tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 /* 右上角 + ：平铺列出全部组件（不分组），点一行即添加一个实例 */
@@ -1847,26 +1847,14 @@ function abCompPick(){
     '<button onclick="closeModal()">取消</button></div></div>');
 }
 function abPickAdd(cid){ closeModal(); abAdd(cid); }
-function abBalTag(m){
-  var tank = slotsOf(m,'tank');
-  var out = [['powder','dispenser','出料器'],['coffee','grinder','研磨器'],['bib','bibpump','BIB 泵'],['liquid','liquidpump','液体泵']]
-    .map(function(p){
-      var need = tank.filter(function(s){ return s.type===p[0]; }).length;
-      if(!need) return '';
-      var got = m.mounts.filter(function(x){ var c=comp(x.componentId); return c && c.code===p[1]; }).length;
-      if(got<need) return '<span class="tag y">'+p[2]+' '+got+' / '+need+' 仓</span>';
-      if(got>need) return '<span class="tag">'+p[2]+' 多 '+(got-need)+'</span>';
-      return '<span class="tag g">'+p[2]+' '+need+' 仓已齐</span>';
-    }).filter(Boolean);
-  return out.join(' ');
-}
 function abRow(m,x){
   var c = comp(x.componentId); if(!c) return '';
   var pn = cparams(c.id, m.id).length;
-  var sub = [c.code, typesText(c)].filter(function(v){ return v && v!=='—'; }).join(' · ');
+  var t = typesText(c);
   return '<tr>'+
     '<td><span class="tag b" style="font-family:monospace">'+instLabel(m,x)+'</span></td>'+
-    '<td><div class="nm3">'+esc(c.name)+'</div>'+(sub? '<div class="cd2">'+esc(sub)+'</div>':'')+'</td>'+
+    '<td><div class="nm3">'+esc(c.name)+'</div>'+(t && t!=='—'? '<div class="cd2">'+esc(t)+'</div>':'')+'</td>'+
+    '<td>'+(c.code? '<span class="cd2" style="font-family:monospace">'+esc(c.code)+'</span>' : '<span class="muted" style="font-size:11px">—</span>')+'</td>'+
     '<td><button class="ghost" style="font-size:11px;padding:0 6px" onclick="abParams(\''+c.id+'\')">'+pn+' 项</button></td>'+
     '<td><button class="ghost" style="font-size:11px;padding:0 6px" onclick="delMount(\''+m.id+'\',\''+x.id+'\')">解挂</button></td>'+
   '</tr>';
