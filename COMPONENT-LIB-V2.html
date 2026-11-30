@@ -3178,16 +3178,19 @@ DB.models.forEach(function(m){
 /* ============ 宿主嵌入（?embed=2）：页面由宿主侧栏驱动，切换不重载 ============ */
 (function(){
   if(!document.body.classList.contains('embed2')) return;
-  var PAGES = { models:1, components:1 };
-  var m = location.search.match(/[?&]page=(models|components)/);
+  var PAGES = { models:1, components:1, ingredients:1, recipes:1, wizard:1 };
+  var m = location.search.match(/[?&]page=(models|components|ingredients|recipes|wizard)/);
   if(m) S.page = m[1];
   /* 宿主点击侧栏 → 切页；不刷新 iframe，内存里的改动与选中项都保留 */
   window.addEventListener('message', function(e){
     var d = e.data || {};
     if(d.type !== 'clib:goto' || !PAGES[d.page]) return;
-    S.modelId = null;
+    if(S.page === d.page) return;
+    /* 换子页时清掉上一页的详情态（型号详情 / 配方编辑器 / 清洗编辑器） */
+    S.modelId = null; S.recipeId = null; S.stepId = null; S.cleanId = null; S.cleanStepId = null;
     S.page = d.page;
     render();
+    window.scrollTo(0,0);
   });
   /* 页面内跳转（如「去组件库改」）→ 回报给宿主，让侧栏高亮跟上 */
   var base = render;

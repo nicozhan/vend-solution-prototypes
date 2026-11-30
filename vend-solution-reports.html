@@ -48,7 +48,7 @@
   /* 商品页：取消右侧二级菜单，子项放到一级菜单下伸缩显示（Shopify 风格） */
   body.catalog-inline .app{grid-template-columns:var(--nav-w) minmax(0,1fr)}
   body.catalog-inline .subnav{display:none}
-  .nav-children{display:none;flex-direction:column;margin:1px 0 5px;padding:2px 0 2px 20px}
+  .nav-children{display:none;flex-direction:column;margin:1px 0 5px 14px;padding:2px 0 2px 8px;border-left:1px solid var(--border)}
   body.catalog-inline .nav-children{display:flex}
   .nav-child{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:6px 10px;border:0;background:none;border-radius:var(--radius-sm);color:var(--text-2);cursor:pointer;font-family:inherit;font-size:12.5px;line-height:18px}
   .nav-child:hover{background:var(--surface-2);color:var(--text)}
@@ -56,7 +56,7 @@
   .nav-child .nc-dot{width:5px;height:5px;border-radius:50%;background:var(--text-3);flex:0 0 auto}
   .nav-child.active .nc-dot{background:var(--accent)}
   .nav-caret{margin-left:auto;font-size:11px;color:var(--text-3);transition:transform .15s}
-  .nav-item.catalog-open .nav-caret{transform:rotate(90deg)}
+  .nav-item.active .nav-caret{transform:rotate(90deg)}
   body.catalog-inline.nav-rail{--nav-w:212px}
   body.catalog-inline .nav{overflow-y:auto;padding:14px 10px}
   body.catalog-inline .brand{justify-content:flex-start;padding:0 8px 14px}
@@ -70,7 +70,7 @@
   body.catalog-inline .nav-item[data-tip]:hover:after{display:none}
   body.catalog-inline .rail-toggle{display:none}
   body.catalog-inline .nav-collapse{display:grid}
-  body.catalog-inline .nav-children{padding-left:20px}
+  body.catalog-inline .nav-children{padding-left:8px;margin-left:14px}
   body.catalog-inline .nav-child{justify-content:flex-start;padding:6px 10px;font-size:12.5px;text-align:left}
   body.catalog-inline .nav-child .nc-dot{display:block}
 
@@ -127,6 +127,17 @@
   }
   .crumbs-wrap{display:flex;align-items:center;gap:8px;min-width:0}
   .crumbs-wrap .crumbs{min-width:0}
+  /* 一级菜单内展开子项时（商品 / 组件库 2）：图标轨临时展开成带文字的导航，否则只剩图标看不清子项归属 */
+  body.catalog-inline.nav-rail .nav{overflow-y:auto;padding:14px 10px}
+  body.catalog-inline.nav-rail .brand{justify-content:flex-start;padding:0 8px 14px}
+  body.catalog-inline.nav-rail .brand .logo{width:22px;height:22px}
+  body.catalog-inline.nav-rail .brand-name{display:inline}
+  body.catalog-inline.nav-rail .rail-toggle{display:none}
+  body.catalog-inline.nav-rail .nav-item{justify-content:flex-start;height:auto;padding:8px 10px;margin:0 0 1px;border-left:0;border-radius:var(--radius-sm)}
+  body.catalog-inline.nav-rail .nav-item .nav-label,body.catalog-inline.nav-rail .nav-item .nav-caret{display:inline}
+  body.catalog-inline.nav-rail .nav-item .ic{width:17px;height:17px}
+  body.catalog-inline.nav-rail .nav-item[data-tip]:hover:after{display:none}
+  body.catalog-inline .brand .nav-collapse{display:none}
 
   /* 主区 */
   .main{display:flex;flex-direction:column;min-width:0}
@@ -449,6 +460,14 @@
     .rseg{max-width:none}
     .rseg-i{padding:8px 10px}
     .hd-act{width:100%}
+    /* 一级菜单内展开子项的两种分区（商品 / 组件库 2）：窄屏改成横向两行，子项跟在父项后面换行 */
+    body.catalog-inline .app,body.cl2-full .app{grid-template-columns:1fr}
+    body.catalog-inline .nav,body.cl2-full .nav{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px;overflow:visible;border-right:0;border-bottom:1px solid var(--border);padding:10px}
+    body.catalog-inline .nav .brand,body.catalog-inline .rail-toggle,body.catalog-inline .nav-collapse{display:none}
+    body.catalog-inline #navItems{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+    body.catalog-inline .nav-item{width:auto;white-space:nowrap;margin:0}
+    body.catalog-inline .nav-children{display:flex;flex-direction:row;flex-wrap:wrap;gap:2px;width:100%;border-left:0;margin:0;padding:0}
+    body.catalog-inline .nav-child{width:auto}
   }
   @media (max-width:560px){
     .kpis{grid-template-columns:1fr!important}
@@ -1867,9 +1886,13 @@ const SECTIONS={
     subs:[{id:'advanced',name:'运营分析'}]},
   settings:{name:'系统设置',sub:'',foot:'',
     subs:SYS_SUBS},
-  /* 组件库 2：无二级菜单，整页 iframe，二级栏隐藏 */
-  complib:{name:'组件库 2',sub:'品牌与型号 · 组件 · 配方',foot:'独立原型<br />整页嵌入',subs:[{id:'complib',name:'组件库 2'}]}
+  /* 组件库 2：独立原型整页嵌入，子页在一级菜单里展开（与商品一致） */
+  complib:{name:'组件库 2',sub:'品牌与型号 · 组件 · 原料 · 配方 · 向导',foot:'独立原型<br />整页嵌入',
+    subs:[{id:'models',name:'品牌 & 型号'},{id:'components',name:'组件库'},{id:'ingredients',name:'原料管理'},
+          {id:'recipes',name:'配方管理'},{id:'wizard',name:'饮品向导'}]}
 };
+/* 组件库 2 记住最后停留的子页：从别的分区切回来不回到第一个 */
+const CL_LAST={PAGE:'models'};
 
 /* ============================================================
    4. 复用数据集
@@ -5612,14 +5635,16 @@ function isDevCfg(){
 
 function navHTML(){
   const group=state.sec;
+  /* 商品 / 组件库 2：子项在一级菜单里展开（Shopify 风格），不占右侧二级栏 */
+  const inline=(state.sec==='catalog'||state.sec==='complib');
   return NAV.map(function(g){
     const sec=SECTIONS[g.sec]; if(!sec) return '';
     const on=g.sec===group;
+    const kids=(g.sec==='catalog'||g.sec==='complib');
     let h='<button class="nav-item'+(on?' active':'')+'" data-navsec="'+g.sec+'" data-tip="'+esc(sec.name)+'">'+
       '<svg class="ic"><use href="#'+g.icon+'"/></svg><span class="nav-label">'+esc(sec.name)+'</span>'+
-      (g.sec==='catalog'?'<span class="nav-caret">›</span>':'')+'</button>';
-    /* 商品：子项在一级菜单里展开（Shopify 风格），不再占用右侧二级栏 */
-    if(g.sec===state.sec && (state.sec==='catalog')){
+      (kids?'<span class="nav-caret">›</span>':'')+'</button>';
+    if(inline && g.sec===state.sec){
       h+='<div class="nav-children">'+sec.subs.map(function(m){
         return '<button class="nav-child'+(on&&state.mod===m.id?' active':'')+'" data-navchild="'+g.sec+'|'+m.id+'">'+
           '<span class="nc-dot"></span><span>'+esc(m.name)+'</span></button>';
@@ -5647,14 +5672,36 @@ function renderNav(){
     return '<div class="sub-item'+(on?' active':'')+'" data-sub="'+tsec+'|'+m.id+'"><span>'+esc(m.name)+'</span>'+
       (m.tag?'<i class="sub-tag">'+esc(m.tag)+'</i>':'')+'</div>';
   }).join('');
-  document.body.classList.toggle('catalog-inline',state.sec==='catalog');
+  document.body.classList.toggle('catalog-inline',state.sec==='catalog'||state.sec==='complib');
   document.body.classList.toggle('cl2-full',state.sec==='complib');
 }
 
-/* 组件库 2：独立原型（同目录 COMPONENT-LIB-V2.html）整页嵌入，互不干扰 */
-function complibPage(){
-  return '<iframe class="cl2-frame" src="COMPONENT-LIB-V2.html?embed=1" title="组件库 2 · 配方配置" loading="eager"></iframe>';
+/* 组件库 2：独立原型（同目录 COMPONENT-LIB-V2.html）整页嵌入，互不干扰
+   ?embed=2 由宿主侧栏接管导航，子页切换用 postMessage 不重载 iframe */
+function complibMod(){
+  const subs=SECTIONS.complib.subs;
+  return subs.some(s=>s.id===state.mod)?state.mod:subs[0].id;
 }
+function complibPage(){
+  const p=complibMod();
+  return '<iframe class="cl2-frame" src="COMPONENT-LIB-V2.html?embed=2&page='+p+'" title="组件库 2 · '+esc((SECTIONS.complib.subs.find(s=>s.id===p)||{}).name||'')+'" loading="eager"></iframe>';
+}
+function clibPost(page){
+  const f=document.querySelector('.cl2-frame');
+  if(!f||!f.contentWindow) return false;
+  try{ f.contentWindow.postMessage({type:'clib:goto',page:page},'*'); }catch(err){ return false; }
+  return true;
+}
+/* iframe 内自己跳页（如「去组件库改」）→ 宿主侧栏高亮与地址跟着走，不重建 */
+window.addEventListener('message',function(e){
+  const d=e.data||{};
+  if(d.type!=='clib:page'||state.sec!=='complib') return;
+  if(!SECTIONS.complib.subs.some(s=>s.id===d.page)) return;
+  if(state.mod===d.page) return;
+  state.mod=d.page; CL_LAST.PAGE=d.page;
+  renderNav();
+  if(location.hash!=='#/complib/'+d.page){ try{ history.replaceState(null,'','#/complib/'+d.page); }catch(err){} }
+});
 
 function contentHTML(){
   if(state.tagOpen) return tagsPage();
@@ -5696,7 +5743,8 @@ function render(){
   const sec=currentSec();
   let crumb,title;
   if(state.sec==='complib'){
-    crumb='<b>组件库 2</b> · 品牌与型号 · 组件 · 配方'; title='VendSolution · 组件库 2';
+    const cs=SECTIONS.complib.subs.find(s=>s.id===complibMod())||SECTIONS.complib.subs[0];
+    crumb='组件库 2 / <b>'+esc(cs.name)+'</b>'; title='VendSolution · 组件库 2 / '+cs.name;
   }else if(state.role==='root'&&state.sec==='analytics'){
     crumb='报表 / <b>平台总览</b>'; title='VendSolution · 平台总览';
   }else if(state.sec==='analytics'||state.sec==='ops'){
@@ -5718,7 +5766,7 @@ function render(){
   if(state.role==='admin' && state.sec==='analytics' && state.mod==='custom') updateBuilder();
   const modHash=state.mod;
   location.hash=state.role==='root'?'#/analytics/platform/'+state.rootRole+'/'+state.rootTab
-    :(state.sec==='complib'? '#/complib'
+    :(state.sec==='complib'? '#/complib/'+complibMod()
       :'#/'+state.sec+'/'+modHash+(state.sec==='analytics'&&state.tab?'/'+state.tab:''));
   window.scrollTo(0,0);
 }
@@ -5737,6 +5785,15 @@ function showTab(mod,tab,role){
 
 function gotoSub(mod){
   state.tagOpen=false; SET.open=false;
+  /* 组件库 2：只切子页，不重建 iframe，内存里的编辑态与选中项都保留 */
+  if(state.sec==='complib'&&SECTIONS.complib.subs.some(s=>s.id===mod)){
+    if(state.mod===mod) return;
+    state.mod=mod; CL_LAST.PAGE=mod;
+    renderNav();
+    clibPost(mod);
+    if(location.hash!=='#/complib/'+mod){ try{ history.replaceState(null,'','#/complib/'+mod); }catch(err){ location.hash='#/complib/'+mod; } }
+    return;
+  }
   /* 品牌与型号 / 组件库各自一套筛选，切页不互相带过去 */
   if(isDevCfg()&&state.mod!==mod&&DC){ DC.q=''; DC.lfBrand=''; DC.catOpen=false; }
   if(mod==='brand'&&DC){ DC.dcTab='brand'; }
@@ -5753,7 +5810,8 @@ function setSection(id){
   state.tagOpen=false; SET.open=false;
   state.sec=id;
   const sec=SECTIONS[id];
-  state.mod=sec.subs[0].id;
+  /* 组件库 2 记住上次停留的子页，其余分区回到第一项 */
+  state.mod=(id==='complib'&&sec.subs.some(s=>s.id===CL_LAST.PAGE))?CL_LAST.PAGE:sec.subs[0].id;
   if(id==='analytics'){ state.tab=MODULES[0].tabs[0][0]; state.trend='paid'; state.sort=null; }
   if(id==='ops'){ const am=MODULES.filter(function(x){ return x.id==='advanced'; })[0]; state.tab=am?am.tabs[0][0]:null; state.sort=null; }
   if(id==='settings'){ SET.type=SET.type||'PACKAGED_PRODUCT'; SET.kind='TAG'; SET.q='';SET.status='ALL';SET.page=1;SET.sel={};SET.grpQ='';SET.tagQ='';SET.leftSel={};SET.objSel={};SET.popup=null;SET.inlineEdit=null;SET.edit=null;SET.confirm=null;SET.drawer=null; }
@@ -11337,12 +11395,17 @@ document.addEventListener('change',function(e){
   const h=location.hash.match(/#\/([a-z]+)(?:\/([a-z]+))?(?:\/([a-z]+))?(?:\/([a-z]+))?/);
   /* 兼容旧路由：本地化中心已并入系统设置 */
   if(h && h[1]==='localization'){ h[1]='settings'; }
-  /* 组件库 2：新原型，独立路由 */
-  if(h && h[1]==='settings' && h[2]==='complib'){ state.sec='complib'; state.mod='complib'; render(); return; }
+  /* 组件库 2：一级菜单 + 五个子页（品牌与型号 / 组件库 / 原料管理 / 配方管理 / 饮品向导） */
+  if(h && (h[1]==='complib' || (h[1]==='settings' && h[2]==='complib'))){
+    state.sec='complib';
+    state.mod=SECTIONS.complib.subs.some(s=>s.id===h[2])?h[2]:'models';
+    CL_LAST.PAGE=state.mod;
+    render(); return;
+  }
   /* 系统设置里的「组件库」已移除，统一落到一级菜单「组件库 2」；含旧链接 #/params、#/devicecfg、#/settings/brand|component|model 与型号工作台二级页 */
   if(h && (h[1]==='params' || h[1]==='devicecfg'
     || (h[1]==='settings' && ['brand','component','model','overview','comp','recipe','silo','clean','calib','remote'].indexOf(h[2])>=0))){
-    state.sec='complib'; state.mod='complib'; render(); return;
+    state.sec='complib'; state.mod='models'; CL_LAST.PAGE='models'; render(); return;
   }
   if(h && SECTIONS[h[1]]){
     const secId=h[1];
@@ -11364,7 +11427,7 @@ document.addEventListener('change',function(e){
     const sec=SECTIONS[secId];
     const extraMods=secId==='settings'?['matrix']:[];
     /* 机器模板 / 机型模板 → 品牌与型号已迁至一级菜单「组件库 2」 */
-    if(secId==='machine'&&['template','brand','component'].indexOf(h[2])>=0){ state.sec='complib'; state.mod='complib'; render(); return; }
+    if(secId==='machine'&&['template','brand','component'].indexOf(h[2])>=0){ state.sec='complib'; state.mod='models'; CL_LAST.PAGE='models'; render(); return; }
     state.mod=(sec.subs.some(s=>s.id===h[2])||extraMods.indexOf(h[2])>=0)?h[2]:sec.subs[0].id;
     render(); return;
   }
