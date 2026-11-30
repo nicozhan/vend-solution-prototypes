@@ -1851,8 +1851,7 @@ const NAV=[
 /* 系统设置下的三项：品牌与型号已并入组件库，做成页内两个页签 */
 const SYS_SUBS=[
   {id:'taggroup',name:'标签&分组'},
-  {id:'lang',name:'本地化和语言'},
-  {id:'component',name:'组件库'}
+  {id:'lang',name:'本地化和语言'}
 ];
 
 /* 一级菜单分区：每个分区下挂二级菜单项 */
@@ -5661,7 +5660,6 @@ function contentHTML(){
   if(state.tagOpen) return tagsPage();
   if(SET.open) return settingsPage();
   if(state.sec==='complib'||(state.sec==='settings'&&state.mod==='complib')) return complibPage();
-  if(isDevCfg()) return deviceConfigPage();
   if(state.sec==='settings') return (state.mod==='lang'||state.mod==='matrix')?localizationPage():tagGroupAdminPage();
   if(state.sec==='ops') return pageHTML();
   if(state.role==='root'&&state.sec==='analytics') return pageHTML();
@@ -5697,21 +5695,7 @@ function render(){
   }
   const sec=currentSec();
   let crumb,title;
-  if(isDevCfg()){
-    const sub=sec.subs.find(s=>s.id===state.mod);
-    if(state.mod==='model'&&CFG.mdId){
-      const ms=CFG_SUBS.filter(x=>x[0]===CFG.sub)[0];
-      const mm=dcModelOf(CFG.mdId);
-      crumb='系统设置 / 品牌与型号 / 型号 / <b>'+esc(mm?mm.name:CFG.mdId)+'</b> / '+esc(ms?ms[1]:'');
-      title='VendSolution · '+esc(mm?mm.name:CFG.mdId)+' · '+esc(ms?ms[1]:'');
-    }else{
-      const tabName=state.mod==='brand'?'品牌与型号':(DC.dcTab==='comp'?'组件库':'品牌与型号');
-      const subName=sub?sub.name:'';
-      /* 页签名与菜单名相同时不重复写一遍 */
-      crumb='系统设置 / <b>'+esc(subName)+'</b>'+(tabName===subName?'':' / '+esc(tabName));
-      title='VendSolution · '+esc(tabName===subName?subName:tabName);
-    }
-  }else if(state.sec==='complib'){
+  if(state.sec==='complib'){
     crumb='<b>组件库 2</b> · 品牌与型号 · 组件 · 配方'; title='VendSolution · 组件库 2';
   }else if(state.role==='root'&&state.sec==='analytics'){
     crumb='报表 / <b>平台总览</b>'; title='VendSolution · 平台总览';
@@ -5732,9 +5716,7 @@ function render(){
   renderNav();
   document.getElementById('content').innerHTML=contentHTML();
   if(state.role==='admin' && state.sec==='analytics' && state.mod==='custom') updateBuilder();
-  const modHash=(state.sec==='settings'&&state.mod==='model')?(CFG.sub||'brand')
-    :(state.sec==='settings'&&state.mod==='component'&&DC.dcTab!=='comp')?'brand'
-    :state.mod;
+  const modHash=state.mod;
   location.hash=state.role==='root'?'#/analytics/platform/'+state.rootRole+'/'+state.rootTab
     :(state.sec==='complib'? '#/complib'
       :'#/'+state.sec+'/'+modHash+(state.sec==='analytics'&&state.tab?'/'+state.tab:''));
@@ -11355,26 +11337,12 @@ document.addEventListener('change',function(e){
   const h=location.hash.match(/#\/([a-z]+)(?:\/([a-z]+))?(?:\/([a-z]+))?(?:\/([a-z]+))?/);
   /* 兼容旧路由：本地化中心已并入系统设置 */
   if(h && h[1]==='localization'){ h[1]='settings'; }
-  /* 兼容旧路由：组件与参数已并入系统设置（含只有一段的 #/params） */
-  if(h && h[1]==='params'){ h[1]='settings'; h[2]='brand'; }
-  /* 旧分区名 devicecfg 已并入系统设置 */
-  if(h && h[1]==='devicecfg'){ h[1]='settings'; }
-  /* 型号页已删除，旧链接回到品牌 */
-  if(h && h[1]==='settings' && h[2]==='model'){ h[2]='brand'; }
   /* 组件库 2：新原型，独立路由 */
   if(h && h[1]==='settings' && h[2]==='complib'){ state.sec='complib'; state.mod='complib'; render(); return; }
-  /* 品牌与型号已并入组件库：旧链接 #/settings/brand 落到页签一，component 落到页签二 */
-  if(h && h[1]==='settings' && (h[2]==='brand'||h[2]==='component')){
-    state.sec='settings'; state.mod='component';
-    DC.dcTab=h[2]==='component'?'comp':'brand';
-    render(); return;
-  }
-  /* 型号工作台的二级页支持直接打开：#/settings/recipe、#/settings/silo … */
-  if(h && h[1]==='settings' && ['overview','comp','recipe','silo','clean','calib','remote'].indexOf(h[2])>=0){
-    state.sec='settings'; state.mod='model';
-    CFG.mdId=CFG.mdId||CFG.model||'M-WSD1008I'; CFG.model=CFG.mdId;
-    CFG.sub=h[2];
-    render(); return;
+  /* 系统设置里的「组件库」已移除，统一落到一级菜单「组件库 2」；含旧链接 #/params、#/devicecfg、#/settings/brand|component|model 与型号工作台二级页 */
+  if(h && (h[1]==='params' || h[1]==='devicecfg'
+    || (h[1]==='settings' && ['brand','component','model','overview','comp','recipe','silo','clean','calib','remote'].indexOf(h[2])>=0))){
+    state.sec='complib'; state.mod='complib'; render(); return;
   }
   if(h && SECTIONS[h[1]]){
     const secId=h[1];
@@ -11395,9 +11363,8 @@ document.addEventListener('change',function(e){
     }
     const sec=SECTIONS[secId];
     const extraMods=secId==='settings'?['matrix']:[];
-    /* 机器模板 / 机型模板 → 系统设置 · 品牌与型号 */
-    if(secId==='machine'&&(h[2]==='template'||h[2]==='brand')){ state.sec='settings'; state.mod='component'; DC.dcTab='brand'; render(); return; }
-    if(secId==='machine'&&h[2]==='component'){ state.sec='settings'; state.mod='component'; DC.dcTab='comp'; render(); return; }
+    /* 机器模板 / 机型模板 → 品牌与型号已迁至一级菜单「组件库 2」 */
+    if(secId==='machine'&&['template','brand','component'].indexOf(h[2])>=0){ state.sec='complib'; state.mod='complib'; render(); return; }
     state.mod=(sec.subs.some(s=>s.id===h[2])||extraMods.indexOf(h[2])>=0)?h[2]:sec.subs[0].id;
     render(); return;
   }
