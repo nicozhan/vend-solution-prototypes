@@ -142,6 +142,9 @@
   /* 组件库 2：整页嵌入 iframe，去掉内容区留白，占满顶栏以下的全部高度 */
   .content.cl2-mode{padding:0;max-width:none}
   .cl2-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:var(--surface)}
+  /* 组件库 2 升为一级菜单后不再需要二级栏，整页交给 iframe */
+  body.cl2-full .app{grid-template-columns:var(--nav-w) minmax(0,1fr)}
+  body.cl2-full .subnav{display:none}
   /* 现制商品：按 Phase-1 规范重建，文案与截图一致 */
   .oldui-eyebrow{font-size:10px;letter-spacing:.1em;color:var(--text-3);font-weight:600}
   .oldui-sel{height:36px;border:1px solid var(--ds-border-input);border-radius:var(--r-sm);padding:0 11px;font-family:inherit;font-size:13px;color:var(--ds-text);background:var(--ds-surface);cursor:pointer;max-width:150px}
@@ -1840,16 +1843,16 @@ const NAV=[
   {sec:'machine',icon:'i-machine'},
   {sec:'analytics',icon:'i-analytics'},
   {sec:'ops',icon:'i-param'},
-  {sec:'settings',icon:'i-settings'}
+  {sec:'settings',icon:'i-settings'},
+  /* 组件库 2：独立原型整页嵌入，一级菜单位于系统设置之后 */
+  {sec:'complib',icon:'i-device'}
 ];
 
 /* 系统设置下的三项：品牌与型号已并入组件库，做成页内两个页签 */
 const SYS_SUBS=[
   {id:'taggroup',name:'标签&分组'},
   {id:'lang',name:'本地化和语言'},
-  {id:'component',name:'组件库'},
-  /* 组件库 2：新的配方配置原型，独立跑在 iframe 里，原来的组件库保持不变 */
-  {id:'complib',name:'组件库 2',tag:'New'}
+  {id:'component',name:'组件库'}
 ];
 
 /* 一级菜单分区：每个分区下挂二级菜单项 */
@@ -1864,7 +1867,9 @@ const SECTIONS={
   ops:{name:'运营',sub:'运营效率 · 库存与损耗',foot:'运营分析<br />P1 需数据前提',
     subs:[{id:'advanced',name:'运营分析'}]},
   settings:{name:'系统设置',sub:'',foot:'',
-    subs:SYS_SUBS}
+    subs:SYS_SUBS},
+  /* 组件库 2：无二级菜单，整页 iframe，二级栏隐藏 */
+  complib:{name:'组件库 2',sub:'品牌与型号 · 组件 · 配方',foot:'独立原型<br />整页嵌入',subs:[{id:'complib',name:'组件库 2'}]}
 };
 
 /* ============================================================
@@ -5644,6 +5649,7 @@ function renderNav(){
       (m.tag?'<i class="sub-tag">'+esc(m.tag)+'</i>':'')+'</div>';
   }).join('');
   document.body.classList.toggle('catalog-inline',state.sec==='catalog');
+  document.body.classList.toggle('cl2-full',state.sec==='complib');
 }
 
 /* 组件库 2：独立原型（同目录 COMPONENT-LIB-V2.html）整页嵌入，互不干扰 */
@@ -5654,7 +5660,7 @@ function complibPage(){
 function contentHTML(){
   if(state.tagOpen) return tagsPage();
   if(SET.open) return settingsPage();
-  if(state.sec==='settings'&&state.mod==='complib') return complibPage();
+  if(state.sec==='complib'||(state.sec==='settings'&&state.mod==='complib')) return complibPage();
   if(isDevCfg()) return deviceConfigPage();
   if(state.sec==='settings') return (state.mod==='lang'||state.mod==='matrix')?localizationPage():tagGroupAdminPage();
   if(state.sec==='ops') return pageHTML();
@@ -5668,7 +5674,7 @@ function contentHTML(){
 function render(){
   /* 组件库 2 是整页 iframe，内容区不留白 */
   document.getElementById('content').classList.toggle('cl2-mode',
-    !state.tagOpen && !SET.open && state.sec==='settings' && state.mod==='complib');
+    !state.tagOpen && !SET.open && (state.sec==='complib'||(state.sec==='settings' && state.mod==='complib')));
   if(state.tagOpen){
     const sl=tagSourceLabel();
     document.getElementById('crumbs').innerHTML=sl.crumb+' / <b>标签管理</b>';
@@ -5705,6 +5711,8 @@ function render(){
       crumb='系统设置 / <b>'+esc(subName)+'</b>'+(tabName===subName?'':' / '+esc(tabName));
       title='VendSolution · '+esc(tabName===subName?subName:tabName);
     }
+  }else if(state.sec==='complib'){
+    crumb='<b>组件库 2</b> · 品牌与型号 · 组件 · 配方'; title='VendSolution · 组件库 2';
   }else if(state.role==='root'&&state.sec==='analytics'){
     crumb='报表 / <b>平台总览</b>'; title='VendSolution · 平台总览';
   }else if(state.sec==='analytics'||state.sec==='ops'){
@@ -5728,7 +5736,8 @@ function render(){
     :(state.sec==='settings'&&state.mod==='component'&&DC.dcTab!=='comp')?'brand'
     :state.mod;
   location.hash=state.role==='root'?'#/analytics/platform/'+state.rootRole+'/'+state.rootTab
-    :'#/'+state.sec+'/'+modHash+(state.sec==='analytics'&&state.tab?'/'+state.tab:'');
+    :(state.sec==='complib'? '#/complib'
+      :'#/'+state.sec+'/'+modHash+(state.sec==='analytics'&&state.tab?'/'+state.tab:''));
   window.scrollTo(0,0);
 }
 
@@ -11353,7 +11362,7 @@ document.addEventListener('change',function(e){
   /* 型号页已删除，旧链接回到品牌 */
   if(h && h[1]==='settings' && h[2]==='model'){ h[2]='brand'; }
   /* 组件库 2：新原型，独立路由 */
-  if(h && h[1]==='settings' && h[2]==='complib'){ state.sec='settings'; state.mod='complib'; render(); return; }
+  if(h && h[1]==='settings' && h[2]==='complib'){ state.sec='complib'; state.mod='complib'; render(); return; }
   /* 品牌与型号已并入组件库：旧链接 #/settings/brand 落到页签一，component 落到页签二 */
   if(h && h[1]==='settings' && (h[2]==='brand'||h[2]==='component')){
     state.sec='settings'; state.mod='component';
