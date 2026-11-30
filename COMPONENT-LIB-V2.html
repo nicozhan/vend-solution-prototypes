@@ -2248,12 +2248,12 @@ function compDetail(c, bid){
       '<td style="text-align:center"><input type="checkbox" '+(p.required?'checked':'')+' onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'required\',this.checked)"></td>'+
       '<td><button class="ghost" onclick="delParam(\''+c.id+'\',\''+p.id+'\')">×</button></td></tr>';
   }).join('');
-  return head+'<div class="tscroll"><table><thead><tr><th>参数名</th><th>code</th><th>类型</th><th>单位</th><th>范围</th><th>默认值</th><th>必填</th><th></th></tr></thead><tbody>'+
+  return head+'<div class="tscroll"><table><thead><tr><th>参数名</th><th>参数编码</th><th>类型</th><th>单位</th><th>范围</th><th>默认值</th><th>必填</th><th></th></tr></thead><tbody>'+
     (rows||'<tr><td colspan="8" class="empty">'+(b? '该组件在「'+esc(b.name)+'」下还没有参数':'该组件还没有参数')+'</td></tr>')+'</tbody></table></div>'+
     '<div style="padding:10px 14px;border-top:1px solid var(--line2)"><button onclick="addParam(\''+c.id+'\')">+ 添加参数</button>'+
     '<span class="hint" style="margin-left:10px">'+(b
-      ? '只作用于「'+esc(b.name)+'」；可点上方「恢复继承模板」撤回。改 code 会影响已引用的原料。'
-      : '改动会同步到未单独定义的品牌；改 code 会影响已引用的原料。')+'</span></div>';
+      ? '只作用于「'+esc(b.name)+'」；可点上方「恢复继承模板」撤回。改参数编码会影响已引用的原料。'
+      : '改动会同步到未单独定义的品牌；改参数编码会影响已引用的原料。')+'</span></div>';
 }
 function setParam(cid,pid,k,v){
   var arr = compScopeArr(cid), p = byId(arr,pid);
