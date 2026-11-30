@@ -1257,7 +1257,7 @@ function modelRows(){
     var img = m.img? '<img src="'+m.img+'" alt="">' : '暂无';
     return '<tr><td><div class="tcell"><div class="thumb ph" title="型号图片">'+img+'</div><div class="meta">'+
       '<a href="javascript:;" onclick="go(\'models\',{modelId:\''+m.id+'\'})" style="color:#1f6feb;text-decoration:none"><b>'+esc(m.name)+'</b></a>'+
-      '<span class="muted mono">'+esc(m.code)+'</span></div></div></td>'+
+      (m.code? '<span class="muted mono">'+esc(m.code)+'</span>' : '')+'</div></div></td>'+
       (showBrand? '<td>'+(b?(b.logo?'<img src="'+b.logo+'" style="width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px">':'')+esc(b.name):'—')+'</td>' : '')+
       '<td>'+tank+'</td><td>'+rc+'</td><td class="muted">'+esc(m.remark||'—')+'</td>'+
       '<td><div class="acts"><button onclick="go(\'models\',{modelId:\''+m.id+'\'})">配置</button>'+
@@ -1357,8 +1357,7 @@ function editModel(id){
       '<input type="hidden" id="mBrand" value="'+m.brandId+'"></div>'
     : '<div class="fld"><label>所属品牌 *</label><select id="mBrand">'+opts+'</select></div>';
   openModal('<div class="modal"><h3>'+(id?'编辑型号':'新建型号')+'</h3><div class="bd">'+
-    '<div class="grid2"><div class="fld"><label>型号名 *</label><input id="mName" value="'+esc(m.name)+'" placeholder="如 1008"></div>'+
-    '<div class="fld"><label>编号 code</label><input id="mCode" value="'+esc(m.code)+'" placeholder="如 WS1008"></div></div>'+
+    '<div class="fld"><label>型号名 *</label><input id="mName" value="'+esc(m.name)+'" placeholder="如 1008"></div>'+
     brandFld+
     '<div class="fld"><label>型号图片</label><div class="picker">'+
       '<div class="box wide" id="mImgBox">'+(m.img? '<img src="'+m.img+'" alt="">' : '<span class="ph">未上传<br>建议 4:3</span>')+'</div>'+
@@ -1385,8 +1384,9 @@ function clearModelImg(){
 function saveModel(id){
   var n = $('mName').value.trim(); if(!n){ toast('请填写型号名'); return; }
   var img = TMP.img || '';
-  if(id){ var m=model(id); m.name=n; m.code=$('mCode').value.trim(); m.brandId=$('mBrand').value; m.remark=$('mRemark').value.trim(); m.img=img; }
-  else { var nm={ id:uid('m'), name:n, code:$('mCode').value.trim(), brandId:$('mBrand').value, remark:$('mRemark').value.trim(), img:img, slots:[], mounts:[] }; DB.models.push(nm); }
+  /* 编号 code 不再在表单里手填：新建留空，编辑时保留原值 */
+  if(id){ var m=model(id); m.name=n; m.brandId=$('mBrand').value; m.remark=$('mRemark').value.trim(); m.img=img; }
+  else { var nm={ id:uid('m'), name:n, code:'', brandId:$('mBrand').value, remark:$('mRemark').value.trim(), img:img, slots:[], mounts:[] }; DB.models.push(nm); }
   closeModal(); render(); toast('已保存');
 }
 function delModel(id){
@@ -1409,7 +1409,7 @@ function pageModelDetail(){
     (m.img? '<div class="thumb" style="width:66px;height:50px;border-radius:8px"><img src="'+m.img+'" alt=""></div>' : '')+
     '<div><h1>'+esc(m.name)+' · '+esc(m.remark||'设备型号')+'</h1><p>'+
     (b? (b.logo?'<img src="'+b.logo+'" style="width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px">':'')+esc(b.name):'—')+
-    ' / '+esc(m.code)+' · 料仓 '+tank+' · 水冰 '+util+' · 耗材 '+con+'</p></div><div class="sp"></div>'+
+    (m.code? ' / '+esc(m.code) : '')+' · 料仓 '+tank+' · 水冰 '+util+' · 耗材 '+con+'</p></div><div class="sp"></div>'+
     '<button onclick="editModel(\''+m.id+'\')">编辑型号</button><button onclick="go(\'models\',{modelId:null})">← 返回列表</button></div>'+
     body;
 }
@@ -2295,7 +2295,10 @@ function delParam(cid,pid){
   render();
 }
 function editComp(id){
-  var c = id? comp(id) : { name:'', code:'', types:[], remark:'' };
+  /* 新建组件时，品牌按组件库顶部选中的「参数归属品牌」自动带入 */
+  var preBid = (S.compBrand && S.compBrand!=='all' && brand(S.compBrand))? S.compBrand : '';
+  var c = id? comp(id) : { name:'', code:'', types:[], remark:'', brandId:preBid };
+  var preName = (!id && preBid)? brand(preBid).name : '';
   var cur = compTypes(c);
   var groups = COMP_TYPES.map(function(g){
     var gchip = '<button type="button" class="tpchip tpgroup'+(cur.indexOf(g.g)>-1?' on':'')+'" data-v="'+esc(g.g)+'" onclick="tglCompType(this)">'+esc(g.g)+'</button>';
@@ -2309,9 +2312,9 @@ function editComp(id){
   }).join('');
   openModal('<div class="modal wide"><h3>'+(id?'编辑组件':'新建组件')+'</h3><div class="bd">'+
     '<div class="grid2"><div class="fld"><label>名称 *</label><input id="cName" value="'+esc(c.name)+'"></div>'+
-    '<div class="fld"><label>code</label><input id="cCode" value="'+esc(c.code)+'"></div></div>'+
+    '<div class="fld"><label>驱动编码</label><input id="cCode" value="'+esc(c.code)+'"></div></div>'+
     '<div class="grid2"><div class="fld"><label>品牌 <span class="muted">选填</span></label><select id="cBrand" title="留空 = 全部品牌通用的组件模板；选了品牌即为该品牌专属组件">'+bOpts+'</select>'+
-      '<span class="hint" style="margin-top:0">留空 = 全部品牌通用；选了即为专属</span></div>'+
+      '<span class="hint" style="margin-top:0">'+(preName? '已带入「'+esc(preName)+'」，留空为全部品牌通用':'留空 = 全部品牌通用；选了即为专属')+'</span></div>'+
     '<div class="fld"><label>备注</label><input id="cRemark" value="'+esc(c.remark||'')+'"></div></div>'+
     '<div class="fld" style="margin-top:6px"><label>类型 <span class="muted">可多选</span></label><div class="typebox" id="cTypes">'+groups+'</div></div>'+
     '</div><div class="ft"><button onclick="closeModal()">取消</button><button class="primary" onclick="saveComp(\''+(id||'')+'\')">保存</button></div></div>');
