@@ -452,6 +452,9 @@ body.embed td button,body.embed .acts button{white-space:nowrap}
 .ab-t td{padding:6px 8px;border-bottom:1px solid var(--line2);font-size:12px;vertical-align:middle}
 .ab-t tr:last-child td{border-bottom:none}
 .ab-t .nm3{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-t input.nm3{width:100%;max-width:260px;font-size:12px;font-weight:500;color:#2c3138;padding:0 3px;line-height:19px;border:1px solid transparent;border-bottom:1px dashed transparent;background:transparent;border-radius:3px}
+.ab-t input.nm3:hover{border-bottom-color:#cbd3dd}
+.ab-t input.nm3:focus{background:#fff;border:1px solid var(--accent);outline:none}
 .ab-t .cd2{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ab-t td button{white-space:nowrap}
 .ab-t select{width:100%;min-width:0;font-size:11.5px;padding:2px 4px}
@@ -1850,14 +1853,23 @@ function abPickAdd(cid){ closeModal(); abAdd(cid); }
 function abRow(m,x){
   var c = comp(x.componentId); if(!c) return '';
   var pn = cparams(c.id, m.id).length;
-  var t = typesText(c);
   return '<tr>'+
     '<td><span class="tag b" style="font-family:monospace">'+instLabel(m,x)+'</span></td>'+
-    '<td><div class="nm3">'+esc(c.name)+'</div>'+(t && t!=='—'? '<div class="cd2">'+esc(t)+'</div>':'')+'</td>'+
+    '<td><input class="nm3" value="'+esc(c.name)+'" title="组件名称，可改（同步到组件库）" onchange="abSetCompName(\''+c.id+'\',this.value)"></td>'+
     '<td>'+(c.code? '<span class="cd2" style="font-family:monospace">'+esc(c.code)+'</span>' : '<span class="muted" style="font-size:11px">—</span>')+'</td>'+
     '<td><button class="ghost" style="font-size:11px;padding:0 6px" onclick="abParams(\''+c.id+'\')">'+pn+' 项</button></td>'+
     '<td><button class="ghost" style="font-size:11px;padding:0 6px" onclick="delMount(\''+m.id+'\',\''+x.id+'\')">解挂</button></td>'+
   '</tr>';
+}
+/* 组件改名：与左侧仓位名同一套交互，直接改组件库里的名称 */
+function abSetCompName(cid, v){
+  var c = comp(cid); if(!c) return;
+  var n = (v||'').trim();
+  if(!n){ toast('组件名不能为空'); abRefresh(); return; }
+  if(n===c.name) return;
+  c.name = n;
+  abRefresh();
+  toast('已重命名为「'+n+'」');
 }
 function abSetLoad(sid, v){
   var s = byId(model(S.modelId).slots, sid); if(!s) return;
