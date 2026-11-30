@@ -466,6 +466,11 @@ body.embed td button,body.embed .acts button{white-space:nowrap}
 .ab-t .edok{background:var(--accent);border-color:var(--accent);color:#fff}
 .ab-t .edok:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
 .ab-t .edno:hover{background:#f3f5f8}
+/* 组件顺序：上移 / 下移 */
+.ab-t .ord{display:flex;align-items:center;gap:2px}
+.ab-t .ord button{width:21px;height:21px;padding:0;display:grid;place-items:center;border:1px solid var(--line2);background:#fff;border-radius:4px;color:#4b5158;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.ab-t .ord button:hover:not(:disabled){background:var(--accent-soft);border-color:#cfe0fb;color:var(--accent)}
+.ab-t .ord button:disabled{opacity:.26;cursor:not-allowed}
 /* 装配参数弹窗：取值可看可改，点铅笔就地编辑 */
 .modal.abp-modal{width:700px;max-width:calc(100vw - 40px)}
 .abp{width:100%;border-collapse:collapse;table-layout:fixed}
@@ -525,9 +530,10 @@ body.embed td button,body.embed .acts button{white-space:nowrap}
   /* 窄屏：收起组件副标题，列宽重排，避免表格横向滚动 */
   .ab-t{min-width:0}
   .ab-t th:nth-child(1){width:auto!important}
-  .ab-t th:nth-child(2){width:192px!important}
+  .ab-t th:nth-child(2){width:186px!important}
   .ab-t th:nth-child(3){width:54px!important}
   .ab-t th:nth-child(4){width:56px!important}
+  .ab-t th:nth-child(5){width:56px!important}
   .ab-t .ab-fill{display:none}
   .ab-t td{padding:5px 6px}
   .ab-t th{padding:5px 6px}
@@ -535,7 +541,7 @@ body.embed td button,body.embed .acts button{white-space:nowrap}
 /* 嵌入宿主后内容区变窄（约 ≤880）：品牌列改为顶部横向胶囊，表格占满整行 */
 @media (max-width:880px){
   /* 组件表在手机宽度下保留可读列宽，超出部分在卡片内横向滚动 */
-  .ab-t{min-width:430px}
+  .ab-t{min-width:474px}
   .ab-t th:nth-child(2){width:150px!important}
   .absplit.bm{grid-template-columns:minmax(0,1fr)}
   .bm-l{border-right:0;border-bottom:1px solid var(--line2)}
@@ -1864,8 +1870,8 @@ function abRight(m){
     (slot? '<span class="ab-chipf on">'+esc(slotLabel(slot))+' · '+view.length+'</span>':'')+
     '<span style="flex:1"></span>'+
     '<button class="plus" title="添加组件" onclick="abCompPick()">+</button></div>';
-  var rows = view.map(function(x){ return abRow(m,x); }).join('') ||
-    '<tr><td colspan="5"><div class="ab-empty">'+
+  var rows = view.map(function(x,i){ return abRow(m,x,view,i); }).join('') ||
+    '<tr><td colspan="6"><div class="ab-empty">'+
       (slot? ((slot.group||'tank')==='tank'
         ? '「'+esc(slotLabel(slot))+'」还没有组件，点右上角 + 添加'
         : (slot.group==='utility'
@@ -1873,7 +1879,7 @@ function abRight(m){
           : '「'+esc(slotLabel(slot))+'」还没有关联组件，点右上角 + 添加'))
         : '尚未挂载组件，点右上角 + 添加')+'</div></td></tr>';
   return bar+'<div class="ab-tw"><table class="ab-t"><thead><tr>'+
-    '<th style="width:300px">组件</th><th style="width:180px">驱动编码</th><th style="width:58px">参数</th><th style="width:64px"></th><th class="ab-fill"></th>'+
+    '<th style="width:300px">组件</th><th style="width:180px">驱动编码</th><th style="width:58px">参数</th><th style="width:56px">排序</th><th style="width:64px"></th><th class="ab-fill"></th>'+
     '</tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 /* 右上角 + ：平铺列出全部组件（不分组），点一行即添加一个实例 */
@@ -1902,7 +1908,10 @@ function abCompPick(){
 function abPickAdd(cid){ closeModal(); abAdd(cid); }
 /* 铅笔图标（无文字）：只有点它才进入编辑 */
 var AB_PEN = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M11.1 1.6a1.3 1.3 0 0 1 1.8 0l1.5 1.5a1.3 1.3 0 0 1 0 1.8l-1 1-3.3-3.3 1-1zM9.1 3.6l3.3 3.3-7 7-3.9.7a.6.6 0 0 1-.7-.7l.7-3.9 7.6-6.4z" fill="currentColor"/></svg>';
-function abRow(m,x){
+/* 上移 / 下移箭头（无文字） */
+var AB_UP = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 3.2 3.6 8h2.9v4.8h3V8h2.9L8 3.2z" fill="currentColor"/></svg>';
+var AB_DOWN = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 12.8 12.4 8H9.5V3.2h-3V8H3.6L8 12.8z" fill="currentColor"/></svg>';
+function abRow(m,x,view,i){
   var c = comp(x.componentId); if(!c) return '';
   var pn = cparams(c.id, m.id).length;
   var ed = (S.abEdit && S.abEdit.cid===c.id)? S.abEdit.f : '';
@@ -1921,13 +1930,35 @@ function abRow(m,x){
     codeCell = '<div class="edl"><span class="cd2'+(c.code?'':' ph')+'">'+esc(c.code||'—')+'</span>'+
       '<button class="pen" title="修改驱动编码" onclick="abEditStart(\''+c.id+'\',\'code\')">'+AB_PEN+'</button></div>';
   }
+  var first = i===0, last = i===view.length-1;
   return '<tr>'+
     '<td>'+nameCell+'</td>'+
     '<td>'+codeCell+'</td>'+
     '<td><button class="ghost" style="font-size:11px;padding:0 6px" onclick="abParams(\''+c.id+'\')">'+pn+' 项</button></td>'+
+    '<td><div class="ord">'+
+      '<button title="上移" '+(first?'disabled':'')+' onclick="abMoveRow(\''+x.id+'\',-1)">'+AB_UP+'</button>'+
+      '<button title="下移" '+(last?'disabled':'')+' onclick="abMoveRow(\''+x.id+'\',1)">'+AB_DOWN+'</button></div></td>'+
     '<td><button class="ghost" style="font-size:11px;padding:0 6px" onclick="delMount(\''+m.id+'\',\''+x.id+'\')">移除</button></td>'+
     '<td class="ab-fill"></td>'+
   '</tr>';
+}
+/* 调整组件顺序：只在当前可见列表里和相邻一项换位，隐藏项位置不动 */
+function abMoveRow(instId, dir){
+  var m = model(S.modelId); if(!m) return;
+  var sel = S.asmSel, slot = sel? byId(m.slots, sel) : null;
+  var view = m.mounts.filter(function(x){
+    if(!slot) return true;
+    return x.slotId===slot.id || (x.serve||[]).indexOf(slot.id)>-1;
+  });
+  var i = view.map(function(x){ return x.id; }).indexOf(instId);
+  var t = view[i+dir];
+  if(i<0 || !t) return;
+  var a = m.mounts.indexOf(view[i]), b = m.mounts.indexOf(t);
+  if(a<0 || b<0) return;
+  m.mounts[a] = t; m.mounts[b] = view[i];
+  abRefresh();
+  var moved = comp(view[i].componentId);
+  toast('「'+(moved? moved.name : '组件')+'」已'+(dir<0? '上移' : '下移'));
 }
 /* 点铅笔进入编辑：一次只编辑一个字段，确定保存、取消或 Esc 放弃 */
 function abEditStart(cid, f){
