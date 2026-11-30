@@ -448,8 +448,10 @@ body.embed td button,body.embed .acts button{white-space:nowrap}
 .ab-chipf.on{background:var(--accent-soft);border-color:#cfe0fb;color:#14449c}
 .ab-tw{overflow-x:auto;flex:1}
 .ab-t{width:100%;border-collapse:collapse;min-width:420px;table-layout:fixed}
-.ab-t th{padding:6px 8px;text-align:left;font-size:11px;color:var(--muted);font-weight:400;border-bottom:1px solid var(--line2);background:#fff;white-space:nowrap}
-.ab-t td{padding:6px 8px;border-bottom:1px solid var(--line2);font-size:12px;vertical-align:middle}
+.ab-t th{padding:7px 10px;text-align:left;font-size:11px;color:var(--muted);font-weight:400;border-bottom:1px solid var(--line2);background:#fff;white-space:nowrap}
+.ab-t td{padding:6px 10px;border-bottom:1px solid var(--line2);font-size:12px;vertical-align:middle}
+/* 末列吸收多余宽度，避免「组件」列被拉满把后三列推到最右 */
+.ab-t th.ab-fill,.ab-t td.ab-fill{width:auto;padding:0}
 .ab-t tr:last-child td{border-bottom:none}
 .ab-t .nm3{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ab-t input.nm3{width:100%;max-width:260px;font-size:12px;font-weight:500;color:#2c3138;padding:0 3px;line-height:19px;border:1px solid transparent;border-bottom:1px dashed transparent;background:transparent;border-radius:3px}
@@ -480,12 +482,12 @@ body.embed td button,body.embed .acts button{white-space:nowrap}
   .ab-r .ctl i,.ab-res .ctl i{width:13px}
   /* 窄屏：收起组件副标题，列宽重排，避免表格横向滚动 */
   .ab-t{min-width:0}
-  .ab-t th:nth-child(1){width:38px!important}
+  .ab-t th:nth-child(1){width:40px!important}
   .ab-t th:nth-child(2){width:auto!important}
-  .ab-t th:nth-child(3){width:118px!important}
-  .ab-t th:nth-child(4){width:130px!important}
-  .ab-t th:nth-child(5){width:42px!important}
-  .ab-t th:nth-child(6){width:48px!important}
+  .ab-t th:nth-child(3){width:120px!important}
+  .ab-t th:nth-child(4){width:56px!important}
+  .ab-t th:nth-child(5){width:56px!important}
+  .ab-t .ab-fill{display:none}
   .ab-t .cd2{display:none}
   .ab-t td{padding:5px 6px}
   .ab-t th{padding:5px 6px}
@@ -1819,7 +1821,7 @@ function abRight(m){
     '<span style="flex:1"></span>'+
     '<button class="plus" title="添加组件" onclick="abCompPick()">+</button></div>';
   var rows = view.map(function(x){ return abRow(m,x); }).join('') ||
-    '<tr><td colspan="5"><div class="ab-empty">'+
+    '<tr><td colspan="6"><div class="ab-empty">'+
       (slot? ((slot.group||'tank')==='tank'
         ? '「'+esc(slotLabel(slot))+'」还没有组件，点右上角 + 添加'
         : (slot.group==='utility'
@@ -1827,7 +1829,7 @@ function abRight(m){
           : '「'+esc(slotLabel(slot))+'」还没有关联组件，点右上角 + 添加'))
         : '尚未挂载组件，点右上角 + 添加')+'</div></td></tr>';
   return bar+'<div class="ab-tw"><table class="ab-t"><thead><tr>'+
-    '<th style="width:44px">实例</th><th>组件</th><th style="width:118px">驱动编码</th><th style="width:58px">参数</th><th style="width:60px"></th>'+
+    '<th style="width:46px">实例</th><th style="width:250px">组件</th><th style="width:132px">驱动编码</th><th style="width:62px">参数</th><th style="width:60px"></th><th class="ab-fill"></th>'+
     '</tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 /* 右上角 + ：平铺列出全部组件（不分组），点一行即添加一个实例 */
@@ -1863,6 +1865,7 @@ function abRow(m,x){
     '<td><input class="cdinp" value="'+esc(c.code||'')+'" placeholder="—" title="驱动编码，可直接改" onchange="abSetCompCode(\''+c.id+'\',this.value)"></td>'+
     '<td><button class="ghost" style="font-size:11px;padding:0 6px" onclick="abParams(\''+c.id+'\')">'+pn+' 项</button></td>'+
     '<td><button class="ghost" style="font-size:11px;padding:0 6px" onclick="delMount(\''+m.id+'\',\''+x.id+'\')">解挂</button></td>'+
+    '<td class="ab-fill"></td>'+
   '</tr>';
 }
 /* 组件改名：与左侧仓位名同一套交互，直接改组件库里的名称 */
