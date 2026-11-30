@@ -466,6 +466,43 @@ body.embed td button,body.embed .acts button{white-space:nowrap}
 .ab-t .edok{background:var(--accent);border-color:var(--accent);color:#fff}
 .ab-t .edok:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
 .ab-t .edno:hover{background:#f3f5f8}
+/* 装配参数弹窗：取值可看可改，点铅笔就地编辑 */
+.modal.abp-modal{width:700px;max-width:calc(100vw - 40px)}
+.abp{width:100%;border-collapse:collapse;table-layout:fixed}
+.abp th{padding:7px 8px;text-align:left;font-size:11px;color:var(--muted);font-weight:400;border-bottom:1px solid var(--line2);white-space:nowrap}
+.abp th:nth-child(1){width:126px}
+.abp th:nth-child(2){width:120px}
+.abp th:nth-child(3){width:150px}
+.abp th:nth-child(4){width:96px}
+.abp th:nth-child(5){width:46px}
+.abp th:nth-child(6){width:92px}
+.abp td{padding:6px 8px;border-bottom:1px solid var(--line2);font-size:12px;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abp tr:last-child td{border-bottom:none}
+.abp tr.on{background:#f7fafd}
+.abp .pen{width:20px;height:20px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#7e8894;border-radius:4px;cursor:pointer;opacity:.7;transition:opacity .12s,background .12s;vertical-align:middle}
+.abp tr:hover .pen{opacity:1}
+.abp .pen:hover{background:#e9edf2;color:var(--accent);opacity:1}
+.abp .edl{display:flex;align-items:center;gap:5px;min-width:0}
+.abp input.edin,.abp select.edin{min-width:54px;width:100%;font-size:12px;color:#2c3138;padding:1px 5px;line-height:19px;border:1px solid var(--accent);border-radius:4px;background:#fff;outline:none}
+.abp .edok,.abp .edno{flex:0 0 auto;min-width:34px;text-align:center;font-size:10.5px;line-height:18px;padding:0 4px;border-radius:4px;border:1px solid var(--line2);background:#fff;color:#56657d;cursor:pointer;white-space:nowrap}
+.abp .edok{background:var(--accent);border-color:var(--accent);color:#fff}
+.abp .edok:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.abp .edno:hover{background:#f3f5f8}
+.abp td.abp-act{white-space:nowrap;text-align:right}
+.abp .unit{font-size:11px;color:var(--muted);margin-left:3px}
+/* 窄屏：整表压进弹窗，不靠横向滚动 */
+@media(max-width:700px){
+  .tscroll>table.abp{min-width:480px}
+  .abp th:nth-child(1){width:94px}
+  .abp th:nth-child(2){width:88px}
+  .abp th:nth-child(3){width:116px}
+  .abp th:nth-child(4){width:78px}
+  .abp th:nth-child(5){width:36px}
+  .abp th:nth-child(6){width:68px}
+  .abp td.abp-act{padding:6px 4px}
+  .abp .edok,.abp .edno{min-width:26px;padding:0 3px;font-size:10px}
+  .abp input.edin,.abp select.edin{min-width:40px}
+}
 .ab-t .cd2{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ab-t td button{white-space:nowrap}
 .ab-t select{width:100%;min-width:0;font-size:11.5px;padding:2px 4px}
@@ -1017,7 +1054,7 @@ function go(page, opt){
 function openModal(html){
   $('layer').innerHTML = '<div class="mask" onclick="if(event.target===this)closeModal()">'+html+'</div>';
 }
-function closeModal(){ $('layer').innerHTML=''; }
+function closeModal(){ $('layer').innerHTML=''; S.abPEdit=null; }
 function stamp(){ return new Date().toISOString().slice(0,10); }
 function slotsOf(m, group){ return m.slots.filter(function(s){ return (s.group||'tank')===group; }).sort(function(a,b){ return (a.no||0)-(b.no||0); }); }
 function hasSlot(m, type){ return !!m && m.slots.some(function(s){ return s.type===type; }); }
@@ -1417,6 +1454,7 @@ function delModel(id){
 function pageModelDetail(){
   var m = model(S.modelId); if(!m){ S.modelId=null; return pageModels(); }
   S.abEdit = null;
+  S.abPEdit = null;
   var b = brand(m.brandId);
   var tank = slotsOf(m,'tank').length, util = slotsOf(m,'utility').length, con = slotsOf(m,'consumable').length;
   /* 型号详情只保留「装配总览」，不再做 tab 切换 */
@@ -1986,21 +2024,84 @@ function abSaveServe(instId){
   var m = model(S.modelId), x = byId(m.mounts, instId); if(!x) return;
   x.serve = TMP.serve.slice(); closeModal(); render(); toast('已保存服务对象');
 }
-function abParams(cid){
+function abParams(cid, st){
   var m = model(S.modelId), c = comp(cid); if(!c||!m) return;
   var b = brand(m.brandId);
   var arr = cparams(cid, m.id);
+  var ed = (S.abPEdit && S.abPEdit.cid===cid)? S.abPEdit.pid : '';
   var rows = arr.map(function(p){
-    var v = p.type==='bool'? (p.def? 'true':'false') : (p.def===''||p.def==null? '—' : String(p.def)+(p.unit? ' '+p.unit:''));
+    var txt = p.type==='bool'? (p.def? 'true':'false') : (p.def===''||p.def==null? '—' : String(p.def));
     var range = p.type==='number'? (p.min+' ~ '+p.max) : (p.type==='enum'? (p.enum||[]).join(' / ') : '—');
-    return '<tr><td>'+esc(p.name)+'</td><td class="muted mono">'+esc(p.code)+'</td><td><b>'+esc(v)+'</b></td><td class="muted">'+esc(range)+'</td><td>'+(p.required?'是':'')+'</td></tr>';
+    var vcell, act;
+    if(ed===p.id){
+      var f, key = ' onkeydown="abParamKey(event,\''+cid+'\',\''+p.id+'\')"';
+      if(p.type==='bool'){
+        f = '<select class="edin" id="abpv"'+key+'><option value="true" '+(p.def?'selected':'')+'>true</option><option value="false" '+(p.def?'':'selected')+'>false</option></select>';
+      } else if(p.type==='enum' && (p.enum||[]).length){
+        f = '<select class="edin" id="abpv"'+key+'>'+p.enum.map(function(o){ return '<option '+(o===String(p.def)?'selected':'')+'>'+esc(o)+'</option>'; }).join('')+'</select>';
+      } else if(p.type==='number'){
+        f = '<input class="edin" id="abpv" type="number" step="any" min="'+p.min+'" max="'+p.max+'" value="'+esc(p.def)+'"'+key+'>';
+      } else {
+        f = '<input class="edin" id="abpv" value="'+esc(p.def)+'"'+key+'>';
+      }
+      vcell = '<div class="edl">'+f+(p.unit? '<span class="unit">'+esc(p.unit)+'</span>':'')+'</div>';
+      act = '<button class="edok" onclick="abParamSave(\''+cid+'\',\''+p.id+'\')">确定</button><button class="edno" onclick="abParamCancel()">取消</button>';
+    } else {
+      vcell = '<b>'+esc(txt)+'</b>'+(p.unit? '<span class="unit">'+esc(p.unit)+'</span>':'');
+      act = '<button class="pen" title="修改取值" onclick="abParamEdit(\''+cid+'\',\''+p.id+'\')">'+AB_PEN+'</button>';
+    }
+    return '<tr'+(ed===p.id?' class="on"':'')+'><td title="'+esc(p.name)+'">'+esc(p.name)+'</td><td class="muted mono" title="'+esc(p.code)+'">'+esc(p.code)+'</td><td>'+vcell+'</td><td class="muted" title="'+esc(range)+'">'+esc(range)+'</td><td>'+(p.required?'是':'')+'</td><td class="abp-act">'+act+'</td></tr>';
   }).join('');
-  openModal('<div class="modal wide"><h3>'+esc(c.name)+' · 参数（'+(b? esc(b.name):'—')+'）</h3><div class="bd">'+
-    '<div class="note i">只读：当前取'+(b? '「'+esc(b.name)+'」': '品牌')+'的取值，改参数请去组件库。</div>'+
-    '<div class="tscroll"><table><thead><tr><th>参数名</th><th>code</th><th>默认值</th><th>范围</th><th>必填</th></tr></thead><tbody>'+
-      (rows||'<tr><td colspan="5" class="empty">该组件在当前品牌下没有参数</td></tr>')+'</tbody></table></div>'+
-    '</div><div class="ft"><button onclick="abGoComp(\''+cid+'\')">去组件库改</button>'+
+  openModal('<div class="modal wide abp-modal"><h3>'+esc(c.name)+' · 参数（'+(b? esc(b.name):'—')+'）</h3><div class="bd">'+
+    '<div class="tscroll"><table class="abp"><thead><tr><th>参数名</th><th>参数编码</th><th>取值</th><th>范围</th><th>必填</th><th></th></tr></thead><tbody>'+
+      (rows||'<tr><td colspan="6" class="empty">该组件在当前品牌下没有参数</td></tr>')+'</tbody></table></div>'+
+    '</div><div class="ft"><button onclick="abGoComp(\''+cid+'\')">去组件库</button>'+
     '<button class="primary" onclick="closeModal()">关闭</button></div></div>');
+  if(typeof st==='number'){
+    var bd = document.querySelector('#layer .modal .bd');
+    if(bd) bd.scrollTop = st;
+  }
+}
+/* 弹窗内改取值：直接落到当前品牌（首次修改自动生成品牌覆盖） */
+function abpScrollTop(){ var bd = document.querySelector('#layer .modal .bd'); return bd? bd.scrollTop : 0; }
+function abParamEdit(cid, pid){
+  var st = abpScrollTop();
+  S.abPEdit = { cid:cid, pid:pid };
+  abParams(cid, st);
+  var i = $('abpv'); if(i){ i.focus(); if(i.select) i.select(); }
+}
+function abParamCancel(){
+  var ed = S.abPEdit, st = abpScrollTop();
+  S.abPEdit = null;
+  if(ed && ed.cid) abParams(ed.cid, st); else closeModal();
+}
+function abParamKey(e, cid, pid){
+  if(e.key==='Enter'){ e.preventDefault(); abParamSave(cid, pid); }
+  else if(e.key==='Escape'){ e.preventDefault(); abParamCancel(); }
+}
+function abParamSave(cid, pid){
+  var m = model(S.modelId), c = comp(cid), el = $('abpv');
+  if(!m || !c || !el) return;
+  var b = brand(m.brandId);
+  var arr = b? cparamsW(cid, b.id) : (c.params = c.params||[]);
+  var p = byId(arr, pid);
+  if(!p){ S.abPEdit = null; abParams(cid); toast('参数已不存在'); return; }
+  var raw = el.value;
+  if(p.type==='number'){
+    var n = Number(raw);
+    if(raw==='' || isNaN(n)){ toast('请填写数字'); el.focus(); return; }
+    if(n < Number(p.min)){ toast('取值不能小于 '+p.min); el.focus(); el.select(); return; }
+    if(n > Number(p.max)){ toast('取值不能大于 '+p.max); el.focus(); el.select(); return; }
+    p.def = n;
+  } else if(p.type==='bool'){
+    p.def = (raw==='true');
+  } else {
+    p.def = String(raw||'').trim();
+  }
+  var st = abpScrollTop();
+  S.abPEdit = null;
+  abParams(cid, st);
+  toast('已保存'+(b? '「'+b.name+'」':'')+'取值');
 }
 function abGoComp(cid){
   var m = model(S.modelId);
