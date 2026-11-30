@@ -936,7 +936,7 @@ function comp(id){ return byId(DB.components,id); }
 function ing(id){ return byId(DB.ingredients,id); }
 function model(id){ return byId(DB.models,id); }
 function brand(id){ return byId(DB.brands,id); }
-/* 参数归属品牌：key 可以是品牌 id，也可以是型号 id（解析到所属品牌）；'all'/'' 表示全部品牌共用的模板 */
+/* 参数归属品牌：key 可以是品牌 id，也可以是型号 id（解析到所属品牌）；''/'all' 解析为空 = 组件模板 */
 function paramScopeKey(key){
   if(!key || key==='all' || key==='tpl') return '';
   if(brand(key)) return key;
@@ -1234,7 +1234,7 @@ function delBrand(id){
   DB.brands = DB.brands.filter(function(b){ return b.id!==id; });
   /* 清掉该品牌单独定义过的组件参数，避免残留孤儿数据 */
   DB.components.forEach(function(c){ if(c.paramsByBrand) delete c.paramsByBrand[id]; });
-  if(S.compBrand===id){ S.compBrand='all'; S.compScope='tpl'; }
+  if(S.compBrand===id){ S.compBrand=(DB.brands[0]||{}).id||''; S.compScope = S.compBrand? 'brand':'tpl'; }
   if(S.mBrand===id) S.mBrand='all';
   render(); toast('已删除');
 }
@@ -2165,16 +2165,16 @@ function delIng(id){
 
 /* ============ 组件库 ============ */
 function pageComponents(){
-  if(!S.compBrand || (S.compBrand!=='all' && !brand(S.compBrand))) S.compBrand = 'all';
-  S.compScope = S.compBrand==='all'? 'tpl' : 'brand';
+  /* 参数必须落在某个品牌下：不再提供「全部」，默认取第一个品牌 */
+  if(!S.compBrand || S.compBrand==='all' || !brand(S.compBrand)) S.compBrand = (DB.brands[0]||{}).id || '';
+  S.compScope = S.compBrand? 'brand' : 'tpl';
   if(!S.compId || !comp(S.compId)) S.compId = (DB.components[0]||{}).id;
-  var bOpts = '<option value="all" '+(S.compBrand==='all'?'selected':'')+'>全部</option>'+
-    DB.brands.map(function(b){ return '<option value="'+b.id+'" '+(b.id===S.compBrand?'selected':'')+'>'+esc(b.name)+'</option>'; }).join('');
+  var bOpts = DB.brands.map(function(b){ return '<option value="'+b.id+'" '+(b.id===S.compBrand?'selected':'')+'>'+esc(b.name)+'</option>'; }).join('');
   var c = comp(S.compId);
   var detail = c ? compDetail(c, S.compBrand) : '<div class="empty">选择左侧组件</div>';
-  return hd('组件库','同一组件可在不同品牌下各自定义参数；没单独定义的品牌继承组件模板','<button class="primary" onclick="editComp()">+ 新建组件</button>')+
-    '<div class="toolbar"><label style="font-size:12px;color:var(--muted)">参数归属品牌</label>'+
-      '<select onchange="pickCompBrand(this.value)" title="参数归属品牌">'+bOpts+'</select>'+
+  return hd('组件库','','<button class="primary" onclick="editComp()">+ 新建组件</button>')+
+    '<div class="toolbar">'+
+      '<select onchange="pickCompBrand(this.value)">'+bOpts+'</select>'+
       '<span class="cnt">'+compScopeText()+'</span></div>'+
     '<div class="split compsplit" style="grid-template-columns:276px 1fr">'+
       '<div class="pane"><div class="pane-h">组件 <span class="tag">'+DB.components.length+'</span></div>'+
@@ -2209,13 +2209,14 @@ function compKw(v){
   if(d){ var c = comp(S.compId); d.innerHTML = c? compDetail(c, S.compBrand) : '<div class="empty">选择左侧组件</div>'; }
 }
 function pickCompBrand(bid){
-  S.compBrand = bid || 'all';
-  S.compScope = S.compBrand==='all'? 'tpl' : 'brand';
+  /* 必须选中品牌；传空或无效值时回落到第一个品牌 */
+  S.compBrand = (bid && brand(bid))? bid : ((DB.brands[0]||{}).id || '');
+  S.compScope = S.compBrand? 'brand' : 'tpl';
   render();
 }
 function compScopeText(){
-  if(S.compBrand==='all') return '当前：全部品牌共用（组件模板）';
-  var b = brand(S.compBrand); if(!b) return '当前：全部品牌共用（组件模板）';
+  if(!S.compBrand || S.compBrand==='all') return '当前：组件模板';
+  var b = brand(S.compBrand); if(!b) return '当前：组件模板';
   return '当前：'+esc(b.name)+(hasOverride(S.compId, S.compBrand)? ' · 已单独定义' : ' · 继承组件模板');
 }
 function resetCompParams(){
@@ -2294,7 +2295,7 @@ function delParam(cid,pid){
   render();
 }
 function editComp(id){
-  /* 新建组件时，品牌按组件库顶部选中的「参数归属品牌」自动带入 */
+  /* 新建组件时，品牌按组件库顶部当前选中的品牌自动带入（顶部不再有「全部」） */
   var preBid = (S.compBrand && S.compBrand!=='all' && brand(S.compBrand))? S.compBrand : '';
   var c = id? comp(id) : { name:'', code:'', types:[], remark:'', brandId:preBid };
   var preName = (!id && preBid)? brand(preBid).name : '';
