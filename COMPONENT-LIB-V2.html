@@ -395,6 +395,13 @@ body.embed td button,body.embed .acts button{white-space:nowrap}
 .ab-r.on{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
 .ab-r .no{font-size:11px;color:var(--muted);text-align:center}
 .ab-r .ld{min-width:0;display:grid}
+/* 名称 + 编码：名称占满，编码为小号等宽 tag */
+.ab-r .nmrow,.ab-res .nmrow{display:flex;align-items:center;gap:5px;min-width:0}
+.ab-r .nmrow input.nm,.ab-res .nmrow input.nm{flex:1;min-width:0;width:auto}
+.ab-res .nmrow input.nm{min-width:46px}
+/* 窄屏单行（水/冰、耗材）行内空间不够，编码先收起，名称与规格优先 */
+@media(max-width:1200px){.ab-res .cd{display:none}}
+.ab-r .cd,.ab-res .cd{flex:0 0 auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;letter-spacing:.2px;line-height:15px;color:#4f5966;background:#edf1f6;border:1px solid #dde3ec;border-radius:3px;padding:0 4px;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ab-r input{width:100%;padding:0 3px;font-size:11.5px;line-height:17px;border:1px solid transparent;border-bottom:1px dashed #dfe4ea;background:transparent;border-radius:3px}
 .ab-r input.nm{font-size:12px;color:#2c3138;font-weight:500}
 .ab-r input.ld2{font-size:11px;color:#6b7280;border-bottom-color:#eaeef3}
@@ -985,6 +992,8 @@ var PTYPE_CN= { number:'数值', enum:'枚举', bool:'布尔', text:'文本' };
 var MOUNT_PREFIX = { brewer:'B', stirrer:'M', dispenser:'D', grinder:'G', icemaker:'I', liquidpump:'P', bibpump:'Q' };
 /* 料仓容量默认值：装配总览左栏显示「容量」而非具体原料名 */
 var DEF_CAP = { coffee:'1.2kg', powder:'3kg', bib:'4.2L', liquid:'5L', water_cold:'8L', water_hot:'2L', water_room:'8L', ice:'3kg' };
+/* 料仓编码前缀：每类一个短前缀，自动编码形如 CF1 / PW2（类型间不重复） */
+var SLOT_CODE_PRE = { coffee:'CF', powder:'PW', bib:'BB', liquid:'LQ', water_cold:'CW', water_hot:'HW', water_room:'RW', ice:'IC', cup:'CP', lid:'LD' };
 
 /* ============ 通用工具 ============ */
 var S = { page:'models', nav:{}, bq:'', mq:'', mBrand:'all', cq:'', compBrand:'all', compScope:'tpl', modelId:null, tab:'slots', ingId:null, ingModel:'m1', recipeId:null, stepId:null, csvTable:false, cleanId:null, cleanStepId:null, cleanCsvTable:false, wz:{ stage:1, modelId:'m1', tplId:'', idx:0, draft:null } };
@@ -1727,7 +1736,8 @@ function abLeft(m){
     return '<div class="ab-r'+(S.asmSel===s.id?' on':'')+(editing?' editing':'')+'" onclick="abPick(\''+s.id+'\')" title="点击只看这个仓">'+
       '<span class="no">#'+s.no+'</span>'+
       '<span class="ld">'+
-        '<input class="nm" value="'+esc(s.name||TYPE_CN[s.type])+'" title="仓位名称，可改" onclick="event.stopPropagation()" onchange="abSetName(\''+s.id+'\',this.value)">'+
+        '<span class="nmrow"><input class="nm" value="'+esc(s.name||TYPE_CN[s.type])+'" title="仓位名称，可改" onclick="event.stopPropagation()" onchange="abSetName(\''+s.id+'\',this.value)">'+
+        (s.code? '<span class="cd" title="料仓编码">'+esc(s.code)+'</span>':'')+'</span>'+
         capLine+'</span>'+
       '<span class="cu'+(ms.length?'':' warn')+'">'+esc(cu)+'</span>'+
       '<span class="ctl">'+abOrderCtl(s.id)+'</span></div>';
@@ -1736,7 +1746,8 @@ function abLeft(m){
   var utilHtml = util.map(function(s){
     var pv = abProv(m, s.id);
     return '<div class="ab-res'+(S.asmSel===s.id?' on':'')+'" onclick="abPick(\''+s.id+'\')" title="点击只看这个资源">'+
-      '<input class="nm" value="'+esc(s.name||TYPE_CN[s.type])+'" title="资源名称，可改" onclick="event.stopPropagation()" onchange="abSetName(\''+s.id+'\',this.value)">'+
+      '<span class="nmrow"><input class="nm" value="'+esc(s.name||TYPE_CN[s.type])+'" title="资源名称，可改" onclick="event.stopPropagation()" onchange="abSetName(\''+s.id+'\',this.value)">'+
+        (s.code? '<span class="cd" title="资源编码">'+esc(s.code)+'</span>':'')+'</span>'+
       (pv? '<span class="meta" title="提供组件"><b>'+esc(pv)+'</b></span>' : '')+
       '<span class="ctl">'+abOrderCtl(s.id)+'</span></div>';
   }).join('');
@@ -1744,7 +1755,8 @@ function abLeft(m){
   var conHtml = con.map(function(s){
     var info = SLOT_TYPES[s.type] || {};
     return '<div class="ab-res'+(S.asmSel===s.id?' on':'')+'" onclick="abPick(\''+s.id+'\')" title="点击只看这个耗材">'+
-      '<input class="nm" value="'+esc(s.name||info.name||s.type)+'" title="耗材名称，可改" onclick="event.stopPropagation()" onchange="abSetName(\''+s.id+'\',this.value)">'+
+      '<span class="nmrow"><input class="nm" value="'+esc(s.name||info.name||s.type)+'" title="耗材名称，可改" onclick="event.stopPropagation()" onchange="abSetName(\''+s.id+'\',this.value)">'+
+        (s.code? '<span class="cd" title="耗材编码">'+esc(s.code)+'</span>':'')+'</span>'+
       '<span class="meta"><input class="sp" title="规格" value="'+esc(s.spec||'')+'" placeholder="'+(info.spec||'')+'" onclick="event.stopPropagation()" onchange="abSetSpec(\''+s.id+'\',this.value)">'+
         '<span>·</span><input class="qty" title="数量（个）" type="number" min="0" step="1" value="'+(s.qty||0)+'" onclick="event.stopPropagation()" onchange="abSetQty(\''+s.id+'\',this.value)"><span>个</span></span>'+
       '<span class="ctl">'+abOrderCtl(s.id)+'</span></div>';
@@ -1824,20 +1836,57 @@ function abDelSlot(sid){
   render();
   toast('已删除「'+slotLabel(s)+'」'+(served.length? '，'+served.length+' 个组件的服务关系已清除':''));
 }
+/* 「+」：按表单填写类型 / 名称 / 编码，名称与编码留空则自动生成 */
+function slotCodePrefix(type){
+  if(SLOT_CODE_PRE[type]) return SLOT_CODE_PRE[type];
+  return String(type||'').split('_').map(function(w){ return w.charAt(0); }).join('').toUpperCase();
+}
+function nextSlotCode(m, type){
+  var pre = slotCodePrefix(type), re = new RegExp('^'+pre+'(\\d+)$'), max = 0;
+  (m.slots||[]).forEach(function(s){
+    if(s.type!==type) return;
+    var hit = re.exec(s.code||''); if(hit) max = Math.max(max, Number(hit[1]));
+  });
+  return pre + (max+1);
+}
 function abAddSlotPick(group){
   var m = model(S.modelId); if(!m) return;
   var g = SLOT_GROUPS.filter(function(x){ return x.key===group; })[0]; if(!g) return;
-  var rows = g.types.map(function(t){
-    var n = m.slots.filter(function(s){ return s.type===t.type; }).length;
-    return '<div class="ckrow" style="cursor:pointer" onclick="abAddSlotOfType(\''+t.type+'\')">'+
-      '<div style="flex:1"><div class="nm">'+esc(t.name)+'</div>'+
-      '<div class="cd">'+(n? '已有 '+n+' 个' : '未添加')+'</div></div>'+
-      '<button>+ 添加</button></div>';
-  }).join('');
-  openModal('<div class="modal"><h3>添加'+esc(g.name)+'</h3><div class="bd">'+
-    rows+'</div><div class="ft"><button class="primary" onclick="closeModal()">关闭</button></div></div>');
+  var cn = group==='tank'? '料仓' : (group==='utility'? '资源' : '耗材');
+  var opts = g.types.map(function(t){ return '<option value="'+t.type+'">'+esc(t.name)+'</option>'; }).join('');
+  openModal('<div class="modal"><h3>新增'+esc(cn)+'</h3><div class="bd">'+
+    '<div class="fld"><label>'+esc(cn)+'类型 *</label><select id="slType" onchange="abSlotFormHint()">'+opts+'</select></div>'+
+    '<div class="fld"><label>'+esc(cn)+'名称</label><input id="slName" maxlength="24" onkeydown="abSlotFormKey(event)"></div>'+
+    '<div class="fld"><label>'+esc(cn)+'编码</label><input id="slCode" class="mono" maxlength="16" onkeydown="abSlotFormKey(event)"></div>'+
+    '</div><div class="ft"><button onclick="closeModal()">取消</button>'+
+    '<button class="primary" onclick="abAddSlotSave()">添加</button></div></div>');
+  abSlotFormHint();
+  var el = $('slName'); if(el) el.focus();
 }
-function abAddSlotOfType(type){
+/* 切换类型时更新名称 / 编码的自动填充提示 */
+function abSlotFormHint(){
+  var m = model(S.modelId), el = $('slType'); if(!m || !el) return;
+  var type = el.value, info = SLOT_TYPES[type] || {};
+  var n = m.slots.filter(function(s){ return s.type===type; }).length;
+  var nm = $('slName'), cd = $('slCode');
+  if(nm) nm.placeholder = (n? info.name+' '+(n+1) : (info.name||'料仓'))+'（留空自动）';
+  if(cd) cd.placeholder = nextSlotCode(m, type)+'（留空自动）';
+}
+function abSlotFormKey(e){
+  if(e.key==='Enter'){ e.preventDefault(); abAddSlotSave(); }
+}
+function abAddSlotSave(){
+  var m = model(S.modelId); if(!m) return;
+  var tEl = $('slType'), nEl = $('slName'), cEl = $('slCode');
+  if(!tEl || !SLOT_TYPES[tEl.value]){ toast('请选择类型'); return; }
+  var code = (cEl? cEl.value : '').trim();
+  if(code){
+    var dup = m.slots.filter(function(s){ return (s.code||'')===code; })[0];
+    if(dup){ toast('编码「'+code+'」已被「'+slotLabel(dup)+'」占用'); cEl.focus(); cEl.select(); return; }
+  }
+  abAddSlotOfType(tEl.value, nEl? nEl.value : '', code);
+}
+function abAddSlotOfType(type, name, code){
   var m = model(S.modelId), info = SLOT_TYPES[type]; if(!m || !info) return;
   var no = nextSlotNo(m, type);
   var n = m.slots.filter(function(s){ return s.type===type; }).length;
@@ -1850,13 +1899,15 @@ function abAddSlotOfType(type){
       if((s.group||'tank')==='tank' && (s.no||0)>=no) s.no = (s.no||0)+1;
     });
   }
+  var autoCode = nextSlotCode(m, type);
   var s = { id:uid('s'), group:info.group, type:type, no:no, load:(type==='coffee'?'咖啡豆':''), cap:(DEF_CAP[type]||'') };
-  if(n>0) s.name = info.name+' '+(n+1);
+  s.code = (code||'').trim() || autoCode;
+  s.name = (name||'').trim() || (n>0? info.name+' '+(n+1) : '');
   if(info.group==='consumable') s.spec = info.spec||'';
   m.slots.push(s);
   S.asmSel = s.id;
   closeModal(); render();
-  toast('已添加「'+(s.name||info.name)+'」');
+  toast('已添加「'+slotLabel(s)+(s.code? ' · '+s.code : '')+'」');
 }
 function abRight(m){
   var sel = S.asmSel, slot = sel? byId(m.slots, sel) : null;
@@ -3379,6 +3430,20 @@ DB.models.forEach(function(m){
     try{ parent.postMessage({ type:'clib:page', page:S.page }, '*'); }catch(err){}
   };
 })();
+
+/* 历史数据补齐料仓编码：同类型自增，如 CF1 / PW3 */
+function initSlotCodes(){
+  DB.models.forEach(function(m){
+    var seq = {};
+    (m.slots||[]).forEach(function(s){
+      if(s.code) return;
+      var pre = slotCodePrefix(s.type);
+      seq[pre] = (seq[pre]||0)+1;
+      s.code = pre + seq[pre];
+    });
+  });
+}
+initSlotCodes();
 
 render();
 
