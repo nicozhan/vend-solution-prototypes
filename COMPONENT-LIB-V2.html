@@ -962,6 +962,10 @@ button.danger:hover{background:var(--danger-soft);border-color:#f2d2cd;color:#a5
 .sc:hover .as-del,.as-row:hover .as-del,.ab-prow:hover .as-del{opacity:1}
 .as-rst{flex:0 0 auto;width:24px;height:24px;padding:0;border:0;background:none;border-radius:6px;color:#93a0b3;display:grid;place-items:center;cursor:pointer;opacity:.45;transition:opacity .1s,background .1s}
 .as-rst svg{display:block;width:12px;height:12px}
+/* 页头操作按钮（带图标的「预览」）：图标与文字同一行居中对齐 */
+.hd-acts{display:flex;align-items:center;gap:8px}
+.hd-acts button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.hd-acts .ic-eye{display:block;width:16px;height:16px;flex:0 0 auto;stroke-width:1.7}
 .as-rst:hover{background:#eef2f8;color:var(--ink);opacity:1}
 .as-rst.off{opacity:.16;cursor:default;pointer-events:none}
 /* 右栏：44 列头（名词 + 计数 + 取值来源 + 唯一动作）+ 30 上下文（组件名 + 驱动 · 仓位） */
