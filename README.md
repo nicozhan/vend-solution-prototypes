@@ -41,7 +41,8 @@ open figma-pixel.html  # 改造前 Figma 1:1 对照稿（归档，不参与统�
 
 ```
 ├── index.html                # 入口选择页（App Demo / Web 后台）
-├── vend-solution-reports.html # Web 后台原型（报表与分析，单文件）
+├── vend-solution-reports.html # Web 后台原型（报表与分析；一级菜单「支付管理」嵌入 payment/）
+├── payment/                  # 支付管理（支付配置 / POS 设备管理 + 新增渠道弹窗与抽屉）
 ├── server.js                 # Railway 静态服务（无依赖）
 ├── package.json              # 启动脚本
 ├── railway.json              # Railway 部署配置

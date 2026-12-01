@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
+    
+    
+    
+    <title>支付管理</title>
+    
+    
+    <link rel="stylesheet" href="assets/styles.css">
+<style>.vs-edit-banner{position:relative;z-index:1;background:#3b5bdb;color:#fff;padding:9px 16px;font:13px/1.5 -apple-system,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.15)}.vs-edit-banner strong{font-weight:600}.vs-edit-banner span{opacity:.9}</style>
+<style>
+html,body{height:100%;overflow:hidden}
+body{padding:0}
+</style>
+</head>
+  <body>
+
+    <div id="app" data-v-app=""><section data-v-81244a8f="" class="el-container layout" style="--app-sidebar-width: 280px;"><!----><section data-v-81244a8f="" class="el-container content-shell"><main data-v-81244a8f="" class="el-main main main--settings"><!----><div data-v-33564211="" data-v-81244a8f="" class="settings-shell">
+<section data-v-33564211="" class="settings-content"><main data-v-33564211="" class="settings-content__body"><div data-v-dfc623a8="" data-v-33564211="" class="payment-page">
+<header data-v-dfc623a8="" class="page-header"><div data-v-dfc623a8="">
+<h1 data-v-dfc623a8="" class="page-title">支付管理</h1>
+<p data-v-dfc623a8="" class="page-description">管理支付渠道，查看机器已配置的 POS 设备。</p>
+</div>
+<button data-v-dfc623a8="" type="button" class="primary-btn" id="payAddBtn">新增支付渠道</button></header><section data-v-dfc623a8="" class="panel"><div data-v-dfc623a8="" class="category-tabs" role="tablist">
+<button data-v-dfc623a8="" type="button" role="tab" class="category-tab category-tab--active" aria-selected="true" data-paytab="config">支付配置</button><button data-v-dfc623a8="" type="button" role="tab" class="category-tab" aria-selected="false" data-paytab="pos">POS 设备管理</button>
+</div>
+<div data-v-dfc623a8="" class="tab-pane" data-paypane="config">
+<div data-v-dfc623a8="" class="filter-panel">
+<div data-v-dfc623a8="" class="filter-toolbar">
+<label data-v-dfc623a8="" class="filter-search"><svg data-v-dfc623a8="" viewbox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle data-v-dfc623a8="" cx="7" cy="7" r="4.25" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path data-v-dfc623a8="" d="M10.2 10.2L13 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg><input data-v-dfc623a8="" type="search" placeholder="商户名称、商户号或机构号" aria-label="搜索"></label><button data-v-dfc623a8="" type="button" class="filter-funnel is-on" aria-expanded="true" aria-label="展开或收起筛选"><svg data-v-dfc623a8="" viewbox="0 0 24 24" width="18" height="18" aria-hidden="true"><path data-v-dfc623a8="" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16l-6.2 7.2V19l-3.6 2v-8.8L4 5z"></path></svg></button><button data-v-dc8ff1c6="" data-v-dfc623a8="" type="button" class="list-refresh-button" aria-busy="false" aria-label="刷新" title="刷新"><svg data-v-dc8ff1c6="" class="" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-v-dc8ff1c6="" d="M20 7v5h-5M20 12a8 8 0 1 0-2.3 5.7M20 12a8 8 0 0 0-2.3-5.7"></path></svg></button>
+</div>
+<div data-v-dfc623a8="" class="filter-chip-row">
+<div data-v-dfc623a8="" class="filter-chip-wrap">
+<button data-v-dfc623a8="" type="button" class="filter-chip" aria-expanded="false" aria-label="状态"><span data-v-dfc623a8="">状态</span><svg data-v-dfc623a8="" class="filter-chip__arrow" viewbox="0 0 12 12" width="12" height="12" aria-hidden="true"><path data-v-dfc623a8="" fill="currentColor" d="M3 4.5L6 7.5L9 4.5"></path></svg></button><!---->
+</div>
+<div data-v-dfc623a8="" class="filter-chip-wrap">
+<button data-v-dfc623a8="" type="button" class="filter-chip" aria-expanded="false" aria-label="租户"><span data-v-dfc623a8="" class="filter-chip__label" title="租户">租户</span><svg data-v-dfc623a8="" class="filter-chip__arrow" viewbox="0 0 12 12" width="12" height="12" aria-hidden="true"><path data-v-dfc623a8="" fill="currentColor" d="M3 4.5L6 7.5L9 4.5"></path></svg></button><!---->
+</div>
+<button data-v-dfc623a8="" type="button" class="filter-clear-all">清除过滤条件</button>
+</div>
+</div>
+<!----><div data-v-dfc623a8="" class="table-frame">
+<div data-v-dfc623a8="" class="table-wrap"><table data-v-dfc623a8="">
+<thead data-v-dfc623a8=""><tr data-v-dfc623a8="">
+<th data-v-dfc623a8="">租户</th>
+<th data-v-dfc623a8="">方式</th>
+<th data-v-dfc623a8="">商户名称</th>
+<th data-v-dfc623a8="">费率</th>
+<th data-v-dfc623a8="">业务模式</th>
+<th data-v-dfc623a8="">状态</th>
+<th data-v-dfc623a8="">更新时间</th>
+<th data-v-dfc623a8="" class="actions-column">操作</th>
+</tr></thead>
+<tbody data-v-dfc623a8="">
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="lucky1">lucky1</td>
+<td data-v-dfc623a8="" title="ABA PayWay"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">ABA PayWay</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="线下">线下</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/30 17:01:39">2026/11/30 17:01:39</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-5" role="button" tabindex="0" aria-controls="el-id-7118-6" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="喏町咖啡">喏町咖啡</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/27 10:45:38">2026/11/27 10:45:38</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-9" role="button" tabindex="0" aria-controls="el-id-7118-10" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="咖啡角儿">咖啡角儿</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/26 14:31:13">2026/11/26 14:31:13</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-13" role="button" tabindex="0" aria-controls="el-id-7118-14" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="JAVA市场">JAVA市场</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/24 14:48:57">2026/11/24 14:48:57</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-17" role="button" tabindex="0" aria-controls="el-id-7118-18" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="NGUYEN THI THOA">NGUYEN THI THOA</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/21 08:27:02">2026/11/21 08:27:02</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-21" role="button" tabindex="0" aria-controls="el-id-7118-22" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="XR01">XR01</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/20 17:09:50">2026/11/20 17:09:50</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-25" role="button" tabindex="0" aria-controls="el-id-7118-26" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="台湾拿拿">台湾拿拿</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/20 15:37:22">2026/11/20 15:37:22</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-29" role="button" tabindex="0" aria-controls="el-id-7118-30" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="天津弦熵">天津弦熵</td>
+<td data-v-dfc623a8="" title="支付宝单次代扣"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">支付宝单次代扣</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/20 09:41:16">2026/11/20 09:41:16</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-33" role="button" tabindex="0" aria-controls="el-id-7118-34" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="嘉兴速享">嘉兴速享</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/18 17:42:20">2026/11/18 17:42:20</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-37" role="button" tabindex="0" aria-controls="el-id-7118-38" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="山东新北洋">山东新北洋</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/17 10:41:43">2026/11/17 10:41:43</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-41" role="button" tabindex="0" aria-controls="el-id-7118-42" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="nico-demo2">nico-demo2</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/13 21:41:01">2026/11/13 21:41:01</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-45" role="button" tabindex="0" aria-controls="el-id-7118-46" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="大连联祥悦网络科技有限公司">大连联祥悦网络科技有限公司</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/13 11:47:33">2026/11/13 11:47:33</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-49" role="button" tabindex="0" aria-controls="el-id-7118-50" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="天津弦熵">天津弦熵</td>
+<td data-v-dfc623a8="" title="微信支付分"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">微信支付分</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/12 10:00:44">2026/11/12 10:00:44</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-53" role="button" tabindex="0" aria-controls="el-id-7118-54" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="tecsence(泰信)">tecsence(泰信)</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/11 18:07:01">2026/11/11 18:07:01</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-57" role="button" tabindex="0" aria-controls="el-id-7118-58" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="TECSENCE-10">TECSENCE-10</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/11 06:30:28">2026/11/11 06:30:28</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-61" role="button" tabindex="0" aria-controls="el-id-7118-62" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="BINH TAY FOOD COMPANY -BIFOCO">BINH TAY FOOD COMPANY -BIFOCO</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="停用">
+<span data-v-dfc623a8="" class="status-dot status-dot--disabled"></span> 停用</td>
+<td data-v-dfc623a8="" title="2026/11/11 16:07:15">2026/11/11 16:07:15</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-65" role="button" tabindex="0" aria-controls="el-id-7118-66" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="MVP Default Operator">MVP Default Operator</td>
+<td data-v-dfc623a8="" title="FIUU 线上"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">FIUU 线上</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="线上">线上</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/10 19:57:03">2026/11/10 19:57:03</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-68" role="button" tabindex="0" aria-controls="el-id-7118-69" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="MVP Default Operator">MVP Default Operator</td>
+<td data-v-dfc623a8="" title="支付宝单次代扣"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">支付宝单次代扣</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/9 19:37:57">2026/11/9 19:37:57</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-72" role="button" tabindex="0" aria-controls="el-id-7118-73" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="Benleigh Vending">Benleigh Vending</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/9 16:23:23">2026/11/9 16:23:23</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-76" role="button" tabindex="0" aria-controls="el-id-7118-77" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+<tr data-v-dfc623a8="">
+<td data-v-dfc623a8="" title="苏州布洛斯电器">苏州布洛斯电器</td>
+<td data-v-dfc623a8="" title="随行付"><div data-v-dfc623a8="" class="channel-cell">
+<span data-v-dfc623a8="" class="channel-mark" aria-hidden="true">S</span><span data-v-dfc623a8="">随行付</span>
+</div></td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="—">—</td>
+<td data-v-dfc623a8="" title="未选择">未选择</td>
+<td data-v-dfc623a8="" title="启用">
+<span data-v-dfc623a8="" class="status-dot"></span> 启用</td>
+<td data-v-dfc623a8="" title="2026/11/9 13:18:57">2026/11/9 13:18:57</td>
+<td data-v-dfc623a8="" class="actions-column"><div data-v-dfc623a8="" class="el-dropdown">
+<button data-v-dfc623a8="" type="button" class="more-btn el-tooltip__trigger el-tooltip__trigger" aria-label="更多操作" id="el-id-7118-80" role="button" tabindex="0" aria-controls="el-id-7118-81" aria-expanded="false" aria-haspopup="menu">•••</button><!--v-if-->
+</div></td>
+</tr>
+</tbody>
+</table></div>
+<div data-v-dfc623a8="" class="header-settings"><button data-v-b195d9aa="" type="button" class="column-settings-btn column-settings-btn--icon el-tooltip__trigger el-tooltip__trigger" aria-label="自定义表头显示与顺序"><svg data-v-b195d9aa="" class="column-settings-btn__icon" viewbox="0 0 24 24" width="16" height="16" aria-hidden="true"><path data-v-b195d9aa="" fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.22-1.12.53-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.4.31.6.22l2.39-.96c.5.41 1.05.72 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.58-.22 1.12-.53 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"></path></svg></button></div>
+</div>
+<div data-v-69d4061d="" data-v-dfc623a8="" class="table-pagination">
+<span data-v-69d4061d="" class="table-pagination__range">显示 1-20 / 56 条</span><div data-v-69d4061d="" class="table-pagination__controls">
+<button data-v-69d4061d="" type="button" class="page-btn" disabled> ‹ </button><button data-v-69d4061d="" type="button" class="page-btn page-btn--active">1</button><button data-v-69d4061d="" type="button" class="page-btn">2</button><button data-v-69d4061d="" type="button" class="page-btn">3</button><button data-v-69d4061d="" type="button" class="page-btn"> › </button>
+</div>
+</div>
+</div>
+<div data-v-5073eb74="" data-v-dfc623a8="" class="pos-pane" data-paypane="pos" style="display: none;">
+<div data-v-5073eb74="" class="pos-filters filter-panel">
+<label data-v-5073eb74="" class="filter-search"><svg data-v-5073eb74="" viewbox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle data-v-5073eb74="" cx="7" cy="7" r="4.25" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path data-v-5073eb74="" d="M10.2 10.2L13 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg><input data-v-5073eb74="" type="search" placeholder="搜索 POS SN" aria-label="搜索 POS SN"></label><div data-v-5073eb74="" class="pos-filter-row">
+<div data-v-5073eb74="" class="filter-chip-wrap">
+<button data-v-5073eb74="" type="button" class="filter-chip" aria-expanded="false" aria-label="租户"><span data-v-5073eb74="" class="filter-chip__label" title="租户">租户</span><svg data-v-5073eb74="" class="filter-chip__arrow" viewbox="0 0 12 12" width="12" height="12" aria-hidden="true"><path data-v-5073eb74="" fill="currentColor" d="M3 4.5L6 7.5L9 4.5"></path></svg></button><!---->
+</div>
+<div data-v-5073eb74="" class="filter-chip-wrap">
+<button data-v-5073eb74="" type="button" class="filter-chip" aria-expanded="false" aria-label="POS厂家"><span data-v-5073eb74="" class="filter-chip__label" title="POS厂家">POS厂家</span><svg data-v-5073eb74="" class="filter-chip__arrow" viewbox="0 0 12 12" width="12" height="12" aria-hidden="true"><path data-v-5073eb74="" fill="currentColor" d="M3 4.5L6 7.5L9 4.5"></path></svg></button><!---->
+</div>
+<div data-v-5073eb74="" class="filter-chip-wrap">
+<button data-v-5073eb74="" type="button" class="filter-chip" aria-expanded="false" aria-label="POS 型号" disabled><span data-v-5073eb74="" class="filter-chip__label" title="POS 型号">POS 型号</span><svg data-v-5073eb74="" class="filter-chip__arrow" viewbox="0 0 12 12" width="12" height="12" aria-hidden="true"><path data-v-5073eb74="" fill="currentColor" d="M3 4.5L6 7.5L9 4.5"></path></svg></button><!---->
+</div>
+<div data-v-5073eb74="" class="filter-chip-wrap">
+<button data-v-5073eb74="" type="button" class="filter-chip" aria-expanded="false" aria-label="状态"><span data-v-5073eb74="">状态</span><svg data-v-5073eb74="" class="filter-chip__arrow" viewbox="0 0 12 12" width="12" height="12" aria-hidden="true"><path data-v-5073eb74="" fill="currentColor" d="M3 4.5L6 7.5L9 4.5"></path></svg></button><!---->
+</div>
+<button data-v-5073eb74="" type="button" class="reset-btn">清除过滤条件</button>
+</div>
+</div>
+<!----><div data-v-5073eb74="" class="pos-table-wrap"><table data-v-5073eb74="" class="pos-table" aria-busy="false">
+<thead data-v-5073eb74=""><tr data-v-5073eb74="">
+<th data-v-5073eb74="">租户</th>
+<th data-v-5073eb74="">POS厂家</th>
+<th data-v-5073eb74="">POS 型号</th>
+<th data-v-5073eb74="">POS SN</th>
+<th data-v-5073eb74="">状态</th>
+</tr></thead>
+<tbody data-v-5073eb74="">
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">MVP Default Operator</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">MVP Default Operator</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">MVP Default Operator</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">喏町咖啡</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">MVP Default Operator</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">MVP Default Operator</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">MVP Default Operator</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">NGUYEN THI THOA</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">天津弦熵</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">BINH TAY FOOD COMPANY -BIFOCO</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">MVP Default Operator</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">MVP Default Operator</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">lucky1</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">lucky</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">MVP Default Operator</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">MVP Default Operator</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">JAVA</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">JAVA运维1</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">BINH TAY FOOD COMPANY -BIFOCO</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+<tr data-v-5073eb74="">
+<td data-v-5073eb74="">BINH TAY FOOD COMPANY -BIFOCO</td>
+<td data-v-5073eb74="">NAYAX</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74="">—</td>
+<td data-v-5073eb74=""><span data-v-5073eb74="" class="pos-status"><i data-v-5073eb74="" aria-hidden="true"></i>离线</span></td>
+</tr>
+</tbody>
+</table></div>
+<div data-v-69d4061d="" data-v-5073eb74="" class="table-pagination">
+<span data-v-69d4061d="" class="table-pagination__range">显示 1-20 / 58 条</span><div data-v-69d4061d="" class="table-pagination__controls">
+<button data-v-69d4061d="" type="button" class="page-btn" disabled> ‹ </button><button data-v-69d4061d="" type="button" class="page-btn page-btn--active">1</button><button data-v-69d4061d="" type="button" class="page-btn">2</button><button data-v-69d4061d="" type="button" class="page-btn">3</button><button data-v-69d4061d="" type="button" class="page-btn"> › </button>
+</div>
+</div>
+</div></section>
+</div></main></section>
+</div></main></section></section></div>
+  
+
+<div id="el-popper-container-7118">
+<div class="el-popper is-light el-tooltip el-popover" tabindex="-1" aria-hidden="true" role="tooltip" id="el-id-7118-0" data-popper-reference-hidden="false" data-popper-escaped="false" data-popper-placement="bottom-end" style="z-index: 2001; position: absolute; inset: 387.778px 38.8889px auto auto; width: 320px; display: none;">
+<!--v-if--><div data-v-b195d9aa="" class="column-settings-panel">
+<header data-v-b195d9aa="" class="column-settings-header"><h3 data-v-b195d9aa="">自定义表头</h3>
+<button data-v-b195d9aa="" type="button" class="reset-btn">恢复默认</button></header><ul data-v-b195d9aa="" class="column-settings-list">
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked><span data-v-b195d9aa="">租户</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked disabled><span data-v-b195d9aa="">方式</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked><span data-v-b195d9aa="">商户名称</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked><span data-v-b195d9aa="">费率</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked><span data-v-b195d9aa="">业务模式</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked><span data-v-b195d9aa="">状态</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked><span data-v-b195d9aa="">更新时间</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+</ul>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="false" data-popper-escaped="false" data-popper-placement="bottom" style="z-index: 2004; position: absolute; inset: 436.667px auto auto 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-5" id="el-id-7118-6" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="false" data-popper-escaped="false" data-popper-placement="bottom" style="z-index: 2005; position: absolute; inset: 497.778px auto auto 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-9" id="el-id-7118-10" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="false" data-popper-escaped="false" data-popper-placement="bottom" style="z-index: 2006; position: absolute; inset: 558.889px auto auto 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-13" id="el-id-7118-14" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="false" data-popper-escaped="false" data-popper-placement="bottom" style="z-index: 2007; position: absolute; inset: 620px auto auto 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-17" id="el-id-7118-18" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="false" data-popper-escaped="false" data-popper-placement="bottom" style="z-index: 2008; position: absolute; inset: 681.111px auto auto 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-21" id="el-id-7118-22" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="false" data-popper-escaped="false" data-popper-placement="bottom" style="z-index: 2009; position: absolute; inset: 742.222px auto auto 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-25" id="el-id-7118-26" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="false" data-popper-escaped="false" data-popper-placement="bottom" style="z-index: 2010; position: absolute; inset: 803.333px auto auto 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-29" id="el-id-7118-30" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="false" data-popper-escaped="false" data-popper-placement="bottom" style="z-index: 2011; position: absolute; inset: 864.444px auto auto 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-33" id="el-id-7118-34" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="false" data-popper-escaped="false" data-popper-placement="bottom" style="z-index: 2012; position: absolute; inset: 925.556px auto auto 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-37" id="el-id-7118-38" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="false" data-popper-escaped="true" data-popper-placement="bottom" style="z-index: 2013; position: absolute; inset: 986.667px auto auto 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-41" id="el-id-7118-42" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="true" data-popper-escaped="true" data-popper-placement="bottom" style="z-index: 2014; position: absolute; inset: 1047.78px auto auto 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-45" id="el-id-7118-46" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="true" data-popper-escaped="true" data-popper-placement="top" style="z-index: 2015; position: absolute; inset: auto auto 0px 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-49" id="el-id-7118-50" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="true" data-popper-escaped="true" data-popper-placement="top" style="z-index: 2016; position: absolute; inset: auto auto -61.1111px 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-53" id="el-id-7118-54" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="true" data-popper-escaped="true" data-popper-placement="top" style="z-index: 2017; position: absolute; inset: auto auto -122.222px 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-57" id="el-id-7118-58" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="true" data-popper-escaped="true" data-popper-placement="top" style="z-index: 2018; position: absolute; inset: auto auto -183.333px 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-61" id="el-id-7118-62" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="true" data-popper-escaped="true" data-popper-placement="top" style="z-index: 2019; position: absolute; inset: auto auto -244.444px 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-65" id="el-id-7118-66" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<!---->
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="true" data-popper-escaped="true" data-popper-placement="top" style="z-index: 2020; position: absolute; inset: auto auto -305.556px 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-68" id="el-id-7118-69" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="true" data-popper-escaped="true" data-popper-placement="top" style="z-index: 2021; position: absolute; inset: auto auto -366.667px 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-72" id="el-id-7118-73" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="true" data-popper-escaped="true" data-popper-placement="top" style="z-index: 2022; position: absolute; inset: auto auto -427.778px 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-76" id="el-id-7118-77" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+<div class="el-popper is-pure is-light el-tooltip el-dropdown__popper" tabindex="-1" aria-hidden="true" data-popper-reference-hidden="true" data-popper-escaped="true" data-popper-placement="top" style="z-index: 2023; position: absolute; inset: auto auto -488.889px 1506.67px; display: none;">
+<div class="el-scrollbar">
+<div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default"><div class="el-scrollbar__view el-dropdown__list" style=""><ul data-v-dfc623a8="" class="el-dropdown-menu" tabindex="-1" role="menu" aria-labelledby="el-id-7118-80" id="el-id-7118-81" style="outline: none;">
+<!--v-if--><li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->编辑</li>
+<li role="separator" class="el-dropdown-menu__item--divided">
+<li data-el-collection-item="" aria-disabled="false" class="el-dropdown-menu__item" tabindex="-1" role="menuitem">
+<!--v-if-->停用</li>
+</ul></div></div>
+<div class="el-scrollbar__bar is-horizontal" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateX(0%);"></div></div>
+<div class="el-scrollbar__bar is-vertical" style="display: none;"><div class="el-scrollbar__thumb" style="transform: translateY(0%);"></div></div>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 4.44444px;"></span>
+</div>
+</div>
+
+
+<!---->
+
+<!-- 选择支付方式（02） -->
+<div class="el-overlay el-modal-dialog" style="z-index: 2024; display: none;"><div role="dialog" aria-modal="true" aria-labelledby="el-id-9753-1" aria-describedby="el-id-9753-2" class="el-overlay-dialog" style="display: flex;"><div class="el-dialog is-align-center payment-channel-pick-dialog" tabindex="-1" style="--el-dialog-width: 640px;">
+<header class="el-dialog__header"><div data-v-720675c1="" class="pick-dialog__header">
+<h2 data-v-720675c1="" class="pick-dialog__title">选择支付方式</h2>
+<button data-v-720675c1="" type="button" class="pick-dialog__close" aria-label="关闭"> × </button>
+</div>
+<!--v-if--></header><div id="el-id-9753-2" class="el-dialog__body"><div data-v-720675c1="" class="pick-dialog__grid">
+<button data-v-720675c1="" type="button" class="pick-card"><span data-v-720675c1="" class="pick-card__mark" aria-hidden="true">随</span><span data-v-720675c1="" class="pick-card__name">随行付</span></button><button data-v-720675c1="" type="button" class="pick-card"><span data-v-720675c1="" class="pick-card__mark" aria-hidden="true">微</span><span data-v-720675c1="" class="pick-card__name">微信支付分</span></button><button data-v-720675c1="" type="button" class="pick-card"><span data-v-720675c1="" class="pick-card__mark" aria-hidden="true">支</span><span data-v-720675c1="" class="pick-card__name">支付宝单次代扣</span></button><button data-v-720675c1="" type="button" class="pick-card"><span data-v-720675c1="" class="pick-card__mark" aria-hidden="true">F</span><span data-v-720675c1="" class="pick-card__name">FIUU 线上</span></button><button data-v-720675c1="" type="button" class="pick-card"><span data-v-720675c1="" class="pick-card__mark" aria-hidden="true">A</span><span data-v-720675c1="" class="pick-card__name">ABA PayWay</span></button>
+</div></div>
+<!--v-if-->
+</div></div></div>
+<!-- 开通支付渠道（03） -->
+<div class="el-overlay is-drawer el-modal-drawer" style="z-index: 2025; display: none;"><div aria-modal="true" aria-labelledby="el-id-9753-3" aria-describedby="el-id-9753-4" class="payment-channel-drawer-root el-drawer rtl" role="dialog" style="width: 720px;">
+<span class="el-drawer__sr-focus" tabindex="-1"></span><!--v-if--><div id="el-id-9753-4" class="el-drawer__body"><div data-v-e367a98c="" class="drawer-shell">
+<header data-v-e367a98c="" class="drawer-header"><div data-v-e367a98c="">
+<h2 data-v-e367a98c="" class="drawer-title">开通支付渠道</h2>
+<p data-v-e367a98c="" class="drawer-subtitle">选择要开通的支付渠道。商户凭证只会脱敏展示。</p>
+</div>
+<button data-v-e367a98c="" type="button" class="close-btn" aria-label="关闭">×</button></header><!----><form data-v-e367a98c="" class="drawer-body" data-voice-sensitive="">
+<div data-v-e367a98c="" class="tenant-block"><div data-v-2d714096="" data-v-e367a98c="" class="scope-ownership">
+<span data-v-2d714096="" class="scope-ownership__label"><span data-v-2d714096="" class="scope-ownership__label-text">租户</span><span data-v-2d714096="" class="field__required"> *</span></span><div data-v-2d714096="" class="el-select" aria-required="true"><div class="el-select__wrapper is-filterable el-tooltip__trigger el-tooltip__trigger" tabindex="-1">
+<!--v-if--><div class="el-select__selection">
+<!--v-if--><div class="el-select__selected-item el-select__input-wrapper">
+<input type="text" class="el-select__input" autocomplete="off" tabindex="0" role="combobox" spellcheck="false" aria-activedescendant="" aria-controls="el-id-9753-84" aria-expanded="false" aria-label="租户" aria-autocomplete="none" aria-haspopup="listbox" value="" id="el-id-9753-139" style="min-width: 11px;"><span aria-hidden="true" class="el-select__input-calculator"></span>
+</div>
+<div class="el-select__selected-item el-select__placeholder"><span>请选择租户</span></div>
+</div>
+<div class="el-select__suffix">
+<i class="el-icon el-select__caret el-select__icon"><svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 1024 1024"><path fill="currentColor" d="M831.872 340.864 512 652.672 192.128 340.864a30.59 30.59 0 0 0-42.752 0 29.12 29.12 0 0 0 0 41.6L489.664 714.24a32 32 0 0 0 44.672 0l340.288-331.712a29.12 29.12 0 0 0 0-41.728 30.59 30.59 0 0 0-42.752 0z"></path></svg></i><!--v-if--><!--v-if-->
+</div>
+</div></div>
+</div></div>
+<section data-v-e367a98c="" class="form-section"><h3 data-v-e367a98c="">渠道信息</h3>
+<div data-v-e367a98c="" class="form-grid">
+<label data-v-e367a98c="" class="field"><span data-v-e367a98c="">方式</span><select data-v-e367a98c="" class="field__input" disabled><!----><option data-v-e367a98c="" value="SUIXINGFU">随行付</option>
+<option data-v-e367a98c="" value="WECHAT_PAY_SCORE">微信支付分</option>
+<option data-v-e367a98c="" value="ALIPAY_ISV_WITHHOLD">支付宝单次代扣</option>
+<option data-v-e367a98c="" value="FIUU_ONLINE">FIUU 线上</option>
+<option data-v-e367a98c="" value="ABA_PAYWAY">ABA PayWay</option></select></label><label data-v-e367a98c="" class="field"><span data-v-e367a98c="">业务模式</span><select data-v-e367a98c="" class="field__input"><option data-v-e367a98c="" value="0">未选择</option>
+<option data-v-e367a98c="" value="1">线上</option>
+<option data-v-e367a98c="" value="2">线下</option>
+<option data-v-e367a98c="" value="3">线上和线下</option></select><!----><!----></label><label data-v-e367a98c="" class="field"><span data-v-e367a98c="">国家和币种</span><input data-v-e367a98c="" class="field__input" disabled value="中国 · CNY"></label><label data-v-e367a98c="" class="field"><span data-v-e367a98c="">状态</span><select data-v-e367a98c="" class="field__input"><option data-v-e367a98c="" value="true">启用</option>
+<option data-v-e367a98c="" value="false">停用</option></select></label>
+</div></section><!----><!----><section data-v-e367a98c="" class="form-section"><h3 data-v-e367a98c="">商户信息</h3>
+<div data-v-e367a98c="" class="form-grid">
+<label data-v-e367a98c="" class="field"><span data-v-e367a98c="">机构号 *</span><input data-v-e367a98c="" class="field__input" placeholder=""></label><label data-v-e367a98c="" class="field"><span data-v-e367a98c="">商户号 *</span><input data-v-e367a98c="" class="field__input" placeholder=""></label><label data-v-e367a98c="" class="field"><span data-v-e367a98c="">商户名称</span><input data-v-e367a98c="" class="field__input"></label><label data-v-e367a98c="" class="field"><span data-v-e367a98c="">费率</span><input data-v-e367a98c="" class="field__input" type="number" min="0" max="100" step="0.0001"></label>
+</div></section><section data-v-e367a98c="" class="form-section"><h3 data-v-e367a98c="">渠道子商户与微信应用</h3>
+<div data-v-e367a98c="" class="form-grid">
+<label data-v-e367a98c="" class="field"><span data-v-e367a98c="">微信子商户号</span><input data-v-e367a98c="" class="field__input" placeholder=""></label><label data-v-e367a98c="" class="field"><span data-v-e367a98c="">支付宝子商户号</span><input data-v-e367a98c="" class="field__input" placeholder=""></label><label data-v-e367a98c="" class="field"><span data-v-e367a98c="">银联子商户号</span><input data-v-e367a98c="" class="field__input" placeholder=""></label><label data-v-e367a98c="" class="field"><span data-v-e367a98c="">微信公众号 AppID</span><input data-v-e367a98c="" class="field__input" placeholder=""></label><label data-v-e367a98c="" class="field"><span data-v-e367a98c="">微信小程序 AppID</span><input data-v-e367a98c="" class="field__input" placeholder=""></label>
+</div></section><!----><!----><!---->
+</form>
+<footer data-v-e367a98c="" class="drawer-footer"><button data-v-e367a98c="" type="button" class="secondary-btn">取消</button><button data-v-e367a98c="" type="button" class="primary-btn">保存</button></footer>
+</div></div>
+<!--v-if--><!--v-if-->
+</div></div>
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('[data-paytab]'));
+  var panes={config:document.querySelector('[data-paypane="config"]'),pos:document.querySelector('[data-paypane="pos"]')};
+  var dlg=document.querySelector('.el-overlay.el-modal-dialog');
+  var drw=document.querySelector('.el-overlay.is-drawer');
+  var drwBox=drw.querySelector('.el-drawer');
+  var addBtn=document.getElementById('payAddBtn');
+  var waySel=document.querySelector('.form-section .field select');
+  var CODES={'随行付':'SUIXINGFU','微信支付分':'WECHAT_PAY_SCORE','支付宝单次代扣':'ALIPAY_ISV_WITHHOLD','FIUU 线上':'FIUU_ONLINE','ABA PayWay':'ABA_PAYWAY'};
+  var cur='config';
+
+  function setTab(id){
+    if(id!=='pos') id='config';
+    cur=id;
+    tabs.forEach(function(b){
+      var on=b.getAttribute('data-paytab')===id;
+      b.classList.toggle('category-tab--active',on);
+      b.setAttribute('aria-selected',on?'true':'false');
+    });
+    panes.config.style.display=id==='config'?'':'none';
+    panes.pos.style.display=id==='pos'?'':'none';
+    try{ if(window.parent!==window) window.parent.postMessage({type:'pay:tab',tab:id},'*'); }catch(e){}
+  }
+  function openDlg(){ dlg.style.display=''; }
+  function closeDlg(){ dlg.style.display='none'; }
+  function openDrw(code){
+    if(waySel&&code) waySel.value=code;
+    drw.style.display=''; drwBox.classList.add('open');
+  }
+  function closeDrw(){ drwBox.classList.remove('open'); drw.style.display='none'; }
+
+  tabs.forEach(function(b){ b.addEventListener('click',function(){ setTab(b.getAttribute('data-paytab')); }); });
+
+  addBtn.addEventListener('click',openDlg);
+  dlg.addEventListener('click',function(e){
+    if(e.target===dlg||e.target.classList.contains('el-overlay-dialog')) closeDlg();
+  });
+  var closeX=dlg.querySelector('.pick-dialog__close');
+  if(closeX) closeX.addEventListener('click',closeDlg);
+
+  [].slice.call(dlg.querySelectorAll('.pick-card')).forEach(function(card){
+    card.addEventListener('click',function(){
+      var name=(card.querySelector('.pick-card__name')||{}).textContent||'';
+      name=name.trim();
+      closeDlg();
+      openDrw(CODES[name]);
+    });
+  });
+
+  drw.addEventListener('click',function(e){ if(e.target===drw) closeDrw(); });
+  [].slice.call(drw.querySelectorAll('.close-btn,.secondary-btn')).forEach(function(b){
+    b.addEventListener('click',function(e){ e.preventDefault(); closeDrw(); });
+  });
+
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape') return;
+    if(drw.style.display!=='none'){ closeDrw(); return; }
+    if(dlg.style.display!=='none'){ closeDlg(); }
+  });
+
+  window.addEventListener('message',function(e){
+    var d=e.data||{};
+    if(d.type==='pay:goto'&&d.tab) setTab(d.tab);
+  });
+
+  var q=new URLSearchParams(location.search).get('tab');
+  setTab(q==='pos'?'pos':'config');
+})();
+</script>
+
+</body>
+</html>
