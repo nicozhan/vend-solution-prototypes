@@ -1004,32 +1004,49 @@ button.danger:hover{background:var(--danger-soft);border-color:#f2d2cd;color:#a5
   .absplit3 .sc-f.sc-f2{grid-template-columns:minmax(0,300px) minmax(0,96px)}
 }
 
-/* ============ 配置预览：型号 → 预览（只读呈现该型号的配方配置页） ============ */
-body.pv-mode aside{display:none}
-body.pv-mode .app{display:block}
-body.pv-mode{background:#eef2f8}
-.pvw{min-height:100vh;display:flex;flex-direction:column}
-.pvw-top{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
-.pvw-lg{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,#2434c8,#4f63ea);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:0 0 auto;box-shadow:0 5px 12px rgba(36,52,200,.2)}
-.pvw-nm b{display:block;font-size:14.5px;color:var(--ink);line-height:1.3;letter-spacing:-.1px}
-.pvw-nm span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
-.pvw-pill{flex:0 0 auto;font-size:11px;font-weight:600;color:#946200;background:var(--warn-soft);border:1px solid #f0dfb6;border-radius:999px;padding:3px 9px;white-space:nowrap}
-.pvw-spec{display:flex;gap:6px;flex:0 0 auto}
-.pvw-spec i{font-style:normal;font-size:11.5px;color:var(--body);background:#f4f7fb;border:1px solid var(--line2);border-radius:7px;padding:3px 8px;white-space:nowrap}
-.pvw-sel{height:30px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:12.5px;color:var(--ink);background:#fff;max-width:260px}
-.pvw-body{padding:14px 18px 20px;max-width:1200px;width:100%;margin:0 auto}
-.pvw-empty{margin:60px auto;max-width:460px;padding:38px 20px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--muted);font-size:13px;line-height:1.9}
-.pvw-empty b{display:block;font-size:15px;color:var(--ink);margin-bottom:6px}
-/* 只读：步骤仍可点开查看，步骤配置区不可编辑 */
-.pvw-ro .editor>.pane:nth-child(2){pointer-events:none}
-.pvw-ro .editor>.pane:nth-child(1) .pane-h button{display:none}
-.pvw-ro .editor .ops{display:none}
-.pvw-ro .editor .step{cursor:pointer}
-@media(max-width:1080px){
-  .pvw-spec{display:none}
+/* ============ 配置预览：型号 → 弹窗内从空配一份配方 ============ */
+.pvmask{position:fixed;inset:0;z-index:60;background:rgba(18,20,24,.44);display:flex;align-items:center;justify-content:center;padding:24px}
+.pvbox{width:min(1240px,94vw);height:min(88vh,900px);background:#fff;border-radius:16px;box-shadow:0 26px 80px rgba(15,23,42,.3);display:flex;flex-direction:column;overflow:hidden}
+.pvhd{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.pvhd .id{display:flex;align-items:baseline;gap:8px;min-width:0}
+.pvhd .id b{font-size:14.5px;color:var(--ink);letter-spacing:-.1px;white-space:nowrap}
+.pvhd .id span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvhd .spec{display:flex;gap:6px}
+.pvhd .spec i{font-style:normal;font-size:11.5px;color:var(--body);background:#f4f7fb;border:1px solid var(--line2);border-radius:7px;padding:3px 8px;white-space:nowrap}
+.pvbody{flex:1;min-height:0;padding:14px 18px 16px;overflow:hidden}
+.pvbody>.editor{height:100%}
+.pvbox .editor{grid-template-columns:248px minmax(280px,1fr) 448px;align-items:stretch}
+.pvbox .editor>.pane{display:flex;flex-direction:column;min-height:0;grid-column:auto}
+.pvbox .steps,.pvbox .pvscroll{flex:1;min-height:0;overflow:auto}
+.pvbox .cvswrap{max-height:none;overflow:visible}
+.pvbox .step{position:relative;padding:9px 12px}
+.pvbox .step .ops{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:flex;gap:1px;padding-left:24px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 46%)}
+.pvbox .step:hover .ops{background:linear-gradient(90deg,rgba(247,248,250,0),#f7f8fa 46%)}
+.pvbox .step:hover .lb,.pvbox .step.on .lb{padding-right:50px}
+.pvbox .step.on .ops{background:linear-gradient(90deg,rgba(238,240,255,0),var(--accent-soft) 46%)}
+.pvadd{display:flex;align-items:center;justify-content:center;margin:10px;height:88px;border:1px dashed #d3dae4;border-radius:10px;color:#a9b2bf;font-size:18px;cursor:pointer;background:#fbfcfe}
+.pvadd:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.pvpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;padding:10px;align-content:start}
+.pving{border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;background:#fff;display:flex;flex-direction:column;gap:3px;min-width:0}
+.pving:hover{border-color:var(--accent-line);background:var(--accent-soft)}
+.pving b{font-size:12.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pving em{font-style:normal;font-size:10.5px;color:var(--muted)}
+.pving.off{opacity:.42;cursor:not-allowed}
+.pving.off:hover{border-color:var(--line);background:#fff}
+@media(max-width:1180px){
+  .pvbox .editor{grid-template-columns:232px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 236px}
+  .pvbox .editor>.pane:last-child{grid-column:1 / -1}
 }
-@media(max-width:680px){
-  .pvw-body{padding:10px}
+@media(max-width:1000px){
+  .pvhd .spec{display:none}
+  .pvbox .editor{grid-template-columns:206px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 216px}
+}
+@media(max-width:860px){
+  .pvmask{padding:10px}
+  .pvbox{width:100%;height:94vh}
+  .pvbody{overflow:auto}
+  .pvbox .editor{grid-template-columns:1fr;height:auto}
+  .pvbox .editor>.pane{height:320px}
 }
 </style>
 </head>
@@ -1054,8 +1071,6 @@ body.pv-mode{background:#eef2f8}
 if(/(?:^|[?&])embed=1(?:&|$)/.test(location.search)) document.body.classList.add('embed');
 /* ?embed=2：由宿主侧栏接管导航，整条自带侧栏隐藏 */
 if(/(?:^|[?&])embed=2(?:&|$)/.test(location.search)) document.body.classList.add('embed2');
-/* ?preview=<型号id>：新窗口预览该型号的配方配置页，只渲染配置界面，不加载后台导航 */
-var PV_MID = (function(){ var mm = location.search.match(/[?&]preview=([^&]+)/); return mm ? decodeURIComponent(mm[1]) : ''; })();
 </script>
 <script>
 /* ============ 数据层 ============ */
@@ -1644,8 +1659,8 @@ function hd(title, sub, right){
   return '<div class="hd"><div><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div><div class="sp"></div>'+(right||'')+'</div>';
 }
 function render(){
-  /* 预览模式：整页只渲染该型号的配方配置页（?preview=型号id） */
-  if(PV_MID){ renderPreview(); return; }
+  /* 预览弹窗打开时，编辑器里的所有 setter 都只重绘弹窗 */
+  if(PV_DRAFT){ pvRender(); return; }
   renderNav();
   var v = '';
   if(S.page==='brands'){ S.page='models'; v = S.modelId ? pageModelDetail() : pageModels(); }
@@ -1921,7 +1936,7 @@ function pageModelDetail(){
     (b? (b.logo?'<img src="'+b.logo+'" style="width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px">':'')+esc(b.name):'—')+
     (m.code? ' / '+esc(m.code) : '')+' · 料仓 '+tank+' · 水冰 '+util+' · 耗材 '+con+'</p></div><div class="sp"></div>'+
     '<div class="hd-acts">'+
-      '<button onclick="openModelPreview(\''+m.id+'\')" title="新窗口预览该型号的配方配置页（只读）">'+
+      '<button onclick="openModelPreview(\''+m.id+'\')">'+
         '<svg class="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.7-6.2 10-6.2S22 12 22 12s-3.7 6.2-10 6.2S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>预览</button>'+
       '<button onclick="editModel(\''+m.id+'\')">编辑型号</button>'+
     '</div></div>'+
@@ -3506,7 +3521,7 @@ function delRecipe(id){
 }
 
 /* ============ 配方编辑器 ============ */
-function curRecipe(){ return byId(DB.recipes,S.recipeId); }
+function curRecipe(){ return PV_DRAFT || byId(DB.recipes,S.recipeId); }
 function stepSummary(s, mid){
   var ig = ing(s.ingredientId); if(!ig) return '未选择原料';
   var ap = adjParam(ig, mid), lv = null;
@@ -3609,7 +3624,7 @@ function backRecipes(){
   go('recipes');
 }
 function recipeBackLabel(){ return '← 返回配方列表'; }
-function pickStep(id){ S.stepId=id; render(); }
+function pickStep(id){ S.stepId=id; if(PV_DRAFT) PV_PICK=false; render(); }
 function addStep(){
   var r=curRecipe();
   var s={ id:uid('st'), ingredientId:(DB.ingredients[0]||{}).id, label:'', water:null, values:{} };
@@ -3646,7 +3661,7 @@ function initStepVals(s, mid){
     s.water = { type: canHot? '热水' : (canCold? '冷水':'不加水'), volume: 50 };
   }
 }
-function stepConfig(r, s){
+function stepConfig(r, s, lean){
   var m = model(r.modelId);
   var ig = ing(s.ingredientId);
   var opts = DB.ingredients.map(function(x){ return '<option value="'+x.id+'" '+(x.id===s.ingredientId?'selected':'')+'>'+esc(x.name)+' · '+ING_CN[x.type]+'</option>'; }).join('');
@@ -3667,7 +3682,7 @@ function stepConfig(r, s){
   }
   var waterBlock;
   if(!ig || !ig.wAllow){
-    waterBlock = '<div class="water"><span class="tag">💧 该原料不可加水</span><span class="muted" style="font-size:11.5px">本步骤水量为 0</span></div>';
+    waterBlock = '<div class="water"><span class="tag">💧 该原料不可加水</span>'+(lean? '':'<span class="muted" style="font-size:11.5px">本步骤水量为 0</span>')+'</div>';
   } else {
     var wo = '<option value="不加水" '+(s.water&&s.water.type==='不加水'?'selected':'')+'>不加水</option>';
     if(ig.wCold) wo += '<option value="冷水" '+(s.water&&s.water.type==='冷水'?'selected':'')+'>冷水'+(hasSlot(m,'water_cold')?'':'（本机未配置）')+'</option>';
@@ -3700,15 +3715,15 @@ function stepConfig(r, s){
         '<button class="aldel" '+(on?'':'disabled')+' onclick="delStepLevel(\''+l.id+'\')" title="删除该选项">×</button>'+
       '</div>';
     }).join('');
-    adjBlock = '<div class="pblock adjblk"><div class="t"><b>个性化设置</b><span class="muted">新增只影响本配方</span>'+
+    adjBlock = '<div class="pblock adjblk"><div class="t"><b>个性化设置</b>'+(lean? '':'<span class="muted">新增只影响本配方</span>')+
       '<div class="sp" style="flex:1"></div>'+
       '<label class="adjsw"><input type="checkbox" '+(on?'checked':'')+' onchange="setAdjOn(this.checked)"><span>对本配方开放</span></label></div>'+
       (rows
         ? '<div class="adjlist">'+rows+'</div>'+
           '<button class="aladd" '+(on?'':'disabled')+' onclick="addStepLevel()">+ 新增选项</button>'+
-          (ab? '<div class="adjfoot" style="padding:0 12px 12px">基础 '+ab.base+esc(ab.unit)+'（'+esc(ab.p.name)+'）· ★ 默认项 = 基础量</div>'
+          (ab? '<div class="adjfoot" style="padding:0 12px 12px">基础 '+ab.base+esc(ab.unit)+'（'+esc(ab.p.name)+'）'+(lean? '':'· ★ 默认项 = 基础量')+'</div>'
              : '<div class="adjfoot" style="padding:0 12px 12px">该原料在当前机型下没有克数参数，选项不生效</div>')
-        : '<div class="note i" style="margin:10px 12px 8px">还没有选项，新增只影响本配方 · <a href="javascript:;" onclick="go(\'ingredients\')" style="color:#1f6feb;text-decoration:none">去原料管理配</a></div>'+
+        : (lean? '' : '<div class="note i" style="margin:10px 12px 8px">还没有选项，新增只影响本配方 · <a href="javascript:;" onclick="go(\'ingredients\')" style="color:#1f6feb;text-decoration:none">去原料管理配</a></div>')+
           '<button class="aladd" '+(on?'':'disabled')+' onclick="addStepLevel()">+ 新增选项</button><div style="height:12px"></div>')+
       '</div>';
   }
@@ -3716,7 +3731,7 @@ function stepConfig(r, s){
     '<select onchange="setStepIng(this.value)">'+opts+'</select></div>'+
     '<div class="fld" style="margin-top:9px"><label>自定义名称</label>'+
     '<input value="'+esc(s.label||'')+'" placeholder="选填，如 糖（第一段）/ 顶部奶泡" onchange="setStepLabel(this.value)">'+
-    '<span class="rng">仅改标题，不影响原料</span></div></div>'+
+    (lean? '':'<span class="rng">仅改标题，不影响原料</span>')+'</div></div>'+
     (warn? '<div style="padding:10px 12px 0"><div class="note w">'+warn+'</div></div>' : '')+
     blocks + adjBlock + waterBlock;
 }
@@ -4335,84 +4350,94 @@ function initSlotCodes(){
 initSlotCodes();
 
 /* ============================================================
-   配置预览：型号详情「预览」→ 新窗口 ?preview=型号id
-   内容 = 该型号「配方管理 → 编辑配方」页（步骤 / 步骤配置 / 配方 CSV）
-   只读：步骤可点开查看，配置区不可编辑
-   数据：opener 把整份 DB 快照写进 sessionStorage，新窗口读取，
-        否则新标签页会回到种子数据、看不到刚改的配置
+   配置预览：型号详情「预览」→ 弹窗内从空配一份配方
+   左：步骤（新建 / 上移下移 / 删除）　中：原料与参数　右：CSV
    ============================================================ */
-function pvModel(){ return model(PV_MID) || DB.models[0]; }
-function pvRecipes(){ var m = pvModel(); return m? DB.recipes.filter(function(r){ return r.modelId===m.id; }) : []; }
-function pvRecipe(){ return byId(DB.recipes, S.recipeId); }
+var PV_DRAFT = null, PV_PICK = false;
+
+function pvModelNow(){ return PV_DRAFT? model(PV_DRAFT.modelId) : null; }
 
 function openModelPreview(id){
   var mid = id || S.modelId || '';
-  if(!mid){ toast('先选一个型号'); return; }
-  var rs = DB.recipes.filter(function(r){ return r.modelId===mid; });
-  try{
-    var cp = JSON.parse(JSON.stringify(DB));
-    (cp.models||[]).forEach(function(x){ delete x.img; });  /* 缩略 SVG 体积大，预览页用不到 */
-    sessionStorage.setItem('clib_preview_db', JSON.stringify(cp));
-    sessionStorage.setItem('clib_preview_rid', rs.length? rs[0].id : '');
-  }catch(err){}
-  var w = window.open('COMPONENT-LIB-V2.html?preview='+encodeURIComponent(mid),'_blank');
-  if(!w) toast('浏览器拦了新窗口，请允许弹窗后重试');
+  if(!model(mid)){ toast('先选一个型号'); return; }
+  PV_DRAFT = { id:'pv', modelId:mid, name:'', remark:'', steps:[] };
+  PV_PICK = false; S.stepId = null;
+  pvRender();
 }
 function pvClose(){
-  try{ window.close(); }catch(err){}
-  setTimeout(function(){ if(!window.closed) location.href='COMPONENT-LIB-V2.html'; }, 220);
+  PV_DRAFT = null; PV_PICK = false; S.stepId = null;
+  $('layer').innerHTML = '';
+  render();
 }
-function pvSwitch(rid){ S.recipeId = rid; S.stepId = null; render(); }
-
-function renderPreview(){
-  document.body.classList.add('pv-mode');
-  var m = pvModel(), rs = pvRecipes(), r = pvRecipe();
-  if(rs.length && (!r || r.modelId!==m.id)){ r = rs[0]; S.recipeId = r.id; }
-  if(!S.stepId && r && r.steps.length) S.stepId = r.steps[0].id;
-  var b = m? brand(m.brandId) : null;
-  var nm = String((b&&b.name)||'V');
-  var tail = (nm.match(/[A-Za-z0-9]+$/)||[])[0];
-  var ch = tail? tail.charAt(0).toUpperCase() : nm.charAt(0);
+function pvAddStep(){ if(!PV_DRAFT) return; PV_PICK = true; pvRender(); }
+function pvCancelPick(){ PV_PICK = false; pvRender(); }
+function pvPickIng(iid){
+  if(!PV_DRAFT) return;
+  var ig = ing(iid); if(!ig) return;
+  if(checkFeasible(pvModelNow(), ig)) return;
+  var s = { id:uid('st'), ingredientId:iid, label:'', water:null, values:{} };
+  initStepVals(s, PV_DRAFT.modelId);
+  PV_DRAFT.steps.push(s); S.stepId = s.id; PV_PICK = false; pvRender();
+}
+function pvDelStep(id){
+  if(!PV_DRAFT) return;
+  var steps = PV_DRAFT.steps, i = steps.findIndex(function(s){ return s.id===id; });
+  if(i<0) return;
+  steps.splice(i,1);
+  if(S.stepId===id) S.stepId = steps.length? steps[Math.max(0,i-1)].id : null;
+  pvRender();
+}
+function pvStepList(r){
+  return r.steps.map(function(s,i){
+    return '<div class="step'+(S.stepId===s.id?' on':'')+'" onclick="pickStep(\''+s.id+'\')">'+
+      '<span class="sq">'+(i+1)+'</span><div class="lb"><b>'+esc(stepLabel(s))+'</b><span>'+esc(stepSummary(s, r.modelId))+'</span></div>'+
+      '<div class="ops"><button onclick="event.stopPropagation();moveStep(\''+s.id+'\',-1)">↑</button>'+
+      '<button onclick="event.stopPropagation();moveStep(\''+s.id+'\',1)">↓</button>'+
+      '<button onclick="event.stopPropagation();pvDelStep(\''+s.id+'\')">×</button></div></div>';
+  }).join('');
+}
+function pvPicker(){
+  var m = pvModelNow();
+  return '<div class="pvscroll pvpick">'+DB.ingredients.map(function(x){
+    var off = !!checkFeasible(m, x);
+    return '<div class="pving'+(off?' off':'')+'"'+(off? '':' onclick="pvPickIng(\''+x.id+'\')"')+'>'+
+      '<b>'+esc(x.name)+'</b><em>'+esc(ING_CN[x.type]||'')+'</em></div>';
+  }).join('')+'</div>';
+}
+function pvRender(){
+  if(!PV_DRAFT) return;
+  var r = PV_DRAFT, m = pvModelNow(), b = m? brand(m.brandId) : null;
+  var st = byId(r.steps, S.stepId);
   var tank = m? slotsOf(m,'tank').length : 0;
   var util = m? slotsOf(m,'utility').length : 0;
-  var con = m? slotsOf(m,'consumable').length : 0;
-  var top = '<div class="pvw-top">'+
-    '<div class="pvw-lg">'+esc(ch)+'</div>'+
-    '<div class="pvw-nm"><b>'+esc(b?b.name:'—')+' · '+esc(m?m.name:'—')+'</b>'+
-      '<span>'+esc((m&&m.code)||'')+(m&&m.remark? ' · '+esc(m.remark):'')+'</span></div>'+
-    '<span class="pvw-pill">配置预览 · 只读</span>'+
-    '<div style="flex:1"></div>'+
-    (rs.length>1? '<select class="pvw-sel" title="切换配方" onchange="pvSwitch(this.value)">'+
-      rs.map(function(x){ return '<option value="'+x.id+'" '+(r&&r.id===x.id?'selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>' : '')+
-    '<div class="pvw-spec"><i>料仓 '+tank+'</i><i>水冰 '+util+'</i><i>耗材 '+con+'</i></div>'+
-    '<button class="ghost" onclick="pvClose()">关闭</button>'+
-  '</div>';
-  var body = r
-    ? '<div class="pvw-ro">'+recipeEditorBody(r, true)+'</div>'
-    : '<div class="pvw-empty"><b>该型号还没有配方</b>到「配方管理」里为 '+esc(m?m.name:'该型号')+' 建一条配方，配好步骤再回来看。</div>';
-  $('main').innerHTML = '<div class="pvw">'+top+'<div class="pvw-body">'+body+'</div></div>';
-  if(r) refreshCsv();
+  var con  = m? slotsOf(m,'consumable').length : 0;
+  var mid;
+  if(PV_PICK){
+    mid = '<div class="pane-h">选择原料<div class="sp" style="flex:1"></div>'+
+      '<button class="ghost" onclick="pvCancelPick()">取消</button></div>'+pvPicker();
+  } else {
+    mid = '<div class="pane-h">步骤配置</div><div class="pvscroll">'+(st? stepConfig(r, st, true) : '')+'</div>';
+  }
+  var has = r.steps.length>0;
+  $('layer').innerHTML = '<div class="pvmask"><div class="pvbox">'+
+    '<div class="pvhd"><div class="id"><b>'+esc(b?b.name:'—')+' · '+esc(m?m.name:'—')+'</b>'+
+      (m&&m.code? '<span>'+esc(m.code)+'</span>':'')+'</div>'+
+      '<div class="sp" style="flex:1"></div>'+
+      '<div class="spec"><i>料仓 '+tank+'</i><i>水冰 '+util+'</i><i>耗材 '+con+'</i></div>'+
+      '<button class="ghost" onclick="pvClose()">关闭</button></div>'+
+    '<div class="pvbody"><div class="editor">'+
+      '<div class="pane"><div class="pane-h">步骤 <span class="tag">'+r.steps.length+'</span>'+
+        '<div class="sp" style="flex:1"></div><button onclick="pvAddStep()">+ 新建步骤</button></div>'+
+        '<div class="steps">'+(has? pvStepList(r) : '<div class="pvadd" onclick="pvAddStep()"><span>+</span></div>')+'</div></div>'+
+      '<div class="pane">'+mid+'</div>'+
+      '<div class="pane"><div class="pane-h">配方 CSV<div class="sp" style="flex:1"></div>'+
+        '<button onclick="copyCsv()"'+(has?'':' disabled')+'>复制</button>'+
+        '<button onclick="exportCsv()"'+(has?'':' disabled')+'>导出</button></div>'+
+        '<div class="pvscroll" id="csvView"></div></div>'+
+    '</div></div></div></div>';
+  refreshCsv();
 }
-
-/* 预览页先把 opener 传来的数据快照装回去，再交给 render() */
-if(PV_MID){
-  try{
-    var pvSnap = sessionStorage.getItem('clib_preview_db');
-    if(pvSnap){
-      var pvDb = JSON.parse(pvSnap);
-      if(pvDb && pvDb.models && pvDb.recipes){
-        DB.models = pvDb.models; DB.brands = pvDb.brands; DB.components = pvDb.components;
-        DB.ingredients = pvDb.ingredients; DB.recipes = pvDb.recipes;
-        if(pvDb.adjTypes) DB.adjTypes = pvDb.adjTypes;
-      }
-    }
-  }catch(err){}
-  var pvRid = sessionStorage.getItem('clib_preview_rid') || '';
-  var pvFirst = DB.recipes.filter(function(r){ return r.modelId===PV_MID; })[0];
-  S.page = 'recipes';
-  S.recipeId = (pvRid && byId(DB.recipes, pvRid))? pvRid : (pvFirst? pvFirst.id : null);
-  S.stepId = null;
-}
+document.addEventListener('keydown', function(e){ if(e.key==='Escape' && PV_DRAFT) pvClose(); });
 
 render();
 
