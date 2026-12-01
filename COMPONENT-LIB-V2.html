@@ -951,91 +951,32 @@ button.danger:hover{background:var(--danger-soft);border-color:#f2d2cd;color:#a5
   .absplit3 .sc-f.sc-f2{grid-template-columns:minmax(0,300px) minmax(0,96px)}
 }
 
-/* ============ 型号预览：顾客端配置界面（?preview=型号id） ============ */
-body.mpv-mode{background:#eef2f8}
-body.mpv-mode aside{display:none}
-body.mpv-mode .app{display:block}
-.mpv{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0,#f8fafd 0,#ebf0f8 60%,#e5ebf4 100%)}
-.mpv-top{display:flex;align-items:center;gap:12px;padding:11px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.mpv-lg{width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,#2434c8,#4f63ea);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:0 0 auto;box-shadow:0 6px 14px rgba(36,52,200,.22)}
-.mpv-nm b{display:block;font-size:15px;color:var(--ink);line-height:1.3;letter-spacing:-.1px}
-.mpv-nm span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
-.mpv-pill{flex:0 0 auto;font-size:11px;font-weight:600;color:#946200;background:var(--warn-soft);border:1px solid #f0dfb6;border-radius:999px;padding:3px 9px;letter-spacing:.01em}
-.mpv-spec{display:flex;gap:6px;flex:0 0 auto}
-.mpv-spec i{font-style:normal;font-size:11.5px;color:var(--body);background:#f4f7fb;border:1px solid var(--line2);border-radius:7px;padding:3px 8px;white-space:nowrap}
-.mpv-body{flex:1;display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:16px;padding:16px 20px 20px;align-items:stretch;min-height:0}
-.mpv-list,.mpv-pane{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(15,23,42,.04)}
-.mpv-list{padding:14px 14px 16px;min-width:0;min-height:0;display:flex;flex-direction:column}
-.mpv-lh{display:flex;align-items:baseline;gap:10px;padding:1px 4px 12px}
-.mpv-lh h2{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
-.mpv-lh span{font-size:11.5px;color:var(--muted)}
-.mpv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;flex:1;min-height:0;overflow:auto;padding-right:2px}
-.mpv-card{display:block;text-align:left;padding:0;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;transition:transform .14s,box-shadow .14s,border-color .14s;position:relative;line-height:1.35}
-.mpv-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.09);border-color:#c6d2e4;background:#fff}
-.mpv-card.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(36,52,200,.12)}
-.mpv-card.off{opacity:.62}
-.mpv-thumb{height:76px;display:grid;place-items:center;position:relative;overflow:hidden}
-.mpv-thumb:after{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 120%,rgba(255,255,255,.55),transparent)}
-.mpv-thumb.t0{background:linear-gradient(135deg,#f7e8d6,#cfa274)}
-.mpv-thumb.t1{background:linear-gradient(135deg,#e0d2c0,#7c5637)}
-.mpv-thumb.t2{background:linear-gradient(135deg,#ffe4d6,#f08a5d)}
-.mpv-thumb.t3{background:linear-gradient(135deg,#e2f0dc,#8fbf7f)}
-.mpv-thumb .cup{width:30px;height:36px;border-radius:3px 3px 14px 14px;position:relative;z-index:1;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.78));border:1px solid rgba(255,255,255,.9);box-shadow:0 5px 12px rgba(60,40,20,.2),inset 0 -13px 0 rgba(120,80,45,.22)}
-.mpv-cn{padding:9px 11px 11px}
-.mpv-cn b{display:block;font-size:13.5px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mpv-cn span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mpv-cn .mpv-bad{display:inline-block;margin-top:6px;font-size:10.5px;font-weight:600;color:var(--danger);background:var(--danger-soft);border-radius:5px;padding:2px 6px}
-.mpv-pane{padding:15px 17px 17px;display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
-.mpv-ph{display:flex;align-items:baseline;gap:8px;padding-bottom:11px;border-bottom:1px solid var(--line2)}
-.mpv-ph h3{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mpv-ph span{margin-left:auto;flex:0 0 auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.mpv-note{margin-top:11px;padding:8px 10px;border-radius:9px;background:var(--warn-soft);border:1px solid #f0dfb6;color:#7d5400;font-size:11.5px;line-height:1.6}
-.mpv-sec{padding-top:13px}
-.mpv-sec>label{display:flex;align-items:baseline;gap:7px;font-size:11.5px;font-weight:600;color:#8b9ab1;letter-spacing:.03em}
-.mpv-sec>label b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
-.mpv-sec>label em{margin-left:auto;font-style:normal;font-size:11px;color:#a3afc0;font-variant-numeric:tabular-nums}
-.mpv-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.mpv-chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 11px;font-size:13px;color:var(--body);line-height:1.25;text-align:left;min-width:78px}
-.mpv-chip:hover{border-color:#c3cfe0;background:#f8fafc;color:var(--ink)}
-.mpv-chip small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:1px;font-variant-numeric:tabular-nums}
-.mpv-chip.on{border-color:var(--accent);background:var(--accent-soft);color:#1b2a9c;font-weight:600}
-.mpv-chip.on small{color:#5262ce}
-input.mpv-range{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;background:#e5ebf5;border:0;padding:0;margin-top:10px}
-input.mpv-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 2px 6px rgba(15,23,42,.2);cursor:pointer}
-.mpv-steps{margin-top:9px;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow:auto;padding-right:2px}
-.mpv-step{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border-radius:9px;border:1px solid var(--line2);background:#fbfcfe;transition:.18s}
-.mpv-step i{flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#93a2b8;font-style:normal;font-size:10.5px;font-weight:600;display:grid;place-items:center;margin-top:1px}
-.mpv-step div{min-width:0}
-.mpv-step b{display:block;font-size:12.5px;color:var(--ink);font-weight:600}
-.mpv-step b .mpv-lv{font-style:normal;font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:1px 5px;margin-left:5px;vertical-align:1px}
-.mpv-step span{display:block;font-size:11px;color:var(--muted);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mpv-step.now{border-color:var(--accent-line);background:var(--accent-soft)}
-.mpv-step.now i{border-color:var(--accent);color:var(--accent);background:#fff}
-.mpv-step.done{background:#f4faf7;border-color:#cfe8dc}
-.mpv-step.done i{background:var(--ok);border-color:var(--ok);color:#fff}
-.mpv-go{margin-top:auto;padding-top:13px;border-top:1px solid var(--line2)}
-.mpv-go>button{width:100%;padding:11px;font-size:14.5px;border-radius:11px}
-.mpv-bar{height:4px;border-radius:999px;background:#e5ebf5;margin-top:9px;overflow:hidden}
-.mpv-bar i{display:block;height:100%;background:var(--accent);transition:width .55s ease}
-.mpv-ok{margin-bottom:10px;padding:9px 11px;border-radius:9px;background:var(--ok-soft);border:1px solid #cbe8dc;color:#0b6b4e;font-size:12.5px;font-weight:600}
-/* 型号详情头部：预览 + 编辑型号 */
-.hd-acts{display:flex;gap:8px;align-items:center;flex:0 0 auto}
-.hd-acts button{display:inline-flex;align-items:center;white-space:nowrap}
-.hd-acts .ic-eye{width:14px;height:14px;margin-right:5px;flex:0 0 auto}
-.mpv-empty{padding:44px 12px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.9}
-.mpv-empty b{display:block;font-size:14px;color:var(--ink);font-weight:600;margin-bottom:5px}
-.mpv-grid>.mpv-empty{grid-column:1/-1;align-self:center}
-.mpv-pane>.mpv-empty{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0}
-.mpv-tip{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f6f9fd;border:1px dashed var(--line);color:#7d8ca3;font-size:11.5px;line-height:1.7}
-.mpv-tip b{color:#5b6b82;font-weight:600}
+/* ============ 配置预览：型号 → 预览（只读呈现该型号的配方配置页） ============ */
+body.pv-mode aside{display:none}
+body.pv-mode .app{display:block}
+body.pv-mode{background:#eef2f8}
+.pvw{min-height:100vh;display:flex;flex-direction:column}
+.pvw-top{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
+.pvw-lg{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,#2434c8,#4f63ea);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:0 0 auto;box-shadow:0 5px 12px rgba(36,52,200,.2)}
+.pvw-nm b{display:block;font-size:14.5px;color:var(--ink);line-height:1.3;letter-spacing:-.1px}
+.pvw-nm span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.pvw-pill{flex:0 0 auto;font-size:11px;font-weight:600;color:#946200;background:var(--warn-soft);border:1px solid #f0dfb6;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pvw-spec{display:flex;gap:6px;flex:0 0 auto}
+.pvw-spec i{font-style:normal;font-size:11.5px;color:var(--body);background:#f4f7fb;border:1px solid var(--line2);border-radius:7px;padding:3px 8px;white-space:nowrap}
+.pvw-sel{height:30px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:12.5px;color:var(--ink);background:#fff;max-width:260px}
+.pvw-body{padding:14px 18px 20px;max-width:1200px;width:100%;margin:0 auto}
+.pvw-empty{margin:60px auto;max-width:460px;padding:38px 20px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--muted);font-size:13px;line-height:1.9}
+.pvw-empty b{display:block;font-size:15px;color:var(--ink);margin-bottom:6px}
+/* 只读：步骤仍可点开查看，步骤配置区不可编辑 */
+.pvw-ro .editor>.pane:nth-child(2){pointer-events:none}
+.pvw-ro .editor>.pane:nth-child(1) .pane-h button{display:none}
+.pvw-ro .editor .ops{display:none}
+.pvw-ro .editor .step{cursor:pointer}
 @media(max-width:1080px){
-  .mpv-body{grid-template-columns:minmax(0,1fr)}
-  .mpv-pane{position:static}
+  .pvw-spec{display:none}
 }
 @media(max-width:680px){
-  .mpv-grid{grid-template-columns:minmax(0,1fr)}
-  .mpv-spec{display:none}
-  .mpv-body{padding:12px}
+  .pvw-body{padding:10px}
 }
 </style>
 </head>
@@ -1060,7 +1001,7 @@ input.mpv-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:
 if(/(?:^|[?&])embed=1(?:&|$)/.test(location.search)) document.body.classList.add('embed');
 /* ?embed=2：由宿主侧栏接管导航，整条自带侧栏隐藏 */
 if(/(?:^|[?&])embed=2(?:&|$)/.test(location.search)) document.body.classList.add('embed2');
-/* ?preview=<型号id>：打开「顾客端配置界面」预览，只渲染售卖界面，不加载后台导航 */
+/* ?preview=<型号id>：新窗口预览该型号的配方配置页，只渲染配置界面，不加载后台导航 */
 var PV_MID = (function(){ var mm = location.search.match(/[?&]preview=([^&]+)/); return mm ? decodeURIComponent(mm[1]) : ''; })();
 </script>
 <script>
@@ -1642,8 +1583,8 @@ function hd(title, sub, right){
   return '<div class="hd"><div><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div><div class="sp"></div>'+(right||'')+'</div>';
 }
 function render(){
-  /* 预览模式：整页只渲染顾客端配置界面（?preview=型号id） */
-  if(PV_MID){ document.body.classList.add('mpv-mode'); $('main').innerHTML = pageModelPreview(); return; }
+  /* 预览模式：整页只渲染该型号的配方配置页（?preview=型号id） */
+  if(PV_MID){ renderPreview(); return; }
   renderNav();
   var v = '';
   if(S.page==='brands'){ S.page='models'; v = S.modelId ? pageModelDetail() : pageModels(); }
@@ -1880,7 +1821,7 @@ function pageModelDetail(){
     (b? (b.logo?'<img src="'+b.logo+'" style="width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px">':'')+esc(b.name):'—')+
     (m.code? ' / '+esc(m.code) : '')+' · 料仓 '+tank+' · 水冰 '+util+' · 耗材 '+con+'</p></div><div class="sp"></div>'+
     '<div class="hd-acts">'+
-      '<button onclick="openModelPreview(\''+m.id+'\')" title="按当前装配与配方打开顾客端界面">'+
+      '<button onclick="openModelPreview(\''+m.id+'\')" title="新窗口预览该型号的配方配置页（只读）">'+
         '<svg class="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.7-6.2 10-6.2S22 12 22 12s-3.7 6.2-10 6.2S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>预览</button>'+
       '<button onclick="editModel(\''+m.id+'\')">编辑型号</button>'+
     '</div></div>'+
@@ -3527,34 +3468,39 @@ function checkRecipe(){
     list.map(function(t){ return '<div class="note w" style="margin:0">'+esc(t)+'</div>'; }).join('')+
     '</div><div class="ft"><button class="primary" onclick="closeModal()">知道了</button></div></div>');
 }
-function pageRecipeEditor(){
-  var r = curRecipe(); if(!r){ S.recipeId=null; return pageRecipes(); }
-  if(!S.stepId && r.steps.length) S.stepId = r.steps[0].id;
-  var m = model(r.modelId);
-  var issues = validateRecipe(r).length;
+/* 编辑器主体（步骤 / 步骤配置 / 配方 CSV 三栏），配方页与预览页共用；ro=true 时隐藏编辑入口 */
+function recipeEditorBody(r, ro){
   var stepsHtml = r.steps.map(function(s,i){
     var ig = ing(s.ingredientId);
     return '<div class="step '+(S.stepId===s.id?'on':'')+'" onclick="pickStep(\''+s.id+'\')">'+
       '<span class="sq">'+(i+1)+'</span><div class="lb"><b>'+esc(stepLabel(s))+
       ((s.label && ig && s.label.indexOf(ig.name)<0)? ' <em style="font-style:normal;font-weight:400;font-size:11px;color:var(--muted)">· '+esc(ig.name)+'</em>':'')+
       '</b><span>'+esc(stepSummary(s, r.modelId))+'</span></div>'+
-      '<div class="ops"><button onclick="event.stopPropagation();moveStep(\''+s.id+'\',-1)" title="上移">↑</button>'+
-      '<button onclick="event.stopPropagation();moveStep(\''+s.id+'\',1)" title="下移">↓</button>'+
-      '<button onclick="event.stopPropagation();delStep(\''+s.id+'\')" title="删除">×</button></div></div>';
+      (ro? '' : '<div class="ops"><button onclick="event.stopPropagation();moveStep(\''+s.id+'\',-1)" title="上移">↑</button>'+
+        '<button onclick="event.stopPropagation();moveStep(\''+s.id+'\',1)" title="下移">↓</button>'+
+        '<button onclick="event.stopPropagation();delStep(\''+s.id+'\')" title="删除">×</button></div>')+'</div>';
   }).join('');
   var step = byId(r.steps,S.stepId);
+  return '<div class="editor">'+
+    '<div class="pane"><div class="pane-h">步骤 <span class="tag">'+r.steps.length+'</span><div class="sp" style="flex:1"></div>'+
+      (ro? '' : '<button onclick="addStep()">+ 添加步骤</button>')+'</div><div class="steps">'+
+      (stepsHtml||'<div class="empty">还没有步骤'+(ro?'':'<br>点「添加步骤」开始')+'</div>')+'</div></div>'+
+    '<div class="pane"><div class="pane-h">步骤配置</div>'+(step? stepConfig(r,step) : '<div class="empty">选择左侧步骤</div>')+'</div>'+
+    '<div class="pane"><div class="pane-h">配方 CSV<div class="sp" style="flex:1"></div>'+
+      '<button onclick="copyCsv()">复制</button><button onclick="exportCsv()">导出</button></div>'+
+      '<div id="csvView"></div></div>'+
+    '</div>';
+}
+function pageRecipeEditor(){
+  var r = curRecipe(); if(!r){ S.recipeId=null; return pageRecipes(); }
+  if(!S.stepId && r.steps.length) S.stepId = r.steps[0].id;
+  var m = model(r.modelId);
+  var issues = validateRecipe(r).length;
   return '<div class="backbar"><button onclick="backRecipes()">'+recipeBackLabel()+'</button></div>'+
     '<div class="hd"><div><h1>'+esc(r.name)+'</h1><p>'+esc(m?m.name:'—')+' · '+r.steps.length+' 步</p></div>'+
     '<div class="sp"></div><button onclick="checkRecipe()">校验'+(issues?' <span class="tag r">'+issues+'</span>':'')+'</button>'+
     '<button onclick="renameRecipe()">重命名</button></div>'+
-    '<div class="editor">'+
-      '<div class="pane"><div class="pane-h">步骤 <span class="tag">'+r.steps.length+'</span><div class="sp" style="flex:1"></div><button onclick="addStep()">+ 添加步骤</button></div><div class="steps">'+
-        (stepsHtml||'<div class="empty">还没有步骤<br>点「添加步骤」开始</div>')+'</div></div>'+
-      '<div class="pane"><div class="pane-h">步骤配置</div>'+(step? stepConfig(r,step) : '<div class="empty">选择左侧步骤</div>')+'</div>'+
-      '<div class="pane"><div class="pane-h">配方 CSV<div class="sp" style="flex:1"></div>'+
-        '<button onclick="copyCsv()">复制</button><button onclick="exportCsv()">导出</button></div>'+
-        '<div id="csvView"></div></div>'+
-    '</div>';
+    recipeEditorBody(r, false);
 }
 function backRecipes(){
   var from = S.recipeFrom;
@@ -4289,224 +4235,63 @@ function initSlotCodes(){
 initSlotCodes();
 
 /* ============================================================
-   型号预览：把当前装配 + 配方渲染成「顾客端配置界面」
-   入口：型号详情头部「预览」→ 新窗口 ?preview=型号id
+   配置预览：型号详情「预览」→ 新窗口 ?preview=型号id
+   内容 = 该型号「配方管理 → 编辑配方」页（步骤 / 步骤配置 / 配方 CSV）
+   只读：步骤可点开查看，配置区不可编辑
    数据：opener 把整份 DB 快照写进 sessionStorage，新窗口读取，
         否则新标签页会回到种子数据、看不到刚改的配置
    ============================================================ */
-var MPV = { rid:'', sugar:'', ice:null, cup:'', make:-1, done:false };
-
-function mpvModel(){ return model(PV_MID) || DB.models[0]; }
+function pvModel(){ return model(PV_MID) || DB.models[0]; }
+function pvRecipes(){ var m = pvModel(); return m? DB.recipes.filter(function(r){ return r.modelId===m.id; }) : []; }
+function pvRecipe(){ return byId(DB.recipes, S.recipeId); }
 
 function openModelPreview(id){
   var mid = id || S.modelId || '';
   if(!mid){ toast('先选一个型号'); return; }
+  var rs = DB.recipes.filter(function(r){ return r.modelId===mid; });
   try{
     var cp = JSON.parse(JSON.stringify(DB));
-    (cp.models||[]).forEach(function(m){ delete m.img; });  /* 缩略 SVG 体积大，预览页用不到 */
+    (cp.models||[]).forEach(function(x){ delete x.img; });  /* 缩略 SVG 体积大，预览页用不到 */
     sessionStorage.setItem('clib_preview_db', JSON.stringify(cp));
+    sessionStorage.setItem('clib_preview_rid', rs.length? rs[0].id : '');
   }catch(err){}
   var w = window.open('COMPONENT-LIB-V2.html?preview='+encodeURIComponent(mid),'_blank');
   if(!w) toast('浏览器拦了新窗口，请允许弹窗后重试');
 }
-function mpvClose(){
+function pvClose(){
   try{ window.close(); }catch(err){}
   setTimeout(function(){ if(!window.closed) location.href='COMPONENT-LIB-V2.html'; }, 220);
 }
+function pvSwitch(rid){ S.recipeId = rid; S.stepId = null; render(); }
 
-/* 该配方在当前机型下做不出来（缺料仓 / 缺水路 / 参数越界） */
-function mpvFeasible(r, m){
-  var out = [];
-  (r.steps||[]).forEach(function(s){
-    var ig = ing(s.ingredientId); if(!ig) return;
-    var w = checkFeasible(m, ig);
-    if(w) out.push(w);
-    if(ig.wAllow && s.water && s.water.type && s.water.type!=='不加水'){
-      var ws = waterSlotOf(s.water.type);
-      if(ws && !hasSlot(m, ws)) out.push('未配置「'+s.water.type+'」，这一步加不了水');
-    }
-  });
-  return out;
-}
-
-/* 顾客能调的东西：杯型（耗材仓） / 糖度档位 / 冰量 */
-function mpvOpts(r, m){
-  var o = { sugar:null, ice:null, waters:[], cups:[] };
-  (r.steps||[]).forEach(function(s){
-    var ig = ing(s.ingredientId); if(!ig) return;
-    if(!o.sugar && ig.adj && adjOpen(s, ig).length>=2){
-      o.sugar = { ig:ig, step:s, levels: adjSorted(s, ig, m.id).map(function(l){
-        return { id:l.id, name:l.name, def:!!l.def, amt: adjAmt(s, ig, l, m.id) };
-      }) };
-    }
-    if(!o.ice && ig.type==='ice'){
-      var list = ingParams(ig, m.id), p = list[0];
-      if(p){
-        var k = p.comp.id+'.'+p.p.code, v = s.values[k];
-        o.ice = { p:p.p, def: (v===undefined || v==='') ? p.p.def : Number(v), step:s };
-      }
-    }
-    if(s.water && Number(s.water.volume)>0 && s.water.type!=='不加水'){
-      o.waters.push({ type:s.water.type, vol:Number(s.water.volume) });
-    }
-  });
-  o.cups = slotsOf(m,'consumable').filter(function(s){ return s.type==='cup'; });
-  return o;
-}
-function mpvWaterSum(o){
-  var sum = {};
-  o.waters.forEach(function(w){ sum[w.type] = (sum[w.type]||0) + w.vol; });
-  return Object.keys(sum).map(function(k){ return k+' '+sum[k]+'ml'; }).join(' · ');
-}
-function mpvBrief(r){
-  return (r.steps||[]).slice(0,3).map(function(s){ var ig=ing(s.ingredientId); return ig?ig.name:''; })
-    .filter(Boolean).join(' + ');
-}
-
-function mpvCard(r, m, i){
-  var bad = mpvFeasible(r, m);
-  var on = r.id===MPV.rid;
-  return '<button class="mpv-card'+(on?' on':'')+(bad.length?' off':'')+'" data-rid="'+r.id+'" onclick="mpvSelect(\''+r.id+'\')">'+
-    '<div class="mpv-thumb t'+(i%4)+'"><span class="cup"></span></div>'+
-    '<div class="mpv-cn"><b>'+esc(r.name)+'</b>'+
-      '<span>'+r.steps.length+' 步 · '+(esc(mpvBrief(r))||'—')+'</span>'+
-      (bad.length?'<span class="mpv-bad">本机型不可制作</span>':'')+
-    '</div></button>';
-}
-
-function mpvPaneHTML(m, r){
-  if(!r) return '<div class="mpv-empty"><b>这个型号还没有配方</b>到「配方管理」新建一条，配好步骤再回来看。</div>';
-  var o = mpvOpts(r, m), bad = mpvFeasible(r, m);
-  var h = '<div class="mpv-ph"><h3>'+esc(r.name)+'</h3><span>'+r.steps.length+' 步'+(o.waters.length? ' · '+mpvWaterSum(o) : '')+'</span></div>';
-  if(bad.length) h += '<div class="mpv-note">'+esc(bad[0])+(bad.length>1? '（共 '+bad.length+' 处配置问题）':'')+'</div>';
-
-  if(o.cups.length){
-    h += '<div class="mpv-sec"><label>杯型</label><div class="mpv-chips">'+
-      o.cups.map(function(c){
-        var on = MPV.cup===c.id;
-        return '<button class="mpv-chip'+(on?' on':'')+'" onclick="mpvCup(\''+c.id+'\')">'+esc(c.spec||'标准杯')+
-          '<small>耗材仓 #'+(c.no||'')+'</small></button>';
-      }).join('')+'</div></div>';
-  }
-  if(o.sugar){
-    var unit = (o.sugar.ig.adj && o.sugar.ig.adj.unit) || 'g';
-    h += '<div class="mpv-sec"><label>糖度</label><div class="mpv-chips">'+
-      o.sugar.levels.map(function(l){
-        var on = MPV.sugar===l.id;
-        return '<button class="mpv-chip'+(on?' on':'')+'" onclick="mpvSugar(\''+l.id+'\')">'+esc(l.name)+
-          (l.amt!==null? '<small>'+l.amt+unit+'</small>':'')+'</button>';
-      }).join('')+'</div></div>';
-  }
-  if(o.ice){
-    var p = o.ice.p, v = (MPV.ice===null || MPV.ice===undefined) ? o.ice.def : MPV.ice;
-    h += '<div class="mpv-sec"><label>冰量 <b id="mpvIceV">'+v+' '+esc(p.unit||'')+'</b><em>'+p.min+' ~ '+p.max+' '+esc(p.unit||'')+'</em></label>'+
-      '<input class="mpv-range" type="range" min="'+p.min+'" max="'+p.max+'" step="'+(p.step||1)+'" value="'+v+'" oninput="mpvIce(this.value)"></div>';
-  }
-  var making = MPV.make>=0;
-  var sUnit = (o.sugar && o.sugar.ig.adj && o.sugar.ig.adj.unit) || 'g';
-  h += '<div class="mpv-sec"><label>制作步骤<em>'+(making? '第 '+Math.min(MPV.make+1, r.steps.length)+' / '+r.steps.length+' 步' : '共 '+r.steps.length+' 步')+'</em></label><div class="mpv-steps">'+
-    r.steps.map(function(s,i){
-      var ig = ing(s.ingredientId);
-      var txt = stepSummary(s, m.id);
-      var lvTag = '';
-      /* 步骤摘要跟着当前选择走：改了糖度 / 冰量，这里同步 */
-      if(o.ice && o.ice.step===s){
-        var iv = (MPV.ice===null || MPV.ice===undefined) ? o.ice.def : MPV.ice;
-        txt = o.ice.p.name+' '+iv+(o.ice.p.unit||'');
-      }
-      if(o.sugar && o.sugar.step===s){
-        var lv = o.sugar.levels.filter(function(l){ return l.id===MPV.sugar; })[0];
-        if(lv) lvTag = '<em class="mpv-lv">'+esc(lv.name)+(lv.amt!==null? ' '+lv.amt+sUnit : '')+'</em>';
-      }
-      var st = MPV.make>i? 'done' : (MPV.make===i? 'now' : '');
-      return '<div class="mpv-step '+st+'"><i>'+(MPV.make>i? '✓' : (i+1))+'</i><div><b>'+(ig?esc(ig.name):'未选择原料')+lvTag+'</b>'+
-        '<span>'+esc(txt)+'</span></div></div>';
-    }).join('')+'</div></div>';
-
-  var pct = making? Math.round(Math.min(MPV.make, r.steps.length)/Math.max(r.steps.length,1)*100) : 0;
-  h += '<div class="mpv-go">'+
-    (MPV.done? '<div class="mpv-ok">已完成 · 请取杯</div>' : '')+
-    '<button class="primary" onclick="mpvStart()"'+(making||bad.length? ' disabled':'')+'>'+(making? '制作中…' : '开始制作')+'</button>'+
-    (making? '<div class="mpv-bar"><i style="width:'+pct+'%"></i></div>' : '')+
-    '</div>';
-  return h;
-}
-
-function renderMpvPane(){
-  var el = $('mpvPane'); if(!el) return;
-  el.innerHTML = mpvPaneHTML(mpvModel(), byId(DB.recipes, MPV.rid));
-}
-function mpvDefaults(){
-  var m = mpvModel(), r = byId(DB.recipes, MPV.rid);
-  if(!r){ MPV.sugar=''; MPV.ice=null; MPV.cup=''; return; }
-  var o = mpvOpts(r, m);
-  if(o.sugar){
-    var d = o.sugar.levels.filter(function(l){ return l.def; })[0] || o.sugar.levels[0];
-    MPV.sugar = d? d.id : '';
-  } else MPV.sugar = '';
-  MPV.ice = o.ice? o.ice.def : null;
-  MPV.cup = o.cups.length? o.cups[0].id : '';
-}
-function mpvSelect(rid){
-  MPV.rid = rid; MPV.make = -1; MPV.done = false; mpvDefaults();
-  var cards = document.querySelectorAll('.mpv-card');
-  for(var i=0;i<cards.length;i++) cards[i].classList.toggle('on', cards[i].getAttribute('data-rid')===rid);
-  renderMpvPane();
-}
-function mpvSugar(id){ MPV.sugar = id; renderMpvPane(); }
-function mpvCup(id){ MPV.cup = id; renderMpvPane(); }
-function mpvIce(v){
-  MPV.ice = Number(v);
-  var el = $('mpvIceV');
-  if(el){ var o = mpvOpts(byId(DB.recipes, MPV.rid), mpvModel()); el.textContent = v+' '+((o.ice&&o.ice.p.unit)||''); }
-}
-function mpvStart(){
-  var m = mpvModel(), r = byId(DB.recipes, MPV.rid);
-  if(!r || MPV.make>=0) return;
-  if(mpvFeasible(r, m).length){ toast('该配方在当前机型下做不出来'); return; }
-  MPV.make = 0; MPV.done = false; renderMpvPane();
-  var n = r.steps.length;
-  function tick(){
-    MPV.make++;
-    if(MPV.make>n){
-      MPV.make = -1; MPV.done = true; renderMpvPane();
-      setTimeout(function(){ MPV.done = false; renderMpvPane(); }, 3200);
-      return;
-    }
-    renderMpvPane();
-    setTimeout(tick, 850);
-  }
-  setTimeout(tick, 900);
-}
-
-function pageModelPreview(){
-  var m = mpvModel(), b = brand(m.brandId);
-  var rs = DB.recipes.filter(function(r){ return r.modelId===m.id; });
-  var keep = false;
-  for(var i=0;i<rs.length;i++) if(rs[i].id===MPV.rid) keep = true;
-  if(!keep){ MPV.rid = rs.length? rs[0].id : ''; MPV.make = -1; MPV.done = false; mpvDefaults(); }
-  var tank = slotsOf(m,'tank').length, util = slotsOf(m,'utility').length, con = slotsOf(m,'consumable').length;
+function renderPreview(){
+  document.body.classList.add('pv-mode');
+  var m = pvModel(), rs = pvRecipes(), r = pvRecipe();
+  if(rs.length && (!r || r.modelId!==m.id)){ r = rs[0]; S.recipeId = r.id; }
+  if(!S.stepId && r && r.steps.length) S.stepId = r.steps[0].id;
+  var b = m? brand(m.brandId) : null;
   var nm = String((b&&b.name)||'V');
   var tail = (nm.match(/[A-Za-z0-9]+$/)||[])[0];
   var ch = tail? tail.charAt(0).toUpperCase() : nm.charAt(0);
-  return '<div class="mpv">'+
-    '<div class="mpv-top">'+
-      '<div class="mpv-lg">'+esc(ch)+'</div>'+
-      '<div class="mpv-nm"><b>'+esc(b?b.name:'—')+' · '+esc(m.name)+'</b><span>'+esc(m.code||'')+(m.remark? ' · '+esc(m.remark):'')+'</span></div>'+
-      '<span class="mpv-pill">预览 · 只读</span>'+
-      '<div style="flex:1"></div>'+
-      '<div class="mpv-spec"><i>料仓 '+tank+'</i><i>水冰 '+util+'</i><i>耗材 '+con+'</i></div>'+
-      '<button class="ghost" onclick="mpvClose()">关闭预览</button>'+
-    '</div>'+
-    '<div class="mpv-body">'+
-      '<section class="mpv-list">'+
-        '<div class="mpv-lh"><h2>请选择饮品</h2><span>共 '+rs.length+' 款 · 配方来自「配方管理」</span></div>'+
-        '<div class="mpv-grid">'+(rs.length? rs.map(function(r,i){ return mpvCard(r,m,i); }).join('')
-          : '<div class="mpv-empty"><b>暂无饮品</b>先在「配方管理」里为这个型号建配方</div>')+'</div>'+
-        '<div class="mpv-tip">这是顾客在设备上看到的界面：<b>饮品</b>来自「配方管理」，<b>糖度选项</b>与<b>冰量范围</b>来自当前装配里组件参数的可调范围。后台改完配置，重新打开预览即可看到变化。</div>'+
-      '</section>'+
-      '<section class="mpv-pane" id="mpvPane">'+mpvPaneHTML(m, byId(DB.recipes, MPV.rid))+'</section>'+
-    '</div></div>';
+  var tank = m? slotsOf(m,'tank').length : 0;
+  var util = m? slotsOf(m,'utility').length : 0;
+  var con = m? slotsOf(m,'consumable').length : 0;
+  var top = '<div class="pvw-top">'+
+    '<div class="pvw-lg">'+esc(ch)+'</div>'+
+    '<div class="pvw-nm"><b>'+esc(b?b.name:'—')+' · '+esc(m?m.name:'—')+'</b>'+
+      '<span>'+esc((m&&m.code)||'')+(m&&m.remark? ' · '+esc(m.remark):'')+'</span></div>'+
+    '<span class="pvw-pill">配置预览 · 只读</span>'+
+    '<div style="flex:1"></div>'+
+    (rs.length>1? '<select class="pvw-sel" title="切换配方" onchange="pvSwitch(this.value)">'+
+      rs.map(function(x){ return '<option value="'+x.id+'" '+(r&&r.id===x.id?'selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>' : '')+
+    '<div class="pvw-spec"><i>料仓 '+tank+'</i><i>水冰 '+util+'</i><i>耗材 '+con+'</i></div>'+
+    '<button class="ghost" onclick="pvClose()">关闭</button>'+
+  '</div>';
+  var body = r
+    ? '<div class="pvw-ro">'+recipeEditorBody(r, true)+'</div>'
+    : '<div class="pvw-empty"><b>该型号还没有配方</b>到「配方管理」里为 '+esc(m?m.name:'该型号')+' 建一条配方，配好步骤再回来看。</div>';
+  $('main').innerHTML = '<div class="pvw">'+top+'<div class="pvw-body">'+body+'</div></div>';
+  if(r) refreshCsv();
 }
 
 /* 预览页先把 opener 传来的数据快照装回去，再交给 render() */
@@ -4522,6 +4307,11 @@ if(PV_MID){
       }
     }
   }catch(err){}
+  var pvRid = sessionStorage.getItem('clib_preview_rid') || '';
+  var pvFirst = DB.recipes.filter(function(r){ return r.modelId===PV_MID; })[0];
+  S.page = 'recipes';
+  S.recipeId = (pvRid && byId(DB.recipes, pvRid))? pvRid : (pvFirst? pvFirst.id : null);
+  S.stepId = null;
 }
 
 render();
