@@ -209,9 +209,14 @@ td .acts{display:flex;gap:6px;justify-content:flex-end}
 .ckrow .cd{color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ckrow .cnoc{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;letter-spacing:.2px;color:#6d7684;background:#eef1f5;border:1px solid #e3e7ed;border-radius:3px;padding:0 4px;line-height:15px;white-space:nowrap}
 .ph-code{font-size:10.5px;color:#5b6675;background:#edf1f6;border:1px solid #dde3ec;border-radius:3px;padding:1px 5px;margin-left:8px;font-weight:400;letter-spacing:.2px}
-.editor{display:grid;grid-template-columns:248px minmax(300px,1fr) 392px;gap:12px;align-items:start}
+.editor{display:grid;grid-template-columns:248px minmax(280px,1fr) 428px;gap:12px;align-items:start}
 .editor>.pane{min-width:0}
 .editor>.pane .csv,.editor>.pane .cvswrap{min-width:0;max-width:100%}
+/* 步骤配置：控件按内容收窄——数字框不再拉满半栏，下拉与文本框统一短于整栏 */
+.stepcfg .fld select,.stepcfg .fld input{max-width:320px}
+.pblock .pgrid .pf .wr,.pblock .pgrid .pf select{max-width:116px}
+.pblock .pgrid{grid-template-columns:repeat(2,minmax(0,150px));justify-content:start}
+.water .pf .wr{max-width:116px}
 .steps{display:flex;flex-direction:column}
 .step{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line2);cursor:pointer;align-items:flex-start}
 .step:hover{background:#f7f8fa}
@@ -253,7 +258,11 @@ td .acts{display:flex;gap:6px;justify-content:flex-end}
 .cvswrap table{font-size:11.5px;min-width:100%}
 .cvswrap th{white-space:nowrap;position:sticky;top:0;background:#fafbfc;z-index:1}
 .cvswrap td{white-space:nowrap;padding:6px 9px}
-.cvswrap tr.on td{background:var(--accent-soft)}
+.cvswrap th,.cvswrap td{padding:6px 8px;font-size:11px}
+/* 表格是唯一视图：横向滚动时固定「步骤」列，滚动时不丢行号 */
+.cvswrap th:first-child,.cvswrap td:first-child{position:sticky;left:0;background:#fff;box-shadow:1px 0 0 var(--line2)}
+.cvswrap thead th:first-child{background:#fafbfc;z-index:2}
+.cvswrap tr.on td:first-child{background:var(--accent-soft)}
 @media (max-width:1220px){
   .editor{grid-template-columns:236px minmax(280px,1fr)}
   .editor>.pane:last-child{grid-column:1 / -1}
@@ -1297,7 +1306,7 @@ function setAdjAmt(lvId, v){
   if(v==='' || isNaN(n)) delete s.adjAmt[lvId]; else s.adjAmt[lvId] = n;
   render();
 }
-/* 配方步骤里改档位名 / 换默认 / 增删档位：只影响这条配方 */
+/* 配方步骤里改档位名 / 换默认 / 增删选项：只影响这条配方 */
 function setAdjName(lvId, v){
   var r = curRecipe(), s = byId(r.steps, S.stepId); if(!s) return;
   var ig = ing(s.ingredientId); if(!ig) return;
@@ -1315,7 +1324,7 @@ function addStepLevel(){
   var r = curRecipe(), s = byId(r.steps, S.stepId); if(!s) return;
   var ig = ing(s.ingredientId); if(!ig) return;
   var ls = stepLevelsEdit(s, ig);
-  var l = { id:uid('lv'), name:'新档位', delta:0, def:!ls.some(function(x){ return x.def; }) };
+  var l = { id:uid('lv'), name:'新选项', delta:0, def:!ls.some(function(x){ return x.def; }) };
   ls.push(l);
   if(s.adjPick && s.adjPick.length) s.adjPick.push(l.id);
   render();
@@ -1326,14 +1335,14 @@ function delStepLevel(lvId){
   var r = curRecipe(), s = byId(r.steps, S.stepId); if(!s) return;
   var ig = ing(s.ingredientId); if(!ig) return;
   var ls = stepLevelsEdit(s, ig);
-  if(ls.length<=1){ toast('至少保留一个档位'); return; }
+  if(ls.length<=1){ toast('至少保留一个选项'); return; }
   var wasDef = (ls.filter(function(l){ return l.id===lvId; })[0]||{}).def;
   s.adjLv = ls.filter(function(l){ return l.id!==lvId; });
   if(wasDef) s.adjLv[0].def = true;
   if(s.adjPick) s.adjPick = s.adjPick.filter(function(x){ return x!==lvId; });
   if(s.adjAmt) delete s.adjAmt[lvId];
   if(s.pick===lvId) s.pick = null;
-  render(); toast('已删除档位');
+  render(); toast('已删除选项');
 }
 /* 步骤名：填了自定义名称就用它，否则用原料名 */
 function stepLabel(s){
@@ -3139,7 +3148,7 @@ function pageIngredients(){
     var on = !!DB.adjTypes[k];
     var n = DB.ingredients.filter(function(x){ return x.type===k; }).length;
     var ready = DB.ingredients.filter(function(x){ return x.type===k && adjLevels(x).length; }).length;
-    return '<button class="adjtp'+(on?' on':'')+'" onclick="tglAdjType(\''+k+'\')" title="'+ING_CN[k]+' · '+n+' 种原料'+(ready? '，'+ready+' 种配了档位':'')+'">'+
+    return '<button class="adjtp'+(on?' on':'')+'" onclick="tglAdjType(\''+k+'\')" title="'+ING_CN[k]+' · '+n+' 种原料'+(ready? '，'+ready+' 种配了选项':'')+'">'+
       esc(ING_CN[k])+'<i>'+n+'</i></button>';
   }).join('');
   var rows = DB.ingredients.map(function(ig){
@@ -3147,23 +3156,23 @@ function pageIngredients(){
     var lv = adjLevels(ig);
     var adjCell;
     if(!on) adjCell = '<span class="muted" style="font-size:11px">类型未开启</span>';
-    else if(lv.length) adjCell = '<button onclick="editAdj(\''+ig.id+'\')">档位 <b>'+lv.length+'</b></button>';
-    else adjCell = '<button onclick="editAdj(\''+ig.id+'\')">设置档位</button>';
+    else if(lv.length) adjCell = '<button onclick="editAdj(\''+ig.id+'\')">选项 <b>'+lv.length+'</b></button>';
+    else adjCell = '<button onclick="editAdj(\''+ig.id+'\')">设置选项</button>';
     return '<tr>'+
       '<td><b>'+esc(ig.name)+'</b>'+(lv.length&&on? ' <span class="tag b" style="margin-left:4px">'+lv.map(function(l){ return esc(l.name); }).join(' / ')+'</span>':'')+'</td>'+
       '<td><span class="tag">'+ING_CN[ig.type]+'</span></td>'+
       '<td><div class="acts nowrap" style="justify-content:flex-end">'+adjCell+'<button onclick="editIng(\''+ig.id+'\')">编辑</button>'+
       '<button class="danger" onclick="delIng(\''+ig.id+'\')">删除</button></div></td></tr>';
   }).join('') || '<tr><td colspan="3" class="empty">暂无原料</td></tr>';
-  return hd('原料管理 <i class="hx">不要</i>','原料只维护名称与类型；份量档位按类型开启，配在具体原料上','<button class="primary" onclick="editIng()">+ 新建原料</button>')+
-    '<div class="adjbar"><div class="adjbar-t"><b>个性化份量</b><span>按类型开启；开启后，该类型里配了档位的原料可在配方中让用户选份量。档位名与克数在配方步骤里也能改、能加</span></div>'+
+  return hd('原料管理 <i class="hx">不要</i>','原料只维护名称与类型；个性化设置按类型开启，配在具体原料上','<button class="primary" onclick="editIng()">+ 新建原料</button>')+
+    '<div class="adjbar"><div class="adjbar-t"><b>个性化设置</b><span>按类型开启；开启后，该类型里配了选项的原料可在配方中让用户选份量。选项名与克数在配方步骤里也能改、能加</span></div>'+
     '<div class="adjtps">'+chips+'</div></div>'+
     '<div class="card"><table class="ingtable"><thead><tr><th style="width:30%">名称</th><th>类型</th><th style="width:250px;text-align:right">操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 function tglAdjType(k){
   DB.adjTypes[k] = !DB.adjTypes[k];
   render();
-  toast((DB.adjTypes[k]?'已开启':'已关闭')+'「'+ING_CN[k]+'」的份量档位');
+  toast((DB.adjTypes[k]?'已开启':'已关闭')+'「'+ING_CN[k]+'」的个性化设置');
 }
 /* ---------- 份量档位配置 ---------- */
 function editAdj(id){
@@ -3179,16 +3188,16 @@ function adjModalHTML(){
   var unit = ap? ap.p.unit : (ig.adj&&ig.adj.unit) || 'g';
   var rows = S.adjRows.map(function(l,i){
     return '<div class="adjrow">'+
-      '<input class="a-nm" value="'+esc(l.name)+'" placeholder="档位名，如 少糖" oninput="S.adjRows['+i+'].name=this.value">'+
+      '<input class="a-nm" value="'+esc(l.name)+'" placeholder="选项名，如 少糖" oninput="S.adjRows['+i+'].name=this.value">'+
       '<span class="wr"><input class="a-dl" type="number" value="'+(l.delta||0)+'" oninput="S.adjRows['+i+'].delta=Number(this.value)||0"><span class="u">'+esc(unit)+'</span></span>'+
       '<label class="a-def"><input type="radio" name="adjdef" '+(l.def?'checked':'')+' onchange="setAdjDef('+i+')">默认</label>'+
-      '<button class="danger a-del" onclick="delAdjLevel('+i+')" title="删除该档">×</button></div>';
+      '<button class="danger a-del" onclick="delAdjLevel('+i+')" title="删除该选项">×</button></div>';
   }).join('');
-  return '<div class="modal"><h3>默认份量档位 · '+esc(ig.name)+'</h3><div class="bd">'+
-    '<div class="note">这里是新建配方时带出来的默认档：名字随便起（少糖 / 少少糖 / 无糖都行），克数是相对基础量的加减，如少糖 -3、多糖 +4。'+
-    '配方步骤里还能再改名、改克数、增删档位，改动只影响那一条配方，不会动这里。</div>'+
+  return '<div class="modal"><h3>默认个性化设置 · '+esc(ig.name)+'</h3><div class="bd">'+
+    '<div class="note">这里是新建配方时带出来的默认选项：名字随便起（少糖 / 少少糖 / 无糖都行），克数是相对基础量的加减，如少糖 -3、多糖 +4。'+
+    '配方步骤里还能再改名、改克数、增删选项，改动只影响那一条配方，不会动这里。</div>'+
     '<div class="adjrows">'+rows+'</div>'+
-    '<button onclick="addAdjLevel()" style="margin-top:8px">+ 添加档位</button>'+
+    '<button onclick="addAdjLevel()" style="margin-top:8px">+ 添加选项</button>'+
     '</div><div class="ft"><button onclick="closeModal()">取消</button><button class="primary" onclick="saveAdj()">保存</button></div></div>';
 }
 function addAdjLevel(){
@@ -3196,7 +3205,7 @@ function addAdjLevel(){
   openModal(adjModalHTML());
 }
 function delAdjLevel(i){
-  if(S.adjRows.length<=1){ toast('至少保留一个档位'); return; }
+  if(S.adjRows.length<=1){ toast('至少保留一个选项'); return; }
   var wasDef = S.adjRows[i].def;
   S.adjRows.splice(i,1);
   if(wasDef && S.adjRows.length) S.adjRows[0].def = true;
@@ -3210,11 +3219,11 @@ function saveAdj(){
   var ls = S.adjRows.filter(function(l){ return (l.name||'').trim(); }).map(function(l){
     return { id:l.id, name:l.name.trim(), delta:Number(l.delta)||0, def:!!l.def };
   });
-  if(!ls.length){ toast('至少填一个档位名'); return; }
+  if(!ls.length){ toast('至少填一个选项名'); return; }
   if(!ls.some(function(l){ return l.def; })) ls[0].def = true;
   var ap = adjParam(ig, S.modelId || (DB.models[0]||{}).id);
   ig.adj = { unit: ap? ap.p.unit : ((ig.adj&&ig.adj.unit)||'g'), levels: ls };
-  closeModal(); render(); toast('已保存 '+ls.length+' 个档位');
+  closeModal(); render(); toast('已保存 '+ls.length+' 个选项');
 }
 function editIng(id){
   var ig = id? ing(id) : { name:'', type:'powder' };
@@ -3473,7 +3482,7 @@ function stepSummary(s, mid){
     arr.push(x.p.name+' '+v+(x.p.unit||''));
   });
   var tail = '';
-  if(!lv && adjReady(ig, s) && s.adjOn!==false && adjOpen(s, ig).length) tail = ' ｜ 档位可选';
+  if(!lv && adjReady(ig, s) && s.adjOn!==false && adjOpen(s, ig).length) tail = ' ｜ 可个性化';
   return arr.join(' · ') + (lv? ' ｜ '+lv.name : '') + tail + (s.water? ' ｜ '+s.water.type+' '+s.water.volume+'ml' : '');
 }
 function validateRecipe(r){
@@ -3485,7 +3494,7 @@ function validateRecipe(r){
     if(w) out.push('第 '+(i+1)+' 步：'+w);
     if(adjReady(ig, s) && s.adjOn!==false){
       stepLevels(s, ig).forEach(function(l){
-        if(!String(l.name||'').trim()) out.push('第 '+(i+1)+' 步：档位名称不能为空');
+        if(!String(l.name||'').trim()) out.push('第 '+(i+1)+' 步：选项名称不能为空');
       });
       var ab = adjBase(s, ig, r.modelId);
       if(ab){
@@ -3543,7 +3552,6 @@ function pageRecipeEditor(){
         (stepsHtml||'<div class="empty">还没有步骤<br>点「添加步骤」开始</div>')+'</div></div>'+
       '<div class="pane"><div class="pane-h">步骤配置</div>'+(step? stepConfig(r,step) : '<div class="empty">选择左侧步骤</div>')+'</div>'+
       '<div class="pane"><div class="pane-h">配方 CSV<div class="sp" style="flex:1"></div>'+
-        '<button onclick="S.csvTable=!S.csvTable;render()">'+(S.csvTable?'文本':'表格')+'</button>'+
         '<button onclick="copyCsv()">复制</button><button onclick="exportCsv()">导出</button></div>'+
         '<div id="csvView"></div></div>'+
     '</div>';
@@ -3638,27 +3646,27 @@ function stepConfig(r, s){
       var diff = (ab && amt!==null)? (amt - ab.base) : 0;
       return '<div class="alrow'+(picked?' on':'')+(on?'':' off')+(bad?' bad':'')+'">'+
         '<label class="ck"><input type="checkbox" '+(picked?'checked':'')+(on?'':' disabled')+' onchange="tglAdjPick(\''+l.id+'\')"></label>'+
-        '<input class="nmi" id="alnm_'+l.id+'" value="'+esc(l.name)+'" placeholder="档位名，如 少少糖"'+(on?'':' disabled')+' onchange="setAdjName(\''+l.id+'\',this.value)">'+
-        '<span class="amt"><input type="number" step="1" value="'+(amt===null?'':amt)+'" '+(l.def?'disabled title="默认档固定为基础量"':'')+(on?'':' disabled')+
+        '<input class="nmi" id="alnm_'+l.id+'" value="'+esc(l.name)+'" placeholder="选项名，如 少少糖"'+(on?'':' disabled')+' onchange="setAdjName(\''+l.id+'\',this.value)">'+
+        '<span class="amt"><input type="number" step="1" value="'+(amt===null?'':amt)+'" '+(l.def?'disabled title="默认项固定为基础量"':'')+(on?'':' disabled')+
           ' onchange="setAdjAmt(\''+l.id+'\',this.value)"><span>'+esc(unit)+'</span></span>'+
         '<span class="dl">'+(l.def? '基础量' : ((diff>0?'+':(diff<0?'−':''))+Math.abs(diff)+unit))+'</span>'+
-        '<button class="defb'+(l.def?' on':'')+'" '+(l.def?'disabled':'')+(on?'':' disabled')+' onclick="setStepDef(\''+l.id+'\')" title="'+(l.def?'默认档：固定等于基础量':'设为默认档')+'">'+(l.def?'★':'☆')+'</button>'+
-        '<button class="aldel" '+(on?'':'disabled')+' onclick="delStepLevel(\''+l.id+'\')" title="删除该档">×</button>'+
+        '<button class="defb'+(l.def?' on':'')+'" '+(l.def?'disabled':'')+(on?'':' disabled')+' onclick="setStepDef(\''+l.id+'\')" title="'+(l.def?'默认项：固定等于基础量':'设为默认项')+'">'+(l.def?'★':'☆')+'</button>'+
+        '<button class="aldel" '+(on?'':'disabled')+' onclick="delStepLevel(\''+l.id+'\')" title="删除该选项">×</button>'+
       '</div>';
     }).join('');
-    adjBlock = '<div class="pblock adjblk"><div class="t"><b>份量档位</b><span class="muted">新增只影响本配方</span>'+
+    adjBlock = '<div class="pblock adjblk"><div class="t"><b>个性化设置</b><span class="muted">新增只影响本配方</span>'+
       '<div class="sp" style="flex:1"></div>'+
       '<label class="adjsw"><input type="checkbox" '+(on?'checked':'')+' onchange="setAdjOn(this.checked)"><span>对本配方开放</span></label></div>'+
       (rows
         ? '<div class="adjlist">'+rows+'</div>'+
-          '<button class="aladd" '+(on?'':'disabled')+' onclick="addStepLevel()">+ 新增档位</button>'+
-          (ab? '<div class="adjfoot" style="padding:0 12px 12px">基础 '+ab.base+esc(ab.unit)+'（'+esc(ab.p.name)+'）· ★ 默认档 = 基础量</div>'
-             : '<div class="adjfoot" style="padding:0 12px 12px">该原料在当前机型下没有克数参数，档位不生效</div>')
-        : '<div class="note i" style="margin:10px 12px 8px">还没有档位，新增只影响本配方 · <a href="javascript:;" onclick="go(\'ingredients\')" style="color:#1f6feb;text-decoration:none">去原料管理配</a></div>'+
-          '<button class="aladd" '+(on?'':'disabled')+' onclick="addStepLevel()">+ 新增档位</button><div style="height:12px"></div>')+
+          '<button class="aladd" '+(on?'':'disabled')+' onclick="addStepLevel()">+ 新增选项</button>'+
+          (ab? '<div class="adjfoot" style="padding:0 12px 12px">基础 '+ab.base+esc(ab.unit)+'（'+esc(ab.p.name)+'）· ★ 默认项 = 基础量</div>'
+             : '<div class="adjfoot" style="padding:0 12px 12px">该原料在当前机型下没有克数参数，选项不生效</div>')
+        : '<div class="note i" style="margin:10px 12px 8px">还没有选项，新增只影响本配方 · <a href="javascript:;" onclick="go(\'ingredients\')" style="color:#1f6feb;text-decoration:none">去原料管理配</a></div>'+
+          '<button class="aladd" '+(on?'':'disabled')+' onclick="addStepLevel()">+ 新增选项</button><div style="height:12px"></div>')+
       '</div>';
   }
-  return '<div style="padding:12px 12px 0"><div class="fld"><label>选择原料 *</label>'+
+  return '<div class="stepcfg" style="padding:12px 12px 0"><div class="fld"><label>选择原料 *</label>'+
     '<select onchange="setStepIng(this.value)">'+opts+'</select></div>'+
     '<div class="fld" style="margin-top:9px"><label>自定义名称</label>'+
     '<input value="'+esc(s.label||'')+'" placeholder="选填，如 糖（第一段）/ 顶部奶泡" onchange="setStepLabel(this.value)">'+
@@ -3753,7 +3761,7 @@ function recipeTable(r){
   var cnt = {};
   cols.forEach(function(c){ cnt[c.label] = (cnt[c.label]||0)+1; });
   cols.forEach(function(c){ if(cnt[c.label]>1) c.label = c.comp+'.'+c.label; });
-  var head = ['步骤','步骤名称','原料','类型'].concat(cols.map(function(c){ return c.label; })).concat(['水类型','水量(ml)','个性化档位']);
+  var head = ['步骤','步骤名称','原料','类型'].concat(cols.map(function(c){ return c.label; })).concat(['水类型','水量(ml)','个性化设置']);
   var rows = r.steps.map(function(s,i){
     var ig = ing(s.ingredientId), ps = {};
     var ap = ig? adjParam(ig, mid) : null;
@@ -3791,10 +3799,7 @@ function csvTableHTML(r){
 function refreshCsv(){
   var el=$('csvView'); if(!el) return;
   var r=curRecipe(); if(!r) return;
-  if(S.csvTable){ el.innerHTML = csvTableHTML(r); return; }
-  var txt = recipeCSV(r), nl = txt.indexOf('\n');
-  var head = nl<0? txt : txt.slice(0,nl), rest = nl<0? '' : txt.slice(nl);
-  el.innerHTML = '<pre class="csv"><span class="csvh">'+esc(head)+'</span>'+esc(rest)+'</pre>';
+  el.innerHTML = csvTableHTML(r);
 }
 function copyCsv(){
   var r=curRecipe(); if(!r) return;
@@ -4167,7 +4172,7 @@ function pageWizard(){
         }).join('');
         adjWz = '<div class="pblock adjblk"><div class="t"><b>份量</b><span class="muted">下单选择</span></div>'+
           '<div class="adjchips">'+pchips+'</div>'+
-          (abw? '<div class="adjfoot">基础 '+abw.base+esc(abw.unit)+'，选择档位后按加减出料</div>':'')+'</div>';
+          (abw? '<div class="adjfoot">基础 '+abw.base+esc(abw.unit)+'，选择选项后按加减出料</div>':'')+'</div>';
       }
     }
     var water;
@@ -4498,7 +4503,7 @@ function pageModelPreview(){
         '<div class="mpv-lh"><h2>请选择饮品</h2><span>共 '+rs.length+' 款 · 配方来自「配方管理」</span></div>'+
         '<div class="mpv-grid">'+(rs.length? rs.map(function(r,i){ return mpvCard(r,m,i); }).join('')
           : '<div class="mpv-empty"><b>暂无饮品</b>先在「配方管理」里为这个型号建配方</div>')+'</div>'+
-        '<div class="mpv-tip">这是顾客在设备上看到的界面：<b>饮品</b>来自「配方管理」，<b>糖度档位</b>与<b>冰量范围</b>来自当前装配里组件参数的可调范围。后台改完配置，重新打开预览即可看到变化。</div>'+
+        '<div class="mpv-tip">这是顾客在设备上看到的界面：<b>饮品</b>来自「配方管理」，<b>糖度选项</b>与<b>冰量范围</b>来自当前装配里组件参数的可调范围。后台改完配置，重新打开预览即可看到变化。</div>'+
       '</section>'+
       '<section class="mpv-pane" id="mpvPane">'+mpvPaneHTML(m, byId(DB.recipes, MPV.rid))+'</section>'+
     '</div></div>';
