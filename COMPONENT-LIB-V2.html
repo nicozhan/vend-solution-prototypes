@@ -1006,47 +1006,81 @@ button.danger:hover{background:var(--danger-soft);border-color:#f2d2cd;color:#a5
 
 /* ============ 配置预览：型号 → 弹窗内从空配一份配方 ============ */
 .pvmask{position:fixed;inset:0;z-index:60;background:rgba(18,20,24,.44);display:flex;align-items:center;justify-content:center;padding:24px}
-.pvbox{width:min(1240px,94vw);height:min(88vh,900px);background:#fff;border-radius:16px;box-shadow:0 26px 80px rgba(15,23,42,.3);display:flex;flex-direction:column;overflow:hidden}
+.pvbox{width:min(1240px,94vw);height:min(92vh,940px);background:#fff;border-radius:16px;box-shadow:0 26px 80px rgba(15,23,42,.3);display:flex;flex-direction:column;overflow:hidden}
 .pvhd{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);flex:0 0 auto}
 .pvhd .id{display:flex;align-items:baseline;gap:8px;min-width:0}
 .pvhd .id b{font-size:14.5px;color:var(--ink);letter-spacing:-.1px;white-space:nowrap}
 .pvhd .id span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pvhd .spec{display:flex;gap:6px}
 .pvhd .spec i{font-style:normal;font-size:11.5px;color:var(--body);background:#f4f7fb;border:1px solid var(--line2);border-radius:7px;padding:3px 8px;white-space:nowrap}
-.pvbody{flex:1;min-height:0;padding:14px 18px 16px;overflow:hidden}
+.pvbody{flex:1;min-height:0;padding:12px 18px 14px;overflow:hidden}
 .pvbody>.editor{height:100%}
-.pvbox .editor{grid-template-columns:248px minmax(280px,1fr) 448px;align-items:stretch}
+.pvbox .editor{grid-template-columns:248px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 170px;
+  column-gap:12px;row-gap:0;align-items:stretch}
 .pvbox .editor>.pane{display:flex;flex-direction:column;min-height:0;grid-column:auto}
+.pvbox .editor>.pane:nth-child(3){grid-column:1 / -1;border-top:1px solid var(--line)}
 .pvbox .steps,.pvbox .pvscroll{flex:1;min-height:0;overflow:auto}
+.pvbox .steps.shrink{flex:1 1 auto;max-height:42%}
 .pvbox .cvswrap{max-height:none;overflow:visible}
 .pvbox .step{position:relative;padding:9px 12px}
 .pvbox .step .ops{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:flex;gap:1px;padding-left:24px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 46%)}
 .pvbox .step:hover .ops{background:linear-gradient(90deg,rgba(247,248,250,0),#f7f8fa 46%)}
 .pvbox .step:hover .lb,.pvbox .step.on .lb{padding-right:50px}
 .pvbox .step.on .ops{background:linear-gradient(90deg,rgba(238,240,255,0),var(--accent-soft) 46%)}
-.pvadd{display:flex;align-items:center;justify-content:center;margin:10px;height:88px;border:1px dashed #d3dae4;border-radius:10px;color:#a9b2bf;font-size:18px;cursor:pointer;background:#fbfcfe}
+.pvadd{display:flex;align-items:center;justify-content:center;margin:0;height:88px;border:1px dashed #d3dae4;border-radius:10px;color:#a9b2bf;font-size:18px;cursor:pointer;background:#fbfcfe}
 .pvadd:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-.pvpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;padding:10px;align-content:start}
-.pving{border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;background:#fff;display:flex;flex-direction:column;gap:3px;min-width:0}
-.pving:hover{border-color:var(--accent-line);background:var(--accent-soft)}
-.pving b{font-size:12.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pving em{font-style:normal;font-size:10.5px;color:var(--muted)}
+/* 左栏内联：选择原料 */
+.pvpk{flex:1 1 auto;min-height:0;max-height:100%;margin-top:8px;border:1px solid var(--accent-line);
+  border-radius:10px;background:#fff;box-shadow:0 6px 16px rgba(15,23,42,.06);padding:6px;
+  display:flex;flex-direction:column}
+.pvpk-h{display:flex;align-items:center;height:26px;padding:0 4px;flex:0 0 auto}
+.pvpk-h b{font-size:11.5px;font-weight:500;color:var(--body)}
+.pvpk-h button{height:20px;padding:0 5px;font-size:11px;border-color:transparent;background:transparent;
+  color:var(--muted)}
+.pvpk-h button:hover{background:#f4f7fb;color:var(--ink)}
+.pvpk-l{flex:1 1 auto;min-height:0;overflow:auto;margin-top:4px}
+.pving{display:flex;align-items:center;gap:6px;height:38px;padding:0 7px;border-radius:7px;
+  cursor:pointer;background:transparent;min-width:0}
+.pving:hover{background:var(--accent-soft)}
+.pving b{font-size:12.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.pving em{font-style:normal;font-size:10.5px;color:var(--muted);margin-left:auto;flex:0 0 auto}
 .pving.off{opacity:.42;cursor:not-allowed}
-.pving.off:hover{border-color:var(--line);background:#fff}
+.pving.off:hover{background:transparent}
+.pvbox .stepcfg{max-width:860px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  column-gap:14px;align-content:start}
+.pvbox .stepcfg>*{grid-column:1 / -1;min-width:0}
+.pvbox .stepcfg>.fld{grid-column:auto;margin-top:0!important}
+/* 参数块与水在左列、个性化设置在右列，避免竖着堆太长 */
+.pvbox .stepcfg>.pblock,.pvbox .stepcfg>.water{grid-column:auto}
+.pvbox .stepcfg>.adjblk{grid-column:2;grid-row:span 2;align-self:start}
+.pvbox .stepcfg .pgrid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+.pvbox .cvswrap th,.pvbox .cvswrap td{padding:5px 8px;line-height:1.4}
+/* 配置区在小屏也尽量一屏放下：只收紧纵向间距，不改控件尺寸 */
+.pvbox .stepcfg>.fld{gap:3px}
+.pvbox .stepcfg .fld label{font-size:11px}
+.pvbox .stepcfg .pblock{margin-bottom:10px}
+.pvbox .stepcfg .pgrid{padding:10px;gap:8px 10px}
+.pvbox .stepcfg .pblock>.t{padding:9px 12px}
+.pvbox .stepcfg .adjlist{padding:8px 12px 10px;gap:5px}
+.pvbox .stepcfg .alrow{padding:4px 7px}
+.pvbox .stepcfg .aladd{height:30px;margin:0 12px 10px}
+.pvbox .stepcfg .adjfoot{margin-top:4px}
 @media(max-width:1180px){
-  .pvbox .editor{grid-template-columns:232px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 236px}
-  .pvbox .editor>.pane:last-child{grid-column:1 / -1}
+  .pvbox .editor{grid-template-columns:200px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 208px}
+  .pvbox .stepcfg{grid-template-columns:1fr}
+  .pvbox .stepcfg>.adjblk{grid-column:auto;grid-row:auto}
 }
 @media(max-width:1000px){
   .pvhd .spec{display:none}
-  .pvbox .editor{grid-template-columns:206px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 216px}
+  .pvbox .editor{grid-template-columns:186px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 190px}
 }
 @media(max-width:860px){
   .pvmask{padding:10px}
   .pvbox{width:100%;height:94vh}
-  .pvbody{overflow:auto}
-  .pvbox .editor{grid-template-columns:1fr;height:auto}
-  .pvbox .editor>.pane{height:320px}
+  .pvbox .editor{grid-template-columns:178px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 148px}
+  .pvbox .pane-h button{padding:0 7px;font-size:11px}
+  .pvbox .pane-h{gap:5px;padding:0 8px}
 }
 </style>
 </head>
@@ -3731,9 +3765,9 @@ function stepConfig(r, s, lean){
     '<select onchange="setStepIng(this.value)">'+opts+'</select></div>'+
     '<div class="fld" style="margin-top:9px"><label>自定义名称</label>'+
     '<input value="'+esc(s.label||'')+'" placeholder="选填，如 糖（第一段）/ 顶部奶泡" onchange="setStepLabel(this.value)">'+
-    (lean? '':'<span class="rng">仅改标题，不影响原料</span>')+'</div></div>'+
+    (lean? '':'<span class="rng">仅改标题，不影响原料</span>')+'</div>'+
     (warn? '<div style="padding:10px 12px 0"><div class="note w">'+warn+'</div></div>' : '')+
-    blocks + adjBlock + waterBlock;
+    blocks + adjBlock + waterBlock + '</div>';
 }
 function checkFeasible(m, ig){
   if(!m || !ig) return '';
@@ -4398,11 +4432,13 @@ function pvStepList(r){
 }
 function pvPicker(){
   var m = pvModelNow();
-  return '<div class="pvscroll pvpick">'+DB.ingredients.map(function(x){
-    var off = !!checkFeasible(m, x);
-    return '<div class="pving'+(off?' off':'')+'"'+(off? '':' onclick="pvPickIng(\''+x.id+'\')"')+'>'+
-      '<b>'+esc(x.name)+'</b><em>'+esc(ING_CN[x.type]||'')+'</em></div>';
-  }).join('')+'</div>';
+  return '<div class="pvpk"><div class="pvpk-h"><b>选择原料</b><div class="sp" style="flex:1"></div>'+
+    '<button onclick="pvCancelPick()">取消</button></div><div class="pvpk-l">'+
+    DB.ingredients.map(function(x){
+      var off = !!checkFeasible(m, x);
+      return '<div class="pving'+(off?' off':'')+'"'+(off? '':' onclick="pvPickIng(\''+x.id+'\')"')+'>'+
+        '<b>'+esc(x.name)+'</b><em>'+esc(ING_CN[x.type]||'')+'</em></div>';
+    }).join('')+'</div></div>';
 }
 function pvRender(){
   if(!PV_DRAFT) return;
@@ -4411,14 +4447,11 @@ function pvRender(){
   var tank = m? slotsOf(m,'tank').length : 0;
   var util = m? slotsOf(m,'utility').length : 0;
   var con  = m? slotsOf(m,'consumable').length : 0;
-  var mid;
-  if(PV_PICK){
-    mid = '<div class="pane-h">选择原料<div class="sp" style="flex:1"></div>'+
-      '<button class="ghost" onclick="pvCancelPick()">取消</button></div>'+pvPicker();
-  } else {
-    mid = '<div class="pane-h">步骤配置</div><div class="pvscroll">'+(st? stepConfig(r, st, true) : '')+'</div>';
-  }
   var has = r.steps.length>0;
+  /* 步骤列表：选原料时收缩到 42%，让面板留在同一栏内 */
+  var listHtml = has ? '<div class="steps'+(PV_PICK?' shrink':'')+'">'+pvStepList(r)+'</div>' : '';
+  if(!has && !PV_PICK) listHtml = '<div class="pvadd" onclick="pvAddStep()"><span>+</span></div>';
+  var mid = '<div class="pane-h">步骤配置</div><div class="pvscroll">'+(st? stepConfig(r, st, true) : '')+'</div>';
   $('layer').innerHTML = '<div class="pvmask"><div class="pvbox">'+
     '<div class="pvhd"><div class="id"><b>'+esc(b?b.name:'—')+' · '+esc(m?m.name:'—')+'</b>'+
       (m&&m.code? '<span>'+esc(m.code)+'</span>':'')+'</div>'+
@@ -4428,7 +4461,7 @@ function pvRender(){
     '<div class="pvbody"><div class="editor">'+
       '<div class="pane"><div class="pane-h">步骤 <span class="tag">'+r.steps.length+'</span>'+
         '<div class="sp" style="flex:1"></div><button onclick="pvAddStep()">+ 新建步骤</button></div>'+
-        '<div class="steps">'+(has? pvStepList(r) : '<div class="pvadd" onclick="pvAddStep()"><span>+</span></div>')+'</div></div>'+
+        listHtml+(PV_PICK? pvPicker() : '')+'</div>'+
       '<div class="pane">'+mid+'</div>'+
       '<div class="pane"><div class="pane-h">配方 CSV<div class="sp" style="flex:1"></div>'+
         '<button onclick="copyCsv()"'+(has?'':' disabled')+'>复制</button>'+
