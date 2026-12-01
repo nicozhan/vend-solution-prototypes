@@ -1937,7 +1937,7 @@ function tabSlots(m){
     }).join('')+'</div>';
 
   return group1+group2+group3+
-    '<div class="note i"><span>BR1 · 仓位分三组：<b>料仓</b>（豆仓 / 粉料仓 / BIB 仓 / 液体仓，进装载表）｜<b>水 / 冰</b>（整机资源，不占料仓位）｜<b>耗材</b>（杯子 / 杯盖，按杯消耗）。BR2 · 豆仓、粉料仓、BIB 仓、液体仓均可加多个，每个豆仓只能放咖啡豆；水 / 冰与耗材同样可加多个、可重复添加（同类型第 2 个起自动命名，如「冷水 2」）。</span></div>';
+    '<div class="note i"><span>仓位分<b>料仓</b> / <b>水 / 冰</b> / <b>耗材</b>三组；同类型可重复添加，第 2 个起自动命名（如「冷水 2」）。</span></div>';
 }
 function addSlotOfType(mid, type){
   var m = model(mid), info = SLOT_TYPES[type];
@@ -3473,7 +3473,7 @@ function stepSummary(s, mid){
     arr.push(x.p.name+' '+v+(x.p.unit||''));
   });
   var tail = '';
-  if(!lv && adjReady(ig, s) && s.adjOn!==false && adjOpen(s, ig).length) tail = ' ｜ 份量可选';
+  if(!lv && adjReady(ig, s) && s.adjOn!==false && adjOpen(s, ig).length) tail = ' ｜ 档位可选';
   return arr.join(' · ') + (lv? ' ｜ '+lv.name : '') + tail + (s.water? ' ｜ '+s.water.type+' '+s.water.volume+'ml' : '');
 }
 function validateRecipe(r){
@@ -3482,7 +3482,7 @@ function validateRecipe(r){
     var ig = ing(s.ingredientId);
     if(!ig){ out.push('第 '+(i+1)+' 步：未选择原料'); return; }
     var w = checkFeasible(m, ig);
-    if(w) out.push('第 '+(i+1)+' 步：'+w.replace('BR7 · ',''));
+    if(w) out.push('第 '+(i+1)+' 步：'+w);
     if(adjReady(ig, s) && s.adjOn!==false){
       stepLevels(s, ig).forEach(function(l){
         if(!String(l.name||'').trim()) out.push('第 '+(i+1)+' 步：档位名称不能为空');
@@ -3513,7 +3513,7 @@ function validateRecipe(r){
 }
 function checkRecipe(){
   var r = curRecipe(), list = validateRecipe(r);
-  if(!list.length){ toast('校验通过，可以导出'); return; }
+  if(!list.length){ toast('校验通过'); return; }
   openModal('<div class="modal"><h3>校验发现 '+list.length+' 处问题</h3><div class="bd">'+
     list.map(function(t){ return '<div class="note w" style="margin:0">'+esc(t)+'</div>'; }).join('')+
     '</div><div class="ft"><button class="primary" onclick="closeModal()">知道了</button></div></div>');
@@ -3535,15 +3535,15 @@ function pageRecipeEditor(){
   }).join('');
   var step = byId(r.steps,S.stepId);
   return '<div class="backbar"><button onclick="backRecipes()">'+recipeBackLabel()+'</button></div>'+
-    '<div class="hd"><div><h1>'+esc(r.name)+'</h1><p>'+esc(m?m.name:'—')+' · '+r.steps.length+' 步 · 串行执行</p></div>'+
+    '<div class="hd"><div><h1>'+esc(r.name)+'</h1><p>'+esc(m?m.name:'—')+' · '+r.steps.length+' 步</p></div>'+
     '<div class="sp"></div><button onclick="checkRecipe()">校验'+(issues?' <span class="tag r">'+issues+'</span>':'')+'</button>'+
     '<button onclick="renameRecipe()">重命名</button></div>'+
     '<div class="editor">'+
       '<div class="pane"><div class="pane-h">步骤 <span class="tag">'+r.steps.length+'</span><div class="sp" style="flex:1"></div><button onclick="addStep()">+ 添加步骤</button></div><div class="steps">'+
         (stepsHtml||'<div class="empty">还没有步骤<br>点「添加步骤」开始</div>')+'</div></div>'+
       '<div class="pane"><div class="pane-h">步骤配置</div>'+(step? stepConfig(r,step) : '<div class="empty">选择左侧步骤</div>')+'</div>'+
-      '<div class="pane"><div class="pane-h">配方 CSV（实时预览）<div class="sp" style="flex:1"></div>'+
-        '<button onclick="S.csvTable=!S.csvTable;render()">'+(S.csvTable?'CSV 文本':'表格')+'</button>'+
+      '<div class="pane"><div class="pane-h">配方 CSV<div class="sp" style="flex:1"></div>'+
+        '<button onclick="S.csvTable=!S.csvTable;render()">'+(S.csvTable?'文本':'表格')+'</button>'+
         '<button onclick="copyCsv()">复制</button><button onclick="exportCsv()">导出</button></div>'+
         '<div id="csvView"></div></div>'+
     '</div>';
@@ -3613,7 +3613,7 @@ function stepConfig(r, s){
   }
   var waterBlock;
   if(!ig || !ig.wAllow){
-    waterBlock = '<div class="water"><span class="tag">💧 该原料不可加水</span><span class="muted" style="font-size:11.5px">BR4 · 水量固定为 0，JSON 中 water 输出 null</span></div>';
+    waterBlock = '<div class="water"><span class="tag">💧 该原料不可加水</span><span class="muted" style="font-size:11.5px">本步骤水量为 0</span></div>';
   } else {
     var wo = '<option value="不加水" '+(s.water&&s.water.type==='不加水'?'selected':'')+'>不加水</option>';
     if(ig.wCold) wo += '<option value="冷水" '+(s.water&&s.water.type==='冷水'?'selected':'')+'>冷水'+(hasSlot(m,'water_cold')?'':'（本机未配置）')+'</option>';
@@ -3623,7 +3623,7 @@ function stepConfig(r, s){
     var wMissing = !!(ws && m && !hasSlot(m, ws));
     waterBlock = '<div class="water"><div class="pf" style="width:150px"><label>水类型</label><select onchange="setWaterType(this.value)">'+wo+'</select></div>'+
       '<div class="pf" style="width:130px"><label>水量</label><span class="wr"><input type="number" value="'+((s.water&&s.water.volume)||0)+'" '+dis+' onchange="setWaterVol(this.value)"><span class="u">ml</span></span></div>'+
-      '<span class="muted" style="font-size:11px;padding-bottom:6px">'+(wMissing? '<span style="color:#9a6700">本机未配置「'+esc(s.water.type)+'」</span>':'按原料水规则展示冷/热选项')+'</span></div>';
+      (wMissing? '<span class="muted" style="font-size:11px;padding-bottom:6px;color:#9a6700">本机未配置「'+esc(s.water.type)+'」</span>' : '')+'</div>';
   }
   var adjBlock = '';
   if(ig && adjTypeOn(ig.type)){
@@ -3646,15 +3646,15 @@ function stepConfig(r, s){
         '<button class="aldel" '+(on?'':'disabled')+' onclick="delStepLevel(\''+l.id+'\')" title="删除该档">×</button>'+
       '</div>';
     }).join('');
-    adjBlock = '<div class="pblock adjblk"><div class="t"><b>份量档位</b><span class="muted">名字、克数都可改，新增只影响本配方</span>'+
+    adjBlock = '<div class="pblock adjblk"><div class="t"><b>份量档位</b><span class="muted">新增只影响本配方</span>'+
       '<div class="sp" style="flex:1"></div>'+
       '<label class="adjsw"><input type="checkbox" '+(on?'checked':'')+' onchange="setAdjOn(this.checked)"><span>对本配方开放</span></label></div>'+
       (rows
         ? '<div class="adjlist">'+rows+'</div>'+
           '<button class="aladd" '+(on?'':'disabled')+' onclick="addStepLevel()">+ 新增档位</button>'+
-          (ab? '<div class="adjfoot" style="padding:0 12px 12px">基础 '+ab.base+esc(ab.unit)+'（'+esc(ab.p.name)+'）· ★ 为默认档，固定等于基础量；其余档直接改克数，改名即时生效</div>'
+          (ab? '<div class="adjfoot" style="padding:0 12px 12px">基础 '+ab.base+esc(ab.unit)+'（'+esc(ab.p.name)+'）· ★ 默认档 = 基础量</div>'
              : '<div class="adjfoot" style="padding:0 12px 12px">该原料在当前机型下没有克数参数，档位不生效</div>')
-        : '<div class="note i" style="margin:10px 12px 8px">该原料还没有档位。可以直接新增，只影响本配方；要让所有配方默认带上，去「原料管理」配。</div>'+
+        : '<div class="note i" style="margin:10px 12px 8px">还没有档位，新增只影响本配方 · <a href="javascript:;" onclick="go(\'ingredients\')" style="color:#1f6feb;text-decoration:none">去原料管理配</a></div>'+
           '<button class="aladd" '+(on?'':'disabled')+' onclick="addStepLevel()">+ 新增档位</button><div style="height:12px"></div>')+
       '</div>';
   }
@@ -3662,26 +3662,21 @@ function stepConfig(r, s){
     '<select onchange="setStepIng(this.value)">'+opts+'</select></div>'+
     '<div class="fld" style="margin-top:9px"><label>自定义名称</label>'+
     '<input value="'+esc(s.label||'')+'" placeholder="选填，如 糖（第一段）/ 顶部奶泡" onchange="setStepLabel(this.value)">'+
-    '<span class="rng">只改步骤标题与 CSV 里的名称，不改变原料本身</span></div></div>'+
+    '<span class="rng">仅改标题，不影响原料</span></div></div>'+
     (warn? '<div style="padding:10px 12px 0"><div class="note w">'+warn+'</div></div>' : '')+
-    blocks + adjBlock + waterBlock +
-    '<div style="padding:14px 12px 18px;border-top:1px solid var(--line2);margin-top:12px">'+
-    '<div class="hint" style="line-height:1.9">'+
-    '<b style="color:#3c4148;font-weight:500">BR5</b> 参数来自「原料 × 当前机型 → 已安装组件 → 启用参数」，换机型可调项会变<br>'+
-    '<b style="color:#3c4148;font-weight:500">BR6</b> 数值受组件定义的范围约束，必填项为空即校验不通过<br>'+
-    '<b style="color:#3c4148;font-weight:500">BR8</b> 组件定「范围」，步骤填「具体值」；范围改动会即时反映到本页</div></div>';
+    blocks + adjBlock + waterBlock;
 }
 function checkFeasible(m, ig){
   if(!m || !ig) return '';
   var need = ig.type;
   if(!hasSlot(m, need)){
-    if(need==='ice') return 'BR7 · 该型号「水 / 冰」未开启「冰」，此步无法出冰';
-    if(need==='liquid') return 'BR7 · 该型号没有「液体仓」，液体原料无承接仓位';
-    if(need==='bib') return 'BR7 · 该型号没有「BIB 仓」，BIB 原料无承接仓位';
-    return 'BR7 · 该型号没有「'+TYPE_CN[need]+'」，此步无承接仓位';
+    if(need==='ice') return '该型号「水 / 冰」未开启「冰」，此步无法出冰';
+    if(need==='liquid') return '该型号没有「液体仓」，液体原料无承接仓位';
+    if(need==='bib') return '该型号没有「BIB 仓」，BIB 原料无承接仓位';
+    return '该型号没有「'+TYPE_CN[need]+'」，此步无承接仓位';
   }
   var miss = ingComps(ig, m.id).filter(function(g){ return !m.mounts.some(function(x){ return x.componentId===g.componentId; }); });
-  if(miss.length) return 'BR7 · 该型号未挂载：'+miss.map(function(g){ var c=comp(g.componentId); return c?c.name:''; }).join('、');
+  if(miss.length) return '该型号未挂载：'+miss.map(function(g){ var c=comp(g.componentId); return c?c.name:''; }).join('、');
   return '';
 }
 function waterSlotOf(type){ return type==='冷水'? 'water_cold' : (type==='热水'? 'water_hot' : (type==='常温水'? 'water_room' : '')); }
@@ -3895,7 +3890,7 @@ function validateClean(c){
 }
 function checkClean(){
   var c = curClean(), list = validateClean(c);
-  if(!list.length){ toast('校验通过，可以导出'); return; }
+  if(!list.length){ toast('校验通过'); return; }
   openModal('<div class="modal"><h3>清洗程序有 '+list.length+' 处问题</h3><div class="bd">'+
     list.map(function(t){ return '<div class="note w" style="margin:0">'+esc(t)+'</div>'; }).join('')+
     '</div><div class="ft"><button class="primary" onclick="closeModal()">知道了</button></div></div>');
@@ -3968,8 +3963,8 @@ function pageCleanEditor(inModel){
       '<div class="pane"><div class="pane-h">步骤 <span class="tag">'+c.steps.length+'</span><div class="sp" style="flex:1"></div><button onclick="addCleanStep()">+ 添加步骤</button></div><div class="steps">'+
         (stepsHtml||'<div class="empty">还没有清洗步骤<br>点「添加步骤」开始</div>')+'</div></div>'+
       '<div class="pane"><div class="pane-h">步骤配置</div>'+(step? cleanStepConfig(c,step) : '<div class="empty">选择左侧步骤</div>')+'</div>'+
-      '<div class="pane"><div class="pane-h">清洗 CSV（实时预览）<div class="sp" style="flex:1"></div>'+
-        '<button onclick="S.cleanCsvTable=!S.cleanCsvTable;render()">'+(S.cleanCsvTable?'CSV 文本':'表格')+'</button>'+
+      '<div class="pane"><div class="pane-h">清洗 CSV<div class="sp" style="flex:1"></div>'+
+        '<button onclick="S.cleanCsvTable=!S.cleanCsvTable;render()">'+(S.cleanCsvTable?'文本':'表格')+'</button>'+
         '<button onclick="copyCleanCsv()">复制</button><button onclick="exportCleanCsv()">导出</button></div>'+
         '<div id="cleanCsvView"></div></div>'+
     '</div>';
@@ -4076,10 +4071,7 @@ function cleanStepConfig(c, s){
     '<select onchange="setCleanAct(this.value)">'+opts+'</select></div></div>'+
     targetBlock + blocks +
     '<div style="padding:14px 12px 18px;border-top:1px solid var(--line2);margin-top:12px">'+
-    '<div class="hint" style="line-height:1.9">'+
-    '<b style="color:#3c4148;font-weight:500">BR9</b> 清洗动作来自固定动作库，参数随动作变化；目标设备只列本机已挂载的实例<br>'+
-    '<b style="color:#3c4148;font-weight:500">BR10</b> 动作需要设备却未挂载时阻断执行；水温对应的水路本机不存在时校验报错<br>'+
-    '<b style="color:#3c4148;font-weight:500">BR11</b> 清洗程序不绑定原料与料仓，不产生出杯记录</div></div>';
+    '<div class="hint" style="line-height:1.9">清洗程序不绑定原料与料仓，不产生出杯记录。</div></div>';
 }
 /* ---------- 清洗 CSV ---------- */
 function cleanTable(c){
@@ -4323,7 +4315,7 @@ function mpvFeasible(r, m){
   (r.steps||[]).forEach(function(s){
     var ig = ing(s.ingredientId); if(!ig) return;
     var w = checkFeasible(m, ig);
-    if(w) out.push(w.replace('BR7 · ',''));
+    if(w) out.push(w);
     if(ig.wAllow && s.water && s.water.type && s.water.type!=='不加水'){
       var ws = waterSlotOf(s.water.type);
       if(ws && !hasSlot(m, ws)) out.push('未配置「'+s.water.type+'」，这一步加不了水');
