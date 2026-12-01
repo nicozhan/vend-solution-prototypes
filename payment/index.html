@@ -16,6 +16,14 @@
 <style>
 html,body{height:100%;overflow:hidden}
 body{padding:0}
+
+/* 行操作菜单：沿用 Element Plus 下拉的既有 token，不改动 assets/styles.css */
+.pay-menu{position:fixed;z-index:2200;min-width:136px;background:#fff;border:1px solid #e4e7ed;border-radius:8px;box-shadow:0 8px 22px rgba(15,23,42,.10);overflow:hidden;animation:payMenuIn .12s ease-out}
+.pay-menu .el-dropdown-menu{min-width:0;padding:6px 0;background:transparent;border:none;box-shadow:none}
+.pay-menu .el-dropdown-menu__item{padding:8px 16px;font-size:13px;line-height:20px;color:#374151;justify-content:flex-start}
+@keyframes payMenuIn{from{transform:translateY(-4px)}to{transform:none}}
+@keyframes payFlash{0%{background:var(--el-color-primary-light-9,#eef2ff)}100%{background:transparent}}
+tr.pay-flash>td{animation:payFlash 1.1s ease-out}
 </style>
 </head>
   <body>
@@ -983,6 +991,181 @@ body{padding:0}
 
   var q=new URLSearchParams(location.search).get('tab');
   setTab(q==='pos'?'pos':'config');
+})();
+</script>
+
+<script>
+/* 行操作：编辑（抽屉以编辑态回填并保存回行）、停用 / 启用 */
+(function(){
+  var CODES={'随行付':'SUIXINGFU','微信支付分':'WECHAT_PAY_SCORE','支付宝单次代扣':'ALIPAY_ISV_WITHHOLD','FIUU 线上':'FIUU_ONLINE','ABA PayWay':'ABA_PAYWAY'};
+  var drw=document.querySelector('.el-overlay.is-drawer');
+  if(!drw) return;
+  var box=drw.querySelector('.el-drawer');
+  var titleEl=drw.querySelector('.drawer-title');
+  var subEl=drw.querySelector('.drawer-subtitle');
+  var saveBtn=drw.querySelector('.drawer-footer .primary-btn');
+  var sels=drw.querySelectorAll('.form-section select');
+  var waySel=sels[0],modeSel=sels[1],statusSel=sels[2];
+  var F={};
+  [].slice.call(drw.querySelectorAll('.form-grid .field')).forEach(function(f){
+    var sp=f.querySelector('span');
+    var lab=sp?((sp.textContent||'').replace('*','').trim()):'';
+    var c=f.querySelector('input,select');
+    if(lab&&c) F[lab]=c;
+  });
+  var T_ADD='开通支付渠道',S_ADD=subEl?subEl.textContent:'';
+  var tenantSpan=drw.querySelector('.scope-ownership .el-select__placeholder span');
+  var T_EMPTY=tenantSpan?tenantSpan.textContent:'请选择租户';
+  var editTr=null;
+
+  function txt(el){ return ((el&&el.textContent)||'').trim(); }
+  function cell(tr,i){ return tr&&tr.cells?tr.cells[i]:null; }
+  function ctext(tr,i){ return txt(cell(tr,i)); }
+  function wayName(tr){
+    var td=cell(tr,1); if(!td) return '';
+    var list=td.querySelectorAll('.channel-cell>span:not(.channel-mark)');
+    if(list.length) return txt(list[list.length-1]);
+    return txt(td);
+  }
+  function isOn(tr){ return ctext(tr,5).indexOf('停用')<0; }
+  function setStatus(tr,on){
+    var td=cell(tr,5); if(!td) return;
+    var dot=td.querySelector('.status-dot');
+    if(!dot){
+      dot=document.createElement('span');
+      dot.className='status-dot';
+      dot.setAttribute('data-v-dfc623a8','');
+      td.insertBefore(dot,td.firstChild);
+    }
+    dot.classList.toggle('status-dot--disabled',!on);
+    for(var n=td.childNodes.length-1;n>=0;n--){ if(td.childNodes[n].nodeType===3) td.removeChild(td.childNodes[n]); }
+    td.appendChild(document.createTextNode(' '+(on?'启用':'停用')));
+    td.setAttribute('title',on?'启用':'停用');
+  }
+  function nowStr(){
+    var d=new Date(),p=function(v){ return (v<10?'0':'')+v; };
+    return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  }
+  function flash(tr){
+    tr.classList.remove('pay-flash');
+    void tr.offsetWidth;
+    tr.classList.add('pay-flash');
+  }
+  function openDrawer(){ drw.style.display=''; box.classList.add('open'); }
+  function closeDrawer(){ box.classList.remove('open'); drw.style.display='none'; }
+
+  function resetAdd(){
+    editTr=null;
+    if(titleEl) titleEl.textContent=T_ADD;
+    if(subEl) subEl.textContent=S_ADD;
+    if(saveBtn) saveBtn.textContent='保存';
+    Object.keys(F).forEach(function(k){
+      var c=F[k];
+      if(c&&c.tagName==='INPUT'){ c.value=''; }
+    });
+    if(modeSel) modeSel.value='0';
+    if(statusSel) statusSel.value='true';
+    if(tenantSpan) tenantSpan.textContent=T_EMPTY;
+  }
+  function startEdit(tr){
+    editTr=tr;
+    if(titleEl) titleEl.textContent='编辑支付渠道';
+    if(subEl) subEl.textContent='修改商户信息与启用状态。';
+    if(saveBtn) saveBtn.textContent='保存修改';
+    if(tenantSpan){ var tn=ctext(tr,0); tenantSpan.textContent=(tn&&tn!=='—')?tn:T_EMPTY; }
+    if(waySel) waySel.value=CODES[wayName(tr)]||waySel.value;
+    if(modeSel) modeSel.value=({'未选择':'0','线上':'1','线下':'2','线上和线下':'3'}[ctext(tr,4)]||'0');
+    if(statusSel) statusSel.value=isOn(tr)?'true':'false';
+    var nm=ctext(tr,2),rate=ctext(tr,3);
+    if(F['商户名称']) F['商户名称'].value=(nm==='—'?'':nm);
+    if(F['费率']) F['费率'].value=(rate==='—'?'':rate);
+    ['机构号','商户号','微信子商户号','支付宝子商户号','银联子商户号','微信公众号 AppID','微信小程序 AppID'].forEach(function(k){
+      if(F[k]&&F[k].tagName==='INPUT') F[k].value='';
+    });
+    openDrawer();
+  }
+
+  if(saveBtn) saveBtn.addEventListener('click',function(){
+    if(!editTr){ closeDrawer(); return; }
+    var tr=editTr;
+    var nm=F['商户名称']?F['商户名称'].value.trim():'';
+    var rate=F['费率']?F['费率'].value.trim():'';
+    var mode=(modeSel&&modeSel.options[modeSel.selectedIndex])?modeSel.options[modeSel.selectedIndex].text:'';
+    var on=statusSel?statusSel.value==='true':true;
+    [[2,nm],[3,rate],[4,mode]].forEach(function(pair){
+      var td=cell(tr,pair[0]);
+      if(!td) return;
+      td.textContent=pair[1]||'—';
+      td.setAttribute('title',pair[1]||'—');
+    });
+    setStatus(tr,on);
+    var ts=nowStr(),td6=cell(tr,6);
+    if(td6){ td6.textContent=ts; td6.setAttribute('title',ts); }
+    editTr=null;
+    closeDrawer();
+    flash(tr);
+  });
+
+  /* 新增渠道时恢复空白态 */
+  [].slice.call(document.querySelectorAll('.pick-card')).forEach(function(card){
+    card.addEventListener('click',function(){ setTimeout(resetAdd,0); });
+  });
+
+  var menu=document.createElement('div');
+  menu.className='pay-menu';
+  menu.style.display='none';
+  menu.innerHTML='<ul class="el-dropdown-menu"><li class="el-dropdown-menu__item" data-act="edit">编辑</li><li class="el-dropdown-menu__item" data-act="toggle">停用</li></ul>';
+  document.body.appendChild(menu);
+  var menuTr=null,menuBtn=null;
+
+  function hideMenu(){
+    menu.style.display='none';
+    if(menuBtn){ menuBtn.setAttribute('aria-expanded','false'); menuBtn.classList.remove('is-open'); }
+    menuTr=null; menuBtn=null;
+  }
+  function place(){
+    if(!menuBtn||!menuTr) return;
+    var r=menuBtn.getBoundingClientRect();
+    if(r.bottom<0||r.top>window.innerHeight){ hideMenu(); return; }
+    var mw=menu.offsetWidth,mh=menu.offsetHeight;
+    var left=Math.min(Math.max(8,r.right-mw),window.innerWidth-mw-8);
+    var top=r.bottom+6;
+    if(top+mh>window.innerHeight-8) top=Math.max(8,r.top-mh-6);
+    menu.style.left=left+'px';
+    menu.style.top=top+'px';
+  }
+  function showMenu(btn,tr){
+    menuTr=tr; menuBtn=btn;
+    menu.querySelector('[data-act="toggle"]').textContent=isOn(tr)?'停用':'启用';
+    menu.style.display='block';
+    place();
+    btn.setAttribute('aria-expanded','true');
+  }
+
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t||!t.closest) return;
+    var btn=t.closest('.more-btn');
+    if(btn&&btn.closest('[data-paypane="config"]')){
+      var tr=btn.closest('tr');
+      if(menuBtn===btn){ hideMenu(); return; }
+      showMenu(btn,tr);
+      return;
+    }
+    if(menu.style.display==='none') return;
+    var item=t.closest('.el-dropdown-menu__item');
+    if(item&&menuTr){
+      var act=item.getAttribute('data-act'),tr2=menuTr;
+      hideMenu();
+      if(act==='edit'){ startEdit(tr2); }
+      else { setStatus(tr2,!isOn(tr2)); flash(tr2); }
+      return;
+    }
+    if(!t.closest('.pay-menu')) hideMenu();
+  });
+  window.addEventListener('scroll',place,true);
+  window.addEventListener('resize',place);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') hideMenu(); });
 })();
 </script>
 
