@@ -1658,12 +1658,12 @@ function render(){
 
 /* ============ 品牌 & 型号（合并页：左品牌 / 右型号） ============ */
 function editBrand(id){
-  var b = id?brand(id):{ name:'', type:BIZ_TYPE_LIST[0], sub:BIZ_TYPES[BIZ_TYPE_LIST[0]][0], remark:'', logo:'' };
+  var b = id?brand(id):{ name:'', type:'', sub:'', remark:'', logo:'' };
   TMP.logo = b.logo || '';
   openModal('<div class="modal"><h3>'+(id?'编辑品牌':'新建品牌')+'</h3><div class="bd">'+
     '<div class="fld"><label>品牌名称 <i style="color:#c0392b;font-style:normal">*</i></label><input id="bName" value="'+esc(b.name)+'" placeholder="如 品牌A"></div>'+
-    '<div class="fld2"><div class="fld"><label>类型</label><select id="bType" onchange="tSubSync(\'bType\',\'bSub\')">'+bizTypeOpts(b.type)+'</select></div>'+
-      '<div class="fld"><label>子类</label><select id="bSub">'+bizSubOpts(b.type,b.sub)+'</select></div></div>'+
+    '<div class="fld2"><div class="fld"><label>类型 <i style="color:#c0392b;font-style:normal">*</i></label><select id="bType" onchange="tSubSync(\'bType\',\'bSub\')">'+bizTypeOpts(b.type)+'</select></div>'+
+      '<div class="fld"><label>子类</label><select id="bSub"'+(b.type?'':' disabled')+'>'+bizSubOpts(b.type,b.sub)+'</select></div></div>'+
     '<div class="fld"><label>品牌 Logo（1:1）</label><div class="picker">'+
       '<div class="box" id="bLogoBox">'+(b.logo? '<img src="'+b.logo+'" alt="">' : '<span class="ph">未上传<br>1:1</span>')+'</div>'+
       '<div><div class="row"><button onclick="$(\'bLogoFile\').click()">上传图片</button>'+
@@ -1675,20 +1675,25 @@ function editBrand(id){
 }
 /* 类型 → 子类 联动（品牌弹窗、型号弹窗共用） */
 function bizTypeOpts(cur){
-  return BIZ_TYPE_LIST.map(function(t){
-    return '<option value="'+t+'" '+(t===cur?'selected':'')+'>'+t+'</option>';
-  }).join('');
+  return '<option value="" '+(!cur?'selected':'')+'>请选择</option>'+
+    BIZ_TYPE_LIST.map(function(t){
+      return '<option value="'+t+'" '+(t===cur?'selected':'')+'>'+t+'</option>';
+    }).join('');
 }
 function bizSubOpts(type, cur){
   var list = BIZ_TYPES[type] || [];
-  return list.map(function(s){
-    return '<option value="'+s+'" '+(s===cur?'selected':'')+'>'+s+'</option>';
-  }).join('');
+  if(!list.length) return '<option value="">请选择</option>';
+  return '<option value="" '+(list.indexOf(cur)>-1?'':'selected')+'>请选择</option>'+
+    list.map(function(s){
+      return '<option value="'+s+'" '+(s===cur?'selected':'')+'>'+s+'</option>';
+    }).join('');
 }
+/* 切换类型：子类回到「请选择」，未选类型时子类禁用 */
 function tSubSync(typeId, subId){
   var t = $(typeId), s = $(subId);
   if(!t || !s) return;
-  s.innerHTML = bizSubOpts(t.value, BIZ_TYPES[t.value][0]);
+  s.disabled = !t.value;
+  s.innerHTML = bizSubOpts(t.value, '');
 }
 function onBrandLogo(input){
   var f = input.files && input.files[0];
@@ -1708,6 +1713,7 @@ function saveBrand(id){
   if(!n){ toast('请填写品牌名称'); return; }
   var logo = TMP.logo || '';
   var ty = $('bType').value, sb = $('bSub').value;
+  if(!ty){ toast('请选择类型'); return; }
   if(id){ var b=brand(id); b.name=n; b.type=ty; b.sub=sb; b.remark=$('bRemark').value.trim(); b.logo=logo; }
   else { var nb = { id:uid('b'), name:n, type:ty, sub:sb, remark:$('bRemark').value.trim(), logo:logo }; DB.brands.push(nb); S.mBrand = nb.id; }
   closeModal(); render(); toast('已保存');
@@ -1841,12 +1847,8 @@ function editModel(id){
   var bidDefault = (S.mBrand && S.mBrand!=='all')? S.mBrand : (DB.brands[0]||{}).id;
   var m = id?model(id):{ name:'', code:'', brandId:bidDefault, remark:'', img:'' };
   TMP.img = m.img || '';
-  /* 型号自己的类型：新建时以所属品牌的类型作为起始值，之后可单独改 */
-  if(!m.type){
-    var pb = brand(m.brandId);
-    m.type = (pb && pb.type) || BIZ_TYPE_LIST[0];
-    m.sub  = (pb && pb.sub)  || BIZ_TYPES[m.type][0];
-  }
+  /* 型号自己的类型：新建时不预填，必须自己选 */
+  if(!m.type){ m.type=''; m.sub=''; }
   var opts = DB.brands.map(function(b){ return '<option value="'+b.id+'" '+(b.id===m.brandId?'selected':'')+'>'+esc(b.name)+'</option>'; }).join('');
   /* 在某个品牌下新建：品牌只读继承，避免建到别的品牌；编辑已有型号仍可迁移 */
   var lockBrand = !id && S.mBrand && S.mBrand!=='all';
@@ -1857,8 +1859,8 @@ function editModel(id){
   openModal('<div class="modal"><h3>'+(id?'编辑型号':'新建型号')+'</h3><div class="bd">'+
     '<div class="fld"><label>型号名 *</label><input id="mName" value="'+esc(m.name)+'" placeholder="如 1008"></div>'+
     brandFld+
-    '<div class="fld2"><div class="fld"><label>类型</label><select id="mType" onchange="tSubSync(\'mType\',\'mSub\')">'+bizTypeOpts(m.type)+'</select></div>'+
-      '<div class="fld"><label>子类</label><select id="mSub">'+bizSubOpts(m.type,m.sub)+'</select></div></div>'+
+    '<div class="fld2"><div class="fld"><label>类型 <i style="color:#c0392b;font-style:normal">*</i></label><select id="mType" onchange="tSubSync(\'mType\',\'mSub\')">'+bizTypeOpts(m.type)+'</select></div>'+
+      '<div class="fld"><label>子类</label><select id="mSub"'+(m.type?'':' disabled')+'>'+bizSubOpts(m.type,m.sub)+'</select></div></div>'+
     '<div class="fld"><label>型号图片</label><div class="picker">'+
       '<div class="box wide" id="mImgBox">'+(m.img? '<img src="'+m.img+'" alt="">' : '<span class="ph">未上传<br>建议 4:3</span>')+'</div>'+
       '<div><div class="row"><button onclick="$(\'mImgFile\').click()">上传图片</button>'+
@@ -1885,6 +1887,7 @@ function saveModel(id){
   var n = $('mName').value.trim(); if(!n){ toast('请填写型号名'); return; }
   var img = TMP.img || '';
   var ty = $('mType').value, sb = $('mSub').value;
+  if(!ty){ toast('请选择类型'); return; }
   /* 编号 code 不再在表单里手填：新建留空，编辑时保留原值 */
   if(id){ var m=model(id); m.name=n; m.brandId=$('mBrand').value; m.type=ty; m.sub=sb; m.remark=$('mRemark').value.trim(); m.img=img; }
   else { var nm={ id:uid('m'), name:n, code:'', brandId:$('mBrand').value, type:ty, sub:sb, remark:$('mRemark').value.trim(), img:img, slots:[], mounts:[] }; DB.models.push(nm); }
