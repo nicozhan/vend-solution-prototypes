@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>饮品配方配置系统 · 组件库2</title>
+<title>饮品配方配置系统 · 品牌&组件</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -49,6 +49,7 @@ aside{width:260px;flex:0 0 260px;background:#fff;border-right:1px solid var(--li
 .nav-k:hover{background:#f4f7fb;color:var(--accent)}
 .nav-k.on{background:#f5f7fb;color:#1b2a9c;font-weight:600}
 .nav-k em{font-style:normal;margin-left:auto;font-size:11.5px;color:#93a2b8;font-weight:400}
+.nav-k .nx{flex:0 0 auto;font-style:normal;font-size:9px;line-height:1;padding:2px 4px;border-radius:4px;background:#fee2e2;color:#dc2626;font-weight:600}
 .nav-k.on em{color:var(--accent)}
 .side-foot{padding:12px 14px 14px;border-top:1px solid var(--line2);background:#fff}
 .side-card{border:1px solid var(--accent-line);background:linear-gradient(180deg,#f3f5ff,#fff);border-radius:12px;padding:10px 12px;margin-bottom:10px;position:relative}
@@ -72,6 +73,7 @@ main{flex:1;min-width:0;padding:26px 30px 60px}
 .clbar-t span{font-size:12px}
 .clbar .sp{flex:1}
 .hd h1{font-size:24px;font-weight:700;letter-spacing:-.3px;line-height:1.25;color:var(--ink)}
+.hd h1 .hx{display:inline-block;vertical-align:middle;margin-left:8px;font-style:normal;font-size:11px;line-height:1;padding:3px 6px;border-radius:5px;background:#fee2e2;color:#dc2626;font-weight:600;letter-spacing:.02em;transform:translateY(-2px)}
 .hd p{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.6;max-width:880px}
 .hd .sp{flex:1}
 .hd button{white-space:nowrap;flex:0 0 auto}
@@ -732,11 +734,14 @@ button.danger:hover{background:var(--danger-soft);border-color:#f2d2cd;color:#a5
   .sc-f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 /* ---------- 三栏装配（仓位 3 / 组件 4 / 参数 3） ---------- */
-.absplit3{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,3fr);border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden;align-items:stretch;box-shadow:var(--shadow);height:calc(100vh - 214px);min-height:520px}
-.absplit3>.ab-l{border-right:1px solid var(--line2);background:#fafbfc;overflow-y:auto;min-height:0;max-height:none}
+.absplit3{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,3fr);column-gap:5%;border:0;border-radius:0;background:transparent;overflow:visible;align-items:stretch;box-shadow:none;height:calc(100vh - 214px);min-height:520px}
+/* 三栏各为独立面板，栏间留白露出页面底色 */
+.absplit3>.ab-l,.absplit3>.ab-m,.absplit3>.ab-p{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.03);min-width:0}
+.absplit3>.ab-m,.absplit3>.ab-p{overflow:hidden}
+.absplit3>.ab-l{background:#fafbfc;overflow-y:auto;min-height:0;max-height:none}
 .absplit3>.ab-l::-webkit-scrollbar,.ab-pb::-webkit-scrollbar{width:8px}
 .absplit3>.ab-l::-webkit-scrollbar-thumb,.ab-pb::-webkit-scrollbar-thumb{background:#dde3ec;border-radius:8px}
-.absplit3 .ab-m{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line2)}
+.absplit3 .ab-m{display:flex;flex-direction:column;min-width:0}
 .absplit3 .ab-m .ab-tw{flex:1;overflow:auto;min-height:0}
 .absplit3 .ab-t{min-width:0}
 .absplit3 .ab-t col.c-sl{width:96px}
@@ -809,10 +814,14 @@ button.danger:hover{background:var(--danger-soft);border-color:#f2d2cd;color:#a5
 .ab-pf b{color:var(--body);font-weight:600}
 .ab-p .ab-empty{padding:40px 18px;text-align:center;color:var(--muted);font-size:12px;line-height:1.9}
 .ab-p .ab-empty .ec{font-size:20px;color:#c7d2e2;display:block;margin-bottom:6px}
+/* 窄屏：5% 会把中栏组件名列压到 50px 以下，按 2.5% 收窄 */
+@media(max-width:1340px){
+  .absplit3{column-gap:2.5%}
+}
 @media(max-width:1100px){
-  .absplit3{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
-  .absplit3>.ab-l{border-right:0;border-bottom:1px solid var(--line2);max-height:none}
-  .absplit3 .ab-m{border-right:0;border-bottom:1px solid var(--line2)}
+  .absplit3{grid-template-columns:minmax(0,1fr);height:auto;min-height:0;row-gap:14px}
+  .absplit3>.ab-l{max-height:none}
+  .absplit3>.ab-m,.absplit3>.ab-p{border-radius:14px}
   .absplit3 .ab-m .ab-tw{overflow:visible}
   .ab-pb{max-height:none;overflow:visible}
 }
@@ -838,7 +847,6 @@ button.danger:hover{background:var(--danger-soft);border-color:#f2d2cd;color:#a5
 .as-th{height:30px;flex:0 0 auto;border-bottom:1px solid var(--line2);background:#fcfdfe;font-size:10.5px;color:#98a4b6;letter-spacing:.1px}
 .as-th .r{text-align:right}
 .as-mb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
-.absplit3>.ab-l,.ab-pb{-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
 .as-mb::-webkit-scrollbar{width:8px}
 .as-mb::-webkit-scrollbar-thumb{background:#dde3ec;border-radius:8px}
 .as-row{position:relative;min-height:44px;padding:5px 10px;border-bottom:1px solid var(--line2);cursor:pointer;transition:background .1s}
@@ -939,11 +947,11 @@ button.danger:hover{background:var(--danger-soft);border-color:#f2d2cd;color:#a5
 <div class="app">
 <aside>
   <div class="side-top">
-    <div class="brand"><span class="mark">V</span><div><b>VendSolution</b><span>配方配置 · 组件库 2</span></div></div>
+    <div class="brand"><span class="mark">V</span><div><b>VendSolution</b><span>配方配置 · 品牌&amp;组件</span></div></div>
   </div>
   <nav id="nav" class="side-nav"></nav>
   <div class="side-foot">
-    <div class="side-card"><b>组件库 2</b><span>品牌 · 组件 · 配方</span><i>演示版</i></div>
+    <div class="side-card"><b>品牌&amp;组件</b><span>品牌 · 组件 · 配方</span><i>演示版</i></div>
     <div class="side-user"><span class="av">祥</span><div><b>平台管理员</b><span>VendSolution</span></div><svg class="cu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
   </div>
 </aside>
@@ -1496,7 +1504,7 @@ var NAV = [
   { id:'devices', name:'设备与商品', icon:'devices',
     items:[['models','品牌 & 型号'],['components','组件库']] },
   { id:'formula', name:'配方与工艺', icon:'formula',
-    items:[['ingredients','原料管理'],['recipes','配方管理'],['wizard','饮品向导']] }
+    items:[['ingredients','原料管理','不要'],['recipes','配方管理','不要'],['wizard','饮品向导','不要']] }
 ];
 function navIcon(k){
   if(k==='formula') return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1 4H7L6 3z"/><path d="M7 7l-1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2L17 7"/><path d="M6 16h12"/></svg>';
@@ -1521,6 +1529,7 @@ function renderNav(){
     g.items.forEach(function(it){
       var c = navCount(it[0]);
       h += '<a href="javascript:;" class="nav-k'+(S.page===it[0]?' on':'')+'" onclick="go(\''+it[0]+'\')" title="'+esc(it[1])+'">'+esc(it[1])+
+        (it[2]? '<i class="nx">'+esc(it[2])+'</i>' : '')+
         (c!==''? '<em>'+c+'</em>' : '')+'</a>';
     });
     h += '</div>';
@@ -3051,7 +3060,7 @@ function pageIngredients(){
       '<td><div class="acts nowrap" style="justify-content:flex-end">'+adjCell+'<button onclick="editIng(\''+ig.id+'\')">编辑</button>'+
       '<button class="danger" onclick="delIng(\''+ig.id+'\')">删除</button></div></td></tr>';
   }).join('') || '<tr><td colspan="3" class="empty">暂无原料</td></tr>';
-  return hd('原料管理','原料只维护名称与类型；份量档位按类型开启，配在具体原料上','<button class="primary" onclick="editIng()">+ 新建原料</button>')+
+  return hd('原料管理 <i class="hx">不要</i>','原料只维护名称与类型；份量档位按类型开启，配在具体原料上','<button class="primary" onclick="editIng()">+ 新建原料</button>')+
     '<div class="adjbar"><div class="adjbar-t"><b>个性化份量</b><span>按类型开启；开启后，该类型里配了档位的原料可在配方中让用户选份量。档位名与克数在配方步骤里也能改、能加</span></div>'+
     '<div class="adjtps">'+chips+'</div></div>'+
     '<div class="card"><table class="ingtable"><thead><tr><th style="width:30%">名称</th><th>类型</th><th style="width:250px;text-align:right">操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
@@ -3329,7 +3338,7 @@ function pageRecipes(){
       '<td><div class="acts"><button onclick="S.recipeFrom=\'list\';go(\'recipes\',{recipeId:\''+r.id+'\'})">编辑步骤</button>'+
       '<button class="danger" onclick="delRecipe(\''+r.id+'\')">删除</button></div></td></tr>';
   }).join('');
-  return hd('配方管理','原料驱动：选原料 → 带出可调范围 → 填值 → 每步加水','<button class="primary" onclick="newRecipePick()">+ 新建配方</button>')+
+  return hd('配方管理 <i class="hx">不要</i>','原料驱动：选原料 → 带出可调范围 → 填值 → 每步加水','<button class="primary" onclick="newRecipePick()">+ 新建配方</button>')+
     '<div class="card"><table><thead><tr><th>配方</th><th>所属型号</th><th>步骤数</th><th>备注</th><th style="text-align:right">操作</th></tr></thead><tbody>'+
     (rows||'<tr><td colspan="5" class="empty">暂无配方</td></tr>')+'</tbody></table></div>';
 }
@@ -4038,7 +4047,7 @@ function pageWizard(){
     var tpls = DB.recipes.filter(function(r){ return r.modelId===w.modelId; });
     var cards = '<div class="tpl"><div class="'+(w.tplId===''?'on':'')+'" onclick="S.wz.tplId=\'\';render()"><b>空白配方</b><span>从第一步开始自己加</span></div>'+
       tpls.map(function(r){ return '<div class="'+(w.tplId===r.id?'on':'')+'" onclick="S.wz.tplId=\''+r.id+'\';render()"><b>'+esc(r.name)+'</b><span>模板 · '+r.steps.length+' 步</span></div>'; }).join('')+'</div>';
-    return hd('饮品向导','模板起步，一步一屏，只选下一步 + 填参数','')+
+    return hd('饮品向导 <i class="hx">不要</i>','模板起步，一步一屏，只选下一步 + 填参数','')+
       '<div class="wz"><div class="bar"><i class="on"></i><i></i><i></i></div>'+
       '<div class="card"><div class="card-h"><b>1. 选择型号 + 模板</b></div><div class="card-b">'+
       '<div class="fld" style="margin-bottom:14px"><label>型号</label><select onchange="S.wz.modelId=this.value;S.wz.tplId=\'\';render()">'+mOpts+'</select></div>'+
@@ -4049,7 +4058,7 @@ function pageWizard(){
     var r = w.draft; var s = r.steps[w.idx];
     var ig = s? ing(s.ingredientId):null;
     var counter = '<span class="tag b">第 '+(w.idx+1)+' 步 / 共 '+r.steps.length+' 步</span>';
-    if(!s) return hd('饮品向导','','')+'<div class="wz"><div class="note w">没有步骤了，可以结束。</div><button class="primary" onclick="wzFinish()">完成 →</button></div>';
+    if(!s) return hd('饮品向导 <i class="hx">不要</i>','','')+'<div class="wz"><div class="note w">没有步骤了，可以结束。</div><button class="primary" onclick="wzFinish()">完成 →</button></div>';
     var blocks='';
     var groups={};
     ingParams(ig, w.draft.modelId).forEach(function(x){ (groups[x.comp.id]=groups[x.comp.id]||{comp:x.comp,ps:[]}).ps.push(x.p); });
@@ -4082,7 +4091,7 @@ function pageWizard(){
       water='<div class="water"><div class="pf" style="width:120px"><label>水</label><select onchange="setWzWater(this.value)">'+wo+'</select></div>'+
         '<div class="pf" style="width:130px"><label>水量</label><span class="wr"><input type="number" value="'+((s.water&&s.water.volume)||0)+'" onchange="setWzVol(this.value)"><span class="u">ml</span></span></div></div>';
     }
-    return hd('饮品向导','只改参数，不用管结构','')+
+    return hd('饮品向导 <i class="hx">不要</i>','只改参数，不用管结构','')+
       '<div class="wz"><div class="bar"><i class="on"></i><i class="on"></i><i></i></div>'+
       '<div class="card"><div class="card-h">'+counter+'<b>当前步骤：'+esc(stepLabel(s))+'</b><div class="sp" style="flex:1"></div>'+
       '<button onclick="wzInsert()">+ 在此后插入一步</button></div>'+
@@ -4091,7 +4100,7 @@ function pageWizard(){
       '<button onclick="wzFinish()">结束并预览</button><button class="primary" onclick="wzNext()">确认此步 → 下一步</button></div></div></div>';
   }
   var r = w.draft;
-  return hd('饮品向导','完成 · 预览并保存','')+
+  return hd('饮品向导 <i class="hx">不要</i>','完成 · 预览并保存','')+
     '<div class="wz"><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i></div>'+
     '<div class="card"><div class="card-h"><b>3. 完成</b><span class="tag g">'+r.steps.length+' 步</span></div>'+
     '<div class="card-b"><dl class="kvs"><dt>配方名</dt><dd><input value="'+esc(r.name)+'" onchange="S.wz.draft.name=this.value" style="max-width:260px"></dd>'+
