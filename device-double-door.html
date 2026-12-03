@@ -46,7 +46,6 @@
 .dd-door.is-open .dd-lock{color:var(--ok);box-shadow:none}
 .dd-lbl{font-size:12px;line-height:16px;font-weight:700;color:var(--text-2)}
 .dd-door.is-open .dd-lbl{color:var(--brand)}
-.dd-note{margin-top:2px;font-size:12px;line-height:17px;color:var(--text-2)}
 
 /* 扫码进入：命中的柜门与补货按钮转橙，其余保持品牌蓝 */
 .dd-door.is-scanned{border-color:rgba(255,122,0,.7);background:rgba(255,122,0,.08);box-shadow:inset 0 0 0 1px rgba(255,122,0,.4)}
@@ -58,8 +57,36 @@
 
 /* 底部补货 */
 
-/* 状态值 */
-.dd-ok{color:var(--ok)}
+/* 设备状态：整机条在上，货柜 01/02 两列在下（页面固定 390 宽，按窄屏取值即可） */
+.ds-band{
+  display:flex;align-items:center;gap:4px 8px;padding:10px;
+  border:1px solid var(--line);border-bottom-color:#d9dfec;border-radius:12px 12px 0 0;background:#fbfcfe
+}
+.ds-band-k{flex:0 0 auto;font-size:12px;line-height:18px;color:var(--text-2);white-space:nowrap}
+.ds-v{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:19px;font-weight:600;
+  color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.ds-dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:0 0 auto}
+.ds-dot.warn{background:var(--orange)}
+.ds-dot.unk{background:var(--text-3)}
+.ds-v.warn{color:var(--warn)}
+
+.ds-tbl{border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;overflow:hidden}
+.ds-tr{display:grid;grid-template-columns:72px 1fr 1fr;align-items:stretch}
+.ds-tr+.ds-tr{border-top:1px solid var(--line)}
+.ds-tr>span{
+  display:flex;align-items:center;min-height:44px;padding:10px;
+  font-size:13px;line-height:19px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums
+}
+.ds-tr>span+span{border-left:1px solid var(--line)}
+.ds-th{background:#f7f9fd}
+.ds-th>span{min-height:40px;padding:9px 10px;font-size:11.5px;font-weight:600;color:var(--text-2)}
+.ds-cab{display:flex;align-items:center;gap:6px;color:var(--ink);white-space:nowrap}
+.ds-cab b{font-size:12.5px;line-height:18px;font-weight:700}
+.ds-cab em{font-style:normal;font-size:11.5px;line-height:17px;font-weight:500;color:var(--text-3)}
+.ds-tr>span.ds-k{font-size:12.5px;font-weight:400;color:var(--text-2)}
+.ds-tr .ds-v{font-size:12.5px}
 
 /* 柜体照片：点击替换 */
 .dd-cabinet{cursor:pointer}
@@ -129,19 +156,45 @@
             </div>
           </div>
         </div>
-        <p class="dd-note">双门开门柜左右各一扇门，可分别发起左侧 / 右侧补货；柜内按货架层管理商品，无货道概念。</p>
       </div>
     </section>
 
     <section class="card" aria-label="设备状态">
       <div class="card-head"><h2 class="card-title">设备状态</h2></div>
       <div class="card-body">
-        <div class="rows">
-          <div class="row"><span class="row-k">在线状态</span><span class="row-v dd-ok" data-conn-value>在线</span></div>
-          <div class="row"><span class="row-k">门状态</span><span class="row-v" id="doorState">已关闭</span></div>
-          <div class="row"><span class="row-k">货架层数</span><span class="row-v">4 层</span></div>
-          <div class="row"><span class="row-k">上次补货</span><span class="row-v">2026-11-18 09:10</span></div>
+        <div class="ds-band">
+          <span class="ds-band-k">在线状态</span>
+          <span class="ds-v"><i class="ds-dot"></i><span data-conn-value>在线</span></span>
         </div>
+
+        <div class="ds-tbl">
+          <div class="ds-tr ds-th">
+            <span>项目</span>
+            <span class="ds-cab"><b>货柜 01</b><em>左门</em></span>
+            <span class="ds-cab"><b>货柜 02</b><em>右门</em></span>
+          </div>
+          <div class="ds-tr">
+            <span class="ds-k">门状态</span>
+            <span><span class="ds-v"><i class="ds-dot" data-door-dot="left"></i><span data-door-state="left">已关闭</span></span></span>
+            <span><span class="ds-v"><i class="ds-dot" data-door-dot="right"></i><span data-door-state="right">已关闭</span></span></span>
+          </div>
+          <div class="ds-tr">
+            <span class="ds-k">门锁状态</span>
+            <span><span class="ds-v"><i class="ds-dot" data-lock-dot="left"></i><span data-door-lock="left">已上锁</span></span></span>
+            <span><span class="ds-v"><i class="ds-dot" data-lock-dot="right"></i><span data-door-lock="right">已上锁</span></span></span>
+          </div>
+          <div class="ds-tr">
+            <span class="ds-k">货架层数</span>
+            <span><span class="ds-v">4 层</span></span>
+            <span><span class="ds-v">4 层</span></span>
+          </div>
+          <div class="ds-tr">
+            <span class="ds-k">上次补货</span>
+            <span><span class="ds-v" title="2026-11-18 09:10">11-18 09:10</span></span>
+            <span><span class="ds-v" title="2026-11-16 15:20">11-16 15:20</span></span>
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -251,10 +304,35 @@
     function paint(door){
       doors.forEach(function(d){d.classList.toggle('is-open',d.getAttribute('data-door')===door)});
     }
+    /* 门状态 / 门锁状态按货柜分别落到对应单元格：开锁只动那一列 */
+    function paintDot(sel,state){
+      var dot=document.querySelector(sel);
+      if(!dot)return;
+      dot.className='ds-dot'+(state==='warn'?' warn':state==='unk'?' unk':'');
+    }
+    function setState(door,state,lock){
+      if(door!=='left'&&door!=='right')return;
+      var cell=document.querySelector('[data-door-state="'+door+'"]');
+      if(cell){
+        cell.textContent=state;
+        cell.parentNode.classList.toggle('warn',state!=='已关闭');
+      }
+      paintDot('[data-door-dot="'+door+'"]',state==='已关闭'?'':'warn');
+      var lockCell=document.querySelector('[data-door-lock="'+door+'"]');
+      if(lockCell){
+        lockCell.textContent=lock;
+        lockCell.parentNode.classList.toggle('warn',lock!=='已上锁');
+      }
+      paintDot('[data-lock-dot="'+door+'"]',lock==='已上锁'?'':'warn');
+    }
     appUnlock({
-      buttons:'[data-unlock]',sheet:'unlockSheet',doorRow:'sheetDoor',statusRow:'doorState',toast:'toast',
-      onUnlock:function(door){paint(door)},
-      onReset:function(){paint(null)}
+      buttons:'[data-unlock]',sheet:'unlockSheet',doorRow:'sheetDoor',toast:'toast',
+      onUnlock:function(door){paint(door);setState(door,'已开启','已解锁')},
+      onReset:function(){
+        paint(null);
+        setState('left','已关闭','已上锁');
+        setState('right','已关闭','已上锁');
+      }
     });
   });
 })();
@@ -264,6 +342,12 @@
 /* 柜体照片：点击图片 / 右下角按钮 → 拍照或相册替换，按设备缓存在本地 */
 (function(){
   var qs=new URLSearchParams(location.search);
+  /* 整机条：非在线时圆点转灰，避免绿点配「离线」 */
+  var conn=document.querySelector('[data-conn-value]');
+  if(conn&&conn.textContent.trim()!=='在线'){
+    var connDot=conn.parentNode.querySelector('.ds-dot');
+    if(connDot)connDot.className='ds-dot unk';
+  }
   var deviceId=qs.get('id')||'VM-1004';
   var deviceName=qs.get('name')||'机场 3 号柜';
   /* 柜体实拍：配了照片的设备默认走实拍，其余仍用柜体示意图 */
