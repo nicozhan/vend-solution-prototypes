@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2434c8">
+<title>订单详情 · VendSolution</title>
+<link rel="stylesheet" href="app-ui.css">
+<style>
+/* 订单详情 · 页面前缀 odd- */
+.odd-body{padding:12px 16px calc(20px + env(safe-area-inset-bottom))}
+
+.odd-hero{padding:14px 14px 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.odd-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.odd-hero-top .badge{height:20px;padding:0 8px;font-size:11px}
+.odd-when{font-size:11.5px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.odd-amt{margin-top:2px;font-size:30px;line-height:38px;font-weight:700;letter-spacing:-1.2px;font-variant-numeric:tabular-nums}
+.odd-amt small{margin-right:1px;font-size:16px;font-weight:700;letter-spacing:0}
+.odd-no{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;line-height:17px;color:var(--text-2)}
+.odd-no b{font-weight:600;color:var(--ink);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.odd-copy{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:6px;
+  background:var(--surface-2);color:var(--text-2);font-size:11px;font-weight:600}
+.odd-copy:active{background:var(--surface-3)}
+.odd-refund{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding-top:9px;
+  border-top:1px solid #f3f5f9;font-size:12.5px;color:var(--text-2)}
+.odd-refund b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.odd-refund b.warn{color:var(--orange)}
+
+.odd-sec{margin:14px 2px 7px;font-size:12px;line-height:17px;font-weight:700;color:var(--text-3);letter-spacing:.03em}
+.odd-card{padding:10px 13px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.odd-kv{display:flex;align-items:flex-start;gap:14px;padding:8px 0;border-bottom:1px solid #f4f6fa}
+.odd-kv:last-child{border-bottom:0}
+.odd-kv .k{flex:0 0 auto;font-size:12.5px;line-height:18px;color:var(--text-2)}
+.odd-kv .v{flex:1;min-width:0;text-align:right;font-size:12.5px;line-height:18px;font-weight:600;
+  font-variant-numeric:tabular-nums;word-break:break-all}
+.odd-kv .v.dim{color:var(--text-3);font-weight:500}
+.odd-kv .v.link{color:var(--brand);display:inline-flex;align-items:center;justify-content:flex-end;gap:2px}
+
+.odd-good{display:flex;gap:10px;align-items:flex-start;padding:2px 0 10px}
+.odd-good+.odd-good{border-top:1px solid #f4f6fa;padding-top:10px}
+.odd-good img{width:54px;height:54px;flex:0 0 54px;padding:4px;border-radius:11px;background:var(--surface-2);object-fit:contain}
+.odd-good .nm{font-size:14px;line-height:20px;font-weight:600}
+.odd-good .sku{margin-top:3px;font-size:11px;line-height:16px;color:var(--text-3);word-break:break-all}
+.odd-good .pr{margin-top:5px;display:flex;align-items:baseline;gap:6px;font-size:12px;line-height:17px;color:var(--text-2)}
+.odd-good .pr b{font-size:13px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.odd-good .pr .q{margin-left:auto;color:var(--text-3);font-variant-numeric:tabular-nums}
+.odd-tax{display:flex;align-items:center;justify-content:space-between;margin-top:2px;padding-top:9px;
+  border-top:1px dashed #e7ebf2;font-size:12px;color:var(--text-2)}
+.odd-tax b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.odd-total{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:9px;
+  border-top:1px solid #f0f2f7;font-size:13px;font-weight:700}
+.odd-total b{font-size:17px;letter-spacing:-.3px;color:var(--brand);font-variant-numeric:tabular-nums}
+
+/* 视频入口 */
+.odd-vids{display:flex;gap:9px}
+.odd-vid{position:relative;flex:1;height:92px;border-radius:11px;overflow:hidden;
+  background:linear-gradient(150deg,#232b4d,#0c1130);display:flex;align-items:center;justify-content:center}
+.odd-vid:active{opacity:.9}
+.odd-vid .pbtn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);color:#0b102f;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.odd-vid .lbl{position:absolute;left:8px;top:7px;padding:2px 6px;border-radius:5px;
+  background:rgba(255,255,255,.14);color:rgba(255,255,255,.9);font-size:10.5px;font-weight:700}
+.odd-vid .dur{position:absolute;right:7px;bottom:6px;font-size:10px;font-weight:600;
+  color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums}
+
+/* 全屏播放器 */
+.odv{position:absolute;inset:0;z-index:80;display:none;flex-direction:column;background:#07091c;color:#fff}
+.odv.open{display:flex}
+.odv-top{flex:0 0 54px;display:flex;align-items:center;gap:6px;padding:4px 8px 0}
+.odv-x{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
+.odv-switch{flex:1;display:flex;justify-content:center;gap:4px}
+.odv-switch button{height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:600;
+  color:rgba(255,255,255,.62)}
+.odv-switch button.on{background:rgba(255,255,255,.16);color:#fff}
+.odv-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 90% at 50% 40%,#1a2450,#07091c 72%)}
+.odv-frame{position:relative;width:100%;aspect-ratio:16/9;margin:0 12px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));overflow:hidden}
+.odv-frame::after{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,rgba(255,255,255,0) 2px 9px)}
+.odv-big{position:relative;z-index:1;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.94);
+  color:#0b102f;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.odv-ts{position:absolute;right:20px;bottom:12px;font-size:11px;font-weight:600;
+  color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
+.odv-ctl{flex:0 0 auto;padding:14px 16px calc(22px + env(safe-area-inset-bottom));background:#0b0f24}
+.odv-bar{position:relative;height:4px;border-radius:4px;background:rgba(255,255,255,.16)}
+.odv-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:#fff}
+.odv-bar b{position:absolute;left:0;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.odv-times{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;
+  color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
+.odv-speed{display:flex;align-items:center;gap:8px;margin-top:14px}
+.odv-speed em{margin-right:2px;font-style:normal;font-size:11px;font-weight:600;color:rgba(255,255,255,.45)}
+.odv-speed button{height:30px;padding:0 12px;border-radius:9px;font-size:12px;font-weight:700;
+  color:rgba(255,255,255,.66);background:rgba(255,255,255,.08)}
+.odv-speed button.on{background:#fff;color:#0b102f}
+</style>
+</head>
+<body>
+<main class="app">
+
+  <div class="status"><span>9:41</span><span class="status-icons"><span class="signal"><i></i><i></i><i></i><i></i></span><svg width="15" height="11" viewBox="0 0 16 12" fill="none"><path d="M1 4.2a10.5 10.5 0 0 1 14 0M3.5 6.8a6.7 6.7 0 0 1 9 0M6.2 9.4a2.7 2.7 0 0 1 3.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11" r="1" fill="currentColor"/></svg><span class="battery"><i></i></span></span></div>
+
+  <header class="navbar">
+    <span class="nav-left"><a class="icon-btn" href="orders.html" aria-label="返回订单列表" onclick="return oddBack(event)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a></span>
+    <h1>订单详情</h1>
+    <span class="nav-right"></span>
+  </header>
+
+  <div class="body odd-body" id="odetail"></div>
+
+  <!-- 全屏交易视频 -->
+  <div class="odv" id="odv" aria-hidden="true" role="dialog" aria-label="交易视频">
+    <div class="odv-top">
+      <button class="odv-x" id="odvClose" type="button" aria-label="关闭"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <div class="odv-switch" id="odvSwitch">
+        <button class="on" type="button" data-v="main">主视频</button>
+        <button type="button" data-v="sub">副视频</button>
+      </div>
+      <span style="width:40px;height:40px"></span>
+    </div>
+    <div class="odv-stage">
+      <div class="odv-frame">
+        <button class="odv-big" id="odvPlay" type="button" aria-label="播放">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg>
+        </button>
+      </div>
+      <span class="odv-ts" id="odvTs">—</span>
+    </div>
+    <div class="odv-ctl">
+      <div class="odv-bar"><i id="odvFill"></i><b id="odvKnob"></b></div>
+      <div class="odv-times"><span id="odvCur">00:00</span><span id="odvDur">00:00</span></div>
+      <div class="odv-speed" id="odvSpeed"><em>速度</em><button type="button" data-sp="0.5">0.5x</button><button class="on" type="button" data-sp="1">1x</button><button type="button" data-sp="2">2x</button><button type="button" data-sp="4">4x</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<script src="app-ui.js"></script>
+<script src="orders-data.js"></script>
+<script>
+/* 返回订单列表：从列表点进来时用 history.back()（保留列表的筛选与滚动位置）；
+   直接打开或从别处进来时退化为跳转列表页 */
+window.oddBack = function (e) {
+  if (e && e.preventDefault) e.preventDefault();
+  var ref = document.referrer || '';
+  if (/orders\.html/.test(ref) && window.history.length > 1) {
+    window.history.back();
+    return false;
+  }
+  location.href = 'orders.html';
+  return false;
+};
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var qs = new URLSearchParams(location.search);
+  var no = qs.get('no') || '';
+  var O = ORDERS.filter(function (x) { return x.no === no; })[0] || ORDERS[0];
+
+  function money(n) { return (Math.round(n * 100) / 100).toFixed(2); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function orDash(v) { return v === '' || v == null ? '—' : v; }
+  var SALE_BADGE = { done: 'ok', refund: 'warn', error: 'danger' };
+  var SALE_DOT = { done: 'ok', refund: 'warn', error: 'danger' };
+
+  var goodImg = 'assets/p_nico.png';
+  var IMG = { '雀巢 鲨鲨脆 巧克力味': 'assets/p_nico.png', '可口可乐 330ml': 'assets/p_pepsi.png' };
+
+  function kv(k, v, cls) {
+    return '<div class="odd-kv"><span class="k">' + k + '</span><span class="v ' + (cls || '') + '">' + v + '</span></div>';
+  }
+
+  var goodsHtml = O.items.map(function (it) {
+    return '<div class="odd-good">'
+      + '<img src="' + (IMG[it.name] || goodImg) + '" alt="">'
+      + '<div style="min-width:0;flex:1">'
+      +   '<div class="nm">' + esc(it.name) + '</div>'
+      +   '<div class="sku">' + esc(it.sku) + '</div>'
+      +   '<div class="pr"><span>不含税单价</span><b>¥' + money(it.price) + '</b><span class="q">×' + it.qty + '</span></div>'
+      + '</div></div>';
+  }).join('');
+
+  var tax = O.items.reduce(function (s, it) { return s + (it.tax || 0); }, 0);
+  var taxRate = O.items[0] ? O.items[0].taxRate : 0;
+
+  var html = ''
+    /* 顶部 */
+    + '<div class="odd-hero">'
+    +   '<div class="odd-hero-top">'
+    +     '<span class="badge ' + (SALE_BADGE[O.sale] || '') + '"><span class="dot ' + (SALE_DOT[O.sale] || '') + '"></span>' + O.saleText + '</span>'
+    +     '<span class="odd-when">' + esc(O.paidAt || O.created) + '</span>'
+    +   '</div>'
+    +   '<div class="odd-amt"><small>¥</small>' + money(O.amount) + '</div>'
+    +   '<div class="odd-no"><b>' + O.no + '</b><button class="odd-copy" id="oddCopy" type="button">复制</button></div>'
+    +   '<div class="odd-refund"><span>已退金额</span><b class="' + (O.refund > 0 ? 'warn' : '') + '">¥' + money(O.refund) + '</b></div>'
+    + '</div>'
+
+    /* 商品 */
+    + '<div class="odd-sec">商品</div>'
+    + '<div class="odd-card">' + goodsHtml
+    +   '<div class="odd-tax"><span>商品税（' + taxRate + '%）</span><b>¥' + money(tax) + '</b></div>'
+    +   '<div class="odd-total"><span>实付金额</span><b>¥' + money(O.amount) + '</b></div>'
+    + '</div>'
+
+    /* 支付信息 */
+    + '<div class="odd-sec">支付信息</div>'
+    + '<div class="odd-card">'
+    +   kv('支付渠道', esc(O.payChannel))
+    +   kv('支付入口', esc(O.payEntry))
+    +   kv('支付状态', esc(O.payText))
+    +   kv('结算金额', '¥' + money(O.amount - O.refund))
+    +   kv('银行卡', orDash(O.card), O.card === '—' ? 'dim' : '')
+    + '</div>'
+
+    /* 设备信息 */
+    + '<div class="odd-sec">设备信息</div>'
+    + '<div class="odd-card">'
+    +   '<div class="odd-kv"><span class="k">设备名称</span><a class="v link" href="' + O.devHref + '">' + esc(O.dev)
+    +     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></a></div>'
+    +   kv('设备编码', esc(O.sn))
+    +   kv('设备 IMEI', esc(O.imei))
+    +   kv('所属租户', esc(O.tenant))
+    +   kv('所属点位', esc(O.site))
+    +   kv('货柜', orDash(O.container), O.container === '—' ? 'dim' : '')
+    + '</div>'
+
+    /* 交易视频 */
+    + '<div class="odd-sec">交易视频</div>'
+    + '<div class="odd-card"><div class="odd-vids">'
+    +   ['main', 'sub'].map(function (k) {
+          if (!O.video || !O.video[k]) return '';
+          return '<button class="odd-vid" type="button" data-v="' + k + '">'
+            + '<span class="lbl">' + (k === 'main' ? '主视频' : '副视频') + '</span>'
+            + '<span class="pbtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg></span>'
+            + '<span class="dur">' + O.video[k] + '</span></button>';
+        }).join('')
+    + '</div></div>'
+
+    /* 订单时间 */
+    + '<div class="odd-sec">订单时间</div>'
+    + '<div class="odd-card">'
+    +   kv('创建时间', esc(O.created))
+    +   kv('支付时间', orDash(O.paidAt), O.paidAt === '' ? 'dim' : '')
+    + '</div>';
+
+  $('odetail').innerHTML = html;
+
+  /* Toast */
+  var tTimer;
+  function toast(t) {
+    $('toast').textContent = t;
+    $('toast').classList.add('show');
+    clearTimeout(tTimer);
+    tTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 1800);
+  }
+
+  /* 复制订单号 */
+  $('oddCopy').addEventListener('click', function () {
+    var text = O.no;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('订单号已复制'); },
+        function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  });
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('订单号已复制'); }
+    catch (e) { toast('复制失败，请长按选择'); }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- 全屏播放器 ---------- */
+  var odv = $('odv'), playing = false, speed = 1, cur = 0, dur = 0, timer = null;
+  function toSec(s) {
+    var p = String(s || '0:00').split(':');
+    return (+p[0] || 0) * 60 + (+p[1] || 0);
+  }
+  function fmt(t) {
+    t = Math.max(0, Math.round(t));
+    return ('0' + Math.floor(t / 60)).slice(-2) + ':' + ('0' + (t % 60)).slice(-2);
+  }
+  function paint() {
+    var pct = dur ? Math.min(100, cur / dur * 100) : 0;
+    $('odvFill').style.width = pct + '%';
+    $('odvKnob').style.left = pct + '%';
+    $('odvCur').textContent = fmt(cur);
+  }
+  function setPlayUi(on) {
+    $('odvPlay').innerHTML = on
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg>';
+    $('odvPlay').setAttribute('aria-label', on ? '暂停' : '播放');
+  }
+  function stop() {
+    playing = false;
+    clearInterval(timer);
+    timer = null;
+    setPlayUi(false);
+  }
+  function openVideo(kind) {
+    var d = toSec(O.video && O.video[kind]);
+    dur = d; cur = 0; speed = 1;
+    $('odvDur').textContent = fmt(d);
+    $('odvTs').textContent = (O.paidAt || O.created).slice(11);
+    Array.prototype.forEach.call($('odvSwitch').children, function (b) {
+      b.classList.toggle('on', b.dataset.v === kind);
+    });
+    Array.prototype.forEach.call($('odvSpeed').querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.dataset.sp === '1');
+    });
+    paint();
+    stop();
+    odv.classList.add('open');
+    odv.setAttribute('aria-hidden', 'false');
+  }
+  function closeVideo() {
+    stop();
+    odv.classList.remove('open');
+    odv.setAttribute('aria-hidden', 'true');
+  }
+
+  $('odetail').addEventListener('click', function (e) {
+    var v = e.target.closest('.odd-vid');
+    if (v) openVideo(v.dataset.v);
+  });
+  $('odvClose').addEventListener('click', closeVideo);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeVideo(); });
+  $('odvSwitch').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    openVideo(b.dataset.v);
+  });
+  $('odvSpeed').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    speed = parseFloat(b.dataset.sp) || 1;
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function (x) {
+      x.classList.toggle('on', x === b);
+    });
+  });
+  $('odvPlay').addEventListener('click', function () {
+    if (!dur) return;
+    if (playing) { stop(); return; }
+    if (cur >= dur) cur = 0;
+    playing = true;
+    setPlayUi(true);
+    var last = Date.now();
+    timer = setInterval(function () {
+      var now = Date.now();
+      cur += (now - last) / 1000 * speed;
+      last = now;
+      if (cur >= dur) { cur = dur; paint(); stop(); return; }
+      paint();
+    }, 100);
+  });
+})();
+</script>
+</body>
+</html>

@@ -184,6 +184,30 @@ svg{display:block;flex:0 0 auto}
 .nv-step button:disabled{color:#b9c0d8}
 .nv-step input{width:100%;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);background:var(--surface);text-align:center;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;outline:0}
 .sheet-stock b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ---------- 批次弹层：货架层 ---------- */
+.nv-layer{margin:0 0 4px}
+.nv-layer-btn{width:100%;height:48px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;font-size:14.5px;font-weight:700;letter-spacing:-.1px;color:var(--ink)}
+.nv-layer-btn svg{margin-left:auto;color:var(--text-3)}
+.nv-layer-btn:active{background:var(--surface-2)}
+.nv-layer-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+
+/* ---------- 底部滑动选择层：只有数字 ---------- */
+.overlay.wheel-overlay{z-index:60;background:rgba(11,16,47,.34)}
+.wheel-sheet{max-height:none;padding:6px 0 calc(14px + env(safe-area-inset-bottom))}
+.wheel-stage{position:relative;height:220px;overflow:hidden;margin-top:2px}
+.wheel-stage::before,.wheel-stage::after{content:"";position:absolute;left:0;right:0;height:76px;z-index:3;pointer-events:none}
+.wheel-stage::before{top:0;background:linear-gradient(#fff 10%,rgba(255,255,255,0))}
+.wheel-stage::after{bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff 90%)}
+.wheel-band{position:absolute;left:16px;right:16px;top:88px;height:44px;border-radius:12px;background:var(--brand-weak);z-index:1;pointer-events:none}
+.wheel{position:relative;z-index:2;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.wheel-spacer{height:88px;flex:0 0 88px}
+.wheel::-webkit-scrollbar{display:none}
+.wheel-item{width:100%;height:44px;display:flex;align-items:center;justify-content:center;color:#aeb7c8;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;scroll-snap-align:center;scroll-snap-stop:always;transition:color .12s,font-size .12s}
+.wheel-item.near{color:#8c95ac;font-size:17px}
+.wheel-item.far{opacity:.4}
+.wheel-item.on{color:var(--brand);font-size:24px;font-weight:800;letter-spacing:-.5px}
+
 .shelf.flat{margin-top:0;padding-top:12px;border-top:1px solid var(--line)}
 
 /* ---------- 保质期 ---------- */
@@ -397,6 +421,14 @@ svg{display:block;flex:0 0 auto}
         </div>
       </div>
 
+      <div class="nv-layer" id="nvLayer">
+        <div class="nv-qty-label">货架层</div>
+        <button class="nv-layer-btn" id="layerPickBtn" type="button" aria-haspopup="dialog" aria-expanded="false">
+          <span id="layerPickLabel">第 1 层</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+
       <div class="shelf flat" id="shelf">
         <div class="shelf-head">
           <div class="shelf-title">保质期</div>
@@ -450,6 +482,17 @@ svg{display:block;flex:0 0 auto}
         <div class="confirm-actions"><button class="btn-ghost" id="cancelFuture">返回核对</button><button class="btn-warn" id="confirmFuture">仍要确认</button></div>
       </div>
       <button class="btn-primary" id="confirmBtn">保存批次</button>
+    </section>
+  </div>
+
+  <!-- 选择货架层：底部滑动，只有数字 -->
+  <div class="overlay wheel-overlay" id="wheelOverlay" role="dialog" aria-modal="true" aria-label="选择货架层">
+    <section class="sheet wheel-sheet">
+      <div class="handle"></div>
+      <div class="wheel-stage">
+        <span class="wheel-band"></span>
+        <div class="wheel" id="wheel" role="listbox" aria-label="货架层" tabindex="0"></div>
+      </div>
     </section>
   </div>
 
@@ -567,6 +610,8 @@ svg{display:block;flex:0 0 auto}
   var ticketSeq=1;
 
   var statusFilter='need',layerFilter=0,selected=null,toastTimer;
+  /* 货架层数：VM-1001 单门 7 层（演示商品占 1–4 层）；双门柜每扇门 4 层 */
+  var LAYER_COUNT=doubleDoor?4:7;
   var listEl=document.getElementById('list');
   var CHECK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
   var ICON={
@@ -652,7 +697,7 @@ svg{display:block;flex:0 0 auto}
       var finished=visible.filter(function(it){return it.done});
       var pinned=undone.filter(function(it){return it.pinned});
       var html=pinned.length?'<section><div class="group-head pin">'+ICON.pin+'置顶</div>'+pinned.map(row).join('')+'</section>':'';
-      for(var layer=1;layer<=4;layer++){
+      for(var layer=1;layer<=LAYER_COUNT;layer++){
         var group=undone.filter(function(it){return it.layer===layer&&!it.pinned});
         if(group.length)html+='<section><div class="group-head">'+layer+' 层</div>'+group.map(row).join('')+'</section>';
       }
@@ -664,7 +709,9 @@ svg{display:block;flex:0 0 auto}
   }
 
   function renderLayers(){
-    el('layerOptions').innerHTML=['全部层','1 层','2 层','3 层','4 层'].map(function(label,index){
+    var labels=['全部层'];
+    for(var i=1;i<=LAYER_COUNT;i++)labels.push(i+' 层');
+    el('layerOptions').innerHTML=labels.map(function(label,index){
       return '<button class="layer-option '+(layerFilter===index?'active':'')+'" data-layer="'+index+'"><span>'+label+'</span>'
         +'<svg class="check" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></button>';
     }).join('');
@@ -825,20 +872,17 @@ svg{display:block;flex:0 0 auto}
   function openBatch(id){
     selected=findItem(id);
     if(!selected)return;
-    var nv=doubleDoor||id===1;           /* 双门全量走新弹层；单门仍保留可口可乐样板，待确认后铺开 */
-    el('editOverlay').querySelector('.sheet').classList.toggle('nv',nv);
-    el('nvQty').hidden=!nv;
+    /* 所有商品统一走新版弹层：本次补货 + 货架层 + 保质期 */
+    el('editOverlay').querySelector('.sheet').classList.add('nv');
+    el('nvQty').hidden=false;
     el('editName').textContent=selected.name;
-    el('editSlot').textContent=(nv
-      ?selected.layer+' 层'
-      :selected.layer+' 层 · '+selected.slot+' · 本次 '+(selected.add||0)+' 件');
+    el('editSlot').textContent=selected.layer+' 层';
+    el('layerPickLabel').textContent='第 '+selected.layer+' 层';
     el('editInitial').textContent=initial(selected);
     var img=el('editImage');
     if(selected.img){img.style.display='';img.src=selected.img}else{img.style.display='none'}
-    el('sheetStock').innerHTML=nv
-      ?'当前库存 <b>'+selected.cur+'</b>'
-      :'当前库存 <b>'+selected.cur+'</b>';
-    if(nv){el('nvInput').value=String(selected.add||0);syncNvStep()}
+    el('sheetStock').innerHTML='当前库存 <b>'+selected.cur+'</b>';
+    el('nvInput').value=String(selected.add||0);syncNvStep();
     el('removeConfirm').classList.remove('show');
     el('futureConfirm').classList.remove('show');
     batchFromItem(selected);
@@ -877,6 +921,98 @@ svg{display:block;flex:0 0 auto}
     if(event.key==='Enter')this.blur();
   });
 
+  /* ---------- 货架层：底部滑动，只有数字 ---------- */
+  var WHEEL_ITEM=44, wheelTimer=null, wheelActive=false;
+
+  function buildWheel(){
+    var html='<div class="wheel-spacer"></div>';
+    for(var i=1;i<=LAYER_COUNT;i++){
+      html+='<button type="button" class="wheel-item" data-layer="'+i+'" role="option">'+i+'</button>';
+    }
+    html+='<div class="wheel-spacer"></div>';
+    el('wheel').innerHTML=html;
+  }
+
+  function wheelIndex(){
+    return Math.max(1,Math.min(LAYER_COUNT,Math.round(el('wheel').scrollTop/WHEEL_ITEM)+1));
+  }
+
+  function paintWheel(){
+    var idx=wheelIndex(), nodes=el('wheel').querySelectorAll('.wheel-item');
+    for(var i=0;i<nodes.length;i++){
+      var d=Math.abs(Number(nodes[i].dataset.layer)-idx);
+      nodes[i].classList.toggle('on',d===0);
+      nodes[i].classList.toggle('near',d===1);
+      nodes[i].classList.toggle('far',d>=2);
+      nodes[i].setAttribute('aria-selected',d===0?'true':'false');
+    }
+    return idx;
+  }
+
+  function openWheel(){
+    if(!selected)return;
+    if(!el('wheel').children.length)buildWheel();
+    wheelActive=false;
+    el('wheel').scrollTop=(selected.layer-1)*WHEEL_ITEM;
+    paintWheel();
+    openOverlay('wheelOverlay');
+    el('layerPickBtn').setAttribute('aria-expanded','true');
+  }
+
+  function closeWheel(){
+    closeOverlay('wheelOverlay');
+    el('layerPickBtn').setAttribute('aria-expanded','false');
+  }
+
+  function selectLayer(layer){
+    if(!selected)return;
+    var idx=Math.max(1,Math.min(LAYER_COUNT,layer));
+    selected.layer=idx;
+    el('layerPickLabel').textContent='第 '+idx+' 层';
+    el('editSlot').textContent=idx+' 层';
+
+    /* 换层后按本层余量夹紧，变了才提示 */
+    var add=selected.add||0, cap=remain(selected);
+    var capped=add>cap;
+    if(capped){
+      selected.add=cap;
+      el('nvInput').value=String(cap);
+      syncNvStep();
+    }
+    render();
+    if(capped)toast('已按第 '+idx+' 层上限调整为 '+cap);
+  }
+
+  function finishWheel(){
+    var idx=paintWheel();
+    closeWheel();
+    selectLayer(idx);
+  }
+
+  el('layerPickBtn').addEventListener('click',openWheel);
+  el('wheel').addEventListener('pointerdown',function(){wheelActive=true});
+  el('wheel').addEventListener('touchstart',function(){wheelActive=true},{passive:true});
+  el('wheel').addEventListener('wheel',function(){wheelActive=true},{passive:true});
+  el('wheel').addEventListener('scroll',function(){
+    paintWheel();
+    if(!wheelActive)return;
+    clearTimeout(wheelTimer);
+    wheelTimer=setTimeout(finishWheel,160);
+  },{passive:true});
+  el('wheel').addEventListener('click',function(event){
+    var btn=event.target.closest('.wheel-item');
+    if(!btn)return;
+    wheelActive=false;
+    clearTimeout(wheelTimer);
+    el('wheel').scrollTop=(Number(btn.dataset.layer)-1)*WHEEL_ITEM;
+    paintWheel();
+    var layer=Number(btn.dataset.layer);
+    setTimeout(function(){closeWheel();selectLayer(layer)},140);
+  });
+  el('wheelOverlay').addEventListener('click',function(event){
+    if(event.target===el('wheelOverlay'))el('layerPickBtn').setAttribute('aria-expanded','false');
+  });
+
   /* ---------- 扫码 ---------- */
   function libOf(code){return LIBRARY.filter(function(p){return p.code===code})[0]}
 
@@ -900,7 +1036,7 @@ svg{display:block;flex:0 0 auto}
   function nextSlot(){
     var names=['A1','A2','B1','B2','C1','C2'];
     var pool=items.filter(inDoor);
-    for(var layer=1;layer<=4;layer++){
+    for(var layer=1;layer<=LAYER_COUNT;layer++){
       var used=pool.filter(function(it){return it.layer===layer}).map(function(it){return it.slot});
       for(var i=0;i<names.length;i++)if(used.indexOf(names[i])<0)return {layer:layer,slot:names[i]};
     }
@@ -929,8 +1065,8 @@ svg{display:block;flex:0 0 auto}
     statusFilter='all';
     document.querySelectorAll('[data-status]').forEach(function(x){x.classList.toggle('active',x.dataset.status==='all')});
     render();
-    flashRow(item.id);
-    toast('已上架 '+slot.layer+' 层 '+slot.slot+'，填写补货数量');
+    /* 添加后直接打开补货弹窗，省去再点一次商品 */
+    openBatch(item.id);
   }
 
   function submitTicket(p){
@@ -1224,8 +1360,8 @@ svg{display:block;flex:0 0 auto}
     statusFilter='all';
     document.querySelectorAll('[data-status]').forEach(function(x){x.classList.toggle('active',x.dataset.status==='all')});
     closeOverlay('addOverlay');render();
-    flashRow(item.id);
-    toast('已添加 '+item.name+'，填写补货数量');
+    /* 添加后直接打开补货弹窗，省去再点一次商品 */
+    openBatch(item.id);
   });
   el('scanBtn').addEventListener('click',openScan);
   el('scanClose').addEventListener('click',closeScan);

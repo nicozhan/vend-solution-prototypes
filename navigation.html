@@ -415,6 +415,10 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(36,52,200,.2);ou
       {label:"告警列表",type:"page",href:"alerts.html"},
       {label:"告警详情",type:"page",href:"alert-detail.html"}
     ]},
+    {title:"订单",items:[
+      {label:"订单列表",type:"page",href:"orders.html"},
+      {label:"订单详情",type:"page",href:"order-detail.html?no=OAE9567303366"}
+    ]},
     {title:"维保工单",items:[
       {label:"我的工单",type:"page",href:"app_workorder/tickets.html"},
       {label:"待认领",type:"page",href:"app_workorder/ticket-claim.html"},
@@ -492,6 +496,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(36,52,200,.2);ou
   var COMMON=[
     {key:"site",label:"点位",href:"site-list.html"},
     {key:"product",label:"商品",href:"product-list.html"},
+    {key:"order",label:"订单",href:"orders.html"},
     {key:"alert",label:"告警",href:"alerts.html"},
     {key:"tasks",label:"工单",href:"app_workorder/tickets.html"},
     {key:"analytics",label:"经营分析",href:"analytics.html"},
@@ -510,6 +515,8 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(36,52,200,.2);ou
     restock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.7 8.6h16.6v10.1a1.6 1.6 0 0 1-1.6 1.6H5.3a1.6 1.6 0 0 1-1.6-1.6V8.6Z"/><path d="m3.7 8.6 1.7-4.2h13.2l1.7 4.2"/><path d="M12 11.9v5.1M9.4 14.5h5.2"/></svg>',
     /* 常用：我的工单（写字板 + 对勾） */
     tasks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.2H7.4A2.4 2.4 0 0 0 5 6.6v11.8A2.4 2.4 0 0 0 7.4 20.8h9.2a2.4 2.4 0 0 0 2.4-2.4V6.6a2.4 2.4 0 0 0-2.4-2.4H15"/><path d="M9 3h6a1 1 0 0 1 1 1v1.8a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="m8.8 13.4 2.2 2.2 4.2-4.2"/></svg>',
+    /* 常用：订单（小票 + 金额行） */
+    order:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.4h14v17.2l-2.3-1.5-2.3 1.5-2.4-1.5-2.3 1.5L7.3 19 5 20.6Z"/><path d="M9 8.2h6M9 12h4"/><path d="M9 15.6h3"/></svg>',
     /* 常用：经营分析（坐标轴 + 柱状） */
     analytics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.6 9.2 10l3.6 3.4L20 5.6"/><path d="M15.6 5.6H20v4.4"/><path d="M4 20h16"/></svg>',
     product:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>',
@@ -602,6 +609,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(36,52,200,.2);ou
     'analytics.html':'tab',
     'stats.html':'tab',
     'alerts.html':'tab',
+    'orders.html':'tab',
     'tickets.html':'tab',
     'site-list.html':'tab',
     'product-list.html':'tab',
