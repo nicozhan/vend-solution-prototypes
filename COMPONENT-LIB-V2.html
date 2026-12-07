@@ -1491,6 +1491,12 @@ function compScopeArr(cid){
   if(S.compScope==='tpl' || !S.compBrand || S.compBrand==='all'){ var c=comp(cid); if(!c.params) c.params=[]; return c.params; }
   return cparamsW(cid, S.compBrand);
 }
+/* 出料标记：默认按参数名含「出料」自动打勾；用户手动改过则以存值为准 */
+function pOutflow(p){
+  if(!p) return false;
+  if(p.outflow!==undefined) return !!p.outflow;
+  return /出料/.test(p.name||'');
+}
 function paramOf(componentId, code, mid){
   var arr = cparams(componentId, mid);
   for(var i=0;i<arr.length;i++){ if(arr[i].code===code) return arr[i]; }
@@ -3425,11 +3431,12 @@ function compDetail(c, bid){
       '<td><select style="min-width:74px" onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'type\',this.value)">'+tOpts+'</select></td>'+
       '<td><input value="'+esc(p.unit)+'" onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'unit\',this.value)" style="width:56px" placeholder="—"></td>'+
       '<td style="white-space:nowrap">'+range+'</td><td>'+defv+'</td>'+
+      '<td style="text-align:center"><input type="checkbox" '+(pOutflow(p)?'checked':'')+' onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'outflow\',this.checked)"></td>'+
       '<td style="text-align:center"><input type="checkbox" '+(p.required?'checked':'')+' onchange="setParam(\''+c.id+'\',\''+p.id+'\',\'required\',this.checked)"></td>'+
       '<td><button class="ghost" onclick="delParam(\''+c.id+'\',\''+p.id+'\')">×</button></td></tr>';
   }).join('');
-  return head+'<div class="tscroll"><table><thead><tr><th>参数名</th><th>参数编码</th><th>类型</th><th>单位</th><th>范围</th><th>默认值</th><th>必填</th><th></th></tr></thead><tbody>'+
-    (rows||'<tr><td colspan="8" class="empty">'+(b? '该组件在「'+esc(b.name)+'」下还没有参数':'该组件还没有参数')+'</td></tr>')+'</tbody></table></div>'+
+  return head+'<div class="tscroll"><table><thead><tr><th>参数名</th><th>参数编码</th><th>类型</th><th>单位</th><th>范围</th><th>默认值</th><th>出料</th><th>必填</th><th></th></tr></thead><tbody>'+
+    (rows||'<tr><td colspan="9" class="empty">'+(b? '该组件在「'+esc(b.name)+'」下还没有参数':'该组件还没有参数')+'</td></tr>')+'</tbody></table></div>'+
     '<div style="padding:10px 14px;border-top:1px solid var(--line2)"><button onclick="addParam(\''+c.id+'\')">+ 添加参数</button>'+
     '<span class="hint" style="margin-left:10px">'+(b
       ? '只作用于「'+esc(b.name)+'」；可点上方「恢复继承模板」撤回。改参数编码会影响已引用的原料。'
@@ -3440,7 +3447,7 @@ function setParam(cid,pid,k,v){
   if(!p) return;
   if(k==='enum') p.enum = String(v).split('/').map(function(x){ return x.trim(); }).filter(Boolean);
   else if(k==='min'||k==='max') p[k]=Number(v);
-  else if(k==='required') p[k]=!!v;
+  else if(k==='required'||k==='outflow') p[k]=!!v;
   else if(k==='code'){ p.code = v.trim(); }
   else p[k]=v;
   render();
@@ -3451,7 +3458,7 @@ function addParam(cid){
   var arr = (S.compScope==='tpl' || !(c.params||[]).length) ? (c.params = c.params||[]) : compScopeArr(cid);
   var code = 'new_param_'+(arr.length+1);
   while(arr.some(function(x){ return x.code===code; })){ code = 'new_param_'+(Number(code.split('_').pop())+1); }
-  arr.push({ id:uid('p'), name:'新参数', code:code, type:'number', unit:'', min:0, max:100, step:1, def:0, required:false, enum:[] });
+  arr.push({ id:uid('p'), name:'新参数', code:code, type:'number', unit:'', min:0, max:100, step:1, def:0, required:false, outflow:false, enum:[] });
   render();
 }
 function delParam(cid,pid){
