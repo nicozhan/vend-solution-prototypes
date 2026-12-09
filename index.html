@@ -28,7 +28,7 @@
       radial-gradient(760px 420px at 12% -8%,rgba(36,52,200,.09),transparent 70%),
       radial-gradient(620px 380px at 92% 4%,rgba(249,115,22,.07),transparent 72%);
   }
-  .wrap{position:relative;z-index:1;width:100%;max-width:880px}
+  .wrap{position:relative;z-index:1;width:100%;max-width:1120px}
 
   /* 品牌行 */
   .brand{display:flex;align-items:center;gap:11px}
@@ -48,7 +48,7 @@
   .head p{margin-top:12px;max-width:560px;color:var(--ink-2);font-size:14px;line-height:22px}
 
   /* 卡片 */
-  .cards{margin-top:clamp(24px,4vh,36px);display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .cards{margin-top:clamp(24px,4vh,36px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .card{
     position:relative;display:flex;flex-direction:column;
     padding:22px;border-radius:var(--r-card);
@@ -101,6 +101,7 @@
   }
   .tag-app{background:var(--brand-tint);color:var(--brand)}
   .tag-web{background:#FFF2E8;color:#B4530F}
+  .tag-h5{background:#E9F7F1;color:var(--ok)}
 
   .card h2{font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.2px}
   .card .desc{margin-top:6px;color:var(--ink-2);font-size:13px;line-height:20px;flex:1}
@@ -112,6 +113,16 @@
   }
   .card-app .go{background:var(--brand);color:#fff}
   .card-web .go{background:#fff;color:var(--brand);border:1px solid var(--brand-line)}
+  .card-h5 .go{background:var(--ok);color:#fff}
+  /* H5 缩略：手机示意 + 橙色扫码钮 */
+  .ph.scan{position:relative}
+  .ph-scan{
+    position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
+    width:38px;height:38px;border-radius:50%;background:var(--orange);
+    box-shadow:0 3px 10px rgba(249,115,22,.34);
+    display:flex;align-items:center;justify-content:center
+  }
+  .ph-scan svg{width:19px;height:19px;color:#fff}
   .go svg{width:15px;height:15px}
 
   /* 底部 */
@@ -124,6 +135,9 @@
   .foot-note a{color:var(--ink-2);text-decoration:none;font-weight:600;border-bottom:1px solid var(--line)}
   .foot-note a:hover{color:var(--brand);border-color:var(--brand-line)}
 
+  @media(max-width:980px){
+    .cards{grid-template-columns:1fr 1fr}
+  }
   @media(max-width:680px){
     .cards{grid-template-columns:1fr;gap:14px}
     .preview{height:132px}
@@ -150,7 +164,7 @@
 
   <div class="head">
     <h1>选择要查看的版本</h1>
-    <p>同一套业务的两个端：App 给一线运维做设备巡检、补货和盘点，Web 后台给运营做商品、设备、订单与数据管理。</p>
+    <p>同一套业务的三个端：App 给一线运维做设备巡检、补货和盘点，Web 后台给运营做商品、设备、订单与数据管理，H5 小程序给消费者扫码开门柜、即取即走。</p>
   </div>
 
   <div class="cards">
@@ -203,6 +217,31 @@
       <div class="foot">
         <span class="domain" title="/vend-solution-reports.html#/devicecfg/brand">/vend-solution-reports.html<span class="d-hash">#/devicecfg/brand</span></span>
         <span class="go">打开后台
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </span>
+      </div>
+    </a>
+
+    <!-- H5 小程序：进入 7 页扫码购物流程画廊 -->
+    <a class="card card-h5" href="h5-mini/index.html" title="/h5-mini/index.html">
+      <span class="card-tag tag-h5">H5</span>
+      <div class="preview">
+        <div class="ph scan">
+          <div class="ph-bar"></div>
+          <div class="ph-hero"></div>
+          <div class="ph-row"></div>
+          <div class="ph-row short"></div>
+          <div class="ph-scan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>
+          </div>
+          <div class="ph-dock"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <h2>H5 小程序 · 消费者端</h2>
+      <div class="desc">扫码开门柜的全流程：扫码识别 → 解析设备 → 商品与开锁 → 授权 → 开门 → 结算完成，含问题反馈分支。</div>
+      <div class="foot">
+        <span class="domain" title="/h5-mini/index.html">/h5-mini/index.html</span>
+        <span class="go">打开小程序
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
         </span>
       </div>

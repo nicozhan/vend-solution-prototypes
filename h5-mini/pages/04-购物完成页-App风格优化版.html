@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2434c8">
+<title>购物完成 · App 风格优化版 · VendSolution</title>
+<!--
+  04 购物完成页 · App 风格优化版（来源 mini/src/pages/shop/complete/index.vue）
+  统一设计规则（与商品列表 v1.4 一致）：
+    - 品牌蓝 #2434c8、浅灰底 #f5f6fa、白色轻量卡（1px 描边 / 16px 圆角）
+    - 顶部蓝色区 126px（状态栏 30 + 标题 96 ≈ 屏高 15%），24px 白色标题，左右无内容
+    - 客服贴右侧边、下移 30px 悬浮；底部单一主操作；无橙/深蓝大色块/渐变
+    - 零外链、零脚本，可离线编辑
+  调整：移除底部「联系客服」次按钮，仅保留「返回首页」主按钮；右侧悬浮客服入口保留。
+  仅设计稿，未改动源码。
+-->
+<style>
+
+:root{
+  --brand:#2434c8;--brand-deep:#1b299e;--brand-weak:#edf0ff;
+  --ink:#0b102f;--text-2:#697095;--text-3:#9aa1b7;
+  --bg:#f5f6fa;--surface:#fff;--surface-2:#f0f2f8;--line:#e4e7ef;
+  --radius:16px;--radius-sm:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#dfe3ed;color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;align-items:center;justify-content:center;
+}
+.app{
+  position:relative;width:402px;height:874px;margin:20px auto;
+  background:var(--bg);overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 16px 46px rgba(11,16,47,.16);
+}
+
+/* 顶部品牌蓝区：状态栏 30px + 标题区 96px = 126px ≈ 屏高 15% */
+.status{
+  height:30px;flex:0 0 30px;background:var(--brand);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:4px 22px 0;font-size:12px;font-weight:700;
+}
+.status-icons{display:flex;align-items:center;gap:6px}
+.signal{width:16px;height:10px;display:flex;align-items:flex-end;gap:1.5px}
+.signal i{display:block;width:3px;background:currentColor;border-radius:1px}
+.signal i:nth-child(1){height:4px}.signal i:nth-child(2){height:6px}
+.signal i:nth-child(3){height:8px}.signal i:nth-child(4){height:10px}
+.battery{width:21px;height:10px;border:1.5px solid currentColor;border-radius:3px;padding:1px;position:relative}
+.battery:after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:currentColor;border-radius:0 1px 1px 0}
+.battery i{display:block;width:70%;height:100%;background:currentColor;border-radius:1px}
+.topbar{
+  height:96px;flex:0 0 96px;background:var(--brand);
+  display:flex;align-items:center;justify-content:center;padding:0 16px;
+}
+.topbar h1{font-size:24px;line-height:30px;font-weight:700;color:#fff;letter-spacing:1px}
+
+/* 内容区：可下滑、无滚动轴 */
+.content{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;padding:14px 16px}
+.content::-webkit-scrollbar{display:none}
+
+/* 轻量卡片 */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.sec-title{font-size:13px;font-weight:700;color:var(--ink);margin:4px 2px 10px}
+
+/* 客服：贴右边缘、下移 30px 的悬浮小按钮 */
+.float-cs{
+  position:absolute;right:0;top:calc(50% + 30px);transform:translateY(-50%);z-index:20;
+  width:44px;height:52px;border:0;border-radius:12px 0 0 12px;
+  background:var(--brand);color:#fff;display:grid;place-items:center;cursor:pointer;
+  box-shadow:-3px 4px 14px rgba(36,52,200,.22);
+}
+.float-cs svg{width:21px;height:21px}
+
+/* 底部固定主操作 */
+.bottom{flex:0 0 auto;background:var(--surface);border-top:1px solid var(--line);padding:8px 16px 10px}
+.primary-btn{
+  width:100%;height:48px;border:0;border-radius:var(--radius-sm);
+  background:var(--brand);color:#fff;font-size:15px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+}
+.bottom-note{margin-top:6px;text-align:center;font-size:11px;color:var(--text-2)}
+
+/* 三点加载 */
+.vs-dots{display:flex;gap:6px;justify-content:center}
+.vs-dot{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+
+/* 遮罩弹窗 */
+.mask{position:absolute;inset:0;z-index:15;background:rgba(11,16,47,.45);display:flex;align-items:center;justify-content:center;padding:28px}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);width:100%;box-shadow:0 18px 48px rgba(11,16,47,.2);overflow:hidden}
+
+
+.done-wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px 40px;gap:18px}
+.success-icon{width:72px;height:72px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center}
+.success-icon svg{width:34px;height:34px}
+.done-title{font-size:19px;font-weight:700}
+.done-sub{font-size:12px;color:var(--text-2);margin-top:-10px}
+.receipt{width:100%;padding:6px 16px}
+.receipt-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+.receipt-row.last{border-bottom:0}
+.receipt-label{font-size:13px;color:var(--text-2)}
+.receipt-value{font-size:13px;font-weight:600;text-align:right}
+.receipt-value.amount{font-size:20px;color:var(--brand)}
+.done-actions{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:auto}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="status">
+    <span>16:32</span>
+    <div class="status-icons">
+      <span class="signal"><i></i><i></i><i></i><i></i></span>
+      <span aria-hidden="true">⌁</span>
+      <span class="battery"><i></i></span>
+    </div>
+  </div>
+
+  <div class="topbar"><h1>购物完成</h1></div>
+
+  <div class="content">
+    <div class="done-wrap">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>
+      </div>
+      <div class="done-title">购物完成</div>
+      <div class="done-sub">商品已取出，感谢使用</div>
+      <div class="card receipt">
+        <div class="receipt-row"><span class="receipt-label">实付金额</span><span class="receipt-value amount">¥0.03</span></div>
+        <div class="receipt-row"><span class="receipt-label">订单号</span><span class="receipt-value">O20A501711F50</span></div>
+        <div class="receipt-row last"><span class="receipt-label">完成时间</span><span class="receipt-value">2026-12-03 16:32:08</span></div>
+      </div>
+      <div class="done-actions">
+        <button class="primary-btn" type="button">返回首页</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="float-cs" type="button" aria-label="客服"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M4 12v4a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2Z"/><path d="M20 12v4a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2Z"/><path d="M17 18v1a2 2 0 0 1-2 2h-2"/></svg></button>
+
+</div>
+</body>
+</html>

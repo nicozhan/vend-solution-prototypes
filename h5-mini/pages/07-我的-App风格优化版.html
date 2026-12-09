@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2434c8">
+<title>我的 · App 风格优化版 · VendSolution</title>
+<!--
+  07 我的 · App 风格优化版（2026-12-04）
+  统一设计规则（与商品列表 v1.4 / 03c v1.5 / 06 我的订单一致）：
+    - 品牌蓝 #2434c8、浅灰底 #f5f6fa、白色轻量卡（1px 描边 / 16px 圆角）
+    - 顶部蓝色区 126px（状态栏 30 + 标题 96）
+    - 账号 / 我的订单（5 状态快捷入口带角标）/ 功能列表 / 退出登录
+    - 零外链、图标内联 SVG，可离线使用
+  交互：状态入口 → 06 订单页对应 tab；在线客服 → 05 反馈页；退出登录 → 确认弹框
+  仅设计稿（带最小交互脚本），未改动源码。
+-->
+<style>
+:root{
+  --brand:#2434c8;--brand-deep:#1b299e;--brand-weak:#edf0ff;
+  --ink:#0b102f;--text-2:#697095;--text-3:#9aa1b7;
+  --bg:#f5f6fa;--surface:#fff;--surface-2:#f0f2f8;--line:#e4e7ef;
+  --radius:16px;--radius-sm:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#dfe3ed;color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;align-items:center;justify-content:center;
+}
+.app{
+  position:relative;width:402px;height:874px;margin:20px auto;
+  background:var(--bg);overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 16px 46px rgba(11,16,47,.16);
+}
+
+/* 状态栏 + 标题区 = 126px */
+.status{
+  height:30px;flex:0 0 30px;background:var(--brand);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:4px 22px 0;font-size:12px;font-weight:700;
+}
+.status-icons{display:flex;align-items:center;gap:6px}
+.signal{width:16px;height:10px;display:flex;align-items:flex-end;gap:1.5px}
+.signal i{display:block;width:3px;background:currentColor;border-radius:1px}
+.signal i:nth-child(1){height:4px}.signal i:nth-child(2){height:6px}
+.signal i:nth-child(3){height:8px}.signal i:nth-child(4){height:10px}
+.battery{width:21px;height:10px;border:1.5px solid currentColor;border-radius:3px;padding:1px;position:relative}
+.battery:after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:currentColor;border-radius:0 1px 1px 0}
+.battery i{display:block;width:70%;height:100%;background:currentColor;border-radius:1px}
+.topbar{
+  height:96px;flex:0 0 96px;background:var(--brand);
+  display:flex;align-items:center;justify-content:center;padding:0 16px;
+}
+.topbar h1{font-size:24px;line-height:30px;font-weight:700;color:#fff;letter-spacing:1px}
+
+/* 内容区 */
+.wrap{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;padding:14px 16px}
+.wrap::-webkit-scrollbar{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px}
+
+/* 账号 */
+.account{padding:18px 16px;display:flex;align-items:center;gap:14px}
+.avatar{
+  width:56px;height:56px;flex:0 0 56px;border-radius:50%;
+  background:var(--brand-weak);color:var(--brand);display:grid;place-items:center;
+}
+.avatar svg{width:30px;height:30px}
+.account h2{font-size:17px;font-weight:700;line-height:24px}
+.account p{font-size:11px;color:var(--text-2);margin-top:3px}
+
+/* 我的订单：5 状态快捷入口 */
+.ord-card{padding:14px 14px 16px}
+.ord-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ord-hd h3{font-size:14px;font-weight:700}
+.ord-hd a{font-size:11px;color:var(--text-2);cursor:pointer}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.qi{
+  position:relative;border:0;background:none;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:9px;padding:4px 0;
+}
+.qico{
+  width:34px;height:34px;border-radius:11px;background:var(--brand-weak);color:var(--brand);
+  display:grid;place-items:center;
+}
+.qico svg{width:18px;height:18px}
+.qi span{font-size:11px;color:var(--text-2);white-space:nowrap}
+.badge{
+  position:absolute;top:-2px;right:calc(50% - 24px);min-width:17px;height:17px;
+  border-radius:9px;background:#E5484D;color:#fff;font-size:10px;font-weight:700;
+  display:grid;place-items:center;padding:0 4px;font-variant-numeric:tabular-nums;
+}
+
+/* 功能列表 */
+.func{padding:2px 14px}
+.fi{
+  display:flex;align-items:center;gap:11px;min-height:50px;cursor:pointer;
+  font-size:13px;color:var(--ink);
+}
+.fi + .fi{border-top:1px solid var(--line)}
+.fico{width:28px;height:28px;border-radius:9px;background:var(--surface-2);color:var(--brand);display:grid;place-items:center}
+.fico svg{width:17px;height:17px}
+.fi .ar{margin-left:auto;color:var(--text-3);font-size:15px}
+
+/* 退出登录 */
+.logout{
+  width:100%;height:44px;border:1px solid var(--line);border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--text-2);font-family:inherit;font-size:13px;cursor:pointer;
+}
+
+/* 确认弹框 */
+.mask{
+  position:absolute;inset:0;z-index:20;background:rgba(11,16,47,.45);
+  display:none;align-items:center;justify-content:center;padding:28px;
+}
+.mask.show{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  width:100%;padding:22px 18px 16px;text-align:center;box-shadow:0 18px 48px rgba(11,16,47,.24);
+}
+.modal h4{font-size:15px;font-weight:700;line-height:22px}
+.modal p{font-size:12px;color:var(--text-2);margin-top:6px}
+.mbtns{display:flex;gap:9px;margin-top:18px}
+.mbtn{height:40px;flex:1;border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.mbtn.cancel{border:1px solid var(--line);background:var(--surface);color:var(--text-2)}
+.mbtn.ok{border:0;background:var(--brand);color:#fff}
+.toast{
+  position:absolute;left:50%;bottom:34px;transform:translateX(-50%);
+  background:rgba(11,16,47,.82);color:#fff;font-size:12px;padding:9px 16px;
+  border-radius:20px;z-index:30;display:none;white-space:nowrap;
+}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="status">
+    <span>16:32</span>
+    <div class="status-icons">
+      <span class="signal"><i></i><i></i><i></i><i></i></span>
+      <span aria-hidden="true">⌁</span>
+      <span class="battery"><i></i></span>
+    </div>
+  </div>
+
+  <div class="topbar"><h1>我的</h1></div>
+
+  <div class="wrap">
+    <div class="card account">
+      <div class="avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+      </div>
+      <div><h2>138****1234</h2><p>默认头像 · 未设置昵称</p></div>
+    </div>
+
+    <div class="card ord-card">
+      <div class="ord-hd"><h3>我的订单</h3><a id="allLink">查看全部 ›</a></div>
+      <div class="quick" id="quick">
+        <button class="qi" type="button" data-tab="unpay">
+          <span class="badge">2</span>
+          <span class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2Z"/><path d="M9 9h6M9 13h4"/></svg></span>
+          <span>待支付</span>
+        </button>
+        <button class="qi" type="button" data-tab="run">
+          <span class="badge">2</span>
+          <span class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M17 3h4v4"/></svg></span>
+          <span>进行中</span>
+        </button>
+        <button class="qi" type="button" data-tab="done">
+          <span class="badge">3</span>
+          <span class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span>
+          <span>已支付</span>
+        </button>
+        <button class="qi" type="button" data-tab="refund">
+          <span class="badge">2</span>
+          <span class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 2 7"/><path d="M4 5v5h5"/><path d="M12 8v5l3 2"/></svg></span>
+          <span>已退款</span>
+        </button>
+        <button class="qi" type="button" data-tab="all">
+          <span class="badge">7</span>
+          <span class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+          <span>全部</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card func">
+      <div class="fi" id="coupon">
+        <span class="fico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v4a2 2 0 0 0 0 4v2H4v-2a2 2 0 0 0 0-4Z"/><path d="M12 7v10"/></svg></span>
+        我的优惠券<span class="ar">›</span>
+      </div>
+      <div class="fi" id="service">
+        <span class="fico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M4 12v4a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2Z"/><path d="M20 12v4a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2Z"/><path d="M17 18v1a2 2 0 0 1-2 2h-2"/></svg></span>
+        在线客服<span class="ar">›</span>
+      </div>
+      <div class="fi" id="about">
+        <span class="fico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+        关于我们<span class="ar">›</span>
+      </div>
+    </div>
+
+    <button class="logout" id="logout" type="button">退出登录</button>
+  </div>
+
+  <div class="mask" id="mask">
+    <div class="modal">
+      <h4>确定退出登录？</h4>
+      <p>退出后需重新授权手机号才能访问</p>
+      <div class="mbtns">
+        <button class="mbtn cancel" id="cancelLogout" type="button">取消</button>
+        <button class="mbtn ok" id="okLogout" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast">已退出登录</div>
+
+</div>
+
+<script>
+(function(){
+  var ORDER = "06-我的订单-App风格优化版.html";
+  var FEEDBACK = "05-问题反馈页-App风格优化版.html";
+  var mask = document.getElementById("mask");
+  var toast = document.getElementById("toast");
+
+  function goOrder(tab){
+    location.href = ORDER + (tab ? "?tab=" + tab : "");
+  }
+  document.getElementById("allLink").onclick = function(){ goOrder("all"); };
+  var quick = document.getElementById("quick");
+  quick.addEventListener("click", function(e){
+    var btn = e.target.closest(".qi");
+    if(btn) goOrder(btn.getAttribute("data-tab"));
+  });
+
+  document.getElementById("service").onclick = function(){ location.href = FEEDBACK; };
+  document.getElementById("coupon").onclick = function(){ showToast("优惠券功能开发中"); };
+  document.getElementById("about").onclick = function(){ showToast("关于我们功能开发中"); };
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(showToast.t);
+    showToast.t = setTimeout(function(){ toast.classList.remove("show"); }, 1600);
+  }
+
+  document.getElementById("logout").onclick = function(){ mask.classList.add("show"); };
+  document.getElementById("cancelLogout").onclick = function(){ mask.classList.remove("show"); };
+  document.getElementById("okLogout").onclick = function(){
+    mask.classList.remove("show");
+    showToast("已退出登录");
+  };
+  mask.addEventListener("click", function(e){ if(e.target===mask) mask.classList.remove("show"); });
+})();
+</script>
+</body>
+</html>

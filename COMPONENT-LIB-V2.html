@@ -1082,6 +1082,115 @@ button.danger:hover{background:var(--danger-soft);border-color:#f2d2cd;color:#a5
   .pvbox .pane-h button{padding:0 7px;font-size:11px}
   .pvbox .pane-h{gap:5px;padding:0 8px}
 }
+
+/* ============================================================
+   装配三栏 UI v3（2026-12-07）：企业 SaaS 风格收敛
+   参考 Shopify / Databricks / AWS Console；品牌蓝 #2434C8 不变
+   仅视觉层覆盖，不改任何数据 / setter 逻辑
+   ============================================================ */
+.absplit3{
+  grid-template-columns:minmax(0,3.1fr) minmax(0,4.2fr) minmax(0,3.2fr) !important;
+  column-gap:16px !important;
+  height:calc(100vh - 214px) !important;
+}
+.absplit3>.ab-l,.absplit3>.ab-m,.absplit3>.ab-p{
+  border:1px solid #e6eaf1 !important;
+  border-radius:12px !important;
+  box-shadow:0 1px 3px rgba(16,24,40,.04) !important;
+}
+/* 栏头：统一 48px，标题更清晰，浅灰底 */
+.absplit3 .as-hd{height:48px !important;background:#fbfcfe !important;border-bottom:1px solid #eceff5 !important}
+.absplit3 .as-hd>b{font-size:13px !important;font-weight:650 !important;color:#1a2540 !important}
+.absplit3 .as-g{height:34px !important;top:48px !important;background:#f7f9fc !important;letter-spacing:.02em;font-size:11px !important;color:#5b6b82 !important}
+.absplit3>.ab-l>.as-hd{position:sticky;top:0;z-index:5}
+/* 分组计数 chip 更收敛 */
+.absplit3 .as-cnt{background:#eef1f7 !important;color:#5b6b82 !important;border-radius:5px !important;padding:1px 7px !important}
+
+/* —— 2. 仓位卡片：紧凑分组卡，减少重复输入框视觉噪音 —— */
+.absplit3 .sc{padding:7px 10px 8px !important;border-bottom:1px solid #eef1f6 !important}
+.absplit3 .sc-h{height:22px !important}
+.absplit3 .sc-h .snm{font-size:12.5px !important;color:#1a2540 !important}
+/* 类型/编码/容量：默认淡显为"只读标签"，hover 或聚焦时才显出输入框边框 */
+.absplit3 .sc-f label{position:relative;display:block;min-width:0}
+.absplit3 .sc-f label>span{font-size:9px !important;color:#98a4b6 !important;letter-spacing:.03em}
+.absplit3 .sc-f input,.absplit3 .sc-f select{
+  height:25px !important;font-size:11.5px !important;
+  border-color:transparent !important;background:transparent !important;
+  border-radius:6px !important;padding:0 5px !important;
+  transition:border-color .12s,background .12s !important;
+}
+.absplit3 .sc-f input:hover,.absplit3 .sc-f select:hover{border-color:#e2e8f0 !important;background:#fff !important}
+.absplit3 .sc-f input:focus,.absplit3 .sc-f select:focus{border-color:var(--accent) !important;background:#fff !important;box-shadow:0 0 0 3px rgba(36,52,200,.08) !important}
+.absplit3 .sc-f select{
+  background-image:none !important;padding-right:5px !important;
+}
+.absplit3 .sc-f input.mono{color:#5b6b82 !important}
+
+/* —— 5. 编辑/删除/排序：默认隐藏，hover 才显 —— */
+.absplit3 .sc-h .as-mv{opacity:0;transition:opacity .12s}
+.absplit3 .sc:hover .as-mv,.absplit3 .sc.on .as-mv{opacity:1}
+.absplit3 .sc-h .as-del{opacity:0 !important;transition:opacity .12s,background .12s,color .12s !important}
+.absplit3 .sc:hover .as-del{opacity:1 !important}
+.absplit3 .as-row .as-del{opacity:0 !important}
+.absplit3 .as-row:hover .as-del{opacity:1 !important}
+.absplit3 .as-mv>button{opacity:.9}
+.absplit3 .as-row .pen{opacity:0 !important}
+.absplit3 .as-row:hover .pen,.absplit3 .as-row.on .pen{opacity:.95 !important}
+
+/* —— 3. 组件表：行高更紧凑，列头浅灰，选中态蓝色左条 —— */
+.absplit3 .as-th{height:32px !important;background:#f7f9fc !important;color:#7b889c !important;font-size:10px !important;letter-spacing:.04em;text-transform:uppercase}
+.absplit3 .as-row{min-height:42px !important;border-bottom:1px solid #f0f2f7 !important}
+.absplit3 .as-row.on{background:#f4f6ff !important}
+.absplit3 .as-chip{font-size:10px !important;border-radius:5px !important}
+/* 中栏搜索/筛选条 */
+.ab-tools{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #eef1f6;background:#fff}
+.ab-tools input[type=search]{height:28px !important;font-size:11.5px !important;padding:0 8px !important;border:1px solid #e2e8f0 !important;border-radius:7px !important;background:#fbfcfe !important}
+.ab-tools input[type=search]:focus{background:#fff !important;border-color:var(--accent) !important;box-shadow:0 0 0 3px rgba(36,52,200,.08) !important}
+.ab-cat{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.ab-cat::-webkit-scrollbar{display:none}
+.ab-cat button{flex:0 0 auto;height:24px;padding:0 8px;border:1px solid #e6eaf1;border-radius:6px;background:#fff;color:#63758e;font-size:10.5px;cursor:pointer;white-space:nowrap}
+.ab-cat button:hover{background:#f5f7fb}
+.ab-cat button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* —— 4. 右侧参数：纵向表单，突出名称/编码/默认值/范围 —— */
+.absplit3 .ab-pb{padding:2px 0 !important}
+.absplit3 .ab-prow{padding:9px 12px 10px !important;border-bottom:1px solid #f0f2f7 !important}
+.absplit3 .ab-prow.hi{background:#fffdf6 !important}
+.absplit3 .prow-h{height:auto !important;margin-bottom:5px !important;gap:6px !important}
+.absplit3 .ab-prow .pn{font-size:12.5px !important;color:#1a2540 !important;font-weight:650 !important}
+.absplit3 .ab-prow .pcd{font-size:9.5px !important;color:#9aa6b8 !important;background:#f2f5f9;border-radius:4px;padding:1px 5px !important}
+.absplit3 .ab-prow .preq{color:var(--danger) !important}
+/* 默认值控件占整行，范围/可选作为独立说明行 */
+.absplit3 .ab-prow .pv{display:block !important}
+.absplit3 .ab-prow .pv .tw{display:block !important;width:100% !important}
+.absplit3 .ab-prow .pv .tw input,.absplit3 .ab-prow .pv .tw select{height:30px !important;font-size:12px !important;border-color:#e2e8f0 !important;border-radius:7px !important}
+.absplit3 .ab-prow .pv .tw input:focus,.absplit3 .ab-prow .pv .tw select:focus{border-color:var(--accent) !important;box-shadow:0 0 0 3px rgba(36,52,200,.08) !important}
+.absplit3 .as-meta{
+  display:block !important;max-width:none !important;text-align:left !important;
+  margin-top:5px !important;font-size:10px !important;color:#8b98ac !important;
+}
+.absplit3 .as-meta em{color:#5b6b82 !important;font-weight:550 !important}
+.absplit3 .ab-prow .pord,.absplit3 .ab-prow .as-rst{opacity:0;transition:opacity .12s}
+.absplit3 .ab-prow:hover .pord,.absplit3 .ab-prow:hover .as-rst{opacity:1}
+.absplit3 .ab-prow .grip{opacity:.5;transition:opacity .12s}
+.absplit3 .ab-prow:hover .grip{opacity:1}
+
+/* —— 6. 顶部保存状态条 —— */
+.ab-status{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#5b6b82}
+.ab-status .dot{width:6px;height:6px;border-radius:50%;background:#1c9e6b;box-shadow:0 0 0 3px rgba(28,158,107,.12)}
+.ab-status .dot.dirty{background:#d99a00;box-shadow:0 0 0 3px rgba(217,154,0,.12)}
+.ab-status.saving .dot{animation:abPulse .9s ease-in-out infinite}
+@keyframes abPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.ab-vchip{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#5b6b82;background:#f2f5f9;border-radius:6px;padding:2px 8px}
+.ab-vchip.bad{color:var(--danger);background:#fdecea}
+.ab-vchip.ok{color:#1c6b52;background:#e9f6f0}
+
+/* 外部「配方步骤参数配置」页接入预览弹窗 */
+.pvbox.pvexternal{width:min(1600px,96vw);height:min(94vh,1000px)}
+.pvbox.pvexternal .pvbody{padding:0;background:#fff}
+.pvframe{display:block;width:100%;height:100%;border:0;background:#fff}
+@media(max-width:1100px){.pvbox.pvexternal{width:96vw;height:92vh}}
+
 </style>
 </head>
 <body>
@@ -1443,7 +1552,7 @@ var DEF_CAP = { coffee:'1.2kg', powder:'3kg', bib:'4.2L', liquid:'5L', water_col
 var SLOT_CODE_PRE = { coffee:'CF', powder:'PW', bib:'BB', liquid:'LQ', water_cold:'CW', water_hot:'HW', water_room:'RW', ice:'IC', cup:'CP', lid:'LD' };
 
 /* ============ 通用工具 ============ */
-var S = { page:'models', nav:{}, bq:'', mq:'', mBrand:'all', cq:'', compBrand:'all', compScope:'tpl', modelId:null, tab:'slots', ingId:null, ingModel:'m1', recipeId:null, stepId:null, csvTable:false, cleanId:null, cleanStepId:null, cleanCsvTable:false, wz:{ stage:1, modelId:'m1', tplId:'', idx:0, draft:null } };
+var S = { abCompQ:'', abCompCat:'', saveState:'saved', saveT:0, page:'models', nav:{}, bq:'', mq:'', mBrand:'all', cq:'', compBrand:'all', compScope:'tpl', modelId:null, tab:'slots', ingId:null, ingModel:'m1', recipeId:null, stepId:null, csvTable:false, cleanId:null, cleanStepId:null, cleanCsvTable:false, wz:{ stage:1, modelId:'m1', tplId:'', idx:0, draft:null } };
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function byId(arr,id){ for(var i=0;i<arr.length;i++){ if(arr[i].id===id) return arr[i]; } return null; }
@@ -1502,7 +1611,7 @@ function paramOf(componentId, code, mid){
   for(var i=0;i<arr.length;i++){ if(arr[i].code===code) return arr[i]; }
   return null;
 }
-function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },1900); }
+function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },1900); if(document.getElementById('abSaveStat')) abMarkSaving(); }
 function go(page, opt){
   S.page = page;
   if(opt && opt.modelId!==undefined){
@@ -1975,6 +2084,11 @@ function pageModelDetail(){
     '<div><p style="margin-top:0">'+
     (b? (b.logo?'<img src="'+b.logo+'" style="width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px">':'')+esc(b.name):'—')+
     (m.code? ' / '+esc(m.code) : '')+' · 料仓 '+tank+' · 水冰 '+util+' · 耗材 '+con+'</p></div><div class="sp"></div>'+
+    /* v3：保存状态 + 配置校验提示 */
+    '<span class="ab-status" id="abSaveStat"><span class="dot"></span><span>已自动保存</span></span>'+
+    (function(){ var iss=abValidate(m); return iss.length
+      ? '<span class="ab-vchip bad" title="'+esc(iss.join('；'))+'">'+iss.length+' 项待完善</span>'
+      : '<span class="ab-vchip ok">配置校验通过</span>'; })()+
     '<div class="hd-acts">'+
       '<button onclick="openModelPreview(\''+m.id+'\')">'+
         '<svg class="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.7-6.2 10-6.2S22 12 22 12s-3.7 6.2-10 6.2S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>预览</button>'+
@@ -2525,9 +2639,54 @@ function abAddSlotOfType(type, name, code){
   closeModal(); render();
   toast('已添加「'+slotLabel(s)+(s.code? ' · '+s.code : '')+'」');
 }
+/* v3：组件分类（装机 / 服务其它仓或整机），供筛选使用 */
+function abCatOf(x){
+  if(!x) return '';
+  if(x.slotId) return 'mount';
+  return 'serve';
+}
+function abCompSearch(v){ S.abCompQ = v; abRefresh(); var el=document.querySelector('.ab-tools input[type=search]'); if(el){el.focus(); el.setSelectionRange(v.length,v.length);} }
+function abCompCat(k){ S.abCompCat = (S.abCompCat===k? '':k); abRefresh(); }
+/* v3：保存状态（本原型为失焦即写内存 DB，toast 即"已保存"信号） */
+function abMarkSaving(){ S.saveState='saving'; abSyncStatus(); clearTimeout(S.saveT); S.saveT=setTimeout(function(){ S.saveState='saved'; abSyncStatus(); },700); }
+function abSyncStatus(){
+  var el=document.getElementById('abSaveStat'); if(!el) return;
+  var saving=S.saveState==='saving';
+  el.className='ab-status'+(saving?' saving':'');
+  el.innerHTML='<span class="dot'+(saving?' dirty':'')+'"></span><span>'+(saving?'保存中…':'已自动保存')+'</span>';
+}
+/* v3：配置校验概览——未装料仓 / 未关联资源 / 品牌未覆盖参数 */
+function abValidate(m){
+  var issues=[];
+  var naked=m.slots.filter(function(s){ return (s.group||'tank')==='tank' && !m.mounts.some(function(x){return x.slotId===s.id;}); });
+  if(naked.length) issues.push(naked.length+' 个料仓未装组件');
+  var noProv=m.slots.filter(function(s){ return (s.group||'')==='utility' && !abProv(m,s.id); });
+  if(noProv.length) issues.push(noProv.length+' 个水/冰未关联组件');
+  return issues;
+}
 function abRight(m){
   var sel = S.asmSel, slot = sel? byId(m.slots, sel) : null;
   var all = m.mounts, view = abView(m);
+  /* v3：搜索 + 分类筛选（只过滤展示，不改 mounts 数据） */
+  var q = (S.abCompQ||'').trim().toLowerCase(), cat = S.abCompCat||'';
+  if(q || cat){
+    view = view.filter(function(x){
+      var c = comp(x.componentId); if(!c) return false;
+      if(q && (c.name+' '+(c.code||'')).toLowerCase().indexOf(q)<0) return false;
+      if(cat){
+        var g = abCatOf(x);
+        if(cat==='mount' && g!=='mount') return false;
+        if(cat==='serve' && g!=='serve') return false;
+      }
+      return true;
+    });
+  }
+  var cats = [{k:'',n:'全部'},{k:'mount',n:'装机'},{k:'serve',n:'服务/整机'}];
+  var tools = '<div class="ab-tools">'+
+    '<input type="search" value="'+esc(S.abCompQ||'')+'" placeholder="搜索组件名 / 编码" oninput="abCompSearch(this.value)" style="flex:1;min-width:0">'+
+    '<div class="ab-cat">'+cats.map(function(o){
+      return '<button class="'+(cat===o.k?'on':'')+'" onclick="abCompCat(\''+o.k+'\')">'+o.n+'</button>';
+    }).join('')+'</div></div>';
   var head = '<div class="as-hd"><b>组件</b><span class="as-cnt">'+all.length+'</span>'+
     '<div class="as-fchips" style="display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden">'+
       '<span class="as-fchip'+(slot?'':' on')+'" onclick="abClear()">全部</span>'+
@@ -2541,8 +2700,8 @@ function abRight(m){
         ? '「'+esc(slotLabel(slot))+'」还没有提供它的组件，点右上角 + 添加'
         : '「'+esc(slotLabel(slot))+'」还没有关联组件，点右上角 + 添加'))
     : '尚未挂载组件，点右上角 + 添加')+'</div>';
-  var rows = view.map(function(x,i){ return abRow(m,x,view,i); }).join('') || empty;
-  return head+
+  var rows = view.map(function(x,i){ return abRow(m,x,view,i); }).join('') || '<div class="as-empty">没有匹配的组件</div>';
+  return head+tools+
     '<div class="as-th"><span>组件</span><span>仓位</span><span>驱动编码</span><span class="r">顺序</span><span></span></div>'+
     '<div class="as-mb">'+rows+'</div>';
 }
@@ -4459,23 +4618,14 @@ function pvRender(){
   var listHtml = has ? '<div class="steps'+(PV_PICK?' shrink':'')+'">'+pvStepList(r)+'</div>' : '';
   if(!has && !PV_PICK) listHtml = '<div class="pvadd" onclick="pvAddStep()"><span>+</span></div>';
   var mid = '<div class="pane-h">步骤配置</div><div class="pvscroll">'+(st? stepConfig(r, st, true) : '')+'</div>';
-  $('layer').innerHTML = '<div class="pvmask"><div class="pvbox">'+
+  $('layer').innerHTML = '<div class="pvmask"><div class="pvbox pvexternal">'+
     '<div class="pvhd"><div class="id"><b>'+esc(b?b.name:'—')+' · '+esc(m?m.name:'—')+'</b>'+
       (m&&m.code? '<span>'+esc(m.code)+'</span>':'')+'</div>'+
       '<div class="sp" style="flex:1"></div>'+
       '<div class="spec"><i>料仓 '+tank+'</i><i>水冰 '+util+'</i><i>耗材 '+con+'</i></div>'+
       '<button class="ghost" onclick="pvClose()">关闭</button></div>'+
-    '<div class="pvbody"><div class="editor">'+
-      '<div class="pane"><div class="pane-h">步骤 <span class="tag">'+r.steps.length+'</span>'+
-        '<div class="sp" style="flex:1"></div><button onclick="pvAddStep()">+ 新建步骤</button></div>'+
-        listHtml+(PV_PICK? pvPicker() : '')+'</div>'+
-      '<div class="pane">'+mid+'</div>'+
-      '<div class="pane"><div class="pane-h">配方 CSV<div class="sp" style="flex:1"></div>'+
-        '<button onclick="copyCsv()"'+(has?'':' disabled')+'>复制</button>'+
-        '<button onclick="exportCsv()"'+(has?'':' disabled')+'>导出</button></div>'+
-        '<div class="pvscroll" id="csvView"></div></div>'+
-    '</div></div></div></div>';
-  refreshCsv();
+    '<div class="pvbody"><iframe class="pvframe" src="vendsolution_recipe_step_configurator.html?embed=1"></iframe></div>'+
+  '</div></div>';
 }
 document.addEventListener('keydown', function(e){ if(e.key==='Escape' && PV_DRAFT) pvClose(); });
 

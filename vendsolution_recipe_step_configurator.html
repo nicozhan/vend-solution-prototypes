@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VendSolution · 配方步骤参数配置</title>
+<script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.dataset.embed='1';</script>
+<style>
+:root{
+  --blue:#2434C8;--blue2:#4056E8;--blueSoft:#EEF1FF;--blueLine:#D8DEFF;
+  --ink:#182236;--ink2:#39445A;--muted:#7A8498;--line:#E6EAF0;--bg:#F5F7FA;--white:#fff;
+  --green:#16865C;--greenBg:#EAF7F0;--amber:#B7791F;--red:#C23B42;
+  --shadow:0 8px 28px rgba(25,39,75,.055);--r:12px;--r-card:14px;--r-ctl:9px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{min-height:100vh;display:flex;flex-direction:column}
+
+/* 顶栏 */
+.topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:30}
+.top-left,.brand,.crumb,.top-right{display:flex;align-items:center}
+.brand{gap:9px;font-weight:750;font-size:15px}
+.logo{width:29px;height:29px;border-radius:8px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px}
+.crumb{gap:8px;margin-left:20px;color:var(--muted);font-size:12px}.crumb strong{color:var(--ink2)}
+.top-right{gap:8px}
+.counter{padding:6px 9px;border-radius:7px;background:#F2F4F8;color:#657087;font-size:11px;font-weight:650}
+.btn{border:1px solid #DCE1EA;background:#fff;color:#414B60;border-radius:8px;padding:8px 11px;font-weight:650;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.btn:hover{border-color:#AEB9D0;background:#FAFBFF}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue2);border-color:var(--blue2)}
+.btn-soft{background:var(--blueSoft);border-color:var(--blueLine);color:var(--blue)}
+.btn-small{padding:6px 9px;font-size:11px}.btn-ghost{border-color:transparent;background:transparent;color:#657087}
+.link-btn{border:0;background:transparent;color:var(--blue);font-size:11px;font-weight:700;padding:4px 0}
+.link-btn:hover{text-decoration:underline}
+
+/* 页面容器 */
+.page{flex:1;width:100%;max-width:1600px;margin:0 auto;padding:16px 20px 96px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.card-head h2{margin:0;font-size:14px;font-weight:750}
+.card-head .sp{flex:1}
+.blue-icon{width:22px;height:22px;border-radius:7px;background:var(--blueSoft);color:var(--blue);display:inline-grid;place-items:center;font-weight:800;font-size:12px}
+.subtle{font-size:11px;color:var(--muted);font-weight:500}
+.count-pill{background:#F0F2F7;color:#6F7A90;border-radius:6px;padding:2px 6px;font-size:10px;font-weight:700}
+
+/* 顶部：杯型 / 温度 横向配置栏 */
+.variant-bar{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.vcfg{padding:14px 18px 16px;min-width:0}
+.vcfg + .vcfg{border-left:1px solid var(--line)}
+.vcfg-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.vcfg-head h3{margin:0;font-size:12.5px;font-weight:750}
+.vcfg-head .sp{flex:1}
+.vcfg-head .axis-hint{font-size:10px;color:var(--muted)}
+.switch-control{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:10px;color:var(--muted)}
+.switch-control input{position:absolute;opacity:0;width:0;height:0}
+.switch-track{width:30px;height:17px;border-radius:9px;background:#CFD5E0;position:relative;transition:.18s;display:inline-block}
+.switch-track:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.switch-control input:checked + .switch-track{background:var(--blue)}
+.switch-control input:checked + .switch-track:after{transform:translateX(13px)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 3px 0 0;height:30px;transition:.14s}
+.chip:hover{border-color:#B9C4E4}
+.chip.on{border-color:var(--blue);background:var(--blueSoft)}
+.chip-name{border:0;background:transparent;color:#4C566B;font-size:12px;font-weight:650;padding:0 6px 0 10px;height:100%;white-space:nowrap}
+.chip.on .chip-name{color:var(--blue);font-weight:750}
+.chip-edit,.chip-del{border:0;background:transparent;color:#9AA4B5;font-size:12px;width:20px;height:22px;display:grid;place-items:center;border-radius:5px;padding:0}
+.chip-edit:hover,.chip-del:hover{background:#E9EDF7;color:var(--blue)}
+.chip-del:hover{background:#FCECEC;color:var(--red)}
+.chip input.chip-input{width:92px;height:24px;border:1px solid var(--blueLine);border-radius:6px;padding:0 6px;font-size:12px;outline:none;color:var(--ink);background:#fff}
+.chip-add{border:1px dashed #C7CFF0;background:#FAFBFF;color:var(--blue);border-radius:8px;height:30px;padding:0 11px;font-size:11.5px;font-weight:700}
+.chip-add:hover{background:var(--blueSoft);border-color:var(--blue)}
+.vcfg-foot{margin-top:11px;font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.vcfg-foot strong{color:var(--ink2);background:#F2F4F8;border-radius:5px;padding:2px 7px;font-weight:700}
+
+/* 大卡：左侧步骤 + 右侧内容 */
+.workbench{display:grid;grid-template-columns:246px minmax(0,1fr);min-height:520px;overflow:hidden}
+.sidebar{border-right:1px solid var(--line);background:#FBFCFE;display:flex;flex-direction:column;min-width:0}
+.side-head{padding:14px 14px 12px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line)}
+.side-head h2{margin:0;font-size:13px;font-weight:750;display:flex;align-items:center;gap:6px}
+.side-head .btn{margin-left:auto}
+.step-list{padding:9px;display:flex;flex-direction:column;gap:6px}
+.step{position:relative;border:1px solid transparent;background:#fff;border-radius:10px;padding:9px 8px 8px;display:flex;gap:8px;align-items:flex-start;transition:.14s}
+.step:hover{background:#F5F7FC}
+.step.active{background:var(--blueSoft);border-color:var(--blueLine)}
+.step.dragging{opacity:.42}
+.step.drop-before:before,.step.drop-after:after{content:"";position:absolute;left:5px;right:5px;height:2px;background:var(--blue);border-radius:2px;z-index:2}
+.step.drop-before:before{top:-4px}.step.drop-after:after{bottom:-4px}
+.drag-handle{width:14px;flex:0 0 14px;align-self:stretch;display:grid;place-items:center;color:#A8B1C2;cursor:grab;font-size:13px;letter-spacing:-2px;line-height:1;user-select:none}
+.drag-handle:active{cursor:grabbing}
+.step.active .drag-handle{color:var(--blue)}
+.step-num{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:#E9EDF5;color:#6B7590;display:grid;place-items:center;font-size:11px;font-weight:800;margin-top:1px}
+.step.active .step-num{background:var(--blue);color:#fff}
+.step-body{min-width:0;flex:1;cursor:pointer}
+.step-name{font-size:12px;font-weight:750;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.step-cur{font-size:9px;color:var(--blue);background:#fff;border:1px solid var(--blueLine);border-radius:4px;padding:1px 5px;font-weight:700}
+/* 步骤配方计数已移除 */
+.step-ing{width:100%;margin-top:6px;height:26px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#5A6478;font-size:10.5px;padding:0 5px;outline:none}
+.step-ing:focus{border-color:var(--blue)}
+.step.active .step-ing{border-color:var(--blueLine);color:var(--ink2)}
+.step-del{border:0;background:transparent;color:#AEB7C6;font-size:14px;width:18px;height:20px;line-height:1;padding:0;border-radius:5px;flex:0 0 18px}
+.step-del:hover{background:#FCECEC;color:var(--red)}
+.side-foot{margin-top:auto;padding:10px 13px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);line-height:1.6}
+
+.work-main{padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.subcard{border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+.subcard-head{display:flex;align-items:center;gap:9px;padding:12px 14px;border-bottom:1px solid var(--line);background:#FCFDFE}
+.subcard-head h3{margin:0;font-size:13px;font-weight:750}
+.subcard-head .sp{flex:1}
+.subcard-body{padding:14px}
+.eye-toggle{width:27px;height:27px;border:1px solid var(--line);border-radius:7px;background:#fff;display:inline-grid;place-items:center;padding:0;color:#697095}
+.eye-toggle:hover{border-color:var(--blue);color:var(--blue)}.eye-toggle.off{color:#9AA4B5}
+.eye-toggle svg{width:15px;height:15px}
+
+/* 参数组件：一个组件独占横向区域 */
+.cgroup{border:1px solid var(--line);border-radius:10px;padding:13px 14px 15px;margin-bottom:11px;background:#fff}
+.cgroup:last-child{margin-bottom:0}
+.cgroup-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.cgroup-name{font-size:12px;font-weight:750;color:var(--blue);background:var(--blueSoft);border-radius:7px;padding:4px 9px}
+.cgroup-count{font-size:10px;color:var(--muted)}
+.pc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 10px}
+.pc{min-width:0;display:flex;flex-direction:column}
+.pc-name{font-size:11.5px;font-weight:650;color:var(--ink2);line-height:1.35;height:32px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+.pc-range{font-size:10px;line-height:1.35;color:#9AA3B5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:18px;margin-bottom:5px}
+.pc-ctl{height:34px;width:100%}
+.control-unit{display:flex;align-items:center;height:34px;border:1px solid #DCE1EA;border-radius:var(--r-ctl);background:#fff;overflow:hidden}
+.control-unit:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,52,200,.08)}
+.control-unit input{width:100%;min-width:0;height:100%;border:0;outline:0;padding:0 8px;background:transparent;color:var(--ink);font-size:12px}
+.control-unit span{padding:0 8px;color:#8993A5;font-size:10px;white-space:nowrap;background:#F7F9FC;height:100%;display:grid;place-items:center;border-left:1px solid var(--line)}
+.param-control{width:100%;height:34px;border:1px solid #DCE1EA;border-radius:var(--r-ctl);background:#fff;color:var(--ink);font-size:12px;outline:none;padding:0 8px}
+.param-control:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,52,200,.08)}
+.mini-toggle{display:flex;align-items:center;justify-content:space-between;height:34px;border:1px solid #DCE1EA;border-radius:var(--r-ctl);padding:0 8px;color:#657087;font-size:11px}
+.switch{position:relative;width:30px;height:17px;border:0;border-radius:99px;background:#C9CFD9;padding:0;flex:none}
+.switch:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.18s}
+.switch.on{background:var(--blue)}.switch.on:after{transform:translateX(13px)}
+/* 隐藏组件名：所有组件字段合并为单一连续网格，外层 subcard 保留唯一卡片边框 */
+.pc-grid.flat{width:100%;grid-template-columns:repeat(10,minmax(0,1fr))}
+.empty-note{font-size:11px;color:var(--muted);padding:10px 0}
+
+/* 个性化：项目纵向、档位横向 */
+.pitem{border:1px solid #DDE3FF;background:linear-gradient(180deg,#FCFCFF,#F9FAFF);border-radius:10px;padding:13px 14px;margin-bottom:11px}
+.pitem:last-of-type{margin-bottom:0}
+.pitem-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:11px}
+.pitem-name{width:130px;height:30px;border:1px solid transparent;border-bottom:1px dashed #AAB5D2;border-radius:5px;background:transparent;color:var(--blue);font-size:13px;font-weight:750;padding:0 5px;outline:none}
+.pitem-name:hover,.pitem-name:focus{border-color:#BCC6FF;background:#fff}
+.pitem-state{font-size:10px;color:var(--green);background:var(--greenBg);border-radius:5px;padding:3px 7px;font-weight:700}
+.pitem-state.off{color:var(--muted);background:#EFF1F5}
+.pitem-head .sp{flex:1}
+.pitem-enable{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#59647A;font-weight:650}
+.pitem-enable input{accent-color:var(--blue);width:14px;height:14px}
+.icon-btn{border:0;background:transparent;color:#9AA4B5;font-size:14px;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;padding:0}
+.icon-btn:hover{background:#FCECEC;color:var(--red)}
+.pitem-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.pitem-label{font-size:10.5px;color:#69748A;font-weight:650;min-width:96px}
+.pitem-select{height:30px;min-width:190px;border:1px solid #DDE2EA;border-radius:7px;background:#fff;padding:0 8px;font-size:11px;color:var(--ink2);outline:none}
+.pitem-select:focus{border-color:var(--blue)}
+.tier-label{font-size:10.5px;color:#69748A;font-weight:650;margin-bottom:7px}
+.tier-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.tier{border:1px solid #E1E5F0;background:#fff;border-radius:8px;padding:8px 9px;min-width:132px}
+.tier-top{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.tier-top input{width:100%;min-width:0;height:25px;border:1px solid #E6EAF2;border-radius:5px;padding:0 6px;font-size:10.5px;outline:none;color:var(--ink)}
+.tier-top input:focus{border-color:var(--blue)}
+.tier-top .icon-btn{width:18px;height:18px;font-size:12px;flex:0 0 18px}
+.tier-val{display:flex;align-items:center;height:27px;border:1px solid #E6EAF2;border-radius:5px;overflow:hidden;background:#FAFBFD}
+.tier-val input,.tier-val select{width:100%;min-width:0;height:100%;border:0;outline:0;background:transparent;padding:0 6px;font-size:10.5px;color:var(--ink)}
+.tier-val span{padding:0 6px;color:#929BAD;font-size:9.5px;white-space:nowrap;background:#F1F3F8;height:100%;display:grid;place-items:center;border-left:1px solid var(--line)}
+.tier-cap{font-size:9px;color:#A0A9BA;font-weight:650;margin-bottom:4px}
+.tier-cap + .tier-val{margin-bottom:0}
+.tier-top{margin-bottom:8px}
+.tier-add{border:1px dashed #C7CFF0;background:#FAFBFF;color:var(--blue);border-radius:8px;height:88px;padding:0 14px;font-size:11px;font-weight:700;align-self:stretch}
+.tier-add:hover{background:var(--blueSoft)}
+.pitem-foot{margin-top:9px}
+.personal-add{width:100%;border:1px dashed #C7CFF0;background:#FAFBFF;color:var(--blue);border-radius:9px;height:36px;font-size:11.5px;font-weight:700}
+.personal-add:hover{background:var(--blueSoft)}
+
+/* Excel 折叠区 */
+.excel-panel{overflow:hidden}
+.excel-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;cursor:pointer}
+.excel-summary::-webkit-details-marker{display:none}
+.excel-title{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:750}
+.file-icon{width:23px;height:23px;display:grid;place-items:center;background:var(--greenBg);color:var(--green);border-radius:6px;font-size:11px;font-weight:800}
+.excel-meta{display:flex;align-items:center;gap:8px;color:#8B95A7;font-size:10.5px}
+.excel-body{border-top:1px solid var(--line);padding:14px 18px 18px}
+.excel-help{font-size:10.5px;color:#818CA0;line-height:1.6;margin-bottom:11px}
+.excel-actions{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+.excel-cap{font-size:10px;font-weight:750;color:#566178;margin:0 0 7px}
+.excel-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px}
+.excel-table{border-collapse:collapse;width:100%;min-width:900px;font-size:10px;white-space:nowrap}
+.excel-table th{background:#F5F7FA;color:#647087;font-weight:700;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.excel-table td{padding:7px 10px;border-bottom:1px solid #F0F2F5;color:#566178}
+.excel-table tr:last-child td{border-bottom:0}
+.excel-note{margin-top:9px;font-size:9.5px;color:#929BAD}
+.file-input{display:none}
+.excel-columns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.excel-columns span{font-size:9.5px;color:#647087;background:#F1F3F7;border:1px solid #E8EBF0;border-radius:5px;padding:4px 7px}
+
+/* 底栏 */
+.actionbar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 22px;z-index:25;display:flex;justify-content:space-between;align-items:center}
+.save-hint{font-size:10.5px;color:#8993A5;display:flex;align-items:center;gap:7px}
+.save-dot{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.save-hint.saved .save-dot{background:var(--green)}
+.action-right{display:flex;gap:8px}
+.toast{position:fixed;right:20px;bottom:72px;background:#202A40;color:#fff;padding:10px 13px;border-radius:8px;box-shadow:0 8px 24px #0002;font-size:11px;opacity:0;transform:translateY(7px);pointer-events:none;transition:.2s;z-index:60}.toast.show{opacity:1;transform:translateY(0)}
+.modal-backdrop{position:fixed;inset:0;background:#131c3060;display:none;align-items:center;justify-content:center;z-index:50;padding:20px}.modal-backdrop.show{display:flex}
+.modal{background:#fff;border-radius:13px;width:min(420px,100%);padding:20px;box-shadow:0 20px 70px #0a143833}
+.modal h3{margin:0 0 7px;font-size:15px}.modal p{margin:0 0 14px;color:#7F899B;font-size:11px;line-height:1.6}
+.modal input{width:100%;height:36px;border:1px solid #DDE2EA;border-radius:7px;padding:0 9px;outline:none}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+
+/* 响应式 */
+@media(max-width:1400px){.pc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pc-grid.flat{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:1120px){.pc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pc-grid.flat{grid-template-columns:repeat(6,minmax(0,1fr))}.workbench{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:900px){.variant-bar{grid-template-columns:1fr}.vcfg + .vcfg{border-left:0;border-top:1px solid var(--line)}.workbench{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.pc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pc-grid.flat{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.pc-grid{grid-template-columns:1fr}.pc-grid.flat{grid-template-columns:repeat(2,minmax(0,1fr))}.page{padding:12px 10px 96px}.crumb{display:none}}
+/* iframe 嵌入 */
+html[data-embed="1"] body{background:#fff}
+html[data-embed="1"] .topbar{display:none}
+html[data-embed="1"] .page{padding:12px 14px 88px;max-width:none}
+html[data-embed="1"] .actionbar{padding:9px 14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="top-left">
+      <div class="brand"><span class="logo">V</span><span>VendSolution</span></div>
+      <div class="crumb">配方管理 <span>›</span> <strong>步骤参数配置</strong></div>
+    </div>
+    <div class="top-right"><span class="counter">配方模板 · 编辑中</span><button class="btn btn-ghost" id="closeBtn">关闭 ×</button></div>
+  </header>
+
+  <div class="page">
+    <!-- 顶部：杯型 / 温度 横向配置栏 -->
+    <section class="card variant-bar">
+      <div class="vcfg">
+        <div class="vcfg-head"><h3>杯型配置</h3><span class="count-pill" id="cupCount">3</span><span class="sp"></span>
+          <label class="switch-control"><input type="checkbox" id="cupEnabled" checked><span class="switch-track"></span><span>启用</span></label>
+        </div>
+        <div class="chips" id="cupOptions"></div>
+        <div class="vcfg-foot"><span>当前配方</span><strong id="currentVariantLabel">大杯 · 热</strong></div>
+      </div>
+      <div class="vcfg">
+        <div class="vcfg-head"><h3>温度配置</h3><span class="count-pill" id="tempCount">4</span><span class="sp"></span>
+          <label class="switch-control"><input type="checkbox" id="tempEnabled" checked><span class="switch-track"></span><span>启用</span></label>
+        </div>
+        <div class="chips" id="tempOptions"></div>
+      </div>
+    </section>
+
+    <!-- 大卡：左侧制作步骤 + 右侧参数/个性化 -->
+    <section class="card workbench">
+      <aside class="sidebar">
+        <div class="side-head"><h2>制作步骤 <span class="count-pill" id="stepCount">3</span></h2><button class="btn btn-small" id="addStepBtn">＋ 新建步骤</button></div>
+        <div class="step-list" id="stepList"></div>
+      </aside>
+      <div class="work-main">
+        <section class="subcard">
+          <div class="subcard-head"><span class="blue-icon">≡</span><h3>参数配置</h3><span class="subtle" id="paramStepLabel">当前步骤：可可粉</span>
+            <button class="eye-toggle" id="groupEye" type="button" title="显示组件名称" aria-label="显示组件名称"></button>
+          </div>
+          <div class="subcard-body" id="parameterSections"></div>
+        </section>
+        <section class="subcard">
+          <div class="subcard-head"><span class="blue-icon">◇</span><h3>个性化设置</h3><span class="sp"></span><span class="subtle" id="personalCount"></span></div>
+          <div class="subcard-body" id="personalItems"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 下卡：Excel 导入 / 导出（默认折叠） -->
+    <details class="card excel-panel" id="excelDetails">
+      <summary class="excel-summary">
+        <span class="excel-title"><span class="file-icon">X</span>Excel 导入 / 导出</span>
+        <span class="excel-meta"><span>当前步骤全部配方版本</span><span id="excelArrow">⌄</span></span>
+      </summary>
+      <div class="excel-body">
+        <div class="excel-help">导出会包含所有已启用的杯型、温度组合；每行一个配方版本，所有参数横向平铺。列标题括号内为参数编码，请勿修改。</div>
+        <div class="excel-actions">
+          <input class="file-input" id="excelFile" type="file" accept=".xlsx,.xls,.csv">
+          <button class="btn btn-small" id="importBtn">↑ 导入 Excel</button>
+          <button class="btn btn-small btn-soft" id="templateBtn">↓ 下载模板</button>
+          <button class="btn btn-small btn-primary" id="exportBtn">↓ 导出当前步骤</button>
+        </div>
+        <div class="excel-cap">Excel 工作表格式预览 · 参数配置</div>
+        <div class="excel-table-wrap"><table class="excel-table"><thead id="excelPreviewHead"></thead><tbody id="excelPreviewRows"></tbody></table></div>
+        <div class="excel-note">每行对应一个杯型 × 温度组合，所有参数各占一列；参数编码写在列标题括号内，请勿修改。个性化项目与档位也平铺在同一工作表。</div>
+        <div class="excel-columns"><span>单工作表：参数配置</span></div>
+      </div>
+    </details>
+  </div>
+
+  <footer class="actionbar">
+    <div class="save-hint" id="saveHint"><span class="save-dot"></span><span id="saveStatus">有未保存的修改</span></div>
+    <div class="action-right"><button class="btn" id="cancelBtn">取消修改</button><button class="btn btn-primary" id="saveBtn">保存配置</button></div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="stepModal"><div class="modal">
+  <h3>新建步骤</h3><p>新步骤会沿用当前步骤的杯型与温度维度，参数使用默认值。</p>
+  <label><span style="display:block;font-size:11px;font-weight:650;margin-bottom:6px">步骤名称</span><input id="newStepName" value="新步骤"></label>
+  <div class="modal-actions"><button class="btn" data-close="stepModal">取消</button><button class="btn btn-primary" id="confirmAddStep">创建步骤</button></div>
+</div></div>
+
+<script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/* ========== 基础工具 ========== */
+const clone=o=>JSON.parse(JSON.stringify(o));
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let uidSeed=100;const uid=()=>++uidSeed;
+const toast=msg=>{const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),2400)};
+const markDirty=()=>{dirty=true;$('saveStatus').textContent='有未保存的修改';$('saveHint').classList.remove('saved')};
+
+/* ========== 统一参数模型：水也是组件 ========== */
+const number=(id,label,value,unit='',min=0,max=9999,personalizable=false)=>({id,label,type:'number',value,unit,min,max,personalizable});
+const select=(id,label,value,options,personalizable=false)=>({id,label,type:'select',value,options,unit:'',personalizable});
+const COMPONENTS=[
+ {id:'water',name:'水',fields:[
+   select('water_type','水类型','热水',['冷水','热水','温水'],false),
+   number('water_amount','水量',50,'ml',0,5000,true)
+ ]},
+ {id:'dispenser',name:'出料器',fields:[
+   number('out_speed','出料速度',60,'g/s',10,200,true),number('out_qty','出料量',15,'g',1,100,true),number('out_time','出料时间',3,'s',1,30,true)
+ ]},
+ {id:'brewer',name:'冲泡器',fields:[
+   number('brew_time','冲泡时间',25,'s',5,60,true),number('water_temp','水温',92,'℃',80,100,true),number('pressure','压力',9,'bar',0,15,true)
+ ]},
+ {id:'mixer',name:'搅拌器',fields:[
+   select('stir_speed','搅拌速度','中',['低','中','高'],true),number('stir_time','搅拌时间',5,'s',1,30,true)
+ ]},
+ {id:'icemaker',name:'制冰器',fields:[number('ice_qty','出冰量',60,'g',20,200,true)]},
+ {id:'liquidpump',name:'液体泵',fields:[
+   number('liq_qty','出液量',100,'ml',10,300,true),number('liq_speed','出液速度',20,'ml/s',5,50,true)
+ ]},
+ {id:'bibpump',name:'BIB泵',fields:[number('bib_qty','出浆量',40,'ml',10,200,true)]},
+ {id:'grinder',name:'研磨器',fields:[
+   select('grind_size','研磨粗细','中',['细','中','粗'],true),number('grind_time','研磨时间',8,'s',1,20,true)
+ ]}
+];
+const allFields=()=>COMPONENTS.flatMap(g=>g.fields);
+const findField=id=>allFields().find(p=>p.id===id);
+const personalizableFields=()=>allFields().filter(p=>p.personalizable);
+const fieldGroup=id=>COMPONENTS.find(g=>g.fields.some(p=>p.id===id));
+const defaults=()=>Object.fromEntries(allFields().map(p=>[p.id,p.value]));
+
+/* ========== 全局杯型 / 温度维度 ========== */
+const VAR={cups:['大杯','中杯','小杯'],temps:['热','常温','冰','冷'],cupEnabled:true,tempEnabled:true,activeCup:'大杯',activeTemp:'热'};
+const INGREDIENTS=['可可粉 · 粉料','糖 · 粉料','咖啡豆 · 豆类','牛奶 · 液体','抹茶粉 · 粉料'];
+const recipeKey=(c,t)=>c+'__'+t;
+const activeCup=()=>VAR.cupEnabled?VAR.activeCup:'默认杯型';
+const activeTemp=()=>VAR.tempEnabled?VAR.activeTemp:'默认温度';
+const variantKey=()=>recipeKey(activeCup(),activeTemp());
+function variantCombinations(){
+ const cups=VAR.cupEnabled?VAR.cups:['默认杯型'];
+ const temps=VAR.tempEnabled?VAR.temps:['默认温度'];
+ return cups.flatMap(c=>temps.map(t=>({cup:c,temp:t,key:recipeKey(c,t)})));
+}
+const makePersonal=(name,param,options)=>({id:uid(),name,enabled:true,param,options:clone(options)});
+const defaultPersonals=()=>[
+ makePersonal('甜度','out_qty',[{label:'少糖',value:10},{label:'标准',value:15},{label:'多糖',value:20}]),
+ makePersonal('浓度','brew_time',[{label:'清淡',value:18},{label:'标准',value:25},{label:'浓郁',value:32}])
+];
+const makeRecipe=(src={})=>({values:clone(src.values||defaults()),personals:clone(src.personals||[])});
+
+/* ========== 步骤数据 ========== */
+let steps=[
+ {id:1,name:'可可粉',ingredient:'可可粉 · 粉料',recipes:{}},
+ {id:2,name:'糖',ingredient:'糖 · 粉料',recipes:{}},
+ {id:3,name:'牛奶',ingredient:'牛奶 · 液体',recipes:{}}
+];
+steps.forEach((s,i)=>{
+ const seed=makeRecipe({values:Object.assign(defaults(),{water_type:['热水','温水','冷水'][i],water_amount:[50,30,100][i]})});
+ seed.personals=i===0?defaultPersonals():[];
+ variantCombinations().forEach(v=>s.recipes[v.key]=makeRecipe(seed));
+});
+let currentStepId=1,dirty=true;
+const currentStep=()=>steps.find(s=>s.id===currentStepId)||steps[0];
+const firstRecipe=s=>Object.values(s.recipes)[0]||makeRecipe();
+function currentRecipe(s=currentStep()){const key=variantKey();if(!s.recipes[key])s.recipes[key]=makeRecipe(firstRecipe(s));return s.recipes[key]}
+function seedMissingVariants(){variantCombinations().forEach(v=>steps.forEach(s=>{if(!s.recipes[v.key])s.recipes[v.key]=makeRecipe(firstRecipe(s))}))}
+const recipeCount=()=>variantCombinations().length;
+
+/* ========== 杯型 / 温度：动态管理 ========== */
+function suggestName(type,names){
+ const pool=type==='cup'?['超大杯','特大杯','迷你杯','尝鲜杯']:['去冰','少冰','温热','热饮'];
+ const hit=pool.find(n=>!names.some(x=>x.toLowerCase()===n.toLowerCase()));
+ if(hit)return hit;
+ let i=names.length+1,n='新'+(type==='cup'?'杯型':'温度')+i;
+ while(names.includes(n))n='新'+(type==='cup'?'杯型':'温度')+(++i);
+ return n;
+}
+function addVariant(type,name){
+ const names=type==='cup'?VAR.cups:VAR.temps;
+ if(!name)return false;
+ if(names.some(n=>n.toLowerCase()===name.toLowerCase())){toast('名称已存在');return false}
+ const prev=names[names.length-1];
+ if(type==='cup'){
+   const ts=[...new Set([...VAR.temps,'默认温度'])];
+   ts.forEach(t=>steps.forEach(s=>{const src=s.recipes[recipeKey(prev,t)]||firstRecipe(s);s.recipes[recipeKey(name,t)]=makeRecipe(src)}));
+   VAR.cups.push(name);VAR.cupEnabled=true;VAR.activeCup=name;
+ }else{
+   const cs=[...new Set([...VAR.cups,'默认杯型'])];
+   cs.forEach(c=>steps.forEach(s=>{const src=s.recipes[recipeKey(c,prev)]||firstRecipe(s);s.recipes[recipeKey(c,name)]=makeRecipe(src)}));
+   VAR.temps.push(name);VAR.tempEnabled=true;VAR.activeTemp=name;
+ }
+ seedMissingVariants();renderAll();markDirty();
+ toast('已新增「'+name+'」，复制了「'+prev+'」的配方配置');
+ return name;
+}
+function renameVariant(type,oldName,newName){
+ const names=type==='cup'?VAR.cups:VAR.temps;
+ newName=String(newName||'').trim();
+ if(!newName)return false;
+ if(names.some(n=>n!==oldName&&n.toLowerCase()===newName.toLowerCase())){toast('名称已存在');return false}
+ const idx=names.indexOf(oldName);if(idx<0)return false;
+ const others=type==='cup'?[...new Set([...VAR.temps,'默认温度'])]:[...new Set([...VAR.cups,'默认杯型'])];
+ steps.forEach(s=>others.forEach(o=>{
+   const from=type==='cup'?recipeKey(oldName,o):recipeKey(o,oldName);
+   const to=type==='cup'?recipeKey(newName,o):recipeKey(o,newName);
+   if(s.recipes[from]){s.recipes[to]=s.recipes[from];delete s.recipes[from]}
+ }));
+ names[idx]=newName;
+ if(type==='cup'&&VAR.activeCup===oldName)VAR.activeCup=newName;
+ if(type==='temp'&&VAR.activeTemp===oldName)VAR.activeTemp=newName;
+ renderAll();markDirty();toast('名称已更新');return true;
+}
+function deleteVariant(type,name){
+ const names=type==='cup'?VAR.cups:VAR.temps;
+ if(names.length<=1){toast('至少保留一个选项');return}
+ const idx=names.indexOf(name);if(idx<0)return;
+ const others=type==='cup'?[...new Set([...VAR.temps,'默认温度'])]:[...new Set([...VAR.cups,'默认杯型'])];
+ const affected=steps.length*others.length;
+ const axis=type==='cup'?'杯型':'温度';
+ if(!confirm('确定删除'+axis+'「'+name+'」？\n\n将同时删除 '+affected+' 个关联配方版本（'+steps.length+' 个步骤 × '+others.length+' 个组合）及其参数配置，此操作不可恢复。'))return;
+ steps.forEach(s=>others.forEach(o=>delete s.recipes[type==='cup'?recipeKey(name,o):recipeKey(o,name)]));
+ names.splice(idx,1);
+ if(type==='cup'&&VAR.activeCup===name)VAR.activeCup=names[Math.min(idx,names.length-1)];
+ if(type==='temp'&&VAR.activeTemp===name)VAR.activeTemp=names[Math.min(idx,names.length-1)];
+ seedMissingVariants();renderAll();markDirty();toast(axis+'及关联配方已删除');
+}
+let editingVariant=null,pendingEditVariant=null;
+function startChipEdit(type,name){
+ if(editingVariant)commitChipEdit();
+ const root=type==='cup'?$('cupOptions'):$('tempOptions');
+ const chip=Array.from(root.querySelectorAll('.chip')).find(c=>{
+   const b=c.querySelector('.chip-name');return b&&b.textContent===name;
+ });
+ if(!chip)return;
+ editingVariant={type,oldName:name};
+ chip.innerHTML='';
+ const input=document.createElement('input');input.className='chip-input';input.value=name;input.maxLength=24;
+ chip.appendChild(input);input.focus();input.select();
+ editingVariant.input=input;
+ input.addEventListener('keydown',e=>{
+   if(e.key==='Enter'){e.preventDefault();commitChipEdit()}
+   if(e.key==='Escape'){editingVariant=null;renderVariantBar()}
+ });
+ input.addEventListener('blur',()=>setTimeout(()=>{if(editingVariant&&editingVariant.input===input)commitChipEdit()},140));
+}
+function commitChipEdit(){
+ if(!editingVariant)return;
+ const {type,oldName,input}=editingVariant;
+ const value=input?input.value.trim():'';
+ editingVariant=null;
+ if(value&&value!==oldName)renameVariant(type,oldName,value);else renderVariantBar();
+}
+function renderVariantBar(){
+ const axis=(root,type,names,active,enabled)=>{
+   root.innerHTML='';
+   if(!enabled){const span=document.createElement('span');span.className='subtle';span.textContent='默认';root.appendChild(span)}
+   else names.forEach(name=>{
+     const chip=document.createElement('div');chip.className='chip'+(active===name?' on':'');chip.dataset.name=name;
+     const btn=document.createElement('button');btn.className='chip-name';btn.type='button';btn.textContent=name;
+     btn.title='点击选中';btn.onclick=()=>{commitChipEdit();if(type==='cup')VAR.activeCup=name;else VAR.activeTemp=name;renderAll();markDirty()};
+     const edit=document.createElement('button');edit.className='chip-edit';edit.type='button';edit.title='重命名';edit.textContent='✎';
+     edit.onmousedown=e=>e.preventDefault();
+     edit.onclick=()=>startChipEdit(type,name);
+     const del=document.createElement('button');del.className='chip-del';del.type='button';del.title='删除';del.textContent='×';
+     del.onmousedown=e=>e.preventDefault();
+     del.onclick=()=>{editingVariant=null;deleteVariant(type,name)};
+     chip.append(btn,edit,del);root.appendChild(chip);
+   });
+   const add=document.createElement('button');add.className='chip-add';add.type='button';
+   add.textContent=type==='cup'?'＋ 添加杯型':'＋ 添加温度';
+   add.onclick=()=>{commitChipEdit();const name=suggestName(type,names);pendingEditVariant={type,name};if(!addVariant(type,name))pendingEditVariant=null};
+   root.appendChild(add);
+ };
+ axis($('cupOptions'),'cup',VAR.cups,VAR.activeCup,VAR.cupEnabled);
+ axis($('tempOptions'),'temp',VAR.temps,VAR.activeTemp,VAR.tempEnabled);
+ $('cupEnabled').checked=VAR.cupEnabled;$('tempEnabled').checked=VAR.tempEnabled;
+ $('cupCount').textContent=VAR.cups.length;$('tempCount').textContent=VAR.temps.length;
+ $('currentVariantLabel').textContent=[activeCup(),activeTemp()].filter(v=>v!=='默认杯型'&&v!=='默认温度').join(' · ')||'默认配方';
+ if(pendingEditVariant){const p=pendingEditVariant;pendingEditVariant=null;startChipEdit(p.type,p.name)}
+}
+
+/* ========== 左侧制作步骤：拖拽排序 + 原料 ========== */
+let dragId=null;
+function renderSteps(){
+ const list=$('stepList');list.innerHTML='';
+ steps.forEach((s,i)=>{
+  const row=document.createElement('div');row.className='step'+(s.id===currentStepId?' active':'');row.dataset.id=String(s.id);
+  const handle=document.createElement('span');handle.className='drag-handle';handle.draggable=true;handle.title='拖动排序';handle.textContent='⋮⋮';
+  handle.addEventListener('dragstart',e=>{dragId=s.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(s.id));row.classList.add('dragging')});
+  handle.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.step').forEach(x=>x.classList.remove('dragging','drop-before','drop-after'))});
+  const num=document.createElement('span');num.className='step-num';num.textContent=String(i+1);
+  const body=document.createElement('div');body.className='step-body';
+  const name=document.createElement('div');name.className='step-name';
+  name.innerHTML='<span>'+esc(s.name)+'</span>'+(s.id===currentStepId?'<span class="step-cur">当前步骤</span>':'');
+  body.appendChild(name);
+  const ing=document.createElement('select');ing.className='step-ing';ing.title='选择原料';
+  INGREDIENTS.forEach(o=>{const op=document.createElement('option');op.textContent=o;op.value=o;ing.appendChild(op)});
+  ing.value=s.ingredient;
+  ing.onchange=e=>{e.stopPropagation();s.ingredient=e.target.value;markDirty();updateExcelPreview()};
+  ing.onclick=e=>e.stopPropagation();
+  body.appendChild(ing);
+  body.onclick=()=>{currentStepId=s.id;renderAll()};
+  const del=document.createElement('button');del.className='step-del';del.type='button';del.title='删除步骤';del.textContent='×';
+  del.onclick=e=>{e.stopPropagation();deleteStep(s.id)};
+  row.append(handle,num,body,del);
+  row.addEventListener('dragover',e=>{
+    if(dragId===null)return;e.preventDefault();
+    const r=row.getBoundingClientRect();const before=e.clientY<r.top+r.height/2;
+    row.classList.toggle('drop-before',before);row.classList.toggle('drop-after',!before);
+  });
+  row.addEventListener('dragleave',()=>row.classList.remove('drop-before','drop-after'));
+  row.addEventListener('drop',e=>{
+    if(dragId===null)return;e.preventDefault();e.stopPropagation();
+    const r=row.getBoundingClientRect();const before=e.clientY<r.top+r.height/2;
+    const from=steps.findIndex(x=>x.id===dragId);const target=steps.findIndex(x=>x.id===s.id);
+    if(from<0||target<0||from===target){dragId=null;renderSteps();return}
+    const [moved]=steps.splice(from,1);
+    let insert=steps.findIndex(x=>x.id===s.id)+(before?0:1);
+    if(insert<0)insert=steps.length;
+    steps.splice(insert,0,moved);
+    dragId=null;renderAll();markDirty();toast('步骤顺序已更新，编号已重排');
+  });
+  list.appendChild(row);
+ });
+ $('stepCount').textContent=steps.length;
+}
+function deleteStep(id){
+ if(steps.length<=1){toast('至少保留一个步骤');return}
+ const s=steps.find(x=>x.id===id);if(!s)return;
+ if(!confirm('确定删除步骤「'+s.name+'」？该步骤的 '+recipeCount()+' 个配方版本及参数配置会一并删除。'))return;
+ steps=steps.filter(x=>x.id!==id);
+ if(currentStepId===id)currentStepId=steps[0].id;
+ renderAll();markDirty();toast('步骤已删除');
+}
+
+/* ========== 参数配置：组件独占横向区域，参数固定三行 ========== */
+function paramRangeText(p){
+ if(p.type==='number')return (p.min??'—')+'–'+(p.max??'—')+(p.unit?' '+p.unit:'');
+ if(p.type==='select')return (p.options||[]).join(' / ');
+ if(p.type==='boolean')return '开启 / 关闭';
+ return '';
+}
+function createField(p){
+ const r=currentRecipe();
+ const wrap=document.createElement('div');wrap.className='pc';wrap.dataset.paramId=p.id;
+ const name=document.createElement('div');name.className='pc-name';name.textContent=p.label;name.title=p.label;
+ const range=document.createElement('div');range.className='pc-range';range.textContent=paramRangeText(p);range.title=paramRangeText(p);
+ const ctl=document.createElement('div');ctl.className='pc-ctl';
+ let ctrl;
+ if(p.type==='select'){
+   ctrl=document.createElement('select');ctrl.className='param-control';
+   p.options.forEach(o=>{const op=document.createElement('option');op.textContent=o;op.value=o;ctrl.appendChild(op)});
+   ctrl.value=r.values[p.id]??p.value;
+   ctrl.onchange=()=>{r.values[p.id]=ctrl.value;markDirty();updateExcelPreview()};
+ }else if(p.type==='boolean'){
+   ctrl=document.createElement('div');ctrl.className='mini-toggle';
+   const t=document.createElement('span');const sw=document.createElement('button');sw.className='switch';sw.type='button';
+   let val=Boolean(r.values[p.id]??p.value);
+   const paint=()=>{t.textContent=val?'开启':'关闭';sw.classList.toggle('on',val)};paint();
+   sw.onclick=()=>{val=!val;r.values[p.id]=val;paint();markDirty()};ctrl.append(t,sw);
+ }else{
+   ctrl=document.createElement('div');ctrl.className='control-unit';
+   const input=document.createElement('input');input.type='number';input.step='any';input.min=p.min??'';input.max=p.max??'';
+   input.value=r.values[p.id]??p.value;input.setAttribute('aria-label',p.label);
+   input.oninput=()=>{r.values[p.id]=input.value;markDirty();updateExcelPreview()};
+   ctrl.appendChild(input);
+   if(p.unit){const u=document.createElement('span');u.textContent=p.unit;ctrl.appendChild(u)}
+ }
+ ctl.appendChild(ctrl);wrap.append(name,range,ctl);return wrap;
+}
+function renderParameters(){
+ const root=$('parameterSections');root.innerHTML='';
+ root.classList.toggle('hide-group-names',!showGroupNames);
+ if(showGroupNames){
+  COMPONENTS.forEach(g=>{
+   const sec=document.createElement('section');sec.className='cgroup';
+   const head=document.createElement('div');head.className='cgroup-head';
+   head.innerHTML='<span class="cgroup-name">'+esc(g.name)+'</span><span class="cgroup-count">'+g.fields.length+' 项参数</span>';
+   const grid=document.createElement('div');grid.className='pc-grid';
+   g.fields.forEach(p=>grid.appendChild(createField(p)));
+   sec.append(head,grid);root.appendChild(sec);
+  });
+ }else{
+  const grid=document.createElement('div');grid.className='pc-grid flat';
+  COMPONENTS.forEach(g=>g.fields.forEach(p=>grid.appendChild(createField(p))));
+  root.appendChild(grid);
+ }
+ $('paramStepLabel').textContent='当前步骤：'+currentStep().name;
+}
+
+/* ========== 个性化：项目 + 档位两层 ========== */
+function renderPersonal(){
+ const r=currentRecipe(),root=$('personalItems');root.innerHTML='';
+ $('personalCount').textContent=r.personals.length+' 个项目';
+ const pFields=personalizableFields();
+ r.personals.forEach((item,idx)=>{
+  const card=document.createElement('div');card.className='pitem';
+  /* 项目头 */
+  const head=document.createElement('div');head.className='pitem-head';
+  const name=document.createElement('input');name.className='pitem-name';name.value=item.name;name.maxLength=20;name.title='修改顾客端显示名称';
+  name.oninput=()=>{item.name=name.value;markDirty()};
+  const state=document.createElement('span');state.className='pitem-state'+(item.enabled?'':' off');state.textContent=item.enabled?'已启用':'已停用';
+  head.append(name,state);
+  const sp=document.createElement('span');sp.className='sp';head.appendChild(sp);
+  const en=document.createElement('label');en.className='pitem-enable';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=item.enabled;
+  cb.onchange=()=>{item.enabled=cb.checked;renderPersonal();markDirty()};
+  en.append(cb,document.createTextNode('启用'));head.appendChild(en);
+  const del=document.createElement('button');del.className='icon-btn';del.type='button';del.title='删除项目';del.textContent='×';
+  del.onclick=()=>{if(!confirm('确定删除个性化项目「'+item.name+'」？'))return;r.personals.splice(idx,1);renderPersonal();markDirty()};
+  head.appendChild(del);card.appendChild(head);
+  /* 关联参数 */
+  const row=document.createElement('div');row.className='pitem-row';
+  const lab=document.createElement('span');lab.className='pitem-label';lab.textContent='选择要变化的设备参数';
+  const sel=document.createElement('select');sel.className='pitem-select';
+  COMPONENTS.forEach(g=>{
+   const fs=g.fields.filter(p=>p.personalizable);if(!fs.length)return;
+   const og=document.createElement('optgroup');og.label=g.name;
+   fs.forEach(p=>{const op=document.createElement('option');op.value=p.id;op.textContent=g.name+' · '+p.label;if(p.id===item.param)op.selected=true;og.appendChild(op)});
+   sel.appendChild(og);
+  });
+  if(!pFields.some(p=>p.id===item.param)&&pFields.length)item.param=pFields[0].id;
+  sel.value=item.param;
+  sel.onchange=()=>{const f=findField(sel.value);item.param=sel.value;const base=currentRecipe().values[f.id]??f.value;
+    item.options=[{label:'标准',value:base},{label:'加量',value:f.type==='number'?Number(base)+3:base}];renderPersonal();markDirty()};
+  row.append(lab,sel);card.appendChild(row);
+  /* 档位 */
+  const cap=document.createElement('div');cap.className='tier-label';cap.textContent='顾客端可选档位';card.appendChild(cap);
+  const tiers=document.createElement('div');tiers.className='tier-row';
+  const f=findField(item.param)||pFields[0];
+  item.options.forEach((o,oi)=>{
+   const tier=document.createElement('div');tier.className='tier';
+   const capName=document.createElement('div');capName.className='tier-cap';capName.textContent='档位名称';tier.appendChild(capName);
+   const top=document.createElement('div');top.className='tier-top';
+   const tn=document.createElement('input');tn.value=o.label;tn.maxLength=16;tn.title='档位名称';
+   tn.oninput=()=>{o.label=tn.value;markDirty()};
+   const td=document.createElement('button');td.className='icon-btn';td.type='button';td.title='删除档位';td.textContent='×';
+   td.onclick=()=>{if(item.options.length<=2){toast('至少保留两个档位');return}item.options.splice(oi,1);renderPersonal();markDirty()};
+   top.append(tn,td);tier.appendChild(top);
+   const capVal=document.createElement('div');capVal.className='tier-cap';capVal.textContent='参数值';tier.appendChild(capVal);
+   const val=document.createElement('div');val.className='tier-val';
+   if(f&&f.type==='select'){
+     const vs=document.createElement('select');f.options.forEach(x=>{const op=document.createElement('option');op.value=x;op.textContent=x;vs.appendChild(op)});
+     vs.value=o.value;vs.onchange=()=>{o.value=vs.value;markDirty()};val.appendChild(vs);
+   }else{
+     const vi=document.createElement('input');vi.type='number';vi.step='any';vi.value=o.value;
+     vi.oninput=()=>{o.value=vi.value;markDirty()};val.appendChild(vi);
+   }
+   if(f&&f.unit){const u=document.createElement('span');u.textContent=f.unit;val.appendChild(u)}
+   tier.appendChild(val);
+   tiers.appendChild(tier);
+  });
+  const addT=document.createElement('button');addT.className='tier-add';addT.type='button';addT.textContent='＋ 新增档位';
+  addT.onclick=()=>{const base=f?(currentRecipe().values[f.id]??f.value):'';item.options.push({label:'新档位',value:base});renderPersonal();markDirty()};
+  tiers.appendChild(addT);card.appendChild(tiers);
+  root.appendChild(card);
+ });
+ const add=document.createElement('button');add.className='personal-add';add.type='button';add.textContent='＋ 新增项目';
+ add.onclick=()=>{
+  const f=pFields[0];const base=f?(currentRecipe().values[f.id]??f.value):'';
+  r.personals.push(makePersonal('新个性化',f?f.id:'',[{label:'标准',value:base},{label:'加量',value:f&&f.type==='number'?Number(base)+3:base}]));
+  renderPersonal();markDirty();
+ };
+ root.appendChild(add);
+}
+
+/* ========== 眼睛开关 ========== */
+const EYE_OPEN='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.2A10.8 10.8 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.6M6.3 7.7A17 17 0 0 0 2 12s3.5 6 10 6a10.9 10.9 0 0 0 4-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+let showGroupNames=false;
+function renderGroupEye(){
+ const b=$('groupEye');b.innerHTML=showGroupNames?EYE_OPEN:EYE_OFF;b.classList.toggle('off',!showGroupNames);
+ b.title=showGroupNames?'隐藏组件名称':'显示组件名称';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(showGroupNames));
+ $('parameterSections').classList.toggle('hide-group-names',!showGroupNames);
+}
+
+/* ========== Excel ========== */
+/* ========== Excel：单工作表宽表 ========== */
+const PSEP='·';
+function paramHeader(p){return p.label+'（'+p.id+(p.unit?' / '+p.unit:'')+'）'}
+function paramCode(h){const m=/（\s*([a-z0-9_]+)/.exec(String(h));return m?m[1]:''}
+function personalColumns(){
+ const s=currentStep(),items=new Map();
+ variantCombinations().forEach(v=>{
+  const r=s.recipes[v.key]||firstRecipe(s);
+  (r.personals||[]).forEach(it=>{
+   if(!items.has(it.name))items.set(it.name,{tiers:[]});
+   const e=items.get(it.name);
+   (it.options||[]).forEach(o=>{if(o.label&&!e.tiers.includes(o.label))e.tiers.push(o.label)});
+  });
+ });
+ const cols=[];
+ items.forEach((info,name)=>{
+  cols.push(name+PSEP+'关联参数',name+PSEP+'启用');
+  info.tiers.forEach(t=>cols.push(name+PSEP+t));
+ });
+ return cols;
+}
+function sheetHeaders(){return ['步骤名称','杯型','温度','原料',...allFields().map(paramHeader),...personalColumns()]}
+function wideRows(blank=false){
+ const s=currentStep(),pcols=personalColumns(),out=[];
+ variantCombinations().forEach(v=>{
+  const r=s.recipes[v.key]||firstRecipe(s);
+  const row={'步骤名称':s.name,'杯型':v.cup,'温度':v.temp,'原料':s.ingredient};
+  allFields().forEach(p=>{row[paramHeader(p)]=blank?'':(r.values[p.id]??p.value)});
+  pcols.forEach(col=>{
+   const parts=col.split(PSEP),name=parts[0],field=parts.slice(1).join(PSEP);
+   const it=(r.personals||[]).find(x=>x.name===name);
+   let val='';
+   if(it){
+    if(field==='关联参数')val=it.param;
+    else if(field==='启用')val=it.enabled?'是':'否';
+    else {const o=(it.options||[]).find(x=>x.label===field);val=o?o.value:''}
+   }
+   row[col]=blank?'':val;
+  });
+  out.push(row);
+ });
+ return out;
+}
+function updateExcelPreview(){
+ const tbody=$('excelPreviewRows'),thead=$('excelPreviewHead');if(!tbody)return;
+ const headers=sheetHeaders(),rows=wideRows();
+ if(thead){thead.innerHTML='';const tr=document.createElement('tr');headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;tr.appendChild(th)});thead.appendChild(tr)}
+ tbody.innerHTML='';
+ rows.forEach(row=>{const tr=document.createElement('tr');headers.forEach(h=>{const td=document.createElement('td');td.textContent=row[h]??'';tr.appendChild(td)});tbody.appendChild(tr)});
+}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function csvFrom(headers,rows){return [headers,...rows.map(r=>headers.map(h=>r[h]??''))].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n')}
+function exportCsv(){
+ const headers=sheetHeaders(),rows=wideRows();
+ downloadBlob(new Blob(['\ufeff'+csvFrom(headers,rows)],{type:'text/csv;charset=utf-8'}),'配方步骤_'+currentStep().name+'.csv');
+ toast('已导出 Excel 可打开的 CSV 文件');
+}
+function exportExcel(){
+ const headers=sheetHeaders(),rows=wideRows();
+ if(window.XLSX){
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(rows,{header:headers});
+  ws['!cols']=headers.map((h,i)=>({wch:i<4?14:20}));
+  XLSX.utils.book_append_sheet(wb,ws,'参数配置');
+  XLSX.writeFile(wb,'配方步骤_'+currentStep().name+'.xlsx');toast('Excel 文件已导出');
+ }else exportCsv();
+}
+function exportTemplate(){
+ const headers=sheetHeaders(),rows=wideRows(true);
+ if(window.XLSX){
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(rows,{header:headers});
+  ws['!cols']=headers.map((h,i)=>({wch:i<4?14:20}));
+  XLSX.utils.book_append_sheet(wb,ws,'参数配置');
+  XLSX.writeFile(wb,'VendSolution_配方参数导入模板.xlsx');toast('Excel 导入模板已下载');
+ }else{downloadBlob(new Blob(['\ufeff'+csvFrom(headers,rows)],{type:'text/csv;charset=utf-8'}),'VendSolution_配方参数导入模板.csv');toast('已下载 Excel 可打开的 CSV 模板')}
+}
+function parseCsv(text){const rows=[];let row=[],val='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(c==='"'&&quoted&&n==='"'){val+='"';i++}else if(c==='"'){quoted=!quoted}else if(c===','&&!quoted){row.push(val);val=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(val);if(row.some(x=>x!==''))rows.push(row);row=[];val=''}else val+=c}row.push(val);if(row.some(x=>x!==''))rows.push(row);const headers=rows.shift()||[];return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??''])))}
+function prepareVariants(rows){
+ const hasCup=rows.some(r=>r['杯型']&&r['杯型']!=='默认杯型'),hasTemp=rows.some(r=>r['温度']&&r['温度']!=='默认温度');
+ if(hasCup)VAR.cupEnabled=true;if(hasTemp)VAR.tempEnabled=true;
+ rows.forEach(row=>{const c=String(row['杯型']||'').trim(),t=String(row['温度']||'').trim();
+  if(c&&c!=='默认杯型'&&!VAR.cups.includes(c))VAR.cups.push(c);
+  if(t&&t!=='默认温度'&&!VAR.temps.includes(t))VAR.temps.push(t)});
+ seedMissingVariants();
+}
+function variantKeyOf(row){
+ const cup=VAR.cupEnabled&&VAR.cups.includes(row['杯型'])?row['杯型']:'默认杯型';
+ const temp=VAR.tempEnabled&&VAR.temps.includes(row['温度'])?row['温度']:'默认温度';
+ return recipeKey(cup,temp);
+}
+function importWide(rows,s){
+ let updated=0;prepareVariants(rows);
+ const headers=Object.keys(rows[0]||{});
+ const paramCols=headers.map(h=>({h,code:paramCode(h)})).filter(x=>x.code&&findField(x.code));
+ const persCols=headers.filter(h=>String(h).includes(PSEP));
+ rows.forEach(row=>{
+  const key=variantKeyOf(row);if(!s.recipes[key])s.recipes[key]=makeRecipe(firstRecipe(s));
+  const r=s.recipes[key];
+  if(row['原料']&&INGREDIENTS.includes(row['原料']))s.ingredient=row['原料'];
+  paramCols.forEach(({h,code})=>{
+   let val=row[h];if(val===''||val===undefined||val===null)return;
+   const f=findField(code);if(!f)return;
+   if(f.type==='number')val=Number(val);r.values[code]=val;updated++;
+  });
+  if(!persCols.length)return;
+  const groups=new Map();
+  persCols.forEach(h=>{
+   const parts=String(h).split(PSEP),name=parts[0],field=parts.slice(1).join(PSEP);
+   if(!name||!field)return;
+   const v=row[h];if(v===''||v===undefined||v===null)return;
+   if(!groups.has(name))groups.set(name,{param:'',enabled:true,tiers:[]});
+   const g=groups.get(name);
+   if(field==='关联参数')g.param=String(v).trim();
+   else if(field==='启用')g.enabled=String(v)!=='否';
+   else g.tiers.push({label:field,value:v});
+  });
+  const items=[];
+  groups.forEach((g,name)=>{
+   const f=findField(g.param);if(!f||!g.tiers.length)return;
+   const it=makePersonal(name,g.param,[]);it.enabled=g.enabled;
+   it.options=g.tiers.map(t=>({label:t.label,value:f.type==='number'?Number(t.value):t.value}));
+   items.push(it);
+  });
+  if(items.length)r.personals=items;
+ });
+ return updated;
+}
+function importLegacy(rows,personalRows,s){
+ let updated=0;prepareVariants(rows);
+ rows.forEach(row=>{
+  const key=variantKeyOf(row);if(!s.recipes[key])s.recipes[key]=makeRecipe(firstRecipe(s));
+  const r=s.recipes[key],f=findField(String(row['参数编码']||'').trim());if(!f)return;
+  let val=row['参数值'];if(val===''||val===undefined||val===null)return;
+  if(f.type==='number')val=Number(val);r.values[f.id]=val;updated++;
+  if(row['原料']&&INGREDIENTS.includes(row['原料']))s.ingredient=row['原料'];
+  if(row['水类型']&&['冷水','热水','温水'].includes(row['水类型']))r.values.water_type=row['水类型'];
+  if(row['水量（ml）']!==''&&row['水量（ml）']!==undefined)r.values.water_amount=row['水量（ml）'];
+ });
+ if(personalRows.length){
+  const byKey=new Map();
+  personalRows.forEach(row=>{const key=variantKeyOf(row);if(!byKey.has(key))byKey.set(key,[]);byKey.get(key).push(row)});
+  byKey.forEach((prs,key)=>{
+   if(!s.recipes[key])s.recipes[key]=makeRecipe(firstRecipe(s));
+   const items=[];
+   prs.forEach(row=>{
+    const nm=String(row['个性化名称']||'').trim();if(!nm)return;
+    const param=String(row['参数编码']||'').trim();if(!findField(param))return;
+    let it=items.find(x=>x.name===nm);
+    if(!it){it=makePersonal(nm,param,[]);it.enabled=String(row['启用']||'是')!=='否';items.push(it)}
+    it.options.push({label:row['档位名称']||'新档位',value:row['参数值']});
+   });
+   if(items.length)s.recipes[key].personals=items;
+  });
+ }
+ return updated;
+}
+async function importFile(file){
+ if(!file)return;
+ try{
+  let rows=[],personalRows=[];
+  if(/\.csv$/i.test(file.name))rows=parseCsv((await file.text()).replace(/^\ufeff/,''));
+  else if(window.XLSX){const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const sh=wb.Sheets['参数配置']||wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(sh,{defval:''});if(wb.Sheets['个性化设置'])personalRows=XLSX.utils.sheet_to_json(wb.Sheets['个性化设置'],{defval:''})}
+  else throw new Error('当前浏览器未加载 Excel 解析组件，请改用 CSV 文件导入。');
+  const s=currentStep();
+  const updated=rows.some(r=>r['参数编码'])?importLegacy(rows,personalRows,s):importWide(rows,s);
+  renderAll();markDirty();toast('导入完成：更新 '+updated+' 个参数，已按杯型和温度拆分配方');
+ }catch(err){toast(err.message||'文件读取失败，请检查 Excel 模板格式')}
+}
+
+/* ========== 校验与保存 ========== */
+function validate(){
+ for(const s of steps){
+  if(!s.ingredient){toast('步骤「'+s.name+'」请选择原料');return false}
+  for(const v of variantCombinations()){
+   const r=s.recipes[v.key]||makeRecipe();
+   if(!['冷水','热水','温水'].includes(r.values.water_type)){toast(s.name+' / '+v.cup+' / '+v.temp+'：请选择水类型');return false}
+   for(const p of allFields()){
+    const value=r.values[p.id];
+    if(p.type==='number'&&value!==''&&value!==undefined&&value!==null&&(Number(value)<p.min||Number(value)>p.max)){
+     toast(s.name+' / '+v.cup+' / '+v.temp+'：'+p.label+'超出范围（'+p.min+'–'+p.max+p.unit+'）');return false}
+   }
+   for(const item of r.personals){
+    if(!item.enabled)continue;
+    if(item.options.length<2){toast(s.name+'：'+item.name+'至少需要两个档位');return false}
+    if(item.options.some(o=>!String(o.label).trim()||o.value==='')){toast(s.name+'：请完善'+item.name+'的档位名称和参数值');return false}
+    if(new Set(item.options.map(o=>String(o.label).trim())).size!==item.options.length){toast(s.name+'：'+item.name+'的档位名称不能重复');return false}
+   }
+  }
+ }
+ return true;
+}
+function renderAll(){renderVariantBar();renderSteps();renderParameters();renderPersonal();renderGroupEye();updateExcelPreview()}
+
+/* ========== 事件绑定 ========== */
+$('groupEye').onclick=()=>{showGroupNames=!showGroupNames;renderParameters();renderGroupEye()};
+$('cupEnabled').onchange=e=>{const src=makeRecipe(currentRecipe());VAR.cupEnabled=e.target.checked;if(VAR.cupEnabled&&!VAR.cups.includes(VAR.activeCup))VAR.activeCup=VAR.cups[0];seedMissingVariants();renderAll();markDirty()};
+$('tempEnabled').onchange=e=>{VAR.tempEnabled=e.target.checked;if(VAR.tempEnabled&&!VAR.temps.includes(VAR.activeTemp))VAR.activeTemp=VAR.temps[0];seedMissingVariants();renderAll();markDirty()};
+$('addStepBtn').onclick=()=>$('stepModal').classList.add('show');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));
+$('confirmAddStep').onclick=()=>{
+ const id=Math.max(...steps.map(s=>s.id))+1,name=$('newStepName').value.trim()||'新步骤';
+ const s={id,name,ingredient:INGREDIENTS[0],recipes:{}};
+ variantCombinations().forEach(v=>s.recipes[v.key]=makeRecipe(firstRecipe(currentStep())));
+ steps.push(s);currentStepId=id;$('stepModal').classList.remove('show');renderAll();markDirty();toast('步骤已创建');
+};
+$('newStepName').addEventListener('keydown',e=>{if(e.key==='Enter')$('confirmAddStep').click()});
+$('saveBtn').onclick=()=>{if(!validate())return;dirty=false;$('saveStatus').textContent='已保存 · 刚刚';$('saveHint').classList.add('saved');toast('所有步骤的配方配置已保存（原型模拟）')};
+$('cancelBtn').onclick=()=>{if(!dirty){toast('当前没有未保存的修改');return}if(confirm('取消本次修改？将恢复页面初始示例数据。'))location.reload()};
+$('closeBtn').onclick=()=>{if(dirty){if(confirm('存在未保存修改，确定关闭预览？'))toast('这是交互原型，未连接真实保存接口')}else toast('这是交互原型，未连接真实保存接口')};
+$('excelDetails').addEventListener('toggle',e=>{$('excelArrow').textContent=e.target.open?'⌃':'⌄'});
+$('importBtn').onclick=()=>$('excelFile').click();
+$('excelFile').onchange=e=>{importFile(e.target.files[0]);e.target.value=''};
+$('exportBtn').onclick=exportExcel;$('templateBtn').onclick=exportTemplate;
+renderAll();
+</script>
+</body></html>

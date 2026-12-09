@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <link rel="stylesheet" href="assets/styles.css">
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/brand/vendsolution-mark.png">
+    <title>订单管理 · VendSolution</title>
+    
+<style id="ord-embed-style">
+html,body{height:100%}
+body.ord-embed .el-aside{display:none}
+body.ord-embed .layout{--app-sidebar-width:0px;--app-sidebar-expanded-width:0px}
+.el-overlay.is-drawer{display:none}
+.el-overlay.is-drawer.ord-open{display:block}
+body.ord-embed .el-overlay.is-drawer .el-drawer{animation:ordSlide .22s ease both}
+@keyframes ordSlide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+.order-table tbody tr{cursor:pointer}
+.order-table tbody tr.ord-active td{background:#f5f8ff}
+</style>
+</head>
+  <body class="el-popup-parent--hidden">
+    <div id="app" data-v-app=""><section data-v-fab7efe5="" class="el-container layout" style="--app-sidebar-width: 0px;"><section data-v-fab7efe5="" class="el-container content-shell"><main data-v-fab7efe5="" class="el-main main main--viewport"><!----><div data-v-04fed9dc="" data-v-fab7efe5="" class="orders-page">
+<header data-v-04fed9dc="" class="page-header"><div data-v-04fed9dc="">
+<p data-v-04fed9dc="" class="page-label">ORDERS</p>
+<h1 data-v-04fed9dc="" class="page-title">订单管理</h1>
+<p data-v-04fed9dc="" class="page-description">查看交易记录、处理退款与取消订单。</p>
+</div>
+<div data-v-04fed9dc="" class="header-actions"><button data-v-04fed9dc="" type="button" class="export-btn" aria-busy="false">导出订单</button></div></header><section data-v-04fed9dc="" class="panel panel-overflow-safe"><div data-v-04fed9dc="" class="filter-panel">
+<div data-v-04fed9dc="" class="filter-toolbar">
+<label data-v-04fed9dc="" class="filter-search"><svg data-v-04fed9dc="" viewbox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle data-v-04fed9dc="" cx="7" cy="7" r="4.25" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path data-v-04fed9dc="" d="M10.2 10.2L13 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg><input data-v-04fed9dc="" type="search" placeholder="搜索订单号 / 交易号 / 设备名称..." aria-label="搜索订单号 / 交易号 / 设备名称..."></label><button data-v-04fed9dc="" type="button" class="filter-funnel is-on" aria-expanded="true" aria-label="显示或隐藏筛选项"><svg data-v-04fed9dc="" viewbox="0 0 24 24" width="18" height="18" aria-hidden="true"><path data-v-04fed9dc="" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16l-6.2 7.2V19l-3.6 2v-8.8L4 5z"></path></svg></button><button data-v-dc8ff1c6="" data-v-04fed9dc="" type="button" class="list-refresh-button" aria-busy="false" aria-label="刷新" title="刷新"><svg data-v-dc8ff1c6="" class="" width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-v-dc8ff1c6="" d="M20 7v5h-5M20 12a8 8 0 1 0-2.3 5.7M20 12a8 8 0 0 0-2.3-5.7"></path></svg></button>
+</div>
+<div data-v-04fed9dc="" class="filter-chip-row">
+<div data-v-04fed9dc="" class="filter-chip-wrap">
+<button data-v-04fed9dc="" type="button" class="filter-chip" aria-expanded="false"><span data-v-04fed9dc="" class="filter-chip__label" title="时间范围: 2026-12-03 00:00 ~ 2026-12-03 09:29">时间范围: 2026-12-03 00:00 ~ 2026-12-03 09:29</span><svg data-v-04fed9dc="" class="filter-chip__arrow" viewbox="0 0 12 12" width="12" height="12" aria-hidden="true"><path data-v-04fed9dc="" fill="currentColor" d="M3 4.5L6 7.5L9 4.5"></path></svg></button><!---->
+</div>
+<div data-v-04fed9dc="" class="filter-chip-wrap">
+<button data-v-04fed9dc="" type="button" class="filter-chip" aria-expanded="false" aria-label="主状态"><span data-v-04fed9dc="">主状态</span><svg data-v-04fed9dc="" class="filter-chip__arrow" viewbox="0 0 12 12" width="12" height="12" aria-hidden="true"><path data-v-04fed9dc="" fill="currentColor" d="M3 4.5L6 7.5L9 4.5"></path></svg></button><!---->
+</div>
+<div data-v-04fed9dc="" class="filter-chip-wrap">
+<button data-v-04fed9dc="" type="button" class="filter-chip" aria-expanded="false" aria-label="附加状态"><span data-v-04fed9dc="">附加状态</span><svg data-v-04fed9dc="" class="filter-chip__arrow" viewbox="0 0 12 12" width="12" height="12" aria-hidden="true"><path data-v-04fed9dc="" fill="currentColor" d="M3 4.5L6 7.5L9 4.5"></path></svg></button><!---->
+</div>
+<div data-v-04fed9dc="" class="filter-chip-wrap">
+<button data-v-04fed9dc="" type="button" class="filter-chip" aria-expanded="false" aria-label="机型"><span data-v-04fed9dc="">机型</span><svg data-v-04fed9dc="" class="filter-chip__arrow" viewbox="0 0 12 12" width="12" height="12" aria-hidden="true"><path data-v-04fed9dc="" fill="currentColor" d="M3 4.5L6 7.5L9 4.5"></path></svg></button><!---->
+</div>
+<div data-v-04fed9dc="" class="filter-chip-wrap">
+<button data-v-04fed9dc="" type="button" class="filter-chip" aria-expanded="false" aria-label="租户"><span data-v-04fed9dc="">租户</span><svg data-v-04fed9dc="" class="filter-chip__arrow" viewbox="0 0 12 12" width="12" height="12" aria-hidden="true"><path data-v-04fed9dc="" fill="currentColor" d="M3 4.5L6 7.5L9 4.5"></path></svg></button><!---->
+</div>
+<button data-v-04fed9dc="" type="button" class="filter-clear-all">清除过滤条件</button>
+</div>
+</div>
+<div data-v-04fed9dc="" class="table-frame">
+<div data-v-04fed9dc="" class="table-wrap table-wrap-overflow-safe"><table data-v-04fed9dc="" class="order-table">
+<thead data-v-04fed9dc=""><tr data-v-04fed9dc="">
+<th data-v-04fed9dc="">订单编号</th>
+<th data-v-04fed9dc="">设备名称</th>
+<th data-v-04fed9dc="">商品数</th>
+<th data-v-04fed9dc="">实付金额</th>
+<th data-v-04fed9dc="">状态</th>
+<th data-v-04fed9dc="">支付时间</th>
+<th data-v-04fed9dc="" class="col-actions">操作</th>
+</tr></thead>
+<tbody data-v-04fed9dc="">
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="OC2A34A389BB5"><button data-v-04fed9dc="" type="button" class="order-no-link">OC2A34A389BB5</button></td>
+<td data-v-04fed9dc="" class="" title="京品矩视开门柜设备">京品矩视开门柜设备</td>
+<td data-v-04fed9dc="" class="" title="2">2</td>
+<td data-v-04fed9dc="" class="cell-amount" title="¥0.11">¥0.11</td>
+<td data-v-04fed9dc="" class="" title="已完成"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(4, 120, 87); background-color: rgb(236, 253, 245);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(16, 185, 129);"></span> 已完成</span><!---->
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="2026-12-03 17:14:20">2026-12-03 17:14:20</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="action-btn action-btn--danger" tabindex="-1">发起退款</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><div data-v-786e5f51="" class="operation-more"><button data-v-786e5f51="" type="button" class="icon-btn" aria-label="操作菜单"> ⋯ </button></div>
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O4A14CB60DDE2"><button data-v-04fed9dc="" type="button" class="order-no-link">O4A14CB60DDE2</button></td>
+<td data-v-04fed9dc="" class="" title="Smart Hotel">Smart Hotel</td>
+<td data-v-04fed9dc="" class="" title="1">1</td>
+<td data-v-04fed9dc="" class="cell-amount" title="₫0">₫0</td>
+<td data-v-04fed9dc="" class="" title="已完成 无需支付"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(4, 120, 87); background-color: rgb(236, 253, 245);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(16, 185, 129);"></span> 已完成</span><div data-v-04fed9dc="" class="side-status-tags"><span data-v-04fed9dc="" class="side-status-tag side-status-tag--info">无需支付</span></div>
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O6705DC8492EA"><button data-v-04fed9dc="" type="button" class="order-no-link">O6705DC8492EA</button></td>
+<td data-v-04fed9dc="" class="" title="Smart Hotel">Smart Hotel</td>
+<td data-v-04fed9dc="" class="" title="1">1</td>
+<td data-v-04fed9dc="" class="cell-amount" title="₫0">₫0</td>
+<td data-v-04fed9dc="" class="" title="已完成 无需支付"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(4, 120, 87); background-color: rgb(236, 253, 245);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(16, 185, 129);"></span> 已完成</span><div data-v-04fed9dc="" class="side-status-tags"><span data-v-04fed9dc="" class="side-status-tag side-status-tag--info">无需支付</span></div>
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="ODD3AFBA6882E"><button data-v-04fed9dc="" type="button" class="order-no-link">ODD3AFBA6882E</button></td>
+<td data-v-04fed9dc="" class="" title="Smart Hotel">Smart Hotel</td>
+<td data-v-04fed9dc="" class="" title="1">1</td>
+<td data-v-04fed9dc="" class="cell-amount" title="₫0">₫0</td>
+<td data-v-04fed9dc="" class="" title="已完成 无需支付"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(4, 120, 87); background-color: rgb(236, 253, 245);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(16, 185, 129);"></span> 已完成</span><div data-v-04fed9dc="" class="side-status-tags"><span data-v-04fed9dc="" class="side-status-tag side-status-tag--info">无需支付</span></div>
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O13E8184BFD49"><button data-v-04fed9dc="" type="button" class="order-no-link">O13E8184BFD49</button></td>
+<td data-v-04fed9dc="" class="" title="Smart Hotel">Smart Hotel</td>
+<td data-v-04fed9dc="" class="" title="1">1</td>
+<td data-v-04fed9dc="" class="cell-amount" title="₫0">₫0</td>
+<td data-v-04fed9dc="" class="" title="已完成 无需支付"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(4, 120, 87); background-color: rgb(236, 253, 245);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(16, 185, 129);"></span> 已完成</span><div data-v-04fed9dc="" class="side-status-tags"><span data-v-04fed9dc="" class="side-status-tag side-status-tag--info">无需支付</span></div>
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O3040A3330B86"><button data-v-04fed9dc="" type="button" class="order-no-link">O3040A3330B86</button></td>
+<td data-v-04fed9dc="" class="" title="Smart Hotel">Smart Hotel</td>
+<td data-v-04fed9dc="" class="" title="1">1</td>
+<td data-v-04fed9dc="" class="cell-amount" title="₫0">₫0</td>
+<td data-v-04fed9dc="" class="" title="已完成 无需支付"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(4, 120, 87); background-color: rgb(236, 253, 245);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(16, 185, 129);"></span> 已完成</span><div data-v-04fed9dc="" class="side-status-tags"><span data-v-04fed9dc="" class="side-status-tag side-status-tag--info">无需支付</span></div>
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O4D96B396EAED"><button data-v-04fed9dc="" type="button" class="order-no-link">O4D96B396EAED</button></td>
+<td data-v-04fed9dc="" class="" title="Smart Hotel">Smart Hotel</td>
+<td data-v-04fed9dc="" class="" title="1">1</td>
+<td data-v-04fed9dc="" class="cell-amount" title="₫0">₫0</td>
+<td data-v-04fed9dc="" class="" title="已完成 无需支付"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(4, 120, 87); background-color: rgb(236, 253, 245);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(16, 185, 129);"></span> 已完成</span><div data-v-04fed9dc="" class="side-status-tags"><span data-v-04fed9dc="" class="side-status-tag side-status-tag--info">无需支付</span></div>
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O37C8BCF9B6EC"><button data-v-04fed9dc="" type="button" class="order-no-link">O37C8BCF9B6EC</button></td>
+<td data-v-04fed9dc="" class="" title="Smart Hotel">Smart Hotel</td>
+<td data-v-04fed9dc="" class="" title="1">1</td>
+<td data-v-04fed9dc="" class="cell-amount" title="₫0">₫0</td>
+<td data-v-04fed9dc="" class="" title="已完成 无需支付"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(4, 120, 87); background-color: rgb(236, 253, 245);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(16, 185, 129);"></span> 已完成</span><div data-v-04fed9dc="" class="side-status-tags"><span data-v-04fed9dc="" class="side-status-tag side-status-tag--info">无需支付</span></div>
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O897583D763C8"><button data-v-04fed9dc="" type="button" class="order-no-link">O897583D763C8</button></td>
+<td data-v-04fed9dc="" class="" title="Smart Hotel">Smart Hotel</td>
+<td data-v-04fed9dc="" class="" title="1">1</td>
+<td data-v-04fed9dc="" class="cell-amount" title="₫0">₫0</td>
+<td data-v-04fed9dc="" class="" title="已完成 无需支付"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(4, 120, 87); background-color: rgb(236, 253, 245);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(16, 185, 129);"></span> 已完成</span><div data-v-04fed9dc="" class="side-status-tags"><span data-v-04fed9dc="" class="side-status-tag side-status-tag--info">无需支付</span></div>
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O20A501711F50"><button data-v-04fed9dc="" type="button" class="order-no-link">O20A501711F50</button></td>
+<td data-v-04fed9dc="" class="" title="佳存大悦城设备">佳存大悦城设备</td>
+<td data-v-04fed9dc="" class="" title="3">3</td>
+<td data-v-04fed9dc="" class="cell-amount" title="¥0.03">¥0.03</td>
+<td data-v-04fed9dc="" class="" title="已完成"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(4, 120, 87); background-color: rgb(236, 253, 245);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(16, 185, 129);"></span> 已完成</span><!---->
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="2026-12-03 16:32:08">2026-12-03 16:32:08</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="action-btn action-btn--danger" tabindex="-1">发起退款</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><div data-v-786e5f51="" class="operation-more"><button data-v-786e5f51="" type="button" class="icon-btn" aria-label="操作菜单"> ⋯ </button></div>
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="OD4A2D33F1043"><button data-v-04fed9dc="" type="button" class="order-no-link">OD4A2D33F1043</button></td>
+<td data-v-04fed9dc="" class="" title="佳存大悦城设备">佳存大悦城设备</td>
+<td data-v-04fed9dc="" class="" title="3">3</td>
+<td data-v-04fed9dc="" class="cell-amount" title="¥0.03">¥0.03</td>
+<td data-v-04fed9dc="" class="" title="已完成"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(4, 120, 87); background-color: rgb(236, 253, 245);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(16, 185, 129);"></span> 已完成</span><!---->
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="2026-12-03 16:28:55">2026-12-03 16:28:55</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="action-btn action-btn--danger" tabindex="-1">发起退款</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><div data-v-786e5f51="" class="operation-more"><button data-v-786e5f51="" type="button" class="icon-btn" aria-label="操作菜单"> ⋯ </button></div>
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O3758C5366986"><button data-v-04fed9dc="" type="button" class="order-no-link">O3758C5366986</button></td>
+<td data-v-04fed9dc="" class="" title="佳存大悦城设备">佳存大悦城设备</td>
+<td data-v-04fed9dc="" class="" title="3">3</td>
+<td data-v-04fed9dc="" class="cell-amount" title="¥0.00">¥0.00</td>
+<td data-v-04fed9dc="" class="" title="已取消"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(69, 85, 108); background-color: rgb(241, 245, 249);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(144, 161, 185);"></span> 已取消</span><!---->
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O7DBCED63263B"><button data-v-04fed9dc="" type="button" class="order-no-link">O7DBCED63263B</button></td>
+<td data-v-04fed9dc="" class="" title="Smart Hotel">Smart Hotel</td>
+<td data-v-04fed9dc="" class="" title="1">1</td>
+<td data-v-04fed9dc="" class="cell-amount" title="₫0">₫0</td>
+<td data-v-04fed9dc="" class="" title="已完成 无需支付"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(4, 120, 87); background-color: rgb(236, 253, 245);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(16, 185, 129);"></span> 已完成</span><div data-v-04fed9dc="" class="side-status-tags"><span data-v-04fed9dc="" class="side-status-tag side-status-tag--info">无需支付</span></div>
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O75467B388936"><button data-v-04fed9dc="" type="button" class="order-no-link">O75467B388936</button></td>
+<td data-v-04fed9dc="" class="" title="京品矩视开门柜设备">京品矩视开门柜设备</td>
+<td data-v-04fed9dc="" class="" title="0">0</td>
+<td data-v-04fed9dc="" class="cell-amount" title="¥0.00">¥0.00</td>
+<td data-v-04fed9dc="" class="" title="已取消"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(69, 85, 108); background-color: rgb(241, 245, 249);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(144, 161, 185);"></span> 已取消</span><!---->
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O066C47669F33"><button data-v-04fed9dc="" type="button" class="order-no-link">O066C47669F33</button></td>
+<td data-v-04fed9dc="" class="" title="佳存大悦城设备">佳存大悦城设备</td>
+<td data-v-04fed9dc="" class="" title="3">3</td>
+<td data-v-04fed9dc="" class="cell-amount" title="¥0.00">¥0.00</td>
+<td data-v-04fed9dc="" class="" title="已取消"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(69, 85, 108); background-color: rgb(241, 245, 249);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(144, 161, 185);"></span> 已取消</span><!---->
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O3F93E350F217"><button data-v-04fed9dc="" type="button" class="order-no-link">O3F93E350F217</button></td>
+<td data-v-04fed9dc="" class="" title="佳存大悦城设备">佳存大悦城设备</td>
+<td data-v-04fed9dc="" class="" title="3">3</td>
+<td data-v-04fed9dc="" class="cell-amount" title="¥0.00">¥0.00</td>
+<td data-v-04fed9dc="" class="" title="已取消"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(69, 85, 108); background-color: rgb(241, 245, 249);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(144, 161, 185);"></span> 已取消</span><!---->
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="OC13DE136EA41"><button data-v-04fed9dc="" type="button" class="order-no-link">OC13DE136EA41</button></td>
+<td data-v-04fed9dc="" class="" title="京品矩视开门柜设备">京品矩视开门柜设备</td>
+<td data-v-04fed9dc="" class="" title="0">0</td>
+<td data-v-04fed9dc="" class="cell-amount" title="¥0.00">¥0.00</td>
+<td data-v-04fed9dc="" class="" title="已取消"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(69, 85, 108); background-color: rgb(241, 245, 249);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(144, 161, 185);"></span> 已取消</span><!---->
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O189E5194806D"><button data-v-04fed9dc="" type="button" class="order-no-link">O189E5194806D</button></td>
+<td data-v-04fed9dc="" class="" title="佳存大悦城设备">佳存大悦城设备</td>
+<td data-v-04fed9dc="" class="" title="3">3</td>
+<td data-v-04fed9dc="" class="cell-amount" title="¥0.00">¥0.00</td>
+<td data-v-04fed9dc="" class="" title="已取消"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(69, 85, 108); background-color: rgb(241, 245, 249);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(144, 161, 185);"></span> 已取消</span><!---->
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O8072E12267CF"><button data-v-04fed9dc="" type="button" class="order-no-link">O8072E12267CF</button></td>
+<td data-v-04fed9dc="" class="" title="佳存大悦城设备">佳存大悦城设备</td>
+<td data-v-04fed9dc="" class="" title="3">3</td>
+<td data-v-04fed9dc="" class="cell-amount" title="¥0.00">¥0.00</td>
+<td data-v-04fed9dc="" class="" title="已取消"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(69, 85, 108); background-color: rgb(241, 245, 249);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(144, 161, 185);"></span> 已取消</span><!---->
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+<tr data-v-04fed9dc="">
+<td data-v-04fed9dc="" class="" title="O465F6E5580B2"><button data-v-04fed9dc="" type="button" class="order-no-link">O465F6E5580B2</button></td>
+<td data-v-04fed9dc="" class="" title="佳存大悦城设备">佳存大悦城设备</td>
+<td data-v-04fed9dc="" class="" title="3">3</td>
+<td data-v-04fed9dc="" class="cell-amount" title="¥0.00">¥0.00</td>
+<td data-v-04fed9dc="" class="" title="已取消"><div data-v-04fed9dc="" class="status-line">
+<span data-v-04fed9dc="" class="status-badge" style="color: rgb(69, 85, 108); background-color: rgb(241, 245, 249);"><span data-v-04fed9dc="" class="status-dot" style="background-color: rgb(144, 161, 185);"></span> 已取消</span><!---->
+</div></td>
+<td data-v-04fed9dc="" class="cell-time" title="—">—</td>
+<td data-v-04fed9dc="" class="col-actions"><div data-v-786e5f51="" data-v-04fed9dc="" class="operation-menu">
+<div data-v-786e5f51="" class="operation-measure" aria-hidden="true">
+<button data-v-786e5f51="" type="button" class="action-btn" tabindex="-1">查看详情</button><button data-v-786e5f51="" type="button" class="icon-btn" tabindex="-1">⋯</button>
+</div>
+<div data-v-786e5f51="" class="operation-visible">
+<button data-v-786e5f51="" type="button" class="action-btn" aria-label="查看详情">查看详情</button><!---->
+</div>
+</div></td>
+</tr>
+</tbody>
+</table></div>
+<div data-v-04fed9dc="" class="header-settings"><button data-v-b195d9aa="" type="button" class="column-settings-btn column-settings-btn--icon el-tooltip__trigger el-tooltip__trigger" aria-label="自定义表头显示与顺序"><svg data-v-b195d9aa="" class="column-settings-btn__icon" viewbox="0 0 24 24" width="16" height="16" aria-hidden="true"><path data-v-b195d9aa="" fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.22-1.12.53-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.4.31.6.22l2.39-.96c.5.41 1.05.72 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.58-.22 1.12-.53 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"></path></svg></button></div>
+</div>
+<div data-v-69d4061d="" data-v-04fed9dc="" class="table-pagination">
+<span data-v-69d4061d="" class="table-pagination__range">显示 1-20 / 44 条订单</span><div data-v-69d4061d="" class="table-pagination__controls">
+<button data-v-69d4061d="" type="button" class="page-btn" disabled> ‹ </button><button data-v-69d4061d="" type="button" class="page-btn page-btn--active">1</button><button data-v-69d4061d="" type="button" class="page-btn">2</button><button data-v-69d4061d="" type="button" class="page-btn">3</button><button data-v-69d4061d="" type="button" class="page-btn"> › </button>
+</div>
+</div></section><div class="el-overlay is-drawer el-modal-drawer" style="z-index: 2010;"><div aria-modal="true" aria-labelledby="el-id-6561-1" aria-describedby="el-id-6561-2" class="order-detail-drawer-root el-drawer rtl open" role="dialog" style="width: 680px;">
+<span class="el-drawer__sr-focus" tabindex="-1"></span><!--v-if--><div id="el-id-6561-2" class="el-drawer__body"><div data-v-2c25f8fa="" class="order-detail-drawer">
+<header data-v-2c25f8fa="" class="drawer-header"><div data-v-2c25f8fa="" class="drawer-header__text">
+<h2 data-v-2c25f8fa="" class="drawer-title">订单详情</h2>
+<p data-v-2c25f8fa="" class="drawer-subtitle">O20A501711F50</p>
+</div>
+<div data-v-2c25f8fa="" class="drawer-header__actions">
+<button data-v-2c25f8fa="" type="button" class="header-action-btn">查看日志</button><button data-v-2c25f8fa="" type="button" class="close-btn" aria-label="关闭"> × </button>
+</div></header><div data-v-2c25f8fa="" class="drawer-body">
+<!----><!----><section data-v-2c25f8fa="" class="drawer-section"><h3 data-v-2c25f8fa="" class="section-title">基本信息</h3>
+<dl data-v-2c25f8fa="" class="info-grid">
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">订单编号</dt>
+<dd data-v-2c25f8fa="">O20A501711F50</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">交易单号</dt>
+<dd data-v-2c25f8fa="">83620261203922002843</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">订单状态</dt>
+<dd data-v-2c25f8fa="">
+<span data-v-2c25f8fa="" class="status-inline">● 已完成</span><!----><!---->
+</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">已退金额</dt>
+<dd data-v-2c25f8fa="">¥0.00</dd>
+</div>
+<!----><!----><div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">创建时间</dt>
+<dd data-v-2c25f8fa="">2026-12-03 16:31:52</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">支付时间</dt>
+<dd data-v-2c25f8fa="">2026-12-03 16:32:08</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">银行卡</dt>
+<dd data-v-2c25f8fa="">—</dd>
+</div>
+</dl></section><section data-v-2c25f8fa="" class="drawer-section"><h3 data-v-2c25f8fa="" class="section-title">订单商品</h3>
+<div data-v-2c25f8fa="" class="product-card"><div data-v-2c25f8fa="" class="product-card__main">
+<div data-v-2c25f8fa="" class="product-card__info">
+<p data-v-2c25f8fa="" class="product-name">20W USB‑C 电源适配器 <!----></p>
+<p data-v-2c25f8fa="" class="product-meta product-meta--sku">20W USB‑C 电源适配器默认SKU（1111111111111）</p>
+<p data-v-2c25f8fa="" class="product-meta">不含税单价：¥0.01</p>
+<div data-v-2c25f8fa="" class="product-fulfillment">
+<p data-v-2c25f8fa="" class="product-meta">货道：19</p>
+<!----><p data-v-2c25f8fa="" class="product-meta">已退金额：¥0.00</p>
+</div>
+</div>
+<p data-v-2c25f8fa="" class="product-qty">×1</p>
+</div></div>
+<div data-v-2c25f8fa="" class="product-card"><div data-v-2c25f8fa="" class="product-card__main">
+<div data-v-2c25f8fa="" class="product-card__info">
+<p data-v-2c25f8fa="" class="product-name">Beats Solo Buds - 真无线耳机 <!----></p>
+<p data-v-2c25f8fa="" class="product-meta product-meta--sku">哑光黑</p>
+<p data-v-2c25f8fa="" class="product-meta">不含税单价：¥0.01</p>
+<div data-v-2c25f8fa="" class="product-fulfillment">
+<p data-v-2c25f8fa="" class="product-meta">货道：11</p>
+<!----><p data-v-2c25f8fa="" class="product-meta">已退金额：¥0.00</p>
+</div>
+</div>
+<p data-v-2c25f8fa="" class="product-qty">×1</p>
+</div></div>
+<div data-v-2c25f8fa="" class="product-card"><div data-v-2c25f8fa="" class="product-card__main">
+<div data-v-2c25f8fa="" class="product-card__info">
+<p data-v-2c25f8fa="" class="product-name">EarPods (闪电接头) <!----></p>
+<p data-v-2c25f8fa="" class="product-meta product-meta--sku">EarPods (闪电接头)默认SKU（11111111111）</p>
+<p data-v-2c25f8fa="" class="product-meta">不含税单价：¥0.01</p>
+<div data-v-2c25f8fa="" class="product-fulfillment">
+<p data-v-2c25f8fa="" class="product-meta">货道：15</p>
+<!----><p data-v-2c25f8fa="" class="product-meta">已退金额：¥0.00</p>
+</div>
+</div>
+<p data-v-2c25f8fa="" class="product-qty">×1</p>
+</div></div>
+<dl data-v-2c25f8fa="" class="info-grid info-grid--compact">
+<!----><!----><div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">商品税</dt>
+<dd data-v-2c25f8fa="">0%, ¥0.00</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">实付金额</dt>
+<dd data-v-2c25f8fa="" class="amount-bold">¥0.03</dd>
+</div>
+</dl></section><section data-v-2c25f8fa="" class="drawer-section"><h3 data-v-2c25f8fa="" class="section-title">支付信息</h3>
+<dl data-v-2c25f8fa="" class="info-grid info-grid--compact">
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">支付渠道</dt>
+<dd data-v-2c25f8fa="">支付宝</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">支付入口</dt>
+<dd data-v-2c25f8fa="">线下扫码</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">支付状态</dt>
+<dd data-v-2c25f8fa="">已扣款</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">结算金额</dt>
+<dd data-v-2c25f8fa="">¥0.03</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">外部单号</dt>
+<dd data-v-2c25f8fa="">83620261203922002843</dd>
+</div>
+</dl>
+<!----></section><!----><!----><!----><section data-v-2c25f8fa="" class="drawer-section drawer-section--last"><h3 data-v-2c25f8fa="" class="section-title">设备信息</h3>
+<dl data-v-2c25f8fa="" class="info-grid">
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">设备名称</dt>
+<dd data-v-2c25f8fa="">佳存大悦城设备</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">设备编码</dt>
+<dd data-v-2c25f8fa="">SN0010150</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">设备 IMEI</dt>
+<dd data-v-2c25f8fa="">863418055923007</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">所属租户</dt>
+<dd data-v-2c25f8fa="">佳存</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">所属点位</dt>
+<dd data-v-2c25f8fa="">—</dd>
+</div>
+<div data-v-2c25f8fa="" class="info-grid__item">
+<dt data-v-2c25f8fa="">货柜</dt>
+<dd data-v-2c25f8fa="">—</dd>
+</div>
+</dl></section><!----><!----><!---->
+</div>
+<footer data-v-2c25f8fa="" class="drawer-footer"><!----><!----><!----><button data-v-2c25f8fa="" type="button" class="footer-btn footer-btn--primary">发起退款</button></footer>
+</div></div>
+<!--v-if--><!--v-if-->
+</div></div>
+<div class="el-overlay el-modal-dialog" style="z-index: 2003; display: none;"><div role="dialog" aria-modal="true" aria-label="订单运行日志" aria-describedby="el-id-6561-4" class="el-overlay-dialog"></div></div>
+<div class="el-overlay is-drawer el-modal-drawer" style="z-index: 2004; display: none;"><div aria-modal="true" aria-labelledby="el-id-6561-5" aria-describedby="el-id-6561-6" class="order-review-drawer-root el-drawer rtl" role="dialog" style="width: min(1080px, 92vw);">
+<span class="el-drawer__sr-focus" tabindex="-1"></span><!--v-if--><!--v-if--><!--v-if--><!--v-if-->
+</div></div>
+<div class="el-overlay is-drawer el-modal-drawer" style="z-index: 2006; display: none;"><div aria-modal="true" aria-labelledby="el-id-6561-9" aria-describedby="el-id-6561-10" class="vending-dispense-detail-drawer-root el-drawer rtl" role="dialog" style="width: 680px;">
+<span class="el-drawer__sr-focus" tabindex="-1"></span><!--v-if--><!--v-if--><!--v-if--><!--v-if-->
+</div></div>
+<div class="el-overlay el-modal-dialog" style="z-index: 2007; display: none;"><div role="dialog" aria-modal="true" aria-label="客诉退款" aria-describedby="el-id-6561-12" class="el-overlay-dialog"></div></div>
+</div></main></section></section></div>
+  
+
+<!----><div id="el-popper-container-6561"><div class="el-popper is-light el-tooltip el-popover" tabindex="-1" aria-hidden="true" role="tooltip" id="el-id-6561-0" data-popper-reference-hidden="false" data-popper-escaped="false" data-popper-placement="bottom-end" style="z-index: 2001; position: absolute; inset: 297.5px 147.5px auto auto; width: 320px; display: none;">
+<!--v-if--><div data-v-b195d9aa="" class="column-settings-panel">
+<header data-v-b195d9aa="" class="column-settings-header"><h3 data-v-b195d9aa="">自定义表头</h3>
+<button data-v-b195d9aa="" type="button" class="reset-btn">恢复默认</button></header><ul data-v-b195d9aa="" class="column-settings-list">
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked disabled><span data-v-b195d9aa="">订单编号</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked><span data-v-b195d9aa="">设备名称</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked><span data-v-b195d9aa="">商品数</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked><span data-v-b195d9aa="">实付金额</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked><span data-v-b195d9aa="">状态</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+<li data-v-b195d9aa="" class="column-settings-item">
+<label data-v-b195d9aa="" class="column-check"><input data-v-b195d9aa="" type="checkbox" checked><span data-v-b195d9aa="">支付时间</span></label><button data-v-b195d9aa="" type="button" class="drag-handle" draggable="true" aria-label="拖拽调整列顺序"> ⋮⋮ </button>
+</li>
+</ul>
+</div>
+<span class="el-popper__arrow" data-popper-arrow="" style="position: absolute; left: 5px;"></span>
+</div></div>
+<div class="el-overlay is-drawer el-modal-drawer" style="z-index: 2005; display: none;"><div aria-modal="true" aria-labelledby="el-id-6561-7" aria-describedby="el-id-6561-8" class="el-drawer rtl" role="dialog" style="width: 560px;">
+<span class="el-drawer__sr-focus" tabindex="-1"></span><!--v-if--><!--v-if--><!--v-if--><!--v-if-->
+</div></div>
+<div class="el-overlay el-modal-dialog" style="z-index: 2008; display: none;"><div role="dialog" aria-modal="true" aria-label="发起退款" aria-describedby="el-id-6561-14" class="el-overlay-dialog"></div></div>
+<div class="el-overlay el-modal-dialog" style="z-index: 2009; display: none;"><div role="dialog" aria-modal="true" aria-label="选择退款商品" aria-describedby="el-id-6561-16" class="el-overlay-dialog"></div></div>
+<!----><!----><!----><!---->
+
+<script>
+(function(){
+  var ov=document.querySelector('.el-overlay.is-drawer');
+  if(!ov) return;
+  var dr=ov.querySelector('.order-detail-drawer-root');
+  var tbody=document.querySelector('.order-table tbody');
+  var sub=ov.querySelector('.drawer-subtitle');
+
+  function items(){ return [].slice.call(ov.querySelectorAll('.info-grid__item')); }
+  function setField(label,val){
+    var list=items();
+    for(var i=0;i<list.length;i++){
+      var dt=list[i].querySelector('dt');
+      if(!dt||dt.textContent.trim()!==label) continue;
+      var dd=list[i].querySelector('dd'); if(!dd) return;
+      var badge=dd.querySelector('.status-inline');
+      if(badge){ badge.textContent='● '+(val||'—'); badge.style.color=statusColor(val); }
+      else { dd.textContent=val||'—'; }
+      return;
+    }
+  }
+  function statusColor(t){
+    if(t==='已完成') return 'rgb(4, 120, 87)';
+    if(t==='已取消') return 'rgb(100, 116, 139)';
+    if(t==='失败'||t==='支付失败') return 'rgb(185, 28, 28)';
+    if(t==='已退款') return 'rgb(180, 83, 9)';
+    return '';
+  }
+  function open(tr){
+    var td=tr.querySelectorAll('td');
+    if(td.length<6) return;
+    var no=td[0].textContent.trim(), dev=td[1].textContent.trim(),
+        cnt=parseInt(td[2].textContent.trim(),10)||0,
+        amt=td[3].textContent.trim(), st=td[4].textContent.trim(),
+        pay=td[5].textContent.trim();
+    if(sub) sub.textContent=no;
+    setField('订单编号',no); setField('设备名称',dev);
+    setField('订单状态',st); setField('实付金额',amt);
+    setField('结算金额',amt); setField('支付时间',pay);
+    var cards=ov.querySelectorAll('.product-card');
+    for(var i=0;i<cards.length;i++) cards[i].style.display=i<cnt?'':'none';
+    [].slice.call(tbody.querySelectorAll('tr')).forEach(function(r){r.classList.remove('ord-active')});
+    tr.classList.add('ord-active');
+    ov.classList.add('ord-open');
+    document.body.classList.add('ord-lock');
+  }
+  function close(){
+    ov.classList.remove('ord-open');
+    document.body.classList.remove('ord-lock');
+    [].slice.call(tbody.querySelectorAll('tr')).forEach(function(r){r.classList.remove('ord-active')});
+  }
+  tbody.addEventListener('click',function(e){
+    var tr=e.target.closest('tr'); if(tr) open(tr);
+  });
+  ov.addEventListener('click',function(e){
+    if(e.target===ov) close();
+  });
+  var x=ov.querySelector('.close-btn');
+  if(x) x.addEventListener('click',close);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape') close();
+  });
+})();
+</script>
+</body>
+</html>
