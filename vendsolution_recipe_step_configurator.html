@@ -308,7 +308,23 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let uidSeed=100;const uid=()=>++uidSeed;
 const toast=msg=>{const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),2400)};
-const markDirty=()=>{dirty=true;$('saveStatus').textContent='有未保存的修改';$('saveHint').classList.remove('saved')};
+
+/* ========== 制作流程 2.0 上下文（仅 ?pp2=1 启用；组件库预览 ?embed=1 行为不变） ========== */
+const PP2Q=new URLSearchParams(location.search);
+const PP2=PP2Q.get('pp2')==='1';
+const CTX={brand:PP2Q.get('brand')||'',model:PP2Q.get('model')||''};
+const CTXKEY='pp2cfg:'+CTX.brand+':'+CTX.model;
+if(PP2)document.documentElement.dataset.pp2='1';
+/* 按「品牌 + 型号」分档保存草稿：切换机型重载 iframe 后各自数据不串 */
+function persistCtx(){
+ if(!PP2)return;
+ try{localStorage.setItem(CTXKEY,JSON.stringify({steps:steps,VAR:VAR,currentStepId:currentStepId,showGroupNames:showGroupNames}))}catch(e){}
+}
+let ctxTimer=null;
+function scheduleSave(){if(!PP2)return;clearTimeout(ctxTimer);ctxTimer=setTimeout(persistCtx,250)}
+/* 父层切换机型前先落盘，避免防抖窗口内丢失最近一次编辑 */
+window.addEventListener('message',e=>{if(PP2&&e.data&&e.data.type==='pp2:flush'){clearTimeout(ctxTimer);persistCtx()}});
+const markDirty=()=>{dirty=true;$('saveStatus').textContent='有未保存的修改';$('saveHint').classList.remove('saved');scheduleSave()};
 
 /* ========== 统一参数模型：水也是组件 ========== */
 const number=(id,label,value,unit='',min=0,max=9999,personalizable=false)=>({id,label,type:'number',value,unit,min,max,personalizable});
@@ -709,12 +725,13 @@ function personalColumns(){
  });
  return cols;
 }
-function sheetHeaders(){return ['步骤名称','杯型','温度','原料',...allFields().map(paramHeader),...personalColumns()]}
+function sheetHeaders(){return [...(PP2?['品牌','型号']:[]),'步骤名称','杯型','温度','原料',...allFields().map(paramHeader),...personalColumns()]}
 function wideRows(blank=false){
  const s=currentStep(),pcols=personalColumns(),out=[];
  variantCombinations().forEach(v=>{
   const r=s.recipes[v.key]||firstRecipe(s);
   const row={'步骤名称':s.name,'杯型':v.cup,'温度':v.temp,'原料':s.ingredient};
+  if(PP2){row['品牌']=CTX.brand;row['型号']=CTX.model}
   allFields().forEach(p=>{row[paramHeader(p)]=blank?'':(r.values[p.id]??p.value)});
   pcols.forEach(col=>{
    const parts=col.split(PSEP),name=parts[0],field=parts.slice(1).join(PSEP);
@@ -750,7 +767,7 @@ function exportExcel(){
  if(window.XLSX){
   const wb=XLSX.utils.book_new();
   const ws=XLSX.utils.json_to_sheet(rows,{header:headers});
-  ws['!cols']=headers.map((h,i)=>({wch:i<4?14:20}));
+  ws['!cols']=headers.map((h,i)=>({wch:i<(PP2?6:4)?14:20}));
   XLSX.utils.book_append_sheet(wb,ws,'参数配置');
   XLSX.writeFile(wb,'配方步骤_'+currentStep().name+'.xlsx');toast('Excel 文件已导出');
  }else exportCsv();
@@ -760,7 +777,7 @@ function exportTemplate(){
  if(window.XLSX){
   const wb=XLSX.utils.book_new();
   const ws=XLSX.utils.json_to_sheet(rows,{header:headers});
-  ws['!cols']=headers.map((h,i)=>({wch:i<4?14:20}));
+  ws['!cols']=headers.map((h,i)=>({wch:i<(PP2?6:4)?14:20}));
   XLSX.utils.book_append_sheet(wb,ws,'参数配置');
   XLSX.writeFile(wb,'VendSolution_配方参数导入模板.xlsx');toast('Excel 导入模板已下载');
  }else{downloadBlob(new Blob(['\ufeff'+csvFrom(headers,rows)],{type:'text/csv;charset=utf-8'}),'VendSolution_配方参数导入模板.csv');toast('已下载 Excel 可打开的 CSV 模板')}
@@ -895,13 +912,29 @@ $('confirmAddStep').onclick=()=>{
  steps.push(s);currentStepId=id;$('stepModal').classList.remove('show');renderAll();markDirty();toast('步骤已创建');
 };
 $('newStepName').addEventListener('keydown',e=>{if(e.key==='Enter')$('confirmAddStep').click()});
-$('saveBtn').onclick=()=>{if(!validate())return;dirty=false;$('saveStatus').textContent='已保存 · 刚刚';$('saveHint').classList.add('saved');toast('所有步骤的配方配置已保存（原型模拟）')};
-$('cancelBtn').onclick=()=>{if(!dirty){toast('当前没有未保存的修改');return}if(confirm('取消本次修改？将恢复页面初始示例数据。'))location.reload()};
+$('saveBtn').onclick=()=>{if(!validate())return;dirty=false;$('saveStatus').textContent='已保存 · 刚刚';$('saveHint').classList.add('saved');persistCtx();toast('所有步骤的配方配置已保存（原型模拟）')};
+$('cancelBtn').onclick=()=>{if(!dirty){toast('当前没有未保存的修改');return}if(confirm('取消本次修改？将恢复页面初始示例数据。')){if(PP2){try{localStorage.removeItem(CTXKEY)}catch(e){}}location.reload()}};
 $('closeBtn').onclick=()=>{if(dirty){if(confirm('存在未保存修改，确定关闭预览？'))toast('这是交互原型，未连接真实保存接口')}else toast('这是交互原型，未连接真实保存接口')};
 $('excelDetails').addEventListener('toggle',e=>{$('excelArrow').textContent=e.target.open?'⌃':'⌄'});
 $('importBtn').onclick=()=>$('excelFile').click();
 $('excelFile').onchange=e=>{importFile(e.target.files[0]);e.target.value=''};
 $('exportBtn').onclick=exportExcel;$('templateBtn').onclick=exportTemplate;
+
+/* 制作流程 2.0：说明文字补上新增的两列（仅 pp2 上下文，组件库预览文案不变） */
+if(PP2){const note=document.querySelector('.excel-note');if(note)note.textContent+=' 最左两列标注当前品牌与型号。'}
+/* 制作流程 2.0：按当前「品牌 + 型号」恢复上次草稿，切换机型后各自配置独立 */
+if(PP2){
+ try{
+  const raw=localStorage.getItem(CTXKEY);
+  if(raw){
+   const d=JSON.parse(raw);
+   if(d&&Array.isArray(d.steps)&&d.steps.length)steps=d.steps;
+   if(d&&d.VAR){Object.keys(VAR).forEach(k=>delete VAR[k]);Object.assign(VAR,d.VAR)}
+   if(d&&d.currentStepId)currentStepId=d.currentStepId;
+   if(d&&typeof d.showGroupNames==='boolean')showGroupNames=d.showGroupNames;
+  }
+ }catch(e){}
+}
 renderAll();
 </script>
 </body></html>
