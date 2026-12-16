@@ -2158,6 +2158,8 @@ html.is-standalone #mdClose{display:none!important}
 .tl-scope .modal .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)font-size:12px}
 .tl-scope .modal .row span:first-child{color:var(--muted)}
 .tl-scope .modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.tl-scope .modal .acts .danger{background:#dc2626;border-color:#dc2626;color:#fff}
+.tl-scope .modal .acts .danger:hover{background:#b91c1c;color:#fff}
 /* 统一工作台视觉：尺寸、层级、对齐与双视图控件 */
 .tl-scope{--line:#e6eaf0;--muted:#7a8799;--hover:#f7f9fc;--brand-weak:#eef2ff}
 .tl-scope .workspace{background:#fff;border-top:0}
@@ -2258,9 +2260,9 @@ html.is-standalone #mdClose{display:none!important}
       </div>
       <div id="tableWrap" class="table-wrap">
         <table style="width:100%;border-collapse:collapse;table-layout:fixed">
-          <colgroup><col style="width:34px"><col style="width:52px"><col style="width:150px"><col style="width:148px"><col style="width:180px"><col style="width:78px"><col style="width:80px"><col style="width:40px"></colgroup>
+          <colgroup><col style="width:34px"><col style="width:52px"><col style="width:150px"><col style="width:238px"><col style="width:78px"><col style="width:80px"><col style="width:40px"></colgroup>
           <thead style="position:sticky;top:0;z-index:3;background:#f8fafc"><tr style="color:#62748e;font-size:11px;text-align:left">
-            <th style="padding:8px 10px"><input id="all" type="checkbox"></th><th>图片</th><th>商品名称</th><th>规格</th><th>分组 / 标签</th><th>价格</th><th>状态</th><th></th>
+            <th style="padding:8px 10px"><input id="all" type="checkbox"></th><th>图片</th><th>商品名称</th><th>分组 / 标签</th><th>价格</th><th>状态</th><th></th>
           </tr></thead>
           <tbody id="tbody"></tbody>
         </table>
@@ -2274,7 +2276,7 @@ html.is-standalone #mdClose{display:none!important}
         <button data-act="启用">启用</button><button data-act="停用">停用</button><button data-act="移除">移除</button>
       </div>
     </main>
-  </div><div class="toast" id="toast"></div><div class="modal" id="modal"><div class="box"><h3 id="mTitle"></h3><div id="mBody"></div><div class="acts"><button id="mClose">关闭</button></div></div></div></div></template>
+  </div><div class="toast" id="toast"></div><div class="modal" id="modal"><div class="box"><h3 id="mTitle"></h3><div id="mBody"></div><div class="acts"><button id="mConfirm" class="danger" style="display:none">确认移除</button><button id="mClose">关闭</button></div></div></div></div></template>
 <script id="tl-inline-boot">(function(){
   "use strict";
   var id="";
@@ -2520,27 +2522,19 @@ function pills(arr,cls,max){const a=arr.slice(0,max||2);let h=a.map(x=>'<span cl
 
 function rowHTML(p){
   const sp=specOf(p);
-  const isOpen=st.open.has(p.n);
-  const more=p.specs.length>3 ? '<span class="pill t">'+p.specs.length+' 规格</span>' : '';
-  let h='<tr class="row'+(st.selected.has(p.n)?' picked':'')+(isOpen?' open':'')+'" data-name="'+esc(p.n)+'" data-drag="product" draggable="true">'
+  let h='<tr class="row'+(st.selected.has(p.n)?' picked':'')+'" data-name="'+esc(p.n)+'" data-drag="product" draggable="true">'
     +'<td><input type="checkbox" data-pick="'+esc(p.n)+'"'+(st.selected.has(p.n)?' checked':'')+'></td>'
     +'<td><span class="tl-img">'+PM3.img(40)+'</span></td>'
     +'<td class="tl-name"><b>'+esc(p.n)+'</b><small>'+esc(p.en)+'</small></td>'
-    +'<td class="tl-spec">'+esc(sp[0])+' · ¥'+esc(sp[1])+' <span class="caret" data-spec="'+esc(p.n)+'">▸</span>'+more+'</td>'
     +'<td><div class="tl-tags">'+pills(p.grp,'g',2)+pills(p.tags,'t',2)+'</div></td>'
     +'<td><span class="tl-price" data-price="'+esc(p.n)+'">¥'+esc(sp[1])+'</span></td>'
     +'<td><span class="tl-status '+(p.on?'on':'')+'" data-switch="'+esc(p.n)+'"><i class="tl-sw"></i>'+(p.on?'启用':'停用')+'</span></td>'
     +'<td><button class="sp-btn" data-more="'+esc(p.n)+'" title="更多" style="border:0;background:none;cursor:pointer;color:#62748e">'+PM3.dots()+'</button></td></tr>';
-  if(isOpen){
-    h+='<tr class="tl-specrow"><td colspan="8"><div class="spec-grid">'
-      +p.specs.map(x=>'<div class="spec-cell"><b>'+esc(x[0])+'</b> · ¥'+esc(x[1])+(x[0]===p.def?' <span class="pill g">默认</span>':'')+'</div>').join('')
-      +'</div></td></tr>';
-  }
   return h;
 }
 function renderTable(){
   const rows=filtered();
-  $('#tbody').innerHTML=rows.map(rowHTML).join('') || '<tr><td colspan="8" style="padding:24px;text-align:center;color:#62748e">没有匹配的商品</td></tr>';
+  $('#tbody').innerHTML=rows.map(rowHTML).join('') || '<tr><td colspan="7" style="padding:24px;text-align:center;color:#62748e">没有匹配的商品</td></tr>';
   $('#count').textContent='共 '+rows.length+' 个商品';
   $('#all').checked = rows.length>0 && rows.every(p=>st.selected.has(p.n));
   $('#selCount').textContent='已选择 '+st.selected.size+' 个商品';
@@ -2563,6 +2557,7 @@ function renderSide(){
 function openModal(name){
   const p=PM3.get(name); if(!p) return;
   const sp=specOf(p);
+  $('#mConfirm').style.display='none';
   $('#mTitle').textContent=p.n;
   $('#mBody').innerHTML='<div class="row"><span>英文名</span><span>'+esc(p.en)+'</span></div>'
     +'<div class="row"><span>默认规格</span><span>'+esc(sp[0])+' · ¥'+esc(sp[1])+'</span></div>'
@@ -2571,19 +2566,47 @@ function openModal(name){
     +'<div class="row"><span>规格数</span><span>'+p.specs.length+'</span></div>';
   $('#modal').classList.add('show');
 }
+/* 从机器移除：二次确认后真正移除商品（区别于移出分组） */
+let confirmAction=null, confirmCount=0;
+function confirmRemove(names){
+  confirmCount=names.length;
+  const list=names.length>6 ? names.slice(0,6).map(x=>'「'+esc(x)+'」').join('、')+' 等' : names.map(x=>'「'+esc(x)+'」').join('、');
+  $('#mTitle').textContent='从机器移除';
+  $('#mBody').innerHTML='<div style="font-size:12px;line-height:18px;color:#62748e">确认从本机移除 '+list+'？涉及 '+names.length+' 个商品，移除后不再在本机展示，此操作不同于移出分组，不可撤销。</div>';
+  $('#mConfirm').style.display='';
+  confirmAction=function(){
+    names.forEach(function(name){
+      const i=PM3.products.findIndex(function(p){return p.n===name;});
+      if(i>=0) PM3.products.splice(i,1);
+      PM3.machineOrder=PM3.machineOrder.filter(function(x){return x!==name;});
+      Object.keys(PM3.groupOrders).forEach(function(g){PM3.groupOrders[g]=PM3.groupOrders[g].filter(function(x){return x!==name;});});
+      st.selected.delete(name);
+    });
+    PM3.recount(); renderSide(); render();
+  };
+  $('#modal').classList.add('show');
+}
 
 scope.addEventListener('click',e=>{
   const pick=e.target.closest('[data-pick]'); if(pick){const n=pick.dataset.pick;pick.checked?st.selected.add(n):st.selected.delete(n);render();return;}
   if(e.target.id==='all'){const rows=filtered();if(e.target.checked)rows.forEach(p=>st.selected.add(p.n));else rows.forEach(p=>st.selected.delete(p.n));render();return;}
   const sw=e.target.closest('[data-switch]'); if(sw){const p=PM3.get(sw.dataset.switch);p.on=!p.on;render();showToast('「'+p.n+'」已'+(p.on?'启用':'停用'));return;}
-  const caret=e.target.closest('[data-spec]'); if(caret){const n=caret.dataset.spec;st.open.has(n)?st.open.delete(n):st.open.add(n);renderTable();return;}
   const more=e.target.closest('[data-more]'); if(more){openModal(more.dataset.more);return;}
   const nm=e.target.closest('.tl-name'); if(nm&&!e.target.closest('[data-pick]')){openModal(nm.closest('tr').dataset.name);return;}
   const g=e.target.closest('[data-g]'); if(g){st.group=g.dataset.g;renderSide();render();return;}
   const t=e.target.closest('[data-t]'); if(t){st.tag=t.dataset.t;renderSide();render();return;}
   const v=e.target.closest('[data-view]'); if(v){st.view=v.dataset.view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b===v));$('#tableWrap').style.display=st.view==='table'?'':'none';$('#cards').style.display=st.view==='card'?'':'none';render();return;}
-  const act=e.target.closest('[data-act]'); if(act){showToast(selectedText()+'：'+act.dataset.act);return;}
-  if(e.target.id==='mClose'||e.target.id==='modal'){$('#modal').classList.remove('show');return;}
+  const act=e.target.closest('[data-act]'); if(act){
+    if(act.dataset.act==='移除'){
+      if(!st.selected.size){showToast('请先勾选商品');return;}
+      confirmRemove(Array.from(st.selected));
+    } else {
+      showToast(selectedText()+'：'+act.dataset.act);
+    }
+    return;
+  }
+  if(e.target.id==='mConfirm'){ const fn=confirmAction, n=confirmCount; confirmAction=null; $('#modal').classList.remove('show'); if(fn){fn();showToast('已从机器移除 '+n+' 个商品');} return; }
+  if(e.target.id==='mClose'||e.target.id==='modal'){confirmAction=null;$('#modal').classList.remove('show');return;}
 });
 scope.addEventListener('dragstart',e=>{
   const item=e.target.closest('[data-drag]');
