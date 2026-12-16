@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VS-0103 · 料仓&商品（表格列表 · 调研方案）</title>
+<style>
+:root{--brand:#3b5bdb;--brand-weak:#eef2ff;--ink:#0f172b;--muted:#62748e;--line:#e5e7eb;--bg:#f6f8fc;--hover:#f8fafc;--ok:#16803c;--radius:10px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#eef1f5;color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px}
+.wrap{max-width:1000px;margin:0 auto;height:100vh;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 24px rgba(15,23,42,.08);overflow:hidden}
+.md-head{padding:16px 24px;border-bottom:1px solid var(--line)flex:0 0 auto}
+.md-title{font-size:20px;font-weight:700}
+.md-sub{font-size:12px;color:var(--muted)margin-top:3px}
+.md-tabs{display:flex;gap:26px;padding:0 24px;border-bottom:1px solid var(--line)height:52px;align-items:stretch;flex:0 0 auto;overflow:hidden}
+.md-tab{display:flex;align-items:center;font-size:14px;color:#45556c;position:relative;white-space:nowrap}
+.md-tab.on{color:var(--brand);font-weight:600}
+.md-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--brand)}
+.workspace{flex:1 1 auto;min-height:0;display:flex;background:var(--bg)}
+.side{width:190px;flex:0 0 190px;background:#fff;border-right:1px solid var(--line)overflow-y:auto;padding:12px 10px 18px}
+.side h4{margin:6px 8px 8px;font-size:12px;color:var(--muted)display:flex;justify-content:space-between;font-weight:600}
+.side input{width:100%;height:28px;border:1px solid var(--line)border-radius:8px;padding:0 8px;font-size:12px;margin-bottom:8px;outline:none}
+.side .item{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;cursor:pointer;line-height:1.2}
+.spacer{height:14px}
+.side .item:hover{background:var(--hover)}
+.side .item.on{background:var(--brand-weak);color:var(--brand);font-weight:600}
+.side .item .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side .item .ct{color:var(--muted)font-size:11px}
+.side .item.off .nm{color:#98a2b3}
+.side-eye{border:0;background:none;color:var(--muted)cursor:pointer;padding:0;display:flex;align-items:center}
+.main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;background:#fff}
+.toolbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)background:#fff}
+.toolbar input[type=search]{width:220px;height:32px;border:1px solid var(--line)border-radius:8px;padding:0 10px;font-size:12px;outline:none}
+.toolbar select{height:32px;border:1px solid var(--line)border-radius:8px;padding:0 8px;font-size:12px;background:#fff;color:var(--ink);outline:none}
+.toolbar .spacer{flex:1}
+.toolbar .count{color:var(--muted)font-size:12px}
+.seg{display:flex;border:1px solid var(--line)border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;font-size:12px;color:var(--muted)cursor:pointer}
+.md-foot{display:flex;align-items:center;justify-content:space-between;padding:11px 24px;border-top:1px solid var(--line)background:#fff;flex:0 0 auto}
+.md-foot .l,.md-foot .r{display:flex;gap:10px}
+.md-foot button{padding:8px 16px;border:1px solid #d9e1ec;border-radius:10px;background:#fff;color:#45556c;font-size:13px;cursor:pointer}
+.md-foot button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.table-wrap{flex:1 1 auto;min-height:0;overflow:auto;background:#fff}
+table.tl{width:100%;border-collapse:collapse;table-layout:fixed}
+table.tl thead th{position:sticky;top:0;z-index:5;background:#f8fafc;text-align:left;font-weight:600;color:var(--muted)font-size:12px;padding:10px 10px;border-bottom:1px solid var(--line)white-space:nowrap}
+table.tl td{border-bottom:1px solid #f1f3f7;padding:5px 10px;vertical-align:middle}
+table.tl tr.row:hover td{background:var(--hover)}
+table.tl tr.row.picked td{background:var(--brand-weak)}
+td.c-check,th.c-check{width:38px;text-align:center;padding-left:12px}
+td.c-img{width:56px}
+.tl-thumb{display:block;width:40px;height:40px;border:1px solid var(--line)border-radius:8px;overflow:hidden;background:#f3ede6}
+.tl-name b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-name small{display:block;color:var(--muted)font-size:11px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-spec{color:var(--muted)white-space:nowrap;font-size:12px}
+.tl-spec .caret{display:inline-block;margin-left:4px;cursor:pointer;color:var(--brand);transition:transform .15s}
+tr.open .tl-spec .caret{transform:rotate(90deg)}
+.tl-tags{display:flex;flex-wrap:wrap;gap:3px;overflow:hidden;max-height:38px}
+.pill{display:inline-block;padding:1px 6px;border-radius:6px;font-size:10px;line-height:15px;white-space:nowrap}
+.pill.g{background:#eef2ff;color:#3b5bdb}
+.pill.t{background:#fff2e8;color:#b54708}
+.tl-price{font-weight:600;color:#0f172b;cursor:text}
+.tl-price input{width:70px;padding:3px 5px;border:1px solid var(--brand);border-radius:6px;font-size:12px}
+.tl-status{display:inline-flex;align-items:center;gap:5px;color:var(--muted)font-size:11px;cursor:pointer;white-space:nowrap}
+.tl-sw{width:28px;height:16px;border-radius:9px;background:#cbd5e1;position:relative;flex:0 0 auto}
+.tl-sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}
+.tl-status.on .tl-sw{background:var(--ok)}
+.tl-status.on .tl-sw::after{left:14px}
+.tl-specrow td{background:#f8fafc;padding:8px 14px;border-bottom:1px solid var(--line)color:var(--muted)font-size:11px}
+.tl-specrow table{width:100%;border-collapse:collapse}
+.tl-specrow th,.tl-specrow td{padding:4px 8px;text-align:left;border:0;background:transparent;font-size:11px}
+.spec-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.spec-cell{background:#fff;border:1px solid var(--line)border-radius:6px;padding:5px 8px}
+.spec-cell b{color:var(--ink)}
+.side{width:190px;flex:0 0 190px;border-right:1px solid var(--line)background:#fbfcfe;display:flex;flex-direction:column;overflow:hidden}
+.side-h{padding:10px 12px 6px;font-size:12px;font-weight:700;color:var(--muted)display:flex;justify-content:space-between;align-items:center}
+.side-search{margin:0 10px 6px;padding:5px 8px;border:1px solid var(--line)border-radius:7px;width:calc(100% - 20px);font-size:11px;outline:none}
+.side-list{overflow-y:auto;padding:0 6px 8px;flex:1 1 auto}
+.side-div{border-top:1px solid var(--line)margin:8px 4px}
+.si{display:flex;align-items:center;gap:6px;padding:6px 6px;border-radius:6px;cursor:pointer;font-size:12px}
+.si:hover{background:#eef2f7}
+.si.on{background:var(--brand-weak);color:var(--brand);font-weight:600}
+.si .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.si .ct{color:var(--muted)font-size:10px}
+.si .ey{opacity:.55}
+.main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;background:#fff}
+.toolbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.toolbar input[type=text],.toolbar select{height:30px;border:1px solid var(--line)border-radius:7px;padding:0 9px;font-size:12px;outline:none;background:#fff}
+.toolbar input[type=text]{width:190px}
+.toolbar select{width:96px}
+.count{margin-left:auto;color:var(--muted)font-size:12px}
+.vsw{display:flex;border:1px solid var(--line)border-radius:7px;overflow:hidden}
+.vsw button{border:0;background:#fff;padding:6px 10px;font-size:11px;cursor:pointer;color:var(--muted)}
+.vsw button.on{background:var(--brand);color:#fff}
+.table-wrap{flex:1 1 auto;min-height:0;overflow:auto}
+.bulk{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line)background:#fff;box-shadow:0 -4px 14px rgba(15,23,42,.05);z-index:5}
+.bulk .sel{font-size:12px;color:var(--muted)white-space:nowrap}
+.bulk .sp{flex:1 1 auto}
+.bulk button{padding:6px 10px;border:1px solid var(--line)border-radius:7px;background:#fff;color:#45556c;font-size:11px;cursor:pointer;white-space:nowrap}
+.bulk button:hover{border-color:var(--brand);color:var(--brand)}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px}
+.card{border:1px solid var(--line)border-radius:9px;padding:8px;text-align:center;background:#fff}
+.card img,.card svg{display:block;margin:0 auto 4px}
+.card b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .p{color:var(--brand);font-size:11px;margin-top:2px}
+.md-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:11px 24px;border-top:1px solid var(--line)background:#fff}
+.md-foot button{padding:7px 16px;border:1px solid #d9e1ec;border-radius:9px;background:#fff;color:#45556c;font-size:12px}
+.md-foot button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#0f172b;color:#fff;padding:8px 14px;border-radius:8px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.modal .box{width:420px;max-width:90vw;background:#fff;border-radius:14px;padding:18px;box-shadow:0 18px 50px rgba(15,23,42,.2)}
+.modal h3{margin:0 0 10px;font-size:16px}
+.modal .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)font-size:12px}
+.modal .row span:first-child{color:var(--muted)}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="md-head"><div class="md-title">VS-0103</div><div class="md-sub">运营中 · SN0010150</div></div>
+  <div class="md-tabs"><div class="md-tab">设备信息</div><div class="md-tab">运营配置</div><div class="md-tab">终端内容</div><div class="md-tab on">料仓&amp;商品</div><div class="md-tab">IoT 和告警</div><div class="md-tab">设备日志</div><div class="md-tab">远程升级</div></div>
+  <div class="workspace">
+    <aside class="side">
+      <div class="side-h"><span>商品分组</span><span>7</span></div>
+      <input id="gq" class="side-search" placeholder="搜索分组">
+      <div id="groups" class="side-list"></div>
+      <div class="side-div"></div>
+      <div class="side-h"><span>标签分类</span><span>7</span></div>
+      <input id="tq" class="side-search" placeholder="搜索标签">
+      <div id="tags" class="side-list"></div>
+    </aside>
+    <main class="main">
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="搜索商品名称 / 英文名">
+        <select id="cat"><option value="">全部分类</option><option>经典咖啡</option><option>奶咖</option><option>茶饮</option><option>热饮</option></select>
+        <select id="status"><option value="">全部状态</option><option value="on">启用</option><option value="off">停用</option></select>
+        <div class="vsw"><button class="on" data-view="table">表格</button><button data-view="card">卡片</button></div>
+        <span class="count" id="count">共 50 个商品</span>
+      </div>
+      <div id="tableWrap" class="table-wrap">
+        <table style="width:100%;border-collapse:collapse;table-layout:fixed">
+          <colgroup><col style="width:34px"><col style="width:52px"><col style="width:150px"><col style="width:148px"><col style="width:180px"><col style="width:78px"><col style="width:80px"><col style="width:40px"></colgroup>
+          <thead style="position:sticky;top:0;z-index:3;background:#f8fafc"><tr style="color:#62748e;font-size:11px;text-align:left">
+            <th style="padding:8px 10px"><input id="all" type="checkbox"></th><th>图片</th><th>商品名称</th><th>规格</th><th>分组 / 标签</th><th>价格</th><th>状态</th><th></th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div id="cards" class="cards" style="display:none;overflow:auto"></div>
+      <div class="bulk">
+        <input id="allBulk" type="checkbox" style="display:none">
+        <span class="sel" id="selCount">已选择 0 个商品</span><span class="sp"></span>
+        <button data-act="加入分组">加入分组</button><button data-act="移出分组">移出分组</button>
+        <button data-act="添加标签">添加标签</button><button data-act="移除标签">移除标签</button>
+        <button data-act="启用">启用</button><button data-act="停用">停用</button><button data-act="移除">移除</button>
+      </div>
+    </main>
+  </div>
+  <div class="md-foot"><div><button>开锁</button> <button>重启</button> <button>进入维护</button></div><div><button>取消</button> <button class="primary">保存</button></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box"><h3 id="mTitle"></h3><div id="mBody"></div><div class="acts"><button id="mClose">关闭</button></div></div></div>
+<script>
+const PM = { toast(msg){ showToast(msg); } };
+const PM3 = {
+  device: '模拟器-运维测试-1008I',
+
+  /* 左侧「商品分组」：默认展示 5 个，展开后显示全部 */
+  groups: [
+    { n:'经典咖啡', count:4, on:true },
+    { n:'奶咖系列', count:5, on:true },
+    { n:'特色饮品', count:3, on:true },
+    { n:'今日推荐', count:6, on:true },
+    { n:'季节限定', count:2, on:true },
+    { n:'冰饮专区', count:3, on:true },
+    { n:'早餐组合', count:2, on:false },
+  ],
+
+  /* 左侧「标签分类」：默认展示 5 个，展开后显示全部 */
+  labels: [
+    { n:'今日特卖', count:6, on:true },
+    { n:'本品八折', count:2, on:true },
+    { n:'招牌推荐', count:3, on:true },
+    { n:'新品上市', count:3, on:true },
+    { n:'限时优惠', count:2, on:true },
+    { n:'人气热卖', count:4, on:true },
+    { n:'会员专享', count:2, on:false },
+  ],
+
+  /* 商品卡片：10 个商品，一商品一卡 */
+  products: [
+    { n:'美式',     en:'Americano',      cat:['经典咖啡','热饮'], grp:['经典咖啡','今日推荐'],                    tags:['今日特卖','人气热卖'],       price:'¥18.00', on:true,  specs:[['大杯','21.00'],['中杯','18.00'],['小杯','16.00']], def:'中杯' },
+    { n:'拿铁',     en:'Latte',          cat:['奶咖'],           grp:['奶咖系列','今日推荐'],                    tags:['本品八折','今日特卖','人气热卖'], price:'¥22.00', on:true, specs:[['大杯','25.00'],['中杯','22.00'],['小杯','19.00']], def:'中杯' },
+    { n:'卡布奇诺', en:'Cappuccino',     cat:['经典咖啡','奶咖'], grp:['经典咖啡','今日推荐'],                    tags:['招牌推荐','今日特卖'],       price:'¥22.00', on:true,  specs:[['大杯','25.00'],['中杯','22.00']],                 def:'中杯' },
+    { n:'摩卡',     en:'Mocha',          cat:['奶咖'],           grp:['奶咖系列','今日推荐','冰饮专区'],         tags:['新品上市','今日特卖'],       price:'¥26.00', on:true,  specs:[['大杯','29.00'],['中杯','26.00']],                 def:'中杯' },
+    { n:'抹茶拿铁', en:'Matcha Latte',   cat:['茶饮'],           grp:['特色饮品','今日推荐'],                    tags:['新品上市','限时优惠'],       price:'¥26.00', on:true,  specs:[['大杯','29.00'],['中杯','26.00']],                 def:'中杯' },
+    { n:'香草拿铁', en:'Vanilla Latte',  cat:['奶咖'],           grp:['奶咖系列','早餐组合'],                    tags:['本品八折','招牌推荐'],       price:'¥25.00', on:true,  specs:[['大杯','28.00'],['中杯','25.00']],                 def:'中杯' },
+    { n:'热巧克力', en:'Hot Chocolate',  cat:['热饮'],           grp:['特色饮品','季节限定'],                    tags:['限时优惠','会员专享','今日特卖'], price:'¥24.00', on:false, specs:[['大杯','27.00'],['中杯','24.00']],             def:'中杯' },
+    { n:'浓缩',     en:'Espresso',       cat:['经典咖啡'],       grp:['经典咖啡','早餐组合'],                    tags:['招牌推荐','人气热卖'],       price:'¥16.00', on:false, specs:[['单份','16.00']],                                 def:'单份' },
+    { n:'澳白',     en:'Flat White',     cat:['奶咖'],           grp:['奶咖系列','今日推荐','特色饮品','冰饮专区'], tags:['人气热卖','今日特卖','会员专享'], price:'¥25.00', on:true, specs:[['大杯','28.00'],['中杯','25.00']],             def:'中杯' },
+    { n:'焦糖美式', en:'Caramel Americano', cat:['经典咖啡'],    grp:['经典咖啡','季节限定','冰饮专区'],         tags:['新品上市'],                  price:'¥20.00', on:true,  specs:[['大杯','23.00'],['中杯','20.00']],                 def:'中杯' },
+  ],
+
+  /* 商品关联配方的个性化选项。visible 决定消费者端是否显示，default 为配方默认档。 */
+  recipes: {
+    '美式': { id:'RCP-AME-03', name:'美式标准配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'低糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'2 档 · 标准', visible:true },
+      { name:'萃取水量', values:['标准','加量'], default:'标准', visible:false },
+    ]},
+    '拿铁': { id:'RCP-LAT-02', name:'拿铁标准配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'中糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'2 档 · 标准', visible:true },
+      { name:'奶泡量', values:['少','标准','多'], default:'标准', visible:false },
+    ]},
+    '卡布奇诺': { id:'RCP-CAP-02', name:'卡布奇诺配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'低糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'3 档 · 浓', visible:true },
+      { name:'奶泡量', values:['标准','绵密'], default:'绵密', visible:false },
+    ]},
+    '摩卡': { id:'RCP-MOC-01', name:'摩卡巧克力配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'中糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'2 档 · 标准', visible:true },
+      { name:'巧克力酱', values:['标准','加量'], default:'标准', visible:false },
+    ]},
+    '抹茶拿铁': { id:'RCP-MAT-02', name:'抹茶拿铁配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'中糖', visible:true },
+      { name:'抹茶浓度', values:['浓','标准','淡'], default:'标准', visible:true },
+    ]},
+    '香草拿铁': { id:'RCP-VAN-01', name:'香草拿铁配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'中糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'1 档 · 淡', visible:true },
+      { name:'香草糖浆', values:['1 泵','2 泵'], default:'2 泵', visible:false },
+    ]},
+    '热巧克力': { id:'RCP-CHO-01', name:'热巧克力配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'中糖', visible:true },
+      { name:'巧克力浓度', values:['浓','标准','淡'], default:'标准', visible:true },
+    ]},
+    '浓缩': { id:'RCP-ESP-04', name:'意式浓缩配方', options:[
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'3 档 · 浓', visible:true },
+      { name:'萃取量', values:['单份','双份'], default:'单份', visible:false },
+    ]},
+    '澳白': { id:'RCP-FLW-01', name:'澳白标准配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'低糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'3 档 · 浓', visible:true },
+      { name:'奶泡量', values:['薄','标准'], default:'薄', visible:false },
+    ]},
+    '焦糖美式': { id:'RCP-CAR-02', name:'焦糖美式配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'中糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'2 档 · 标准', visible:true },
+      { name:'焦糖糖浆', values:['1 泵','2 泵'], default:'1 泵', visible:false },
+    ]},
+  },
+
+  /* 全部商品使用独立的机器默认商品顺序；具体分组下使用该分组自己的顺序 */
+  machineOrder: ['美式','拿铁','卡布奇诺','摩卡','抹茶拿铁','香草拿铁','热巧克力','浓缩','澳白','焦糖美式'],
+  groupOrders: {
+    '经典咖啡':['美式','卡布奇诺','焦糖美式','浓缩'],
+    '奶咖系列':['拿铁','卡布奇诺','摩卡','香草拿铁','澳白'],
+    '今日推荐':['美式','拿铁','澳白','摩卡','抹茶拿铁','卡布奇诺'],
+  },
+
+  /* 大图（商品卡片 / 详情面板共用，内联 SVG 无外链） */
+  img(size) {
+    const s = size || 76;
+    return '<svg viewBox="0 0 64 64" width="' + s + '" height="' + s + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+      + '<rect width="64" height="64" rx="10" fill="#f3ede6"/>'
+      + '<path d="M17 24h30v15a11 11 0 0 1-11 11h-8a11 11 0 0 1-11-11V24Z" fill="#fff" stroke="#3f2b1d" stroke-width="2"/>'
+      + '<path d="M47 27h4a6 6 0 0 1 0 12h-4" fill="none" stroke="#3f2b1d" stroke-width="2"/>'
+      + '<path d="M20 33h24v6a9 9 0 0 1-9 9h-6a9 9 0 0 1-9-9v-6Z" fill="#6b4226"/>'
+      + '<path d="M25 17c0-3 3-3 3-6M33 17c0-3 3-3 3-6M41 17c0-3 3-3 3-6" fill="none" stroke="#a98c72" stroke-width="2" stroke-linecap="round"/>'
+      + '</svg>';
+  },
+
+  eye(on) {
+    return on
+      ? '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Z"/><circle cx="10" cy="10" r="2.4"/></svg>'
+      : '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3l14 14"/><path d="M8.2 5.3A9 9 0 0 1 10 5c5 0 8 5 8 5a15 15 0 0 1-2.5 2.9M5.2 6.6A15 15 0 0 0 2 10s3 5 8 5a8.7 8.7 0 0 0 3-.5"/></svg>';
+  },
+  dots() {
+    return '<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/></svg>';
+  },
+  grip() {
+    return '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>';
+  },
+  pencil() {
+    return '<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5l3 3L7 16l-4 1 1-4 9.5-9.5Z"/></svg>';
+  },
+
+  toast(msg) { PM.toast(msg); },
+  get(n) { return this.products.find(p => p.n === n); },
+  recount() {
+    this.groups.forEach(g => { g.count = this.products.filter(p => p.grp.indexOf(g.n) >= 0).length; });
+    this.labels.forEach(t => { t.count = this.products.filter(p => p.tags.indexOf(t.n) >= 0).length; });
+  },
+};
+
+/* ===== 演示：扩充到 50 个商品（复用现有卡结构与配方，名字唯一） ===== */
+(function(){
+  const base = PM3.products.slice();
+  const catPool = ['经典咖啡','奶咖','茶饮','热饮'];
+  const grpPool = ['经典咖啡','奶咖系列','特色饮品','今日推荐','季节限定','冰饮专区','早餐组合'];
+  const tagPool = ['今日特卖','本品八折','招牌推荐','新品上市','限时优惠','人气热卖','会员专享'];
+  const suffixes = ['（冰）','（热）','（低糖）','（大杯）','（特调）'];
+  const enSuffix = [' Iced',' Hot',' Low Sugar',' Large',' Special'];
+  const out = base.slice();
+  let i = 0;
+  while (out.length < 50) {
+    const t = base[i % base.length];
+    const k = Math.floor(i / base.length);
+    const s = suffixes[k % suffixes.length];
+    const es = enSuffix[k % enSuffix.length];
+    out.push({
+      n: t.n + s,
+      en: t.en + es,
+      cat: t.cat.slice(),
+      grp: t.grp.slice(),
+      tags: t.tags.slice(),
+      price: '¥' + (16 + (i * 3) % 19) + '.00',
+      on: (i % 7 !== 0),
+      specs: t.specs.map(function(sp){ return [sp[0], sp[1]]; }),
+      def: t.def
+    });
+    i++;
+  }
+  PM3.products = out;
+  PM3.machineOrder = out.map(function(p){ return p.n; });
+  PM3.groupOrders = {};
+})();
+/* 演示：让「未分组」「无标签」具备可验证的筛选结果 */
+['美式（冰）','拿铁（冰）','美式（热）'].forEach(function(n){var p=PM3.get(n);if(p)p.grp=[];});
+['摩卡（冰）','抹茶拿铁（冰）','拿铁（热）'].forEach(function(n){var p=PM3.get(n);if(p)p.tags=[];});
+PM3.recount();
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+let toastTimer=null;
+function showToast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800);}
+const st={q:'',cat:'',status:'',group:'',tag:'',view:'table',selected:new Set(),open:new Set()};
+
+function filtered(){
+  return PM3.machineOrder.map(n=>PM3.get(n)).filter(Boolean).filter(p=>
+    (!st.q || p.n.includes(st.q) || p.en.toLowerCase().includes(st.q.toLowerCase())) &&
+    (!st.cat || p.cat.includes(st.cat)) &&
+    (!st.status || (st.status==='on' ? p.on : !p.on)) &&
+    (!st.group || (st.group==='__none__' ? p.grp.length===0 : p.grp.includes(st.group))) &&
+    (!st.tag || (st.tag==='__none__' ? p.tags.length===0 : p.tags.includes(st.tag)))
+  );
+}
+function specOf(p){return p.specs.find(x=>x[0]===p.def)||p.specs[0]||['默认',p.price.replace('¥','')];}
+function pills(arr,cls,max){const a=arr.slice(0,max||2);let h=a.map(x=>'<span class="pill '+cls+'">'+esc(x)+'</span>').join('');if(arr.length>a.length)h+='<span class="pill '+cls+'">+'+ (arr.length-a.length)+'</span>';return h;}
+
+function rowHTML(p){
+  const sp=specOf(p);
+  const isOpen=st.open.has(p.n);
+  const more=p.specs.length>3 ? '<span class="pill t">'+p.specs.length+' 规格</span>' : '';
+  let h='<tr class="row'+(st.selected.has(p.n)?' picked':'')+(isOpen?' open':'')+'" data-name="'+esc(p.n)+'">'
+    +'<td><input type="checkbox" data-pick="'+esc(p.n)+'"'+(st.selected.has(p.n)?' checked':'')+'></td>'
+    +'<td><span class="tl-img">'+PM3.img(40)+'</span></td>'
+    +'<td class="tl-name"><b>'+esc(p.n)+'</b><small>'+esc(p.en)+'</small></td>'
+    +'<td class="tl-spec">'+esc(sp[0])+' · ¥'+esc(sp[1])+' <span class="caret" data-spec="'+esc(p.n)+'">▸</span>'+more+'</td>'
+    +'<td><div class="tl-tags">'+pills(p.grp,'g',2)+pills(p.tags,'t',2)+'</div></td>'
+    +'<td><span class="tl-price" data-price="'+esc(p.n)+'">¥'+esc(sp[1])+'</span></td>'
+    +'<td><span class="tl-status '+(p.on?'on':'')+'" data-switch="'+esc(p.n)+'"><i class="tl-sw"></i>'+(p.on?'启用':'停用')+'</span></td>'
+    +'<td><button class="sp-btn" data-more="'+esc(p.n)+'" title="更多" style="border:0;background:none;cursor:pointer;color:#62748e">'+PM3.dots()+'</button></td></tr>';
+  if(isOpen){
+    h+='<tr class="tl-specrow"><td colspan="8"><div class="spec-grid">'
+      +p.specs.map(x=>'<div class="spec-cell"><b>'+esc(x[0])+'</b> · ¥'+esc(x[1])+(x[0]===p.def?' <span class="pill g">默认</span>':'')+'</div>').join('')
+      +'</div></td></tr>';
+  }
+  return h;
+}
+function renderTable(){
+  const rows=filtered();
+  $('#tbody').innerHTML=rows.map(rowHTML).join('') || '<tr><td colspan="8" style="padding:24px;text-align:center;color:#62748e">没有匹配的商品</td></tr>';
+  $('#count').textContent='共 '+rows.length+' 个商品';
+  $('#all').checked = rows.length>0 && rows.every(p=>st.selected.has(p.n));
+  $('#selCount').textContent='已选择 '+st.selected.size+' 个商品';
+}
+function renderCards(){
+  const rows=filtered();
+  $('#cards').innerHTML=rows.map(p=>{const sp=specOf(p);return '<div class="card">'+PM3.img(40)+'<b>'+esc(p.n)+'</b><div class="p">¥'+esc(sp[1])+'</div><span class="tl-status '+(p.on?'on':'')+'" data-switch="'+esc(p.n)+'"><i class="tl-sw"></i></span></div>';}).join('');
+  $('#count').textContent='共 '+rows.length+' 个商品';
+  $('#selCount').textContent='已选择 '+st.selected.size+' 个商品';
+}
+function render(){ if(st.view==='table'){renderTable();}else{renderCards();} }
+function renderSide(){
+  const mk=(arr,key,q)=>arr.filter(o=>o.n.includes(q)).map(o=>
+    '<div class="si '+((key==='g'?st.group:st.tag)===o.n?'on':'')+'" data-'+key+'="'+esc(o.n)+'"><span class="nm">'+esc(o.n)+'</span><span class="ct">'+o.count+'</span><span class="ey">'+PM3.eye(o.on)+'</span></div>').join('');
+  var noneG=PM3.products.filter(function(p){return p.grp.length===0;}).length;
+  var noneT=PM3.products.filter(function(p){return p.tags.length===0;}).length;
+  $('#groups').innerHTML='<div class="si '+(!st.group?'on':'')+'" data-g=""><span class="nm">全部商品</span><span class="ct">'+PM3.products.length+'</span></div>'+'<div class="si '+(st.group==='__none__'?'on':'')+'" data-g="__none__"><span class="nm">未分组</span><span class="ct">'+noneG+'</span></div>'+mk(PM3.groups,'g',$('#gq').value.trim());
+  $('#tags').innerHTML='<div class="si '+(!st.tag?'on':'')+'" data-t=""><span class="nm">全部标签</span></div>'+'<div class="si '+(st.tag==='__none__'?'on':'')+'" data-t="__none__"><span class="nm">无标签</span><span class="ct">'+noneT+'</span></div>'+mk(PM3.labels,'t',$('#tq').value.trim());
+}
+function openModal(name){
+  const p=PM3.get(name); if(!p) return;
+  const sp=specOf(p);
+  $('#mTitle').textContent=p.n;
+  $('#mBody').innerHTML='<div class="row"><span>英文名</span><span>'+esc(p.en)+'</span></div>'
+    +'<div class="row"><span>默认规格</span><span>'+esc(sp[0])+' · ¥'+esc(sp[1])+'</span></div>'
+    +'<div class="row"><span>分组</span><span>'+p.grp.join(' / ')+'</span></div>'
+    +'<div class="row"><span>标签</span><span>'+p.tags.join(' / ')+'</span></div>'
+    +'<div class="row"><span>规格数</span><span>'+p.specs.length+'</span></div>';
+  $('#modal').classList.add('show');
+}
+
+document.addEventListener('click',e=>{
+  const pick=e.target.closest('[data-pick]'); if(pick){const n=pick.dataset.pick;pick.checked?st.selected.add(n):st.selected.delete(n);render();return;}
+  if(e.target.id==='all'){const rows=filtered();if(e.target.checked)rows.forEach(p=>st.selected.add(p.n));else rows.forEach(p=>st.selected.delete(p.n));render();return;}
+  const sw=e.target.closest('[data-switch]'); if(sw){const p=PM3.get(sw.dataset.switch);p.on=!p.on;render();showToast('「'+p.n+'」已'+(p.on?'启用':'停用'));return;}
+  const caret=e.target.closest('[data-spec]'); if(caret){const n=caret.dataset.spec;st.open.has(n)?st.open.delete(n):st.open.add(n);renderTable();return;}
+  const more=e.target.closest('[data-more]'); if(more){openModal(more.dataset.more);return;}
+  const nm=e.target.closest('.tl-name'); if(nm&&!e.target.closest('[data-pick]')){openModal(nm.closest('tr').dataset.name);return;}
+  const g=e.target.closest('[data-g]'); if(g){st.group=g.dataset.g;renderSide();render();return;}
+  const t=e.target.closest('[data-t]'); if(t){st.tag=t.dataset.t;renderSide();render();return;}
+  const v=e.target.closest('[data-view]'); if(v){st.view=v.dataset.view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b===v));$('#tableWrap').style.display=st.view==='table'?'':'none';$('#cards').style.display=st.view==='card'?'':'none';render();return;}
+  const act=e.target.closest('[data-act]'); if(act){showToast(selectedText()+'：'+act.dataset.act);return;}
+  if(e.target.id==='mClose'||e.target.id==='modal'){$('#modal').classList.remove('show');return;}
+});
+function selectedText(){return st.selected.size? '已选 '+st.selected.size+' 个商品' : '请先勾选商品';}
+$('#q').addEventListener('input',e=>{st.q=e.target.value.trim();render();});
+$('#cat').addEventListener('change',e=>{st.cat=e.target.value;render();});
+$('#status').addEventListener('change',e=>{st.status=e.target.value;render();});
+$('#gq').addEventListener('input',renderSide);
+$('#tq').addEventListener('input',renderSide);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-price]')){const n=e.target.dataset.price;const p=PM3.get(n);const sp=specOf(p);const v=Number(e.target.value);if(v>=0){sp[1]=v.toFixed(2);p.price='¥'+v.toFixed(2);showToast('「'+p.n+'」价格已保存为 ¥'+v.toFixed(2));}render();}});
+document.addEventListener('click',e=>{
+  const pr=e.target.closest('[data-price]');if(pr&&e.target.tagName!=='INPUT'){const cur=pr.textContent.replace('¥','');pr.innerHTML='<input type="text" value="'+cur+'">';pr.firstChild.focus();pr.firstChild.select();}
+});
+try{var __v=new URLSearchParams(location.search).get('view');if(__v==='card'){st.view='card';var __bs=document.querySelectorAll('[data-view]');for(var __i=0;__i<__bs.length;__i++){__bs[__i].classList.toggle('on',__bs[__i].dataset.view==='card');}document.querySelector('#tableWrap').style.display='none';document.querySelector('#cards').style.display='';}}catch(e){}
+renderSide();render();
+</script>
+</body></html>
