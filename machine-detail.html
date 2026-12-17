@@ -303,6 +303,8 @@ body.el-popup-parent--hidden{overflow:hidden}
 .drawer-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .md-pane{display:none}
 .md-pane.on{display:contents}
+/* 本地 VS-0103「料仓&商品」Tab：最终稿 iframe 铺满抽屉内容区 */
+.sp-final-frame{display:block;width:100%;height:calc(100vh - 200px);min-height:520px;border:0;background:#fff}
 .md-tag{display:inline-flex;align-items:center;height:20px;margin-left:8px;padding:0 7px;border-radius:999px;background:#f1f5f9;color:#62748e;font-size:11px;font-weight:600;line-height:20px;vertical-align:1px}
 .md-toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,10px);max-width:min(560px,80%);padding:10px 16px;border-radius:10px;background:rgba(15,23,42,.92);color:#fff;font:500 13px/20px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:99}
 .md-toast.on{opacity:1;transform:translate(-50%,0)}
@@ -874,35 +876,6 @@ html.is-standalone #mdClose{display:none!important}
   </div>
 </div>
 <div class="md-toast" id="mdToast" role="status" aria-live="polite"></div>
-<style>
-#db.drawer-body--design-frame{position:relative;padding:0;overflow:hidden;background:#f6f8fc}
-#db.drawer-body--design-frame .drawer-tab-panel{position:absolute;inset:0;display:block}
-.md-design-frame{display:block;width:100%;height:100%;border:0;background:#fff}
-</style>
-<script>
-(function(){
-  "use strict";
-  var qs = new URLSearchParams(location.search);
-  if((qs.get("id")||"")!=="VS-0103") return;
-  var nav = document.querySelector(".drawer-tabs");
-  var db = document.getElementById("db");
-  if(!nav || !db) return;
-  var anchor = nav.querySelector('.drawer-tab[data-tab="3"]');
-  var btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "drawer-tab";
-  btn.setAttribute("data-tab","7");
-  btn.textContent = "表格列表";
-  if(anchor && anchor.nextSibling) nav.insertBefore(btn, anchor.nextSibling); else nav.appendChild(btn);
-  var pane = document.createElement("section");
-  pane.className = "md-pane";
-  pane.setAttribute("data-tab","7");
-  pane.setAttribute("data-body","drawer-body drawer-body--design-frame");
-  pane.innerHTML = '<div class="drawer-tab-panel"><iframe class="md-design-frame" src="/DESIGN-%E6%96%99%E4%BB%93%E5%95%86%E5%93%81-%E8%A1%A8%E6%A0%BC%E5%88%97%E8%A1%A8.html"></iframe></div>';
-  var paneAnchor = db.querySelector('.md-pane[data-tab="3"]');
-  if(paneAnchor && paneAnchor.nextSibling) db.insertBefore(pane, paneAnchor.nextSibling); else db.appendChild(pane);
-})();
-</script>
 <script>
 (function(){
   var qs = new URLSearchParams(location.search);
@@ -939,11 +912,7 @@ html.is-standalone #mdClose{display:none!important}
       db.scrollTop = 0;
     }
     if(!opts || !opts.silent){
-      try{
-        var keep = new URLSearchParams(location.search);
-        if((keep.get('id')||'')==='VS-0103'){ keep.set('tab', i + 1); history.replaceState(null, '', '?' + keep.toString()); }
-        else{ history.replaceState(null, '', '?tab=' + (i + 1)); }
-      }catch(e){}
+      try{ history.replaceState(null, '', '?tab=' + (i + 1)); }catch(e){}
     }
   }
 
@@ -2146,6 +2115,46 @@ html.is-standalone #mdClose{display:none!important}
 .tl-scope .card img,.tl-scope .card svg{display:block;margin:0 auto 4px}
 .tl-scope .card b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl-scope .card .p{color:var(--brand);font-size:11px;margin-top:2px}
+/* 库存估算条 + 悬浮完整信息（合并自卡片设计稿） */
+.tl-scope .tk-stock{margin-top:5px;text-align:left}
+.tl-scope .tk-stock__row{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+.tl-scope .tk-stock__label{font-size:9px;color:#62748e}
+.tl-scope .tk-stock__cups{font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+.tl-scope .sk-normal .tk-stock__cups{color:#3b5bdb}
+.tl-scope .sk-warn .tk-stock__cups{color:#bb4d00}
+.tl-scope .sk-empty .tk-stock__cups{color:#dc2626}
+.tl-scope .tk-stock__track{height:5px;border-radius:5px;background:#e8edf5;margin-top:4px;overflow:hidden}
+.tl-scope .tk-stock__track i{display:block;height:100%;border-radius:5px}
+.tl-scope .sk-normal .tk-stock__track i{background:#3b5bdb}
+.tl-scope .sk-warn .tk-stock__track i{background:#f59e0b}
+.tl-scope .sk-empty .tk-stock__track i{background:#dc2626}
+/* 浮层挂 body：用 .tl-hover-pop 独立类，避免与 .tl-scope 作用域耦合 */
+.tl-hover-pop{position:fixed;z-index:1300;width:322px;padding:14px 15px;border:1px solid #d9e1ec;border-radius:13px;
+  background:#fff;box-shadow:0 16px 44px rgba(15,23,42,.18);opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(5px);transition:opacity .12s,transform .12s,visibility .12s;
+  font:14px/1.6 Inter,"PingFang SC","Microsoft YaHei",sans-serif;color:#0f172b}
+.tl-hover-pop.show{opacity:1;visibility:visible;transform:translateY(0)}
+.tl-hover-pop::after{content:"";position:absolute;left:var(--arrow,50%);bottom:-7px;width:12px;height:12px;
+  background:#fff;border-right:1px solid #d9e1ec;border-bottom:1px solid #d9e1ec;transform:translateX(-50%) rotate(45deg)}
+.tl-hover-pop.below::after{bottom:auto;top:-7px;transform:translateX(-50%) rotate(225deg)}
+.tl-hover-pop *{box-sizing:border-box}
+.tl-hover-pop .hp-head{display:flex;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1px solid #e5e7eb}
+.tl-hover-pop .hp-thumb{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid #edf1f6;border-radius:9px;background:#f8fafc}
+.tl-hover-pop .hp-title h4{margin:0;font-size:14px;font-weight:800;color:#0f172b}
+.tl-hover-pop .hp-title p{margin:1px 0 0;font-size:11px;color:#62748e}
+.tl-hover-pop .hp-sec{margin-top:11px}
+.tl-hover-pop .hp-k{display:block;margin-bottom:5px;font-size:10.5px;font-weight:600;color:#62748e;letter-spacing:.02em}
+.tl-hover-pop .hp-pills{display:flex;flex-wrap:wrap;gap:4px}
+.tl-hover-pop .hp-pill{padding:2px 8px;border-radius:5px;font-size:10.5px;line-height:18px;white-space:nowrap}
+.tl-hover-pop .hp-pill.g{background:#eff3ff;color:#3b5bdb}
+.tl-hover-pop .hp-pill.t{background:#fff3e6;color:#b45309}
+.tl-hover-pop .hp-pill.n{background:#f1f4f8;color:#62748e}
+.tl-hover-pop .hp-spec{display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;color:#45556c}
+.tl-hover-pop .hp-spec b{font-variant-numeric:tabular-nums;color:#0f172b}
+.tl-hover-pop .hp-stock{margin-top:11px;padding:10px 11px;border-radius:9px;background:#f7f9fc}
+.tl-hover-pop .hp-stock .tk-stock__cups{font-size:13px}
+.tl-hover-pop .hp-note{margin:7px 0 0;font-size:10px;color:#62748e}
+.tl-hover-pop .hp-foot{margin-top:10px;padding-top:9px;border-top:1px dashed #d9e1ec;font-size:10.5px;color:#62748e}
 .tl-scope .md-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:11px 24px;border-top:1px solid var(--line)background:#fff}
 .tl-scope .md-foot button{padding:7px 16px;border:1px solid #d9e1ec;border-radius:9px;background:#fff;color:#45556c;font-size:12px}
 .tl-scope .md-foot button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
@@ -2230,11 +2239,14 @@ html.is-standalone #mdClose{display:none!important}
 .tl-scope .bulk button:hover{border-color:#9baff0;background:#f8faff;color:#3154c6}
 .tl-scope [data-drag]{cursor:grab;user-select:none}
 .tl-scope [data-drag]:active{cursor:grabbing}
-.tl-scope .dragging{opacity:.42!important}
-.tl-scope tr.drag-before td{box-shadow:inset 0 2px 0 #3b5bdb}
-.tl-scope tr.drag-after td{box-shadow:inset 0 -2px 0 #3b5bdb}
-.tl-scope .si.drag-before,.tl-scope .card.drag-before{box-shadow:inset 0 2px 0 #3b5bdb}
-.tl-scope .si.drag-after,.tl-scope .card.drag-after{box-shadow:inset 0 -2px 0 #3b5bdb}
+.tl-scope .dragging{opacity:.32!important;filter:grayscale(.35)}
+/* 采用方案B：强化指示线（3px主线+光晕）+ 虚线落点槽 */
+.tl-scope tr.drag-before td{box-shadow:inset 0 3px 0 #3b5bdb,inset 0 6px 0 rgba(59,91,219,.15)}
+.tl-scope tr.drag-after td{box-shadow:inset 0 -3px 0 #3b5bdb,inset 0 -6px 0 rgba(59,91,219,.15)}
+.tl-scope .si.drag-before,.tl-scope .card.drag-before{box-shadow:inset 0 3px 0 #3b5bdb,inset 0 6px 0 rgba(59,91,219,.15)}
+.tl-scope .si.drag-after,.tl-scope .card.drag-after{box-shadow:inset 0 -3px 0 #3b5bdb,inset 0 -6px 0 rgba(59,91,219,.15)}
+.tl-scope .si.drop-slot,.tl-scope .card.drop-slot{border-color:#3b5bdb!important;border-style:dashed!important;background:#f7f9ff!important;box-shadow:0 0 0 3px rgba(59,91,219,.10)}
+.tl-scope tr.drop-slot td{background:#f7f9ff!important}
 /* Demo 适配：抽屉 #db 为外层滚动容器，工作区自适应抽屉可视高度 */
 .tl-scope .workspace{height:calc(100vh - 268px);min-height:400px}
 .tl-scope .modal{position:fixed}
@@ -2288,11 +2300,14 @@ html.is-standalone #mdClose{display:none!important}
   var tpl=document.getElementById('tlInlineTpl');
   if(!pane||!tpl) return;
   pane.innerHTML='';
-  var host=document.createElement('div');
-  host.className='tl-host';
-  host.appendChild(tpl.content.cloneNode(true));
-  pane.appendChild(host);
-  window.__tlScope=host.querySelector('.tl-scope');
+  /* 本地 VS-0103「料仓&商品」Tab 与线上一致：直接加载合并后的最终稿
+     （正确卡片 + 正确列表 + 方案A添加商品弹窗），避免内联工作台与独立稿再次分叉 */
+  var frame=document.createElement('iframe');
+  frame.className='mdr-frame sp-final-frame';
+  frame.src='DESIGN-料仓商品-表格列表.html?from=vs0103';
+  frame.title='料仓&商品';
+  frame.setAttribute('loading','eager');
+  pane.appendChild(frame);
 })();</script>
 <script id="tl-inline-app">(function(){
   "use strict";
@@ -2493,7 +2508,7 @@ function applyVisibleOrder(items,names){
   items.forEach((x,i)=>{ if(names.indexOf(nameOf(x))>=0) slots.push(i); });
   names.forEach((n,i)=>{ if(slots[i]>=0) items[slots[i]]=objects?byName.get(n):n; });
 }
-function clearDropMarks(){scope.querySelectorAll('.drag-before,.drag-after').forEach(el=>el.classList.remove('drag-before','drag-after'));}
+function clearDropMarks(){scope.querySelectorAll('.drag-before,.drag-after,.drop-slot').forEach(el=>el.classList.remove('drag-before','drag-after','drop-slot'));}
 function finishDrag(){if(dragState&&dragState.el) dragState.el.classList.remove('dragging');clearDropMarks();dragState=null;}
 function dropTarget(el){
   const g=el.closest('#groups .si[data-drag="g"]');
@@ -2520,6 +2535,10 @@ function filtered(){
 function specOf(p){return p.specs.find(x=>x[0]===p.def)||p.specs[0]||['默认',p.price.replace('¥','')];}
 function pills(arr,cls,max){const a=arr.slice(0,max||2);let h=a.map(x=>'<span class="pill '+cls+'">'+esc(x)+'</span>').join('');if(arr.length>a.length)h+='<span class="pill '+cls+'">+'+ (arr.length-a.length)+'</span>';return h;}
 
+/* 库存估算：原型派生，前 10 项固定值，其余按名称 hash */
+const TK_SEED={'美式':[72,168],'拿铁':[35,42],'卡布奇诺':[58,96],'摩卡':[12,9],'抹茶拿铁':[44,74],'香草拿铁':[8,6],'热巧克力':[28,33],'浓缩':[88,220],'澳白':[66,118],'焦糖美式':[18,21]};
+function tkStock(p){let v=TK_SEED[p.n];if(!v){let h=0;for(let i=0;i<p.n.length;i++)h=(h*31+p.n.charCodeAt(i))>>>0;const st=8+(h%88);v=[st,Math.max(4,Math.round(st*2.6))];}const lv=v[0]>=40?'normal':(v[0]>=15?'warn':'empty');return{stock:v[0],cups:v[1],lv};}
+function tkStockHTML(p){const s=tkStock(p);return '<div class="tk-stock sk-'+s.lv+'"><div class="tk-stock__row"><span class="tk-stock__label">库存估算</span><span class="tk-stock__cups">约 '+s.cups+' 杯</span></div><div class="tk-stock__track"><i style="width:'+s.stock+'%"></i></div></div>';}
 function rowHTML(p){
   const sp=specOf(p);
   let h='<tr class="row'+(st.selected.has(p.n)?' picked':'')+'" data-name="'+esc(p.n)+'" data-drag="product" draggable="true">'
@@ -2541,7 +2560,7 @@ function renderTable(){
 }
 function renderCards(){
   const rows=filtered();
-  $('#cards').innerHTML=rows.map(p=>{const sp=specOf(p);return '<div class="card" data-name="'+esc(p.n)+'" data-drag="product" draggable="true">'+PM3.img(40)+'<b>'+esc(p.n)+'</b><div class="p">¥'+esc(sp[1])+'</div><span class="tl-status '+(p.on?'on':'')+'" data-switch="'+esc(p.n)+'"><i class="tl-sw"></i></span></div>';}).join('');
+  $('#cards').innerHTML=rows.map(p=>{const sp=specOf(p);return '<div class="card" data-name="'+esc(p.n)+'" data-drag="product" draggable="true">'+PM3.img(40)+'<b>'+esc(p.n)+'</b><div class="p">¥'+esc(sp[1])+'</div>'+tkStockHTML(p)+'<span class="tl-status '+(p.on?'on':'')+'" data-switch="'+esc(p.n)+'"><i class="tl-sw"></i></span></div>';}).join('');
   $('#count').textContent='共 '+rows.length+' 个商品';
   $('#selCount').textContent='已选择 '+st.selected.size+' 个商品';
 }
@@ -2625,7 +2644,8 @@ scope.addEventListener('dragover',e=>{
   e.preventDefault();
   if(e.dataTransfer) e.dataTransfer.dropEffect='move';
   clearDropMarks();
-  target.el.classList.add(isAfter(target.el,e)?'drag-after':'drag-before');
+  const pos=isAfter(target.el,e)?'drag-after':'drag-before';
+  target.el.classList.add(pos,'drop-slot');
 });
 scope.addEventListener('drop',e=>{
   if(!dragState) return;
@@ -2663,6 +2683,59 @@ scope.addEventListener('click',e=>{
 try{var __v=new URLSearchParams(location.search).get('view');if(__v==='card'){st.view='card';var __bs=scope.querySelectorAll('[data-view]');for(var __i=0;__i<__bs.length;__i++){__bs[__i].classList.toggle('on',__bs[__i].dataset.view==='card');}scope.querySelector('#tableWrap').style.display='none';scope.querySelector('#cards').style.display='';}}catch(e){}
 renderSide();render();
 
+/* ===== 悬浮完整信息浮层（合并自卡片设计稿） ===== */
+(function(){
+  const hp=document.createElement('div');
+  hp.className='tl-hover-pop';
+  document.body.appendChild(hp);
+  let activeCard=null;
+  function fullHTML(p){
+    const s=tkStock(p);
+    const gs=p.grp.length?p.grp.map(g=>'<span class="hp-pill g">'+esc(g)+'</span>').join(''):'<span class="hp-pill n">未分组</span>';
+    const ts=p.tags.length?p.tags.map(t=>'<span class="hp-pill t">'+esc(t)+'</span>').join(''):'<span class="hp-pill n">无标签</span>';
+    const specs=p.specs.map(r=>'<div class="hp-spec"><span>'+esc(r[0])+(r[0]===p.def?' · 默认':'')+'</span><b>¥'+esc(r[1])+'</b></div>').join('');
+    return '<div class="hp-head"><div class="hp-thumb">'+PM3.img(44)+'</div>'
+      + '<div class="hp-title"><h4>'+esc(p.n)+'</h4><p>'+esc(p.en||'')+'</p></div></div>'
+      + '<div class="hp-sec"><span class="hp-k">全部分组</span><div class="hp-pills">'+gs+'</div></div>'
+      + '<div class="hp-sec"><span class="hp-k">全部标签</span><div class="hp-pills">'+ts+'</div></div>'
+      + '<div class="hp-sec"><span class="hp-k">规格与价格</span>'+specs+'</div>'
+      + '<div class="hp-stock sk-'+s.lv+'"><div class="tk-stock__row"><span class="tk-stock__label">预计可出杯</span><span class="tk-stock__cups">约 '+s.cups+' 杯</span></div>'
+      + '<div class="tk-stock__track"><i style="width:'+s.stock+'%"></i></div>'
+      + '<p class="hp-note">按原料余量与配方折算，仅供参考</p></div>'
+      + '<div class="hp-foot">悬浮信息用于弥补卡片上名称 / 分组 / 标签的宽度截断</div>';
+  }
+  function place(card){
+    const r=card.getBoundingClientRect(),w=322,h=hp.offsetHeight||300,gap=10;
+    let top=r.top-h-gap,below=false;
+    if(top<8){top=r.bottom+gap;below=true;}
+    let left=r.left+r.width/2-w/2;
+    left=Math.max(8,Math.min(left,window.innerWidth-w-8));
+    hp.style.left=left+'px';hp.style.top=Math.max(8,top)+'px';
+    const arrow=r.left+r.width/2-left;
+    hp.style.setProperty('--arrow',Math.max(14,Math.min(w-14,arrow))+'px');
+    hp.classList.toggle('below',below);
+  }
+  function show(card){
+    const p=PM3.products.find(x=>x.n===card.dataset.name);
+    if(!p)return;
+    activeCard=card;
+    hp.innerHTML=fullHTML(p);
+    hp.classList.add('show');
+    place(card);
+  }
+  function hide(){activeCard=null;hp.classList.remove('show');}
+  document.addEventListener('mouseover',e=>{
+    const card=e.target.closest('.tl-scope .card');
+    if(!card||card===activeCard)return;
+    if(e.target.closest('input,button')){hide();return;}
+    show(card);
+  });
+  document.addEventListener('mouseout',e=>{
+    const card=e.target.closest('.tl-scope .card');
+    if(card&&activeCard===card&&!card.contains(e.relatedTarget))hide();
+  });
+  window.addEventListener('scroll',hide,true);
+})();
 })();</script>
 </body>
 </html>
