@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商品模板 · Stripe 风格设计</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============ Stripe Design Language ============
+   - 蓝紫主色 #635BFF / 深墨蓝文字 #0A2540
+   - 浅蓝灰画布 #F6F9FC，极致留白
+   - 细腻边框 #E6EBF1，标志性柔和阴影
+   - 高精度排版：字重对比、字距、行高
+   ================================================ */
+:root{
+  --purple:#635BFF; --purple-d:#5851E8; --purple-l:#F0EFFF;
+  --ink:#0A2540; --ink-2:#425466; --ink-3:#8792A2;
+  --canvas:#F6F9FC; --card:#FFFFFF; --line:#E6EBF1; --line-2:#EDF1F6;
+  --green:#0E9F6E; --green-bg:#E7F8F0;
+  --gray:#697386; --gray-bg:#EEF1F5;
+  --amber:#C27803; --amber-bg:#FDF3E2;
+  --blue:#0A84FF;
+  --sh-sm:0 2px 5px -1px rgba(50,50,93,.18),0 1px 3px -1px rgba(0,0,0,.18);
+  --sh-md:0 13px 27px -5px rgba(50,50,93,.20),0 8px 16px -8px rgba(0,0,0,.20);
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  color:var(--ink);background:var(--canvas);
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+.app{display:flex;min-height:100vh}
+
+/* ---------- Sidebar ---------- */
+.side{
+  width:232px;flex:none;background:#fff;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+}
+.brand{height:64px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--line-2)}
+.brand .mk{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#635BFF,#8B7BFF 55%,#00D4FF);box-shadow:var(--sh-sm)}
+.brand b{font-size:15px;letter-spacing:-.3px;font-weight:700}
+.workspace{margin:14px 12px 8px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;gap:9px;cursor:pointer;transition:.15s}
+.workspace:hover{background:var(--canvas)}
+.workspace .av{width:24px;height:24px;border-radius:6px;background:#0A2540;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.workspace .w1{font-size:12px;font-weight:600;line-height:1.2}
+.workspace .w2{font-size:10px;color:var(--ink-3)}
+.workspace .cv{margin-left:auto;color:var(--ink-3)}
+.nav{flex:1;overflow:auto;padding:6px 12px 20px}
+.nav .lbl{font-size:10px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--ink-3);padding:16px 10px 8px}
+.nav a{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:7px;color:var(--ink-2);text-decoration:none;font-size:13px;font-weight:500;margin-bottom:1px;transition:.13s}
+.nav a:hover{background:var(--canvas)}
+.nav a svg{width:16px;height:16px;flex:none;color:var(--ink-3)}
+.nav a.on{background:var(--purple-l);color:var(--purple);font-weight:600}
+.nav a.on svg{color:var(--purple)}
+.nav a.sub{padding-left:37px;font-size:12.5px}
+.nav .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;margin-right:2px}
+.side-ft{padding:12px 18px;border-top:1px solid var(--line-2);font-size:11px;color:var(--ink-3);display:flex;align-items:center;gap:8px}
+.side-ft .pulse{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+
+/* ---------- Main ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 34px;position:sticky;top:0;z-index:5}
+.crumb{font-size:12.5px;color:var(--ink-3);display:flex;align-items:center;gap:7px}
+.crumb b{color:var(--ink-2);font-weight:600}
+.crumb .sp{color:#C1CAD6}
+.top-search{margin-left:auto;width:230px;height:34px;border:1px solid var(--line);border-radius:7px;display:flex;align-items:center;gap:8px;padding:0 11px;color:var(--ink-3);background:var(--canvas)}
+.top-search svg{width:14px;height:14px}
+.top-search span{font-size:12px;flex:1}
+.top-search kbd{font-family:inherit;font-size:10px;background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink-3)}
+.tbtn{width:32px;height:32px;border:1px solid var(--line);border-radius:7px;background:#fff;display:grid;place-items:center;cursor:pointer;position:relative;color:var(--ink-2)}
+.tbtn:hover{background:var(--canvas)}
+.tbtn .bdg{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--purple)}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#0A2540,#3C4A63);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;margin-left:2px}
+
+.content{padding:34px 38px 60px;max-width:1320px;width:100%}
+.pagehead{margin-bottom:26px}
+.pagehead .eyebrow{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--purple);margin-bottom:9px}
+.pagehead h1{font-size:29px;font-weight:700;letter-spacing:-1.1px;line-height:1.15}
+.pagehead .sub{color:var(--ink-2);font-size:13.5px;margin-top:9px;max-width:640px}
+.head-actions{position:absolute;right:38px;top:96px;display:flex;gap:9px}
+.btn{height:36px;padding:0 15px;border-radius:7px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;transition:.15s;white-space:nowrap}
+.btn svg{width:14px;height:14px}
+.btn-pri{background:var(--purple);color:#fff;box-shadow:0 1px 2px rgba(50,50,93,.25),0 2px 6px rgba(99,91,255,.35)}
+.btn-pri:hover{background:var(--purple-d);transform:translateY(-1px)}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:var(--sh-sm)}
+.btn-ghost:hover{background:var(--canvas)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh-sm);position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,var(--purple));opacity:.85}
+.stat .n{font-size:27px;font-weight:700;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:11.5px;color:var(--ink-2);margin-top:9px;font-weight:500}
+.stat .trend{font-size:10.5px;color:var(--ink-3);margin-top:7px}
+.stat .trend em{color:var(--green);font-style:normal;font-weight:600}
+
+/* table card */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-sm);overflow:hidden}
+.toolbar{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line-2)}
+.search{height:34px;width:250px;border:1px solid var(--line);border-radius:7px;display:flex;align-items:center;gap:8px;padding:0 11px;background:#fff;transition:.15s}
+.search:focus-within{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-l)}
+.search svg{width:14px;height:14px;color:var(--ink-3);flex:none}
+.search input{border:0;outline:0;font-family:inherit;font-size:12.5px;width:100%;color:var(--ink)}
+.search input::placeholder{color:var(--ink-3)}
+.sel{height:34px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 30px 0 11px;font-family:inherit;font-size:12.5px;color:var(--ink-2);cursor:pointer;outline:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238792A2' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;appearance:none}
+.sel:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-l)}
+.spacer{flex:1}
+.count{font-size:11.5px;color:var(--ink-3)}
+.count b{color:var(--ink-2);font-weight:600}
+
+table{width:100%;border-collapse:collapse}
+thead th{height:40px;background:#FBFCFE;border-bottom:1px solid var(--line);text-align:left;padding:0 18px;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+tbody td{padding:14px 18px;border-bottom:1px solid var(--line-2);font-size:12.5px;color:var(--ink-2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:#FBFCFE}
+.tname{font-size:13px;font-weight:600;color:var(--ink);letter-spacing:-.1px}
+.tmeta{font-size:10.5px;color:var(--ink-3);margin-top:3px;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:10.5px;padding:3px 8px;border-radius:5px;background:var(--canvas);border:1px solid var(--line);color:var(--ink-2);margin:2px 4px 2px 0;white-space:nowrap}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--ink-2)}
+.muted{color:var(--ink-3)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.badge .d{width:5px;height:5px;border-radius:50%;background:currentColor}
+.b-pub{color:var(--green);background:var(--green-bg)}
+.b-draft{color:var(--gray);background:var(--gray-bg)}
+.b-dis{color:var(--amber);background:var(--amber-bg)}
+.acts{text-align:right;white-space:nowrap}
+.acts button{border:0;background:none;font-family:inherit;font-size:12px;font-weight:600;color:var(--purple);cursor:pointer;padding:3px 5px;border-radius:4px}
+.acts button:hover{background:var(--purple-l)}
+.acts button.sec{color:var(--ink-2)}
+.acts button.sec:hover{background:var(--canvas)}
+.acts .sep{color:#D5DDE7;margin:0 3px}
+.foot{padding:14px 18px;border-top:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink-3)}
+.pager{display:flex;gap:5px}
+.pager b{width:26px;height:26px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:11.5px;color:var(--ink-2);font-weight:500}
+.pager b.cur{background:var(--purple);color:#fff;border-color:var(--purple)}
+.tip{margin-top:16px;font-size:11.5px;color:var(--ink-3);display:flex;gap:8px;align-items:flex-start}
+.tip svg{width:14px;height:14px;flex:none;margin-top:1px;color:var(--blue)}
+.empty{padding:56px 20px;text-align:center;color:var(--ink-3)}
+.empty b{display:block;color:var(--ink-2);font-size:14px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="side">
+    <div class="brand"><div class="mk"></div><b>VendSolution</b></div>
+    <div class="workspace">
+      <div class="av">VS</div>
+      <div><div class="w1">VendSolution HQ</div><div class="w2">Enterprise</div></div>
+      <svg class="cv" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <nav class="nav">
+      <div class="lbl">概览</div>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>仪表盘</a>
+      <div class="lbl">商品管理</div>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>商品</a>
+      <a href="#" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>商品模板</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></svg>料仓商品</a>
+      <div class="lbl">设备管理</div>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8"/></svg>机器列表</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg>机器模板</a>
+      <div class="lbl">运营</div>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>数据分析</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 7-3 9h18c0-2-3-2-3-9z"/><path d="M10 21h4"/></svg>告警中心</a>
+    </nav>
+    <div class="side-ft"><span class="pulse"></span>所有系统运行正常</div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">商品管理 <span class="sp">/</span> <b>商品模板</b></div>
+      <div class="top-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>搜索…</span><kbd>⌘K</kbd></div>
+      <button class="tbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 7-3 9h18c0-2-3-2-3-9z"/><path d="M10 21h4"/></svg><span class="bdg"></span></button>
+      <button class="tbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6V21a2 2 0 11-4 0v-.1A1.7 1.7 0 007 19.4a1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H1a2 2 0 110-4h.1A1.7 1.7 0 002.6 7a1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H7a1.7 1.7 0 001-1.6V1a2 2 0 114 0v.1a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V7a1.7 1.7 0 001.6 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+      <div class="avatar">Q</div>
+    </header>
+
+    <main class="content">
+      <div class="pagehead">
+        <div class="eyebrow">Catalog / Templates</div>
+        <h1>商品模板</h1>
+        <div class="sub">把成熟的商品配置保存为可跨租户复用的独立资产。一次定义，多处部署，版本可追溯。</div>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>导出</button>
+        <button class="btn btn-pri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>新建模板</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat" style="--accent:var(--purple)"><div class="n">4</div><div class="l">模板总数</div><div class="trend">跨 3 个租户 · <em>+1</em> 本月</div></div>
+        <div class="stat" style="--accent:var(--green)"><div class="n">2</div><div class="l">已发布</div><div class="trend">可供新机器应用</div></div>
+        <div class="stat" style="--accent:var(--gray)"><div class="n">1</div><div class="l">草稿</div><div class="trend">尚未发布</div></div>
+        <div class="stat" style="--accent:var(--amber)"><div class="n">1</div><div class="l">已停用 / 归档</div><div class="trend">不影响已部署机器</div></div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="搜索模板名称 / ID"></div>
+          <select class="sel" id="fStatus"><option value="">全部状态</option><option>已发布</option><option>草稿</option><option>已停用</option></select>
+          <select class="sel" id="fCompat"><option value="">全部机器模板</option><option>WSD 咖啡标准模板</option><option>WSD 双料咖啡模板</option><option>WSD 双料咖啡模板 II</option></select>
+          <div class="spacer"></div>
+          <span class="count">显示 <b id="cnt">4</b> / 4</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr>
+              <th>模板名称</th><th>商品数</th><th>兼容机器模板</th><th>版本</th><th>状态</th><th>更新时间</th><th style="text-align:right">操作</th>
+            </tr></thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+        <div class="foot">
+          <span>模板状态变化不影响已部署机器 · 复制生成草稿副本</span>
+          <div class="pager"><b>‹</b><b class="cur">1</b><b>›</b></div>
+        </div>
+      </div>
+
+      <div class="tip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        停用后禁止新机器应用该模板，已部署机器不受影响。所有变更保留完整版本历史，可随时回滚。
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const DATA=[
+  {id:'TP-001',name:'越南咖啡标准菜单',owner:'WSD · 工厂',n:4,compat:['WSD 咖啡标准模板','WSD 双料咖啡模板'],v:'V1.1',st:'已发布',at:'2026-12-01'},
+  {id:'TP-002',name:'机场精简菜单',owner:'WSD · 工厂',n:2,compat:['WSD 咖啡标准模板'],v:'V1.0',st:'已发布',at:'2026-11-25'},
+  {id:'TP-003',name:'校园菜单',owner:'运营商 A',n:2,compat:[],v:'V0.1',st:'草稿',at:'2026-12-05'},
+  {id:'TP-004',name:'高端菜单',owner:'运营商 C',n:4,compat:['WSD 咖啡标准模板'],v:'V1.2',st:'已停用',at:'2026-11-30'}
+];
+const BC={'已发布':'b-pub','草稿':'b-draft','已停用':'b-dis'};
+function render(){
+  const q=$('#q').value.trim(),fs=$('#fStatus').value,fc=$('#fCompat').value;
+  const rows=DATA.filter(t=>(!q||t.name.includes(q)||t.id.toLowerCase().includes(q.toLowerCase()))&&(!fs||t.st===fs)&&(!fc||t.compat.includes(fc)));
+  $('#cnt').textContent=rows.length;
+  $('#tb').innerHTML=rows.length?rows.map(t=>`<tr>
+    <td><div class="tname">${t.name}</div><div class="tmeta">${t.id} · ${t.owner}</div></td>
+    <td>${t.n} 个商品</td>
+    <td>${t.compat.length?t.compat.map(c=>`<span class="chip">${c}</span>`).join(''):'<span class="muted">未关联</span>'}</td>
+    <td><span class="mono">${t.v}</span></td>
+    <td><span class="badge ${BC[t.st]}"><span class="d"></span>${t.st}</span></td>
+    <td class="muted">${t.at}</td>
+    <td class="acts"><button data-a="detail">详情</button><span class="sep">·</span><button class="sec" data-a="copy">复制</button><span class="sep">·</span><button class="sec" data-a="toggle">${t.st==='已发布'?'停用':t.st==='已停用'?'恢复':'发布'}</button></td>
+  </tr>`).join(''):'<tr><td colspan="7"><div class="empty"><b>没有匹配的模板</b>调整筛选条件后再试</div></td></tr>';
+}
+function $(s){return document.querySelector(s)}
+$('#q').addEventListener('input',render);
+$('#fStatus').addEventListener('change',render);
+$('#fCompat').addEventListener('change',render);
+render();
+</script>
+</body>
+</html>

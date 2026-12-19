@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VS-0103 · 料仓&商品 · 拖动位置指示线 · 方案A（细插入线）</title>
+<style>
+html,body{margin:0;padding:0;background:#eef1f5;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;background:#fff;min-height:100vh;box-shadow:0 0 24px rgba(15,23,42,.08)}
+.md-head{padding:18px 24px;border-bottom:1px solid #e5e7eb}
+.md-title{font-size:20px;font-weight:700;color:#0f172b;line-height:1.3}
+.md-sub{font-size:12px;color:#62748e;margin-top:3px}
+.md-tabs{display:flex;gap:26px;padding:0 24px;border-bottom:1px solid #e5e7eb;height:54px;align-items:stretch}
+.md-tab{display:flex;align-items:center;font-size:14px;color:#45556c;position:relative;cursor:default;white-space:nowrap}
+.md-tab.on{color:#3b5bdb;font-weight:600}
+.md-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#3b5bdb}
+#sp-mount{background:#f6f8fc}
+.md-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-top:1px solid #e5e7eb;background:#fff}
+.md-foot .l,.md-foot .r{display:flex;gap:10px}
+.md-foot button{padding:8px 18px;border:1px solid #d9e1ec;border-radius:10px;background:#fff;color:#45556c;font-size:13px}
+.md-foot button.primary{background:#3b5bdb;color:#fff;border-color:#3b5bdb}
+
+.sp-scope{
+  --brand:#3b5bdb; --brand-hover:#2f4ab8; --brand-soft:#eff3ff;
+  --ink:#0f172b; --ink-2:#45556c; --muted:#62748e; --line:#d9e1ec; --line-2:#e5e7eb;
+  --canvas:#f4f6f8; --card:#fff; --ok:#007a55; --warn:#bb4d00; --danger:#dc2626;
+}
+.sp-scope, .sp-scope *{box-sizing:border-box}
+.sp-scope{margin:0;background:var(--canvas);color:var(--ink);
+  font:14px/1.6 Inter,"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.sp-scope button{font:inherit;cursor:pointer}
+.sp-scope button:disabled{cursor:not-allowed;opacity:.55}
+.sp-scope a{color:inherit;text-decoration:none}
+.sp-scope .shell{max-width:1280px;margin:0 auto;padding:24px}
+.sp-scope .src-note{padding:12px 16px;margin-bottom:16px;border:1px solid var(--line);border-left:3px solid var(--brand);
+  border-radius:8px;background:#fff;color:var(--muted);font-size:12px}
+.sp-scope .src-note b{color:var(--ink)}
+.sp-scope .drawer{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;
+  box-shadow:0 18px 48px rgba(15,23,42,.10)}
+.sp-scope .d-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.sp-scope .d-head h1{margin:0;font-size:20px;line-height:28px;font-weight:700}
+.sp-scope .d-head .sub{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.sp-scope .d-head .sub .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#00bc7d;margin-right:5px}
+.sp-scope .close{width:32px;height:32px;border:0;border-radius:8px;background:#f4f6f8;color:var(--muted);font-size:20px;line-height:1}
+.sp-scope .main-tabs{display:flex;gap:4px;overflow-x:auto;padding:0 24px;border-bottom:1px solid var(--line);background:#fff}
+.sp-scope .main-tabs a{flex:0 0 auto;padding:13px 14px;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.sp-scope .main-tabs a.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+.sp-scope .cabinet-summary{margin:0;color:var(--muted);font-size:12px}
+.sp-scope .cabinet-updated{display:flex;gap:8px;margin:6px 0 16px;font-size:12px;color:var(--muted)}
+.sp-scope .panel{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 10px 15px rgba(15,23,42,.04);overflow:hidden}
+.sp-scope .panel__header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:12px 20px 0;border-bottom:1px solid var(--line)}
+.sp-scope .inner-tabs{display:flex;gap:24px}
+.sp-scope .inner-tab{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 2px 10px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:14px;font-weight:600}
+.sp-scope .inner-tab.on{border-bottom-color:var(--brand);color:var(--brand)}
+.sp-scope .inner-tab__badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:19px;padding:0 6px;border-radius:999px;background:var(--brand-soft);font-size:12px;font-weight:600}
+.sp-scope .panel-action{height:36px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink-2);font-size:14px;font-weight:600;box-shadow:0 1px 1.5px rgba(0,0,0,.1)}
+.sp-scope .panel-action:disabled{opacity:.55}
+.sp-scope .hopper-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start;padding:16px;background:#f6f8fc}
+.sp-scope .hopper-special{min-width:0;padding:11px;border:1px solid var(--line);border-radius:14px;background:#f7f9ff}
+.sp-scope .hopper-main{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff}
+.sp-scope .hopper-section{min-width:0}
+.sp-scope .hopper-section--waterIce{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.sp-scope .hopper-section header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:13px;color:var(--ink)}
+.sp-scope .hopper-main header{margin:0;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+.sp-scope .hopper-grid{display:grid;gap:8px}
+.sp-scope .hopper-main .hopper-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;align-items:stretch}
+.sp-scope .hopper-card{display:flex;flex-direction:column;min-width:0;min-height:110px;padding:11px;border:1px solid var(--line);border-radius:15px;background:#fff;cursor:pointer}
+.sp-scope .hopper-special .hopper-card{min-height:92px;padding:10px;border-radius:12px}
+.sp-scope .hopper-card:hover{border-color:#9fafe6}
+.sp-scope .hopper-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sp-scope .hopper-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--ink)}
+.sp-scope .hopper-type-ico{width:20px;height:20px;flex:0 0 20px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:#eef2ff;font-size:11px}
+.sp-scope .hopper-ingredient{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:16px 0 12px;font-size:13px;color:var(--ink)}
+.sp-scope .hopper-ingredient small{display:block;margin-bottom:4px;font-size:11px;color:var(--muted)}
+.sp-scope .hopper-muted{font-size:12px;color:var(--muted)}
+.sp-scope .hopper-capacity{margin-top:auto;margin-bottom:0;padding-top:8px}
+.sp-scope .hopper-stock{display:flex;justify-content:space-between;font-size:12px;gap:4px}
+.sp-scope .stock-NORMAL{color:var(--brand)}
+.sp-scope .stock-WARNING{color:#b45309}
+.sp-scope .stock-EMPTY{color:#dc2626}
+.sp-scope .hopper-track{height:6px;border-radius:6px;background:#e8edf5;margin-top:9px;overflow:hidden}
+.sp-scope .hopper-track i{display:block;height:100%}
+.sp-scope .stock-bg-NORMAL{background:var(--brand)}
+.sp-scope .stock-bg-WARNING{background:#f59e0b}
+.sp-scope .stock-bg-EMPTY{background:#dc2626}
+.sp-scope .product-table-wrap{overflow:auto}
+.sp-scope .product-table{width:100%;border-collapse:collapse}
+.sp-scope .product-table th{height:48px;padding:0 16px;background:#f8fafc;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.6px;text-align:left}
+.sp-scope .product-table td{height:60px;padding:0 16px;border-top:1px solid #e9eef5;color:var(--ink);font-size:14px}
+.sp-scope .product-table .is-right{text-align:right}
+.sp-scope .product-thumb{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:999px;background:#f1f5f9;font-size:18px;overflow:hidden}
+.sp-scope .product-name__en{font-weight:700;margin-right:8px}
+.sp-scope .product-name__zh{color:var(--muted)}
+.sp-scope .estimate-cell{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.sp-scope .estimate-cell__row{display:inline-flex;align-items:center;gap:12px}
+.sp-scope .estimate-cell__track{width:80px;height:8px;overflow:hidden;border-radius:999px;background:#e8eef7}
+.sp-scope .estimate-cell__fill{height:100%;border-radius:999px}
+.sp-scope .estimate-cell__fill--NORMAL{background:var(--brand)}
+.sp-scope .estimate-cell__fill--WARNING{background:#ffb900}
+.sp-scope .estimate-cell__hint{max-width:220px;font-size:11px;line-height:1.4;color:var(--muted)}
+.sp-scope .status-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500}
+.sp-scope .status-pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.sp-scope .status-on{color:var(--ok)}
+.sp-scope .status-off{color:var(--muted)}
+.sp-scope .settings-btn{min-width:50px;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink-2);font-size:12px;font-weight:600}
+.sp-scope .item-remove{position:absolute;top:6px;right:8px;width:18px;height:18px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-size:13px;font-weight:700;line-height:1}
+.sp-scope .cell-rel{position:relative}
+.sp-scope .parameter-drawer{background:var(--canvas)}
+.sp-scope .drawer-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid var(--line);background:#fff}
+.sp-scope .title-line{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px}
+.sp-scope .drawer-title{margin:0;font-size:20px;font-weight:700;color:#020618}
+.sp-scope .drawer-subtitle{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.sp-scope .profile-switch{display:flex;flex-wrap:wrap;gap:8px}
+.sp-scope .profile-tab{height:32px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:#fff;color:var(--ink-2);font-size:13px}
+.sp-scope .profile-tab.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:600}
+.sp-scope .parameter-body{padding:20px 24px 28px}
+.sp-scope .notice{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 16px;margin-bottom:16px;border:1px solid #f6d49a;border-radius:12px;background:#fff8e7;color:#975600;font-size:13px}
+.sp-scope .notice__actions{display:flex;align-items:center;gap:10px}
+.sp-scope .notice__time{font-size:12px;color:#975600;opacity:.85}
+.sp-scope .btn{height:34px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+.sp-scope .btn--primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.sp-scope .btn--ghost{background:transparent}
+.sp-scope .btn--compact{height:30px;padding:0 12px;font-size:12px;border-radius:8px}
+.sp-scope .btn--danger{background:#fff;border-color:#f3b4b4;color:var(--danger)}
+.sp-scope .card{padding:18px 20px;margin-bottom:16px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 6px 14px rgba(15,23,42,.03)}
+.sp-scope .card__title{margin:0 0 14px;font-size:15px;font-weight:600;color:var(--ink)}
+.sp-scope .metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sp-scope .metric__label{font-size:12px;color:var(--muted)}
+.sp-scope .metric__value{margin-top:4px;font-size:17px;font-weight:600;color:var(--ink)}
+.sp-scope .mode-row, .sp-scope .control-row, .sp-scope .switch-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.sp-scope .row-label{min-width:96px;font-size:13px;color:var(--ink-2)}
+.sp-scope .mode, .sp-scope .switch, .sp-scope .flag, .sp-scope .alarm-chip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink-2);font-size:12px}
+.sp-scope .mode--on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:600}
+.sp-scope .mode__dot, .sp-scope .flag__dot{width:8px;height:8px;border-radius:50%;background:#cbd5e1}
+.sp-scope .mode--on .mode__dot, .sp-scope .flag__dot--on{background:var(--brand)}
+.sp-scope .switch__track{position:relative;width:30px;height:17px;border-radius:999px;background:#cbd5e1;transition:.2s}
+.sp-scope .switch__thumb{position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.2s}
+.sp-scope .switch--on .switch__track{background:var(--brand)}
+.sp-scope .switch--on .switch__thumb{left:15px}
+.sp-scope .alarm-group{margin-bottom:12px}
+.sp-scope .alarm-group__label{font-size:12px;color:var(--muted);margin-bottom:6px}
+.sp-scope .alarm-group__chips{display:flex;flex-wrap:wrap;gap:8px}
+.sp-scope .alarm-chip--active{border-color:#f0b232;background:#fff8e7;color:#975600;font-weight:600}
+.sp-scope .param-section{margin-bottom:22px}
+.sp-scope .section-heading{margin:0 0 12px;font-size:16px;font-weight:600;color:var(--ink)}
+.sp-scope .table-title{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.sp-scope .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.sp-scope .param-table{width:100%;border-collapse:collapse}
+.sp-scope .param-table th{height:42px;padding:0 14px;background:#f8fafc;color:var(--muted);font-size:12px;font-weight:700;text-align:left;white-space:nowrap}
+.sp-scope .param-table td{height:48px;padding:0 14px;border-top:1px solid #e9eef5;font-size:13px;color:var(--ink)}
+.sp-scope .param-table .muted{color:var(--muted)}
+.sp-scope .param-table .current{color:var(--brand);font-weight:600}
+.sp-scope .param-input{width:120px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:13px;color:var(--ink)}
+.sp-scope .ops-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:16px 24px;border-top:1px solid var(--line);background:#fff}
+.sp-scope .ops-bar .label{font-size:12px;color:var(--muted);margin-right:4px}
+.sp-scope .ops-bar .footer-btn{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink-2);font-size:13px;font-weight:600}
+.sp-scope .ops-bar .footer-btn.danger{border-color:#f3b4b4;color:var(--danger)}
+.sp-scope .ops-bar .footer-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.sp-scope .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:11px 20px;border-radius:10px;background:#0f172b;color:#fff;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.sp-scope .toast.show{opacity:1}
+@media(max-width:900px){
+.sp-scope .hopper-layout{grid-template-columns:minmax(0,1fr)}
+.sp-scope .hopper-special{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sp-scope .hopper-section--waterIce{margin:0;padding:0;border:0}
+.sp-scope .hopper-main .hopper-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sp-scope .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sp-scope .shell{padding:12px}
+
+
+}
+@media(max-width:560px){
+.sp-scope .hopper-main .hopper-grid, .sp-scope .hopper-special{grid-template-columns:minmax(0,1fr)}
+.sp-scope .metric-grid{grid-template-columns:minmax(0,1fr)}
+
+
+}
+
+.sp-scope .shell{max-width:1280px}
+.sp-scope .src-note{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sp-scope .src-note__switch{flex:0 0 auto;display:flex;gap:6px}
+.sp-scope .src-note__switch a{padding:4px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink-2);font-weight:600}
+.sp-scope .src-note__switch a.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.sp-scope .proposal-body{padding:16px 20px 20px}
+.sp-scope .proposal-panel{box-shadow:0 10px 15px rgba(15,23,42,.04)}
+.sp-scope .proposal-panel .panel__header{padding:12px 16px 0;min-height:60px}
+.sp-scope .proposal-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-bottom:10px}
+.sp-scope .sp-btn{height:34px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink-2);font:inherit;font-size:12px;font-weight:600;box-shadow:0 1px 1.5px rgba(0,0,0,.06);white-space:nowrap}
+.sp-scope .sp-btn:hover{border-color:#9fafe6;color:var(--brand)}
+.sp-scope .sp-btn--primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.sp-scope .sp-btn--primary:hover{background:var(--brand-hover);color:#fff}
+.sp-scope .sp-btn--danger{color:var(--danger)}
+.sp-scope .sp-btn--danger-solid{background:var(--danger);border-color:var(--danger);color:#fff}
+.sp-scope .sp-btn--danger-solid:hover{background:#b91c1c;color:#fff}
+.sp-scope .sp-btn--sm{height:29px;padding:0 10px;border-radius:8px;font-size:11px}
+.sp-scope .sp-input, .sp-scope .sp-select{height:34px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:12px;outline:0}
+.sp-scope .sp-input:focus, .sp-scope .sp-select:focus{border-color:var(--brand);box-shadow:0 0 0 2px rgba(59,91,219,.12)}
+.sp-scope .sp-search{width:210px}
+.sp-scope .sp-select{min-width:96px}
+.sp-scope .sp-cb{width:15px;height:15px;margin:0;accent-color:var(--brand);cursor:pointer}
+.sp-scope .sp-hint{font-size:11px;color:var(--muted)}
+.sp-scope .sp-spacer{flex:1}
+.sp-scope .sp-workspace{display:grid;grid-template-columns:216px minmax(0,1fr);gap:16px;align-items:start;padding:16px;background:#f6f8fc}
+.sp-scope .sp-side{min-width:0;padding:11px;border:1px solid var(--line);border-radius:14px;background:#f7f9ff}
+.sp-scope .sp-side-sec{min-width:0}
+.sp-scope .sp-side-sec + .sp-side-sec{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.sp-scope .sp-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 10px}
+.sp-scope .sp-side-head h2{margin:0;font-size:13px;font-weight:700}
+.sp-scope .sp-side-head span{font-size:11px;color:var(--muted)}
+.sp-scope .sp-side-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin-bottom:9px}
+.sp-scope .sp-side-tools .sp-input{width:100%;min-width:0;height:30px;padding:0 8px;font-size:11px}
+.sp-scope .sp-mini{width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink-2);font-size:12px;font-weight:600}
+.sp-scope .sp-mini:hover{border-color:#9fafe6;color:var(--brand)}
+.sp-scope .sp-list{display:flex;flex-direction:column;gap:3px}
+.sp-scope .sp-item{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 6px;border:1px solid transparent;border-radius:8px;color:var(--ink-2);font-size:12px;cursor:pointer;user-select:none}
+.sp-scope .sp-item:hover{background:#fff;border-color:#e4eaf5}
+.sp-scope .sp-item.on{border-color:#d8e2fb;background:#fff;color:var(--brand);font-weight:700;box-shadow:0 2px 5px rgba(15,23,42,.03)}
+.sp-scope .sp-item.off .sp-item__name{color:#94a3b8;text-decoration:line-through}
+.sp-scope .sp-item__grip{display:inline-flex;flex:0 0 auto;color:#9aa9bd;cursor:grab}
+.sp-scope .sp-item__name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-scope .sp-item__count{display:grid;place-items:center;min-width:20px;height:18px;padding:0 5px;border-radius:999px;background:#edf1f7;color:var(--muted);font-size:10px;font-weight:700}
+.sp-scope .sp-item.on .sp-item__count{background:var(--brand-soft);color:var(--brand)}
+.sp-scope .sp-icon{display:inline-grid;place-items:center;flex:0 0 auto;width:23px;height:23px;padding:0;border:0;border-radius:6px;background:transparent;color:#8fa1b8}
+.sp-scope .sp-icon:hover{background:#eaf0fb;color:var(--brand)}
+.sp-scope .sp-icon.muted{color:#c2cbd8}
+.sp-scope .sp-expand{width:100%;height:29px;margin-top:9px;border:1px dashed var(--line);border-radius:8px;background:rgba(255,255,255,.7);color:var(--muted);font-size:11px;font-weight:600}
+.sp-scope .sp-expand:hover{border-color:var(--brand);color:var(--brand)}
+.sp-scope .sp-main{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff}
+.sp-scope .sp-main-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line-2)}
+.sp-scope .sp-main-title h2{margin:0;font-size:13px;font-weight:700}
+.sp-scope .sp-main-title span{font-size:11px;color:var(--muted)}
+.sp-scope .sp-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line-2)}
+.sp-scope .sp-filterbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:43px;padding:9px 14px;background:#f8faff;border-bottom:1px solid var(--line-2);font-size:11px}
+.sp-scope .sp-filterbar>span:first-child{color:var(--muted);font-weight:600}
+.sp-scope .sp-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 7px;border-radius:6px;background:var(--brand-soft);color:var(--brand);border:1px solid #dfe7ff;font-size:11px;font-weight:600}
+.sp-scope .sp-chip--group{background:#f0fdf4;color:#15803d;border-color:#d1fae5}
+.sp-scope .sp-chip button{padding:0;border:0;background:transparent;color:inherit;font-size:13px;line-height:1}
+.sp-scope .sp-add-tag{height:24px;padding:0 8px;border:1px dashed #9fafe6;border-radius:6px;background:#fff;color:var(--brand);font-size:11px;font-weight:600}
+.sp-scope .sp-grid-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px 0;color:var(--muted);font-size:11px}
+.sp-scope .sp-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:12px 14px 16px;align-content:start}
+.sp-scope .sp-empty{grid-column:1/-1;padding:54px 0;text-align:center;color:var(--muted);font-size:12px}
+.sp-scope .sp-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:14px;background:#fff;transition:border-color .15s,box-shadow .15s;cursor:default}
+.sp-scope .sp-card:hover{border-color:#9fafe6;box-shadow:0 7px 16px rgba(15,23,42,.06)}
+.sp-scope .sp-card.picked{border-color:var(--brand);box-shadow:0 0 0 2px rgba(59,91,219,.12)}
+.sp-scope .sp-card.dragging{opacity:.4}
+.sp-scope .sp-card__top{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:8px 8px 4px}
+.sp-scope .sp-card__tools{display:flex;align-items:center;gap:7px}
+.sp-scope .sp-card__grip{display:inline-flex;color:#9aa9bd;cursor:grab}
+.sp-scope .sp-card__img{display:grid;place-items:center;height:78px;margin:0 9px;border:1px solid #edf1f6;border-radius:10px;background:#f7f9fc}
+.sp-scope .sp-card__name{margin:8px 10px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700;color:var(--ink)}
+.sp-scope .sp-card__en{margin:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--muted)}
+.sp-scope .sp-card__tags{display:flex;flex-wrap:wrap;align-content:flex-start;gap:3px;min-height:47px;padding:7px 9px 3px}
+.sp-scope .sp-tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;font-size:10px;font-weight:500;white-space:nowrap}
+.sp-scope .sp-tag--group{background:#f0fdf4;color:#15803d;border:1px solid #d1fae5}
+.sp-scope .sp-tag--label{background:#eff3ff;color:#3b5bdb}
+.sp-scope .sp-tag--more{background:#f1f5f9;color:var(--ink-2)}
+.sp-scope .sp-tag--none{background:#f8fafc;color:#94a3b8;border:1px dashed var(--line)}
+.sp-scope .sp-card__price{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;border-top:1px solid var(--line-2)}
+.sp-scope .sp-price{padding:0;border:0;background:transparent;color:var(--ink);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.sp-scope .sp-price:hover{color:var(--brand);text-decoration:underline}
+.sp-scope .sp-card__status{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px 8px;font-size:11px;font-weight:600}
+.sp-scope .sp-status-on{color:#15803d}
+.sp-scope .sp-status-off{color:#94a3b8}
+.sp-scope .sp-switch{position:relative;width:32px;height:18px;padding:0;border:0;border-radius:999px;background:#cbd5e1;transition:.2s}
+.sp-scope .sp-switch span{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18);transition:.2s}
+.sp-scope .sp-switch.on{background:var(--brand)}
+.sp-scope .sp-switch.on span{left:16px}
+.sp-scope .sp-card__detail{height:29px;margin:0 9px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--brand);font-size:11px;font-weight:600}
+.sp-scope .sp-card__detail:hover{background:var(--brand-soft);border-color:#9fafe6}
+.sp-scope .sp-bulk{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:12px 16px;border-top:1px solid var(--line);background:#fff}
+.sp-scope .sp-bulk__all{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600}
+.sp-scope .sp-bulk__count{font-size:11px;font-weight:700;color:var(--brand);margin-right:4px}
+.sp-scope .sp-bulk__label{font-size:11px;color:var(--muted)}
+.sp-scope .sp-mask{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.42)}
+.sp-scope .sp-mask[hidden]{display:none}
+.sp-scope .sp-dialog{display:flex;flex-direction:column;width:440px;max-width:100%;max-height:calc(100vh - 48px);overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 24px 64px rgba(15,23,42,.24)}
+.sp-scope .sp-dialog--detail{width:480px}
+.sp-scope .sp-dialog__head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 20px;border-bottom:1px solid var(--line)}
+.sp-scope .sp-dialog__head h2{margin:0;font-size:15px;font-weight:700}
+.sp-scope .sp-dialog__body{flex:1;min-height:0;overflow-y:auto;padding:18px 20px;font-size:13px}
+.sp-scope .sp-dialog__foot{display:flex;justify-content:flex-end;gap:9px;padding:13px 20px;border-top:1px solid var(--line);background:#fafbfe}
+.sp-scope .sp-detail-img{display:grid;place-items:center;height:142px;border:1px solid var(--line);border-radius:12px;background:#f7f9fc}
+.sp-scope .sp-detail-name{margin:14px 0 1px;font-size:18px}
+.sp-scope .sp-detail-en{margin:0 0 14px;color:var(--muted);font-size:12px}
+.sp-scope .sp-spec-head, .sp-scope .sp-spec{display:grid;grid-template-columns:74px 56px 18px minmax(0,1fr);align-items:center;gap:8px}
+.sp-scope .sp-spec-head{padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:600}
+.sp-scope .sp-spec{padding:9px 0;border-bottom:1px solid var(--line-2)}
+.sp-scope .sp-spec__radio{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:11px;cursor:pointer}
+.sp-scope .sp-spec__radio input{width:14px;height:14px;margin:0;accent-color:var(--brand)}
+.sp-scope .sp-spec__radio:has(input:checked){color:var(--brand);font-weight:700}
+.sp-scope .sp-spec__name{font-weight:600;color:var(--ink-2)}
+.sp-scope .sp-spec__input{width:100%;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12px;outline:0}
+.sp-scope .sp-spec__input:focus{border-color:var(--brand);box-shadow:0 0 0 2px rgba(59,91,219,.12)}
+.sp-scope .sp-radio-row{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px;padding:10px;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+.sp-scope .sp-radio-row.on{border-color:var(--brand);background:var(--brand-soft)}
+.sp-scope .sp-radio-row input{margin-top:3px;accent-color:var(--brand)}
+.sp-scope .sp-radio-row small{display:block;color:var(--muted);font-size:11px}
+.sp-scope .sp-field{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.sp-scope .sp-field>label{font-size:12px;font-weight:600;color:var(--ink-2)}
+.sp-scope .sp-source{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.sp-scope .sp-source button{padding:22px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink-2)}
+.sp-scope .sp-source button:hover{border-color:var(--brand);background:var(--brand-soft)}
+.sp-scope .sp-source b{display:block;margin-bottom:5px;color:var(--ink);font-size:13px}
+.sp-scope .sp-source span{font-size:11px;color:var(--muted)}
+.sp-scope .sp-pop{position:fixed;z-index:80;min-width:148px;padding:5px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 12px 32px rgba(15,23,42,.16)}
+.sp-scope .sp-pop[hidden]{display:none}
+.sp-scope .sp-pop button{display:block;width:100%;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:var(--ink-2);text-align:left;font-size:12px}
+.sp-scope .sp-pop button:hover{background:var(--brand-soft);color:var(--brand)}
+.sp-scope .sp-pop button.danger{color:var(--danger)}
+.sp-scope .sp-toast{position:fixed;left:50%;bottom:28px;z-index:100;transform:translateX(-50%);padding:10px 18px;border-radius:10px;background:#0f172b;color:#fff;font-size:12px;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.sp-scope .sp-toast.show{opacity:1}
+.sp-scope[data-scheme="b"] .proposal-body{background:#f8fafc}
+.sp-scope[data-scheme="b"] .proposal-panel{border:0;box-shadow:none;background:transparent;overflow:visible}
+.sp-scope[data-scheme="b"] .proposal-panel .panel__header{margin-bottom:14px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.sp-scope[data-scheme="b"] .proposal-panel .inner-tab{height:34px;padding-bottom:6px}
+.sp-scope[data-scheme="b"] .sp-workspace{padding:0;background:transparent}
+.sp-scope[data-scheme="b"] .sp-side{padding:0;border:0;border-radius:0;background:transparent}
+.sp-scope[data-scheme="b"] .sp-side-sec{padding:13px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 6px 14px rgba(15,23,42,.025)}
+.sp-scope[data-scheme="b"] .sp-side-sec + .sp-side-sec{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.sp-scope[data-scheme="b"] .sp-main{overflow:visible;box-shadow:0 6px 14px rgba(15,23,42,.025)}
+.sp-scope[data-scheme="b"] .sp-main-head{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:10px 12px;border-bottom:1px solid var(--line-2)}
+.sp-scope[data-scheme="b"] .sp-main-title{display:block;flex:0 0 auto;padding:0;border:0}
+.sp-scope .sp-title-line{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.sp-scope[data-scheme="b"] .sp-main-title h2{font-size:13px}
+.sp-scope[data-scheme="b"] .sp-main-title .sp-sort-hint{display:block;margin-top:3px;font-size:9px;color:var(--muted)}
+.sp-scope[data-scheme="b"] .sp-toolbar{flex-wrap:nowrap;gap:7px;padding:0;border:0}
+.sp-scope[data-scheme="b"] .sp-search{width:176px;height:32px}
+.sp-scope[data-scheme="b"] .sp-select{height:32px;min-width:88px}
+.sp-scope[data-scheme="b"] .sp-add-tag{height:32px;white-space:nowrap}
+.sp-scope[data-scheme="b"] .sp-filterbar{min-height:36px;flex-wrap:nowrap;gap:6px;padding:6px 12px;background:#fbfcff}
+.sp-scope[data-scheme="b"] .sp-filterbar[hidden]{display:none}
+.sp-scope .sp-filter-caption{flex:0 0 auto;color:var(--muted);font-size:10px;font-weight:600}
+.sp-scope[data-scheme="b"] #sp-chips{display:flex;flex:1;flex-wrap:wrap;gap:5px;min-width:0}
+.sp-scope .sp-current-group{flex:0 0 auto;color:var(--muted);font-size:10px}
+.sp-scope[data-scheme="b"] .sp-grid{gap:10px;padding:10px 12px 8px}
+.sp-scope[data-scheme="b"] .sp-card{border-radius:15px;box-shadow:0 2px 5px rgba(15,23,42,.025)}
+.sp-scope[data-scheme="b"] .sp-card--compact{cursor:pointer}
+.sp-scope[data-scheme="b"] .sp-card--compact:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.sp-scope[data-scheme="b"] .sp-card__top{padding:7px 8px 2px}
+.sp-scope[data-scheme="b"] .sp-card__img{height:64px;background:#f8fafc}
+.sp-scope[data-scheme="b"] .sp-card__name{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:6px}
+.sp-scope[data-scheme="b"] .sp-card__name>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-scope[data-scheme="b"] .sp-card__name small{flex:0 0 auto;color:var(--muted);font-size:9px;font-weight:500}
+.sp-scope[data-scheme="b"] .sp-card__tags{min-height:43px;padding-top:6px}
+.sp-scope[data-scheme="b"] .sp-card__price{justify-content:flex-start;gap:5px;padding:7px 8px 9px}
+.sp-scope .sp-inline-price{display:flex;align-items:center;flex:1;min-width:0;height:27px;padding:0 6px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--muted);font-size:11px;cursor:text}
+.sp-scope .sp-inline-price:focus-within{border-color:var(--brand);box-shadow:0 0 0 2px rgba(59,91,219,.1)}
+.sp-scope .sp-inline-price input{width:100%;min-width:0;height:24px;padding:0 0 0 2px;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;appearance:textfield}
+.sp-scope .sp-inline-price input::-webkit-inner-spin-button, .sp-scope .sp-inline-price input::-webkit-outer-spin-button{margin:0;appearance:none}
+.sp-scope .sp-price-save{display:grid;place-items:center;flex:0 0 auto;width:25px;height:25px;padding:0;border:1px solid var(--brand);border-radius:7px;background:var(--brand);color:#fff;font-size:13px;font-weight:700}
+.sp-scope .sp-price-save[hidden]{display:none}
+.sp-scope .sp-price-save:hover{background:var(--brand-hover)}
+.sp-scope[data-scheme="b"] .sp-state-toggle{padding:0 7px}
+.sp-scope .sp-state-toggle{height:25px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:#f8fafc;color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap}
+.sp-scope .sp-state-toggle.on{border-color:#d1fae5;background:#f0fdf4;color:#15803d}
+.sp-scope .sp-state-toggle:hover{border-color:var(--brand);color:var(--brand)}
+.sp-scope[data-scheme="b"] .sp-bulk{bottom:12px;margin:0 12px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 22px rgba(15,23,42,.08)}
+.sp-scope[data-scheme="b"] .sp-dialog--detail{width:720px}
+.sp-scope[data-scheme="b"] .sp-spec-head, .sp-scope[data-scheme="b"] .sp-spec{grid-template-columns:82px 54px minmax(0,1fr) minmax(0,1fr)}
+.sp-scope .sp-price-cell{display:flex;align-items:center;gap:5px;min-width:0;color:var(--muted);font-size:11px}
+.sp-scope .sp-price-cell .sp-spec__input{min-width:0}
+.sp-scope[data-scheme="b"] .sp-detail-hero{display:flex;align-items:center;gap:14px}
+.sp-scope[data-scheme="b"] .sp-detail-img{flex:0 0 106px;height:88px;margin:0}
+.sp-scope[data-scheme="b"] .sp-detail-summary{flex:1;min-width:0}
+.sp-scope[data-scheme="b"] .sp-detail-name{margin:0 0 2px;font-size:17px}
+.sp-scope[data-scheme="b"] .sp-detail-en{margin:0 0 9px;font-size:11px}
+.sp-scope .sp-detail-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 7px}
+.sp-scope .sp-detail-section-title h3{margin:0;font-size:13px;font-weight:700;color:var(--ink)}
+.sp-scope .sp-detail-section-title>span{color:var(--muted);font-size:10px;text-align:right}
+.sp-scope[data-scheme="b"] .sp-spec{border-radius:8px;padding:8px 7px;transition:background .15s,border-color .15s}
+.sp-scope[data-scheme="b"] .sp-spec-head{padding:7px;border-radius:0}
+.sp-scope[data-scheme="b"] .sp-spec:has(input:checked){background:var(--brand-soft);border-bottom-color:#d8e2fb}
+.sp-scope[data-scheme="b"] .sp-spec__radio span{font-size:10px}
+.sp-scope .sp-recipe{margin-top:16px;padding-top:1px;border-top:1px solid var(--line)}
+.sp-scope .sp-recipe .sp-detail-section-title{margin-top:13px}
+.sp-scope .sp-recipe-config{overflow:hidden;border:1px solid var(--line);border-radius:10px}
+.sp-scope .sp-recipe-row{padding:9px 10px;background:#fff}
+.sp-scope .sp-recipe-row+.sp-recipe-row{border-top:1px solid var(--line-2)}
+.sp-scope .sp-recipe-row__head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sp-scope .sp-recipe-row__head b{font-size:11px;color:var(--ink-2)}
+.sp-scope .sp-recipe-row__head>span{font-size:9px;font-weight:600}
+.sp-scope .sp-recipe-row__head .is-visible{color:#15803d}
+.sp-scope .sp-recipe-row__head .is-internal{color:var(--muted)}
+.sp-scope .sp-recipe-values{display:flex;flex-wrap:wrap;gap:5px}
+.sp-scope .sp-recipe-values>span{display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:2px 7px;border:1px solid var(--line);border-radius:6px;background:#f8fafc;color:var(--ink-2);font-size:10px}
+.sp-scope .sp-recipe-values>span.is-default{border-color:#cbd7fb;background:var(--brand-soft);color:var(--brand);font-weight:600}
+.sp-scope .sp-recipe-values i{font-size:8px;font-style:normal;font-weight:600}
+@media(max-width:1100px){
+.sp-scope .sp-workspace{grid-template-columns:190px minmax(0,1fr)}
+.sp-scope .sp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sp-scope .proposal-actions{justify-content:flex-start}
+
+
+}
+@media(max-width:820px){
+.sp-scope .sp-workspace{grid-template-columns:1fr}
+.sp-scope .sp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sp-scope .proposal-panel .panel__header{align-items:flex-start;flex-direction:column}
+.sp-scope .src-note{align-items:flex-start;flex-direction:column}
+
+
+}
+@media(max-width:680px){
+.sp-scope[data-scheme="b"] .sp-main-head{align-items:flex-start;flex-direction:column}
+.sp-scope[data-scheme="b"] .sp-toolbar{width:100%;flex-wrap:wrap}
+.sp-scope[data-scheme="b"] .sp-search{flex:1;width:auto}
+
+
+}
+@media(max-width:560px){
+.sp-scope .sp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sp-scope .sp-search{width:100%}
+
+}
+
+
+
+/* 内联适配：外层 #db 已是滚动容器，批量条回到正常流避免遮挡商品卡；样式值不变 */
+.sp-scope .sp-bulk{position:static}
+
+/* ===== 5 列演示覆盖：任何视口下商品卡均一排五个（仅本文件生效） ===== */
+.sp-scope .sp-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+@media(max-width:1100px){.sp-scope .sp-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+@media(max-width:820px){.sp-scope .sp-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+@media(max-width:560px){.sp-scope .sp-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+
+
+/* ===== 演示：批量操作条吸底锁定（滚动任意行后始终可操作，无需拖到底） ===== */
+.sp-scope .sp-bulk{
+  position:sticky!important;bottom:0!important;left:auto;right:auto;
+  z-index:30;margin:0!important;
+  padding:10px 12px;border-top:1px solid var(--line);
+  border-radius:0;box-shadow:0 -6px 18px rgba(15,23,42,.08);
+}
+.sp-scope[data-scheme="b"] .sp-bulk{margin:0!important;border-radius:0}
+
+/* 拖动效果方案A：细插入线（克制） */
+.sp-scope .sp-item,.sp-scope .sp-card{position:relative}
+.sp-scope .sp-item.drop-before::before,.sp-scope .sp-item.drop-after::after{content:"";position:absolute;left:6px;right:6px;height:2px;background:var(--brand);border-radius:2px;pointer-events:none;z-index:8}
+.sp-scope .sp-item.drop-before::before{top:-2px}
+.sp-scope .sp-item.drop-after::after{bottom:-2px}
+.sp-scope .sp-card.drop-before::before,.sp-scope .sp-card.drop-after::after{content:"";position:absolute;top:4px;bottom:4px;width:2px;background:var(--brand);border-radius:2px;pointer-events:none;z-index:8}
+.sp-scope .sp-card.drop-before::before{left:-6px}
+.sp-scope .sp-card.drop-after::after{right:-6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="md-head">
+    <div class="md-title">VS-0103</div>
+    <div class="md-sub">运营中 · SN0010150</div>
+  </div>
+  <div class="md-tabs">
+    <div class="md-tab">设备信息</div>
+    <div class="md-tab">运营配置</div>
+    <div class="md-tab">终端内容</div>
+    <div class="md-tab on">料仓&商品</div>
+    <div class="md-tab">IoT 和告警</div>
+    <div class="md-tab">设备日志</div>
+    <div class="md-tab">远程升级</div>
+  </div>
+  <div id="sp-mount"></div>
+  <div class="md-foot">
+    <div class="l"><button>开锁</button><button>重启</button><button>进入维护</button></div>
+    <div class="r"><button>取消</button><button class="primary">保存</button></div>
+  </div>
+</div>
+<template id="spInlineTpl">
+<div class="sp-scope" data-scheme="b" data-cols="5">
+<div class="parameter-body proposal-body">
+      <div class="panel proposal-panel">
+        <div class="panel__header">
+          <div class="inner-tabs">
+            <a class="inner-tab" href="../01-料仓配置.html">原料仓 <span class="inner-tab__badge">11</span></a>
+            <a class="inner-tab" href="../02-出货商品.html">出货商品 <span class="inner-tab__badge">8</span></a>
+            <a class="inner-tab on" href="方案B-模块化工作台.html">商品配置 <span class="inner-tab__badge">50</span></a>
+          </div>
+          <div class="proposal-actions">
+            <button class="sp-btn" id="sp-saveTemplate">保存为模板</button>
+            <button class="sp-btn" id="sp-importTemplate">从模板导入</button>
+            <button class="sp-btn sp-btn--primary" id="sp-addProduct">＋ 添加商品</button>
+          </div>
+        </div>
+
+        <div class="sp-workspace">
+          <aside class="sp-side">
+            <section class="sp-side-sec">
+              <div class="sp-side-head"><h2>商品分组</h2><span>拖动排序</span></div>
+              <div class="sp-side-tools"><input class="sp-input" id="sp-gq" placeholder="搜索分组..."><button class="sp-mini" id="sp-gSort" title="排序">↕</button><button class="sp-mini" id="sp-gAdd" title="新增分组">＋</button></div>
+              <div class="sp-list" id="sp-groupList"></div>
+              <button class="sp-expand" id="sp-groupExpand">展开全部分组</button>
+            </section>
+            <section class="sp-side-sec">
+              <div class="sp-side-head"><h2>标签分类</h2><span>可多选筛选</span></div>
+              <div class="sp-side-tools"><input class="sp-input" id="sp-lq" placeholder="搜索标签..."><button class="sp-mini" id="sp-lSort" title="排序">↕</button><button class="sp-mini" id="sp-lAdd" title="新增标签">＋</button></div>
+              <div class="sp-list" id="sp-labelList"></div>
+              <button class="sp-expand" id="sp-labelExpand">展开全部标签</button>
+            </section>
+          </aside>
+
+          <main class="sp-main">
+            <div class="sp-main-head">
+              <div class="sp-main-title"><div class="sp-title-line"><h2>商品配置</h2><span id="sp-gridCount">共 10 个商品</span></div><span class="sp-sort-hint" id="sp-sortHint"></span></div>
+              <div class="sp-toolbar">
+                <input class="sp-input sp-search" id="sp-q" placeholder="搜索商品名称...">
+                <select class="sp-select" id="sp-fStatus"><option value="">全部状态</option><option value="on">启用</option><option value="off">停用</option></select>
+              </div>
+            </div>
+            <div class="sp-filterbar" id="sp-filterbar" hidden><span class="sp-filter-caption">已选</span><span id="sp-chips"></span><span class="sp-current-group" id="sp-viewHint"></span></div>
+            <div class="sp-grid" id="sp-grid"></div>
+            <div class="sp-bulk">
+              <label class="sp-bulk__all"><input class="sp-cb" type="checkbox" id="sp-bulkAll"> 全选</label>
+              <span class="sp-bulk__count" id="sp-selCount">已选择 0 个商品</span><span class="sp-bulk__label">批量操作：</span>
+              <button class="sp-btn sp-btn--sm" data-bulk="joinGroup">加入分组</button><button class="sp-btn sp-btn--sm" data-bulk="leaveGroup">移出分组</button>
+              <button class="sp-btn sp-btn--sm" data-bulk="addTag">添加标签</button><button class="sp-btn sp-btn--sm" data-bulk="removeTag">移除标签</button>
+              <button class="sp-btn sp-btn--sm" data-bulk="enable">启用</button><button class="sp-btn sp-btn--sm" data-bulk="disable">停用</button><button class="sp-btn sp-btn--sm sp-btn--danger" data-bulk="remove">移除</button>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+<div class="sp-pop" id="sp-pop" hidden></div>
+<div class="sp-mask" id="sp-modal" hidden><div class="sp-dialog">
+  <div class="sp-dialog__head"><h2 id="sp-modalTitle">商品详情</h2><button class="close" data-close aria-label="关闭">×</button></div>
+  <div class="sp-dialog__body" id="sp-modalBody"></div>
+  <div class="sp-dialog__foot"><button class="sp-btn" data-close>取消</button><button class="sp-btn sp-btn--primary" id="sp-modalSave">保存</button></div>
+</div></div>
+<div class="sp-toast" id="sp-toast"></div>
+
+</div>
+</template>
+<script>(function(){
+  "use strict";
+  var mount = document.getElementById('sp-mount');
+  var tpl = document.getElementById('spInlineTpl');
+  if(!mount || !tpl) return;
+  mount.appendChild(tpl.content.cloneNode(true));
+  document.body.dataset.scheme = 'b';
+  mount.addEventListener('click', function(e){
+    if(e.target.closest && e.target.closest('.inner-tab')) e.preventDefault();
+  }, true);
+  /* 咖啡机商品配置 V1.3 · 共享示例数据与工具（本地脚本，无外链）
+   数据结构：分组 / 标签分类 / 商品卡片，与前两版共用 source-ui.css + pm.css 的设计 Token。 */
+const PM3 = {
+  device: '模拟器-运维测试-1008I',
+
+  /* 左侧「商品分组」：默认展示 5 个，展开后显示全部 */
+  groups: [
+    { n:'经典咖啡', count:4, on:true },
+    { n:'奶咖系列', count:5, on:true },
+    { n:'特色饮品', count:3, on:true },
+    { n:'今日推荐', count:6, on:true },
+    { n:'季节限定', count:2, on:true },
+    { n:'冰饮专区', count:3, on:true },
+    { n:'早餐组合', count:2, on:false },
+  ],
+
+  /* 左侧「标签分类」：默认展示 5 个，展开后显示全部 */
+  labels: [
+    { n:'今日特卖', count:6, on:true },
+    { n:'本品八折', count:2, on:true },
+    { n:'招牌推荐', count:3, on:true },
+    { n:'新品上市', count:3, on:true },
+    { n:'限时优惠', count:2, on:true },
+    { n:'人气热卖', count:4, on:true },
+    { n:'会员专享', count:2, on:false },
+  ],
+
+  /* 商品卡片：10 个商品，一商品一卡 */
+  products: [
+    { n:'美式',     en:'Americano',      cat:['经典咖啡','热饮'], grp:['经典咖啡','今日推荐'],                    tags:['今日特卖','人气热卖'],       price:'¥18.00', on:true,  specs:[['大杯','21.00'],['中杯','18.00'],['小杯','16.00']], def:'中杯' },
+    { n:'拿铁',     en:'Latte',          cat:['奶咖'],           grp:['奶咖系列','今日推荐'],                    tags:['本品八折','今日特卖','人气热卖'], price:'¥22.00', on:true, specs:[['大杯','25.00'],['中杯','22.00'],['小杯','19.00']], def:'中杯' },
+    { n:'卡布奇诺', en:'Cappuccino',     cat:['经典咖啡','奶咖'], grp:['经典咖啡','今日推荐'],                    tags:['招牌推荐','今日特卖'],       price:'¥22.00', on:true,  specs:[['大杯','25.00'],['中杯','22.00']],                 def:'中杯' },
+    { n:'摩卡',     en:'Mocha',          cat:['奶咖'],           grp:['奶咖系列','今日推荐','冰饮专区'],         tags:['新品上市','今日特卖'],       price:'¥26.00', on:true,  specs:[['大杯','29.00'],['中杯','26.00']],                 def:'中杯' },
+    { n:'抹茶拿铁', en:'Matcha Latte',   cat:['茶饮'],           grp:['特色饮品','今日推荐'],                    tags:['新品上市','限时优惠'],       price:'¥26.00', on:true,  specs:[['大杯','29.00'],['中杯','26.00']],                 def:'中杯' },
+    { n:'香草拿铁', en:'Vanilla Latte',  cat:['奶咖'],           grp:['奶咖系列','早餐组合'],                    tags:['本品八折','招牌推荐'],       price:'¥25.00', on:true,  specs:[['大杯','28.00'],['中杯','25.00']],                 def:'中杯' },
+    { n:'热巧克力', en:'Hot Chocolate',  cat:['热饮'],           grp:['特色饮品','季节限定'],                    tags:['限时优惠','会员专享','今日特卖'], price:'¥24.00', on:false, specs:[['大杯','27.00'],['中杯','24.00']],             def:'中杯' },
+    { n:'浓缩',     en:'Espresso',       cat:['经典咖啡'],       grp:['经典咖啡','早餐组合'],                    tags:['招牌推荐','人气热卖'],       price:'¥16.00', on:false, specs:[['单份','16.00']],                                 def:'单份' },
+    { n:'澳白',     en:'Flat White',     cat:['奶咖'],           grp:['奶咖系列','今日推荐','特色饮品','冰饮专区'], tags:['人气热卖','今日特卖','会员专享'], price:'¥25.00', on:true, specs:[['大杯','28.00'],['中杯','25.00']],             def:'中杯' },
+    { n:'焦糖美式', en:'Caramel Americano', cat:['经典咖啡'],    grp:['经典咖啡','季节限定','冰饮专区'],         tags:['新品上市'],                  price:'¥20.00', on:true,  specs:[['大杯','23.00'],['中杯','20.00']],                 def:'中杯' },
+  ],
+
+  /* 商品关联配方的个性化选项。visible 决定消费者端是否显示，default 为配方默认档。 */
+  recipes: {
+    '美式': { id:'RCP-AME-03', name:'美式标准配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'低糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'2 档 · 标准', visible:true },
+      { name:'萃取水量', values:['标准','加量'], default:'标准', visible:false },
+    ]},
+    '拿铁': { id:'RCP-LAT-02', name:'拿铁标准配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'中糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'2 档 · 标准', visible:true },
+      { name:'奶泡量', values:['少','标准','多'], default:'标准', visible:false },
+    ]},
+    '卡布奇诺': { id:'RCP-CAP-02', name:'卡布奇诺配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'低糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'3 档 · 浓', visible:true },
+      { name:'奶泡量', values:['标准','绵密'], default:'绵密', visible:false },
+    ]},
+    '摩卡': { id:'RCP-MOC-01', name:'摩卡巧克力配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'中糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'2 档 · 标准', visible:true },
+      { name:'巧克力酱', values:['标准','加量'], default:'标准', visible:false },
+    ]},
+    '抹茶拿铁': { id:'RCP-MAT-02', name:'抹茶拿铁配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'中糖', visible:true },
+      { name:'抹茶浓度', values:['浓','标准','淡'], default:'标准', visible:true },
+    ]},
+    '香草拿铁': { id:'RCP-VAN-01', name:'香草拿铁配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'中糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'1 档 · 淡', visible:true },
+      { name:'香草糖浆', values:['1 泵','2 泵'], default:'2 泵', visible:false },
+    ]},
+    '热巧克力': { id:'RCP-CHO-01', name:'热巧克力配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'中糖', visible:true },
+      { name:'巧克力浓度', values:['浓','标准','淡'], default:'标准', visible:true },
+    ]},
+    '浓缩': { id:'RCP-ESP-04', name:'意式浓缩配方', options:[
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'3 档 · 浓', visible:true },
+      { name:'萃取量', values:['单份','双份'], default:'单份', visible:false },
+    ]},
+    '澳白': { id:'RCP-FLW-01', name:'澳白标准配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'低糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'3 档 · 浓', visible:true },
+      { name:'奶泡量', values:['薄','标准'], default:'薄', visible:false },
+    ]},
+    '焦糖美式': { id:'RCP-CAR-02', name:'焦糖美式配方', options:[
+      { name:'糖度', values:['高糖','中糖','低糖'], default:'中糖', visible:true },
+      { name:'咖啡浓度', values:['3 档 · 浓','2 档 · 标准','1 档 · 淡'], default:'2 档 · 标准', visible:true },
+      { name:'焦糖糖浆', values:['1 泵','2 泵'], default:'1 泵', visible:false },
+    ]},
+  },
+
+  /* 全部商品使用独立的机器默认商品顺序；具体分组下使用该分组自己的顺序 */
+  machineOrder: ['美式','拿铁','卡布奇诺','摩卡','抹茶拿铁','香草拿铁','热巧克力','浓缩','澳白','焦糖美式'],
+  groupOrders: {
+    '经典咖啡':['美式','卡布奇诺','焦糖美式','浓缩'],
+    '奶咖系列':['拿铁','卡布奇诺','摩卡','香草拿铁','澳白'],
+    '今日推荐':['美式','拿铁','澳白','摩卡','抹茶拿铁','卡布奇诺'],
+  },
+
+  /* 大图（商品卡片 / 详情面板共用，内联 SVG 无外链） */
+  img(size) {
+    const s = size || 76;
+    return '<svg viewBox="0 0 64 64" width="' + s + '" height="' + s + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+      + '<rect width="64" height="64" rx="10" fill="#f3ede6"/>'
+      + '<path d="M17 24h30v15a11 11 0 0 1-11 11h-8a11 11 0 0 1-11-11V24Z" fill="#fff" stroke="#3f2b1d" stroke-width="2"/>'
+      + '<path d="M47 27h4a6 6 0 0 1 0 12h-4" fill="none" stroke="#3f2b1d" stroke-width="2"/>'
+      + '<path d="M20 33h24v6a9 9 0 0 1-9 9h-6a9 9 0 0 1-9-9v-6Z" fill="#6b4226"/>'
+      + '<path d="M25 17c0-3 3-3 3-6M33 17c0-3 3-3 3-6M41 17c0-3 3-3 3-6" fill="none" stroke="#a98c72" stroke-width="2" stroke-linecap="round"/>'
+      + '</svg>';
+  },
+
+  eye(on) {
+    return on
+      ? '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Z"/><circle cx="10" cy="10" r="2.4"/></svg>'
+      : '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3l14 14"/><path d="M8.2 5.3A9 9 0 0 1 10 5c5 0 8 5 8 5a15 15 0 0 1-2.5 2.9M5.2 6.6A15 15 0 0 0 2 10s3 5 8 5a8.7 8.7 0 0 0 3-.5"/></svg>';
+  },
+  dots() {
+    return '<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/></svg>';
+  },
+  grip() {
+    return '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>';
+  },
+  pencil() {
+    return '<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5l3 3L7 16l-4 1 1-4 9.5-9.5Z"/></svg>';
+  },
+
+  toast(msg) { PM.toast(msg); },
+  get(n) { return this.products.find(p => p.n === n); },
+  recount() {
+    this.groups.forEach(g => { g.count = this.products.filter(p => p.grp.indexOf(g.n) >= 0).length; });
+    this.labels.forEach(t => { t.count = this.products.filter(p => p.tags.indexOf(t.n) >= 0).length; });
+  },
+};
+
+/* ===== 演示：扩充到 50 个商品（复用现有卡结构与配方，名字唯一） ===== */
+(function(){
+  const base = PM3.products.slice();
+  const catPool = ['经典咖啡','奶咖','茶饮','热饮'];
+  const grpPool = ['经典咖啡','奶咖系列','特色饮品','今日推荐','季节限定','冰饮专区','早餐组合'];
+  const tagPool = ['今日特卖','本品八折','招牌推荐','新品上市','限时优惠','人气热卖','会员专享'];
+  const suffixes = ['（冰）','（热）','（低糖）','（大杯）','（特调）'];
+  const enSuffix = [' Iced',' Hot',' Low Sugar',' Large',' Special'];
+  const out = base.slice();
+  let i = 0;
+  while (out.length < 50) {
+    const t = base[i % base.length];
+    const k = Math.floor(i / base.length);
+    const s = suffixes[k % suffixes.length];
+    const es = enSuffix[k % enSuffix.length];
+    out.push({
+      n: t.n + s,
+      en: t.en + es,
+      cat: t.cat.slice(),
+      grp: t.grp.slice(),
+      tags: t.tags.slice(),
+      price: '¥' + (16 + (i * 3) % 19) + '.00',
+      on: (i % 7 !== 0),
+      specs: t.specs.map(function(sp){ return [sp[0], sp[1]]; }),
+      def: t.def
+    });
+    i++;
+  }
+  PM3.products = out;
+  PM3.machineOrder = out.map(function(p){ return p.n; });
+  PM3.groupOrders = {};
+})();
+/* 数量由商品关联关系实时计算，保证左侧计数与筛选结果一致 */
+PM3.recount();
+
+;
+/* 两套方案共用交互。仅操作本目录复制出的示例数据，不修改既有页面。 */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const isSchemeB = document.body.dataset.scheme === 'b';
+const state = { group:'', tags:[], gq:'', lq:'', q:'', cat:'', status:'', ge:false, le:false, selected:new Set(), drag:null };
+let modalSave = null;
+let popSave = null;
+
+const PM = {
+  toast(msg) {
+    const el = $('#sp-toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window.__proposalToast);
+    window.__proposalToast = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+};
+
+function sideItem(o, kind) {
+  const active = kind === 'g' ? state.group === o.n : state.tags.includes(o.n);
+  return '<div class="sp-item' + (active ? ' on' : '') + (o.on ? '' : ' off') + '" draggable="true" data-kind="' + kind + '" data-key="' + esc(o.n) + '">'
+    + '<span class="sp-item__grip" title="拖动排序">' + PM3.grip() + '</span>'
+    + '<span class="sp-item__name">' + esc(o.n) + '</span><span class="sp-item__count">' + o.count + '</span>'
+    + '<button class="sp-icon' + (o.on ? '' : ' muted') + '" data-eye="' + kind + ':' + esc(o.n) + '" title="切换终端显示">' + PM3.eye(o.on) + '</button>'
+    + '<button class="sp-icon" data-menu="' + kind + ':' + esc(o.n) + '" title="更多">' + PM3.dots() + '</button></div>';
+}
+function renderSide() {
+  const groups = PM3.groups.filter(o => o.n.includes(state.gq));
+  const labels = PM3.labels.filter(o => o.n.includes(state.lq));
+  $('#sp-groupList').innerHTML = groups.slice(0, state.ge ? 99 : 5).map(o => sideItem(o,'g')).join('') || '<p class="sp-hint">无匹配分组</p>';
+  $('#sp-labelList').innerHTML = labels.slice(0, state.le ? 99 : 5).map(o => sideItem(o,'t')).join('') || '<p class="sp-hint">无匹配标签</p>';
+  $('#sp-groupExpand').textContent = state.ge ? '收起分组' : '展开全部分组（共 ' + PM3.groups.length + '）';
+  $('#sp-labelExpand').textContent = state.le ? '收起标签' : '展开全部标签（共 ' + PM3.labels.length + '）';
+}
+function currentOrder() {
+  if (!state.group) return PM3.machineOrder;
+  if (!PM3.groupOrders[state.group]) PM3.groupOrders[state.group] = PM3.products.filter(p => p.grp.includes(state.group)).map(p => p.n);
+  return PM3.groupOrders[state.group];
+}
+function visibleProducts() {
+  return currentOrder().map(n => PM3.get(n)).filter(Boolean).filter(p =>
+    (!state.q || p.n.includes(state.q) || p.en.toLowerCase().includes(state.q.toLowerCase())) &&
+    (!state.cat || p.cat.includes(state.cat)) &&
+    (!state.status || (state.status === 'on' ? p.on : !p.on)) &&
+    (!state.group || p.grp.includes(state.group)) &&
+    state.tags.every(t => p.tags.includes(t))
+  );
+}
+function tagsHTML(p) {
+  let h = p.grp.slice(0,2).map(g => '<span class="sp-tag sp-tag--group">' + esc(g) + '</span>').join('');
+  h += p.tags.slice(0,2).map(t => '<span class="sp-tag sp-tag--label">' + esc(t) + '</span>').join('');
+  const more = Math.max(0,p.grp.length-2) + Math.max(0,p.tags.length-2);
+  if (more) h += '<span class="sp-tag sp-tag--more">+' + more + '</span>';
+  if (!p.grp.length) h += '<span class="sp-tag sp-tag--none">未分组</span>';
+  return h;
+}
+function defaultSpec(p) {
+  return p.specs.find(row => row[0] === p.def) || p.specs[0];
+}
+function saveCardPrice(name, input) {
+  const p = PM3.get(name);
+  const row = defaultSpec(p);
+  const value = Number(input.value);
+  if (!row || input.value.trim() === '' || !Number.isFinite(value) || value < 0) {
+    PM.toast('请输入大于或等于 0 的有效价格');
+    input.focus();
+    return false;
+  }
+  row[1] = value.toFixed(2);
+  if (p.specs.length === 1) p.def = row[0];
+  p.price = '¥' + value.toFixed(2);
+  renderGrid();
+  PM.toast(p.specs.length === 1
+    ? '已保存「' + p.n + '」唯一规格价格：' + p.price
+    : '已保存「' + p.n + '」默认规格（' + row[0] + '）价格：' + p.price);
+  return true;
+}
+function cardHTML(p) {
+  const top = '<div class="sp-card__top"><div class="sp-card__tools"><input class="sp-cb" type="checkbox" data-pick="' + esc(p.n) + '"' + (state.selected.has(p.n) ? ' checked' : '') + '><span class="sp-card__grip" title="拖动排序">' + PM3.grip() + '</span></div>'
+    + '<button class="sp-icon" data-card-menu="' + esc(p.n) + '" title="更多">' + PM3.dots() + '</button></div>';
+  if (isSchemeB) {
+    const currentSpec = defaultSpec(p);
+    const specText = p.specs.length === 1 ? currentSpec[0] : '默认 · ' + currentSpec[0];
+    return '<article class="sp-card sp-card--compact' + (state.selected.has(p.n) ? ' picked' : '') + '" draggable="true" data-product="' + esc(p.n) + '" title="点击卡片查看详情与配方选项" tabindex="0">'
+      + top + '<div class="sp-card__img">' + PM3.img(54) + '</div>'
+      + '<div class="sp-card__name"><span>' + esc(p.n) + '</span><small>' + esc(specText) + '</small></div>'
+      + '<div class="sp-card__tags">' + tagsHTML(p) + '</div>'
+      + '<div class="sp-card__price"><label class="sp-inline-price" title="' + (p.specs.length === 1 ? '唯一规格' : '默认规格：' + esc(currentSpec[0])) + '；修改后保存"><span>¥</span><input type="number" min="0" step="0.01" value="' + esc(currentSpec[1]) + '" data-card-price="' + esc(p.n) + '" aria-label="' + esc(p.n) + '卡片售价" draggable="false"></label>'
+      + '<button class="sp-price-save" data-save-card-price="' + esc(p.n) + '" title="保存默认规格价格" hidden>✓</button>'
+      + '<button class="sp-state-toggle' + (p.on ? ' on' : '') + '" data-switch="' + esc(p.n) + '" aria-label="切换商品开启或关闭">' + (p.on ? '● 开启' : '○ 关闭') + '</button></div></article>';
+  }
+  return '<article class="sp-card' + (state.selected.has(p.n) ? ' picked' : '') + '" draggable="true" data-product="' + esc(p.n) + '">'
+    + top + '<div class="sp-card__img">' + PM3.img(68) + '</div>'
+    + '<div class="sp-card__name">' + esc(p.n) + '</div><div class="sp-card__en">' + esc(p.en) + '</div>'
+    + '<div class="sp-card__tags">' + tagsHTML(p) + '</div>'
+    + '<div class="sp-card__price"><button class="sp-price" data-price="' + esc(p.n) + '" title="点击编辑价格">' + p.price + '</button><button class="sp-icon" data-price="' + esc(p.n) + '" title="编辑价格">' + PM3.pencil() + '</button></div>'
+    + '<div class="sp-card__status"><span class="' + (p.on ? 'sp-status-on' : 'sp-status-off') + '">' + (p.on ? '● 启用' : '○ 停用') + '</span><button class="sp-switch' + (p.on ? ' on' : '') + '" data-switch="' + esc(p.n) + '" aria-label="切换商品启用状态"><span></span></button></div>'
+    + '<button class="sp-card__detail" data-detail="' + esc(p.n) + '">查看详情 →</button></article>';
+}
+function renderChips() {
+  let h = '';
+  if (state.group) h += '<span class="sp-chip sp-chip--group">' + esc(state.group) + '<button data-ungroup title="取消分组筛选">×</button></span>';
+  state.tags.forEach(t => { h += '<span class="sp-chip">' + esc(t) + '<button data-untag="' + esc(t) + '" title="取消标签筛选">×</button></span>'; });
+  const filterbar = $('#sp-filterbar');
+  if (filterbar) filterbar.hidden = !state.group && state.tags.length === 0;
+  if (!h && !filterbar) h = '<span class="sp-hint">未选择分组或标签，展示全部商品</span>';
+  $('#sp-chips').innerHTML = h;
+}
+function renderGrid() {
+  const list = visibleProducts();
+  $('#sp-grid').innerHTML = list.map(cardHTML).join('') || '<div class="sp-empty">当前筛选条件下没有商品</div>';
+  $('#sp-gridCount').textContent = '共 ' + list.length + ' 个商品';
+  $('#sp-viewHint').textContent = state.group ? '当前分组：' + state.group : '全部商品 · 每个商品只显示一次';
+  $('#sp-sortHint').textContent = state.group ? '分组内拖动排序' : '机器默认顺序';
+  $('#sp-selCount').textContent = '已选择 ' + state.selected.size + ' 个商品';
+  $('#sp-bulkAll').checked = list.length > 0 && list.every(p => state.selected.has(p.n));
+  renderChips();
+}
+function renderAll() { renderSide(); renderGrid(); }
+
+function openModal(title, body, onSave, saveText, danger) {
+  $('#sp-modal').querySelector('.sp-dialog').classList.remove('sp-dialog--detail');
+  $('#sp-modalTitle').textContent = title;
+  $('#sp-modalBody').innerHTML = body;
+  const saveBtn = $('#sp-modalSave');
+  saveBtn.textContent = saveText || '保存';
+  saveBtn.hidden = typeof onSave !== 'function';
+  saveBtn.classList.toggle('sp-btn--danger-solid', !!danger);
+  saveBtn.classList.toggle('sp-btn--primary', !danger);
+  modalSave = onSave || null;
+  $('#sp-modal').hidden = false;
+}
+/* 从机器移除：二次确认，确认后真正移除商品（区别于仅移出分组） */
+function confirmRemove(names) {
+  const list = names.length > 6
+    ? names.slice(0, 6).map(n => '「' + esc(n) + '」').join('、') + ' 等'
+    : names.map(n => '「' + esc(n) + '」').join('、');
+  openModal('从机器移除',
+    '<p class="sp-hint" style="margin-top:0">确认从「' + esc(PM3.device) + '」移除 ' + list + '？</p>'
+    + '<p class="sp-hint">移除后商品不再在本机展示，涉及 ' + names.length + ' 个商品；此操作不同于移出分组，不可撤销。</p>',
+    () => {
+      names.forEach(name => {
+        const i = PM3.products.findIndex(x => x.n === name);
+        if (i >= 0) PM3.products.splice(i, 1);
+        PM3.machineOrder = PM3.machineOrder.filter(x => x !== name);
+        Object.keys(PM3.groupOrders).forEach(g => { PM3.groupOrders[g] = PM3.groupOrders[g].filter(x => x !== name); });
+        state.selected.delete(name);
+      });
+      closeModal(); PM3.recount(); renderAll(); PM.toast('已从机器移除 ' + names.length + ' 个商品');
+    }, '确认移除', true);
+}
+function closeModal() { $('#sp-modal').hidden = true; modalSave = null; }
+function openPop(anchor, items, onAction) {
+  const r = anchor.getBoundingClientRect(), pop = $('#sp-pop');
+  pop.innerHTML = items.map(x => '<button data-pop="' + x[1] + '"' + (x[2] ? ' class="danger"' : '') + '>' + x[0] + '</button>').join('');
+  pop.style.left = Math.max(8,Math.min(r.right - 150,window.innerWidth - 160)) + 'px';
+  pop.style.top = Math.min(r.bottom + 5,window.innerHeight - 150) + 'px';
+  pop.hidden = false;
+  popSave = onAction;
+}
+function openRename(kind, old) {
+  openModal((old ? '编辑' : '新建') + (kind === 'g' ? '分组' : '标签'),
+    '<div class="sp-field" style="margin-top:0"><label>名称 *</label><input class="sp-input" id="renameValue" style="width:100%" value="' + esc(old || '') + '" placeholder="请输入名称"></div><p class="sp-hint">同一台机器中名称不能重复；删除只解除关联，不删除商品。</p>',
+    () => {
+      const n = $('#renameValue').value.trim(), arr = kind === 'g' ? PM3.groups : PM3.labels;
+      if (!n) return PM.toast('名称必填');
+      if (arr.some(x => x.n === n && x.n !== old)) return PM.toast('名称不能重复');
+      if (old) arr.find(x => x.n === old).n = n; else arr.push({n,count:0,on:true});
+      closeModal(); PM3.recount(); renderAll(); PM.toast('已保存「' + n + '」');
+    });
+}
+function openPrice(name) {
+  const p = PM3.get(name);
+  openModal('价格设置',
+    '<p class="sp-hint">当前分组：' + esc(state.group || '全部商品') + ' · 商品：' + esc(p.n) + '</p>'
+    + '<label class="sp-radio-row on" data-pmode="inherit"><input type="radio" name="pmode" checked><span><b>继承基础价格</b><small>' + p.price + ' · 机器商品默认显示规格价格</small></span></label>'
+    + '<label class="sp-radio-row" data-pmode="custom"><input type="radio" name="pmode"><span><b>自定义价格</b><small>仅覆盖当前分组的展示价格</small></span></label>'
+    + '<div class="sp-field" id="customPrice" hidden><label>自定义价格（¥）</label><input class="sp-input" id="priceValue" value="' + p.price.replace('¥','') + '"></div>',
+    () => {
+      if ($('[data-pmode="custom"]').classList.contains('on')) {
+        const v = parseFloat($('#priceValue').value);
+        if (isNaN(v) || v < 0) return PM.toast('请输入有效价格');
+        p.price = '¥' + v.toFixed(2);
+      }
+      closeModal(); renderGrid(); PM.toast('已保存「' + p.n + '」的价格设置');
+    });
+}
+function recipeHTML(p) {
+  const recipe = PM3.recipes && PM3.recipes[p.n];
+  if (!isSchemeB || !recipe) return '';
+  const configRows = recipe.options.map(option =>
+    '<div class="sp-recipe-row"><div class="sp-recipe-row__head"><b>' + esc(option.name) + '</b></div>'
+    + '<div class="sp-recipe-values">' + option.values.map(value => '<span class="' + (value === option.default ? 'is-default' : '') + '">' + esc(value) + (value === option.default ? '<i>默认</i>' : '') + '</span>').join('') + '</div></div>').join('');
+  return '<section class="sp-recipe"><div class="sp-detail-section-title"><h3>配方个性化</h3></div>'
+    + '<div class="sp-recipe-config">' + configRows + '</div></section>';
+}
+function openDetail(name) {
+  const p = PM3.get(name);
+  const activeSpec = defaultSpec(p);
+  const rows = p.specs.map(([n,v,listPrice],i) => {
+    const lp = listPrice || (parseFloat(v) * 1.2).toFixed(2);
+    const priceCell = isSchemeB
+      ? '<label class="sp-price-cell"><span>¥</span><input class="sp-spec__input" data-spec="' + i + '" value="' + v + '"></label><label class="sp-price-cell"><span>¥</span><input class="sp-spec__input" data-list-price="' + i + '" value="' + lp + '"></label>'
+      : '<span>¥</span><input class="sp-spec__input" data-spec="' + i + '" value="' + v + '">';
+    return '<div class="sp-spec"><label class="sp-spec__radio"><input type="radio" name="defaultSpec" value="' + esc(n) + '"' + (n === activeSpec[0] ? ' checked' : '') + '><span>默认</span></label><span class="sp-spec__name">' + esc(n) + '</span>' + priceCell + '</div>';
+  }).join('');
+  const heading = isSchemeB
+    ? '<div class="sp-spec-head"><span>默认选项</span><span>规格</span><span>售价</span><span>划线价格</span></div>'
+    : '<div class="sp-spec-head"><span>默认显示</span><span>规格</span><span></span><span>价格</span></div>';
+  openModal('商品详情',
+    '<div class="sp-detail-hero"><div class="sp-detail-img">' + PM3.img(82) + '</div><div class="sp-detail-summary"><h3 class="sp-detail-name">' + esc(p.n) + '</h3><p class="sp-detail-en">' + esc(p.en) + '</p><button class="sp-btn sp-btn--sm" data-demo="更换商品图片">更换图片</button></div></div>'
+    + '<div class="sp-detail-section-title"><h3>规格与价格</h3></div>'
+    + heading + rows
+    + recipeHTML(p),
+    () => {
+      const priceInputs = $$('#sp-modalBody [data-spec]');
+      const listInputs = $$('#sp-modalBody [data-list-price]');
+      const valid = [...priceInputs,...listInputs].every(input => input.value.trim() !== '' && Number.isFinite(Number(input.value)) && Number(input.value) >= 0);
+      if (!valid) return PM.toast('请输入有效价格');
+      priceInputs.forEach(input => { p.specs[+input.dataset.spec][1] = Number(input.value).toFixed(2); });
+      listInputs.forEach(input => { p.specs[+input.dataset.listPrice][2] = Number(input.value).toFixed(2); });
+      const checked = $('#sp-modalBody input[name="defaultSpec"]:checked');
+      p.def = checked ? checked.value : p.specs[0][0];
+      const row = defaultSpec(p);
+      if (row) p.price = '¥' + Number(row[1]).toFixed(2);
+      closeModal(); renderGrid(); PM.toast('已保存「' + p.n + '」，默认选项 ' + p.def + ' · 主售价 ' + p.price);
+    });
+  $('#sp-modal').querySelector('.sp-dialog').classList.add('sp-dialog--detail');
+}
+function openChecks(title, values, checked, onSave) {
+  openModal(title, '<div>' + values.map(v => '<label style="display:flex;align-items:center;gap:9px;padding:9px 6px;font-size:12px"><input class="sp-cb" type="checkbox" value="' + esc(v) + '"' + (checked.includes(v) ? ' checked' : '') + '>' + esc(v) + '</label>').join('') + '</div>',
+    () => { const vals = $$('#sp-modalBody input:checked').map(x => x.value); onSave(vals); });
+}
+function requireSelection() { if (state.selected.size) return true; PM.toast('请先勾选商品'); return false; }
+
+/* 左侧筛选、搜索与展开 */
+$('#sp-gq').addEventListener('input', e => { state.gq = e.target.value.trim(); renderSide(); });
+$('#sp-lq').addEventListener('input', e => { state.lq = e.target.value.trim(); renderSide(); });
+$('#sp-groupExpand').onclick = () => { state.ge = !state.ge; renderSide(); };
+$('#sp-labelExpand').onclick = () => { state.le = !state.le; renderSide(); };
+$('#sp-gAdd').onclick = () => openRename('g','');
+$('#sp-lAdd').onclick = () => openRename('t','');
+$('#sp-gSort').onclick = $('#sp-lSort').onclick = () => PM.toast('排序方式：终端展示顺序；也可拖动调整 sort_order');
+$('#sp-q').addEventListener('input', e => { state.q = e.target.value.trim(); renderGrid(); });
+const categoryFilter = $('#fCat');
+if (categoryFilter) categoryFilter.onchange = e => { state.cat = e.target.value; renderGrid(); };
+$('#sp-fStatus').onchange = e => { state.status = e.target.value; renderGrid(); };
+const moreFilterButton = $('#moreFilter');
+if (moreFilterButton) moreFilterButton.onclick = () => PM.toast('更多筛选：配方状态、兼容性、未分组');
+const addTagButton = $('#addTag');
+if (addTagButton) addTagButton.onclick = () => openChecks('选择商品标签',PM3.labels.map(x => x.n),state.tags,vals => { state.tags = vals; closeModal(); renderAll(); });
+
+/* 顶部三个操作 */
+$('#sp-saveTemplate').onclick = () => openModal('保存为模板','<div class="sp-field" style="margin-top:0"><label>模板名称 *</label><input class="sp-input" id="templateName" style="width:100%" placeholder="例如：写字楼咖啡机标准配置"></div><p class="sp-hint">保存当前商品、分组及标签配置。</p>',() => { const n=$('#templateName').value.trim(); if(!n)return PM.toast('模板名称必填'); closeModal(); PM.toast('已保存模板「' + n + '」'); });
+$('#sp-importTemplate').onclick = () => openModal('从模板导入','<p class="sp-hint">选择已有模板，导入商品、分组及标签配置。</p><div class="sp-radio-row on"><input type="radio" name="tpl" checked><span><b>写字楼咖啡机标准配置</b><small>10 个商品 · 7 个分组 · 7 个标签</small></span></div><div class="sp-radio-row"><input type="radio" name="tpl"><span><b>便利店现制饮品配置</b><small>8 个商品 · 5 个分组 · 4 个标签</small></span></div>',() => { closeModal(); PM.toast('模板已导入，需执行目标机器兼容性检查'); },'确认导入');
+$('#sp-addProduct').onclick = () => openModal('添加商品','<p class="sp-hint">请选择商品来源</p><div class="sp-source"><button data-source="商品库添加"><b>商品库添加</b><span>从平台商品库选择一个或多个商品</span></button><button data-source="从其他机器复制"><b>从其他机器复制</b><span>复制其他机器的商品配置</span></button></div>',null);
+
+/* 所有点击动作 */
+document.addEventListener('click', e => {
+  const item = e.target.closest('.sp-item');
+  const eye = e.target.closest('[data-eye]');
+  const menu = e.target.closest('[data-menu]');
+  const cardMenu = e.target.closest('[data-card-menu]');
+  if (eye) {
+    const parts = eye.dataset.eye.split(':'), kind = parts.shift(), n = parts.join(':');
+    const o = (kind === 'g' ? PM3.groups : PM3.labels).find(x => x.n === n); o.on = !o.on; renderSide(); PM.toast('「' + n + '」终端显示已' + (o.on ? '开启' : '关闭')); return;
+  }
+  if (menu) {
+    const parts = menu.dataset.menu.split(':'), kind = parts.shift(), n = parts.join(':');
+    openPop(menu,[['编辑','edit'],['停用 / 启用','toggle'],['删除','delete',true]],act => {
+      const arr = kind === 'g' ? PM3.groups : PM3.labels, o = arr.find(x => x.n === n);
+      if (act === 'edit') openRename(kind,n);
+      if (act === 'toggle') { o.on = !o.on; renderSide(); PM.toast('「' + n + '」状态已更新'); }
+      if (act === 'delete') PM.toast('二次确认后删除「' + n + '」，仅解除商品关联');
+    }); return;
+  }
+  if (item) {
+    const kind = item.dataset.kind, n = item.dataset.key;
+    if (kind === 'g') state.group = state.group === n ? '' : n;
+    else state.tags = state.tags.includes(n) ? state.tags.filter(x => x !== n) : state.tags.concat(n);
+    renderAll(); return;
+  }
+  if (e.target.closest('[data-ungroup]')) { state.group=''; renderAll(); return; }
+  const untag = e.target.closest('[data-untag]');
+  if (untag) { state.tags = state.tags.filter(x => x !== untag.dataset.untag); renderAll(); return; }
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { pick.checked ? state.selected.add(pick.dataset.pick) : state.selected.delete(pick.dataset.pick); renderGrid(); return; }
+  const sw = e.target.closest('[data-switch]');
+  if (sw) { const p=PM3.get(sw.dataset.switch); p.on=!p.on; renderGrid(); PM.toast('「' + p.n + '」已' + (p.on ? '启用' : '停用')); return; }
+  const savePrice = e.target.closest('[data-save-card-price]');
+  if (savePrice) {
+    const input = savePrice.closest('.sp-card__price').querySelector('[data-card-price]');
+    saveCardPrice(savePrice.dataset.saveCardPrice, input);
+    return;
+  }
+  if (e.target.closest('.sp-inline-price')) return;
+  const price = e.target.closest('[data-price]');
+  if (price) { openPrice(price.dataset.price); return; }
+  const detail = e.target.closest('[data-detail]');
+  if (detail) { openDetail(detail.dataset.detail); return; }
+  if (cardMenu) {
+    const n = cardMenu.dataset.cardMenu;
+    openPop(cardMenu,[['编辑商品资料','edit'],['下架（停用）','off'],['从机器移除','remove',true]],act => {
+      const p = PM3.get(n);
+      if (act === 'edit') openDetail(n);
+      if (act === 'off') { p.on=false; renderGrid(); PM.toast('「' + n + '」已下架'); }
+      if (act === 'remove') confirmRemove([n]);
+    }); return;
+  }
+  const card = e.target.closest('.sp-card');
+  if (isSchemeB && card) { openDetail(card.dataset.product); return; }
+  const demo = e.target.closest('[data-demo]');
+  if (demo) { PM.toast(demo.dataset.demo); return; }
+  const source = e.target.closest('[data-source]');
+  if (source) { closeModal(); PM.toast('进入「' + source.dataset.source + '」流程'); return; }
+  const popButton = e.target.closest('[data-pop]');
+  if (popButton) { const fn=popSave; $('#sp-pop').hidden=true; popSave=null; if(fn)fn(popButton.dataset.pop); return; }
+  if (!e.target.closest('#sp-pop')) { $('#sp-pop').hidden = true; popSave = null; }
+});
+document.addEventListener('input', e => {
+  if (!e.target.matches('[data-card-price]')) return;
+  const save = e.target.closest('.sp-card__price').querySelector('[data-save-card-price]');
+  const original = defaultSpec(PM3.get(e.target.dataset.cardPrice))[1];
+  save.hidden = Number(e.target.value) === Number(original);
+});
+document.addEventListener('keydown', e => {
+  if (isSchemeB && (e.key === 'Enter' || e.key === ' ') && e.target.matches('.sp-card')) {
+    e.preventDefault(); openDetail(e.target.dataset.product);
+    return;
+  }
+  if (e.target.matches('[data-card-price]') && e.key === 'Enter') {
+    e.preventDefault(); saveCardPrice(e.target.dataset.cardPrice, e.target);
+  }
+  if (e.target.matches('[data-card-price]') && e.key === 'Escape') {
+    e.preventDefault(); renderGrid();
+  }
+});
+
+/* 弹窗内价格模式与通用保存 */
+document.addEventListener('click', e => {
+  const mode = e.target.closest('[data-pmode]');
+  if (mode) {
+    $$('[data-pmode]').forEach(x => x.classList.remove('on'));
+    mode.classList.add('on'); mode.querySelector('input').checked=true;
+    $('#customPrice').hidden = mode.dataset.pmode !== 'custom';
+  }
+});
+$('#sp-modalSave').onclick = () => { if (modalSave) modalSave(); };
+$('#sp-modal').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
+
+/* 批量操作 */
+$('#sp-bulkAll').onchange = e => { visibleProducts().forEach(p => e.target.checked ? state.selected.add(p.n) : state.selected.delete(p.n)); renderGrid(); };
+$$('[data-bulk]').forEach(b => b.onclick = () => {
+  if (!requireSelection()) return;
+  const k=b.dataset.bulk, count=state.selected.size;
+  const config={joinGroup:['批量加入分组',PM3.groups.map(x=>x.n)],leaveGroup:['批量移出分组',PM3.groups.map(x=>x.n)],addTag:['批量添加标签',PM3.labels.map(x=>x.n)],removeTag:['批量移除标签',PM3.labels.map(x=>x.n)]}[k];
+  if (config) {
+    openChecks(config[0] + ' · 已选择 ' + count + ' 个商品',config[1],[],vals => {
+      state.selected.forEach(n => {
+        const p=PM3.get(n);
+        if(k==='joinGroup') vals.forEach(v=>{if(!p.grp.includes(v))p.grp.push(v)});
+        if(k==='leaveGroup') p.grp=p.grp.filter(x=>!vals.includes(x));
+        if(k==='addTag') vals.forEach(v=>{if(!p.tags.includes(v))p.tags.push(v)});
+        if(k==='removeTag') p.tags=p.tags.filter(x=>!vals.includes(x));
+      });
+      PM3.recount(); closeModal(); renderAll(); PM.toast('批量操作已完成');
+    }); return;
+  }
+  if(k==='enable'||k==='disable'){state.selected.forEach(n=>{PM3.get(n).on=k==='enable'});renderGrid();PM.toast('已批量'+(k==='enable'?'启用':'停用')+' '+count+' 个商品');}
+  if(k==='remove'){ confirmRemove(Array.from(state.selected)); }
+});
+
+/* 拖动：分组、标签、商品顺序 —— 细插入线：目标位置指示线 */
+const DRAG={kind:'',key:'',target:null,pos:''};
+const SLOT='';
+function clearDropMark(){if(DRAG.target){DRAG.target.classList.remove('drop-before','drop-after');if(SLOT)DRAG.target.classList.remove(SLOT);}DRAG.target=null;DRAG.pos='';}
+function resetDrag(){clearDropMark();$$('.dragging').forEach(x=>x.classList.remove('dragging'));DRAG.kind='';DRAG.key='';}
+document.addEventListener('dragstart',e=>{
+  if(e.target.closest('[data-card-price]')){e.preventDefault();return;}
+  const item=e.target.closest('.sp-item'),card=e.target.closest('.sp-card');
+  if(item){DRAG.kind=item.dataset.kind;DRAG.key=item.dataset.key;}
+  else if(card){DRAG.kind='card';DRAG.key=card.dataset.product;}
+  if(!DRAG.kind)return;
+  (item||card).classList.add('dragging');
+  if(e.dataTransfer){e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',DRAG.key);}catch(_){} }
+});
+document.addEventListener('dragover',e=>{
+  if(!DRAG.kind)return;
+  const item=e.target.closest('.sp-item'),card=e.target.closest('.sp-card');
+  const target=item||card;
+  if(!target||(item&&item.dataset.kind!==DRAG.kind)||(card&&DRAG.kind!=='card')){clearDropMark();return;}
+  e.preventDefault();
+  if(e.dataTransfer)e.dataTransfer.dropEffect='move';
+  const r=target.getBoundingClientRect();
+  const before=card ? (e.clientX<r.left+r.width/2) : (e.clientY<r.top+r.height/2);
+  const pos=before?'drop-before':'drop-after';
+  if(DRAG.target!==target||DRAG.pos!==pos){
+    clearDropMark();DRAG.target=target;DRAG.pos=pos;
+    target.classList.add(pos);
+    if(SLOT)target.classList.add(SLOT);
+  }
+});
+document.addEventListener('drop',e=>{
+  if(!DRAG.kind)return;
+  const item=e.target.closest('.sp-item'),card=e.target.closest('.sp-card');
+  const target=item||card;
+  if(!target){resetDrag();return;}
+  e.preventDefault();
+  if(item&&item.dataset.kind===DRAG.kind){
+    const arr=DRAG.kind==='g'?PM3.groups:PM3.labels;
+    const a=arr.findIndex(x=>x.n===DRAG.key),b0=arr.findIndex(x=>x.n===item.dataset.key);
+    if(a>=0&&b0>=0&&a!==b0){
+      const[x]=arr.splice(a,1);let b=arr.findIndex(y=>y.n===item.dataset.key);
+      if(DRAG.pos==='drop-after')b++;
+      arr.splice(b,0,x);PM.toast('已更新 sort_order');
+    }
+  }else if(card&&DRAG.kind==='card'){
+    const order=currentOrder(),a=order.indexOf(DRAG.key),b0=order.indexOf(card.dataset.product);
+    if(a>=0&&b0>=0&&a!==b0){
+      order.splice(a,1);let b=order.indexOf(card.dataset.product);
+      if(DRAG.pos==='drop-after')b++;
+      order.splice(b,0,DRAG.key);
+      PM.toast(state.group?'已保存当前分组内顺序':'已保存机器默认商品顺序');
+    }
+  }
+  resetDrag();renderAll();
+});
+document.addEventListener('dragend',resetDrag);
+
+/* 深链与初始化 */
+const params=new URLSearchParams(location.search);
+const view=params.get('view');if(view&&PM3.groups.some(g=>g.n===view))state.group=view;
+const tags=params.get('tags');if(tags)state.tags=tags.split(',').filter(t=>PM3.labels.some(l=>l.n===t));
+renderAll();
+
+/* 预览模式：?demo=1 静态展示拖动中的指示线，便于查看与截图；去掉参数即为真实交互 */
+if(new URLSearchParams(location.search).get('demo')==='1'){
+  setTimeout(function(){
+    var cards=document.querySelectorAll('#sp-mount #sp-grid [data-product]');
+    if(cards.length>7){
+      cards[0].classList.add('dragging');
+      cards[7].classList.add('drop-before');
+      if('')cards[7].classList.add('');
+      DRAG.kind='card';DRAG.key=cards[0].dataset.product;DRAG.target=cards[7];DRAG.pos='drop-before';
+    }
+    var items=document.querySelectorAll('#sp-mount #sp-groupList .sp-item');
+    if(items.length>2){
+      items[2].classList.add('drop-after');
+      if('')items[2].classList.add('');
+    }
+  },30);
+}
+
+})();
+</script>
+</body>
+</html>

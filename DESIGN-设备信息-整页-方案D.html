@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设备信息 · 整页 · 方案D（概览优先 + 图标与设计元素）</title>
+<style>
+:root{
+  --bg:#F1F1F1;--surface:#FFFFFF;--surface-2:#F7F7F7;
+  --border:#E3E3E3;--border-input:#8A8A8A;--border-hover:#616161;
+  --text:#303030;--text-2:#616161;--text-3:#8A8A8A;--disabled:#B5B5B5;
+  --brand:#3b5bdb;--brand-hover:#2f4ab8;--brand-bg:#EEF2FF;--brand-border:#C7D2FE;
+  --success-bg:#E8F5F0;--success-text:#014B40;--success:#047B5D;
+  --info-bg:#EEF2FF;--info-text:#3b5bdb;
+  --neutral-bg:#F1F1F1;--neutral-text:#616161;
+  --critical:#C70A24;--critical-text:#8E0B21;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;
+  --r-xs:4px;--r-sm:8px;--r-lg:12px;
+  --focus:0 0 0 2px #fff,0 0 0 4px rgba(59,91,219,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.5 var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+/* ===== 图标 ===== */
+.ic{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.sm{width:14px;height:14px}
+.ic.lg{width:22px;height:22px}
+
+/* ===== 外壳 ===== */
+.app{display:flex;min-height:100vh}
+.side{flex:0 0 220px;width:220px;background:var(--surface);border-right:1px solid var(--border);padding:14px 10px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:0 8px 14px;border-bottom:1px solid var(--border)}
+.logo{width:22px;height:22px;border-radius:6px;background:var(--brand)}
+.nav-sec{font-size:11px;color:var(--text-3);letter-spacing:.04em;padding:16px 10px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:var(--r-sm);color:var(--text-2);cursor:pointer;font-size:13px;margin-bottom:1px}
+.nav-item .ic{color:var(--text-3)}
+.nav-item.on{background:var(--brand-bg);color:var(--brand)}
+.nav-item.on .ic{color:var(--brand)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:54px;flex:0 0 54px;position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 var(--sp-6);gap:14px}
+.crumbs{color:var(--text-2)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--brand-bg);color:var(--brand);display:grid;place-items:center;font-weight:600;font-size:12px}
+
+/* ===== 页头 ===== */
+.content{width:100%;max-width:1200px;margin:0 auto;padding:var(--sp-5) var(--sp-6) 48px}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--text-2);text-decoration:none;font-size:13px;margin-bottom:var(--sp-2)}
+.back:hover{color:var(--brand)}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4)}
+.title-id{display:flex;align-items:center;gap:var(--sp-4);min-width:0}
+.photo-wrap{position:relative;flex:0 0 auto}
+.photo{width:72px;height:72px;border-radius:var(--r-lg);border:1px solid var(--border);object-fit:cover;background:#fff;display:block}
+.photo-dot{position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:var(--success);border:2.5px solid var(--bg)}
+h1{margin:0;font-size:24px;line-height:32px;font-weight:600;display:flex;align-items:center;gap:var(--sp-3)}
+.subtitle{margin:var(--sp-1) 0 0;color:var(--text-2);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.subtitle .ic{width:14px;height:14px;color:var(--text-3)}
+.subtitle i{font-style:normal;color:var(--border)}
+.actions{display:flex;align-items:center;gap:var(--sp-2);flex:0 0 auto}
+.btn{height:36px;padding:0 14px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none}
+.btn .ic{width:16px;height:16px}
+.btn:hover:not(:disabled){border-color:var(--border-hover);color:var(--text)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:500}
+.btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover);color:#fff}
+.btn.sm{height:30px;padding:0 10px;font-size:12px}
+.more{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 4px);min-width:168px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);box-shadow:0 8px 24px rgba(26,26,26,.14);padding:4px;display:none;z-index:40}
+.more.open .menu{display:block}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:var(--r-xs);cursor:pointer}
+.menu button .ic{color:var(--text-3)}
+.menu button:hover{background:var(--surface-2)}
+.menu button.danger,.menu button.danger .ic{color:var(--critical-text)}
+
+/* ===== 二级 Tab ===== */
+.tabs{position:sticky;top:54px;z-index:20;display:flex;gap:26px;height:48px;margin:var(--sp-4) 0 var(--sp-4);border-bottom:1px solid var(--border);background:var(--bg)}
+.tab{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab .ic{color:var(--text-3)}
+.tab.on{color:var(--text);font-weight:600;border-bottom-color:var(--brand)}
+.tab.on .ic{color:var(--brand)}
+
+/* ===== 指标条 ===== */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-3);margin-bottom:var(--sp-4)}
+.kpi{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 14px;min-width:0}
+.kico{width:38px;height:38px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center}
+.kico.success{background:var(--success-bg);color:var(--success-text)}
+.kico.info{background:var(--info-bg);color:var(--info-text)}
+.kico.neutral{background:var(--neutral-bg);color:var(--neutral-text)}
+.kpi .v{font-size:18px;font-weight:600;line-height:24px}
+.kpi .k{font-size:12px;color:var(--text-3);line-height:16px}
+
+/* ===== 两栏 ===== */
+.page-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--sp-4);align-items:start}
+.page-aside{position:sticky;top:calc(54px + 48px + var(--sp-4))}
+@media (max-width:1023px){.page-body{grid-template-columns:minmax(0,1fr)}.page-aside{position:static}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== 卡片 ===== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4);margin-bottom:var(--sp-4)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.card-head h2{margin:0;font-size:16px;line-height:24px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card-head h2 .ic{color:var(--text-3)}
+.card-tools{display:flex;align-items:center;gap:var(--sp-3)}
+.meta{color:var(--text-3);font-size:12px}
+.link{border:0;background:none;color:var(--brand);cursor:pointer;padding:4px 8px;border-radius:var(--r-xs);font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.link .ic{width:14px;height:14px}
+.link:hover{background:var(--brand-bg)}
+.card.editing{border-color:var(--brand-border);box-shadow:0 0 0 3px var(--brand-bg)}
+.card-foot{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px solid var(--border)}
+.card.ghost{background:transparent;border-style:dashed;color:var(--text-3)}
+.card.ghost .card-head{margin-bottom:0}
+
+/* ===== 属性块：图标 + 名称 + 值 ===== */
+.agrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2)}
+.atile{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-sm);min-width:0}
+.atile .top{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3)}
+.atile .top .ic{width:14px;height:14px}
+.atile .v{font-size:14px;font-weight:600;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atile.tint{background:var(--surface-2)}
+.empty{color:var(--text-3);font-weight:400}
+.hr{height:1px;background:var(--border);margin:var(--sp-4) calc(-1 * var(--sp-4))}
+
+/* ===== 表单 ===== */
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3) var(--sp-4)}
+.field label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2);margin-bottom:var(--sp-1)}
+.field label .ic{color:var(--text-3)}
+.req{color:var(--critical);margin-left:2px}
+.input,.field select{width:100%;height:36px;padding:0 10px;border:1px solid var(--border-input);border-radius:var(--r-sm);background:var(--surface)}
+.input:focus,.field select:focus{outline:none;box-shadow:var(--focus);border-color:var(--brand)}
+.input::placeholder{color:var(--text-3)}
+
+/* ===== 徽标 ===== */
+.badge{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:400;white-space:nowrap}
+.badge.success{background:var(--success-bg);color:var(--success-text)}
+.badge.neutral{background:var(--neutral-bg);color:var(--neutral-text)}
+.badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
+h1 .badge{font-size:13px;height:22px}
+
+/* ===== 支付能力 ===== */
+.pay{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.ptile{position:relative;min-width:88px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px 10px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);cursor:pointer}
+.ptile.static{cursor:default}
+.ptile input{position:absolute;opacity:0;width:0;height:0}
+.plogo{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:600}
+.ptile b{font-size:12px;font-weight:400;color:var(--text-2);white-space:nowrap}
+.ptile.on{border-color:var(--brand);background:var(--brand-bg)}
+.ptile.on b{color:var(--text);font-weight:500}
+.ptile.on::after{content:"";position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border:2px solid #fff}
+.ptile:focus-within{box-shadow:var(--focus)}
+
+/* ===== 时间线 ===== */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;display:flex;align-items:center;gap:12px;padding:7px 0 7px 38px;min-height:42px}
+.tl li::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl li:first-child::before{top:50%}
+.tl li:last-child::before{bottom:50%}
+.tl li .n{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;color:var(--text-2)}
+.tl li .n .ic{width:14px;height:14px}
+.tl li.ok .n{background:var(--success-bg);border-color:transparent;color:var(--success-text)}
+.tl li .k{color:var(--text-2);width:96px;flex:0 0 auto}
+.tl li .v{font-weight:500}
+
+/* ===== 侧栏 ===== */
+.hero{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r-sm);background:var(--success-bg);color:var(--success-text);margin-bottom:var(--sp-2)}
+.hero .hico{width:44px;height:44px;flex:0 0 auto;border-radius:50%;background:#fff;display:grid;place-items:center}
+.hero .hico .ic{width:24px;height:24px}
+.hero b{display:block;font-size:18px;line-height:24px}
+.hero span{font-size:12px;opacity:.85}
+.stgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
+.stile{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-sm);min-width:0}
+.stile .tico{width:30px;height:30px;flex:0 0 auto;border-radius:8px;display:grid;place-items:center;background:var(--success-bg);color:var(--success-text)}
+.stile .tico .ic{width:16px;height:16px}
+.stile.neutral .tico{background:var(--neutral-bg);color:var(--neutral-text)}
+.stile.tint{background:var(--success-bg);border-color:transparent}
+.stile.neutral.tint{background:var(--neutral-bg)}
+.stile b{display:block;font-size:13px;font-weight:600;line-height:18px}
+.stile span{display:block;font-size:12px;color:var(--text-3);line-height:16px}
+.stile.tint span{color:inherit;opacity:.8}
+.aside-block+.aside-block{margin-top:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--border)}
+.fact{display:flex;align-items:center;gap:10px;padding:4px 0}
+.fact .ic{color:var(--text-3);width:16px;height:16px}
+.fact span{color:var(--text-2);flex:1}
+.go{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 -10px;border-radius:var(--r-sm);color:var(--text);text-decoration:none}
+.go .ic{color:var(--text-3);width:16px;height:16px}
+.go em{flex:1;font-style:normal}
+.go:hover{background:var(--surface-2);color:var(--brand)}
+
+/* ===== 方案 D：方案 B 的交互 ===== */
+body[data-scheme="d"] .card .edit{display:none}
+body[data-scheme="d"] .card.editing .view{display:none}
+body[data-scheme="d"] .card.editing .edit{display:block}
+body[data-scheme="d"] .card.editing [data-edit]{display:none}
+body[data-scheme="d"] .card:not(.editing) .card-foot{display:none}
+body[data-scheme="d"] #save{display:none}
+.view .pay{pointer-events:none}
+
+.note{position:fixed;left:16px;bottom:16px;z-index:50;width:300px;background:#1F1F1F;color:#fff;border-radius:var(--r-lg);padding:12px 14px;font-size:12px;line-height:1.6;box-shadow:0 8px 24px rgba(26,26,26,.24)}
+.note b{display:block;font-size:13px;margin-bottom:4px}
+.note button{position:absolute;right:8px;top:6px;border:0;background:none;color:#999;cursor:pointer;font-size:16px}
+</style>
+</head>
+
+<!-- 图标库 -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-grid" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="6" height="6" rx="1.5"/><rect x="11.5" y="2.5" width="6" height="6" rx="1.5"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.5"/><rect x="11.5" y="11.5" width="6" height="6" rx="1.5"/></symbol>
+  <symbol id="i-box" viewBox="0 0 20 20"><path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5z"/><path d="M3 6.5 10 10l7-3.5M10 10v7"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 20 20"><path d="M5 13.5V9a5 5 0 0 1 10 0v4.5l1.5 1.7h-13z"/><path d="M8.3 17.2h3.4"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 20 20"><path d="M5 2.8h7l3 3v11.4H5z"/><path d="M12 2.8v3h3M7.5 9.5h5M7.5 12.5h5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 20 20"><path d="M10 16V6.5M6.3 10.2 10 6.5l3.7 3.7M4 3.2h12"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 20 20"><path d="M3 4h7l7 7-6 6-7-7z"/><circle cx="7" cy="8" r="1.1"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 20 20"><rect x="5.5" y="5.5" width="9" height="9" rx="2"/><path d="M8 2.5v3M12 2.5v3M8 14.5v3M12 14.5v3M2.5 8h3M2.5 12h3M14.5 8h3M14.5 12h3"/></symbol>
+  <symbol id="i-card" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><circle cx="7" cy="9" r="1.6"/><path d="M4.7 13.4c.4-1.3 1.3-1.9 2.3-1.9s1.9.6 2.3 1.9M11.5 8.8h4M11.5 11.8h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 20 20"><path d="M10 3 17 7l-7 4-7-4z"/><path d="M3 11l7 4 7-4M3 14.5l7 4 7-4"/></symbol>
+  <symbol id="i-build" viewBox="0 0 20 20"><path d="M4 17V4h7v13M11 8.5h5V17M2.5 17h15"/><path d="M6.5 7h2M6.5 10h2M6.5 13h2"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 20 20"><path d="M2.5 7.5a11 11 0 0 1 15 0M5 10.6a7.5 7.5 0 0 1 10 0M7.5 13.4a4 4 0 0 1 5 0"/><circle cx="10" cy="16.2" r="1.1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 20 20"><path d="M2.5 3.5h2.2L6.6 13h8.9l2-6.5H5.4"/><circle cx="8" cy="16.3" r="1.1"/><circle cx="14" cy="16.3" r="1.1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M8.4 6.9 13.4 10l-5 3.1z" fill="currentColor"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v4.3l2.8 1.6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.8v3M13 2.8v3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 20 20"><path d="M7.8 12.2l4.4-4.4M8.2 12.6l-1.8 1.8a3 3 0 0 1-4.2-4.2l1.8-1.8M11.8 7.4l1.8-1.8a3 3 0 0 1 4.2 4.2l-1.8 1.8"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 20 20"><rect x="6" y="2.5" width="8" height="15" rx="2"/><path d="M9 15.3h2"/></symbol>
+  <symbol id="i-mode" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/><circle cx="7.5" cy="6" r="1.9" fill="currentColor" stroke="none"/><circle cx="12.5" cy="10" r="1.9" fill="currentColor" stroke="none"/><circle cx="6" cy="14" r="1.9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-door" viewBox="0 0 20 20"><rect x="4.5" y="3" width="11" height="14" rx="1.5"/><circle cx="12.3" cy="10" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-power" viewBox="0 0 20 20"><path d="M10 3v7M5.6 5.6a6.5 6.5 0 1 0 8.8 0"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 20 20"><circle cx="4.5" cy="10" r="1.5" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sim" viewBox="0 0 20 20"><path d="M5 2.5h6l4 4v11H5z"/><rect x="7.5" y="9" width="5" height="5" rx="1"/></symbol>
+  <symbol id="i-cab" viewBox="0 0 20 20"><rect x="4" y="3" width="12" height="14" rx="1.5"/><path d="M11.5 3v14M6 6.5h2.5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 20 20"><path d="M10 3l2.2 4.6 5 .7-3.6 3.5.9 5L10 14.4 5.5 16.8l.9-5L2.8 8.3l5-.7z"/></symbol>
+  <symbol id="i-model" viewBox="0 0 20 20"><rect x="3" y="6" width="14" height="8" rx="2"/><path d="M6.5 10h7"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="10" rx="1.5"/><path d="M7.5 17h5M10 14v3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 20 20"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.6v3.3h-3.3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 20 20"><path d="M3 17h14M6.5 14V9M10.5 14V6M14.5 14V9.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.5"/><path d="M10 2.8v2.4M10 14.8v2.4M2.8 10h2.4M14.8 10h2.4M4.9 4.9l1.7 1.7M13.4 13.4l1.7 1.7M15.1 4.9l-1.7 1.7M6.6 13.4l-1.7 1.7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 20 20"><path d="M7.5 4.5 13 10l-5.5 5.5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 20 20"><path d="M12.8 3.6l3.6 3.6L7.4 16.2l-4.6 1 1-4.6z"/><path d="M11.2 5.2l3.6 3.6"/></symbol>
+</svg>
+
+
+
+<body data-scheme="d">
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo"></span><span>VendSolution</span></div>
+    <div class="nav-sec">运营</div>
+    <button class="nav-item"><svg class="ic"><use href="#i-grid"/></svg>数据看板</button>
+    <button class="nav-item"><svg class="ic"><use href="#i-build"/></svg>租户管理</button>
+    <button class="nav-item"><svg class="ic"><use href="#i-box"/></svg>商品 ›</button>
+    <button class="nav-item"><svg class="ic"><use href="#i-layers"/></svg>品牌组件 ›</button>
+    <button class="nav-item on"><svg class="ic"><use href="#i-cab"/></svg>机器</button>
+    <button class="nav-item"><svg class="ic"><use href="#i-doc"/></svg>订单</button>
+    <button class="nav-item"><svg class="ic"><use href="#i-card"/></svg>支付管理</button>
+    <button class="nav-item"><svg class="ic"><use href="#i-chart"/></svg>报表与分析</button>
+    <div class="nav-sec">平台</div>
+    <button class="nav-item"><svg class="ic"><use href="#i-gear"/></svg>系统设置</button>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">机器 / 设备详情</div>
+      <span class="avatar">祥</span>
+    </header>
+
+    <div class="content">
+      <!-- 页头：设备图带在线圆点 -->
+      <a class="back" href="#"><svg class="ic sm"><use href="#i-left"/></svg>设备列表</a>
+      <div class="title-row">
+        <div class="title-id">
+          <div class="photo-wrap"><img class="photo" src="assets/device-vm-1001-thumb.jpg" alt="开门柜"><span class="photo-dot"></span></div>
+          <div>
+            <h1>佳存大悦城设备 <span class="badge success"><i></i>运营中</span></h1>
+            <p class="subtitle num">
+              <span><svg class="ic"><use href="#i-tag"/></svg>SN0010150</span><i>·</i>
+              <span><svg class="ic"><use href="#i-cab"/></svg>开门柜</span><i>·</i>
+              <span><svg class="ic"><use href="#i-layers"/></svg>创想友道</span><i>·</i>
+              <span><svg class="ic"><use href="#i-build"/></svg>佳存</span>
+            </p>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn"><svg class="ic"><use href="#i-door"/></svg>开门</button>
+          <button class="btn"><svg class="ic"><use href="#i-power"/></svg>重启</button>
+          <div class="more" id="more">
+            <button class="btn" id="moreBtn"><svg class="ic"><use href="#i-dots"/></svg></button>
+            <div class="menu">
+              <button><svg class="ic"><use href="#i-gear"/></svg>进入维护模式</button>
+              <button><svg class="ic"><use href="#i-up"/></svg>远程升级</button>
+              <button class="danger"><svg class="ic"><use href="#i-link"/></svg>解绑设备</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 二级 Tab -->
+      <nav class="tabs">
+        <button class="tab on"><svg class="ic"><use href="#i-grid"/></svg>概览</button>
+        <button class="tab"><svg class="ic"><use href="#i-box"/></svg>料仓&amp;商品</button>
+        <button class="tab"><svg class="ic"><use href="#i-bell"/></svg>IoT和告警</button>
+        <button class="tab"><svg class="ic"><use href="#i-doc"/></svg>设备日志</button>
+        <button class="tab"><svg class="ic"><use href="#i-up"/></svg>远程升级</button>
+      </nav>
+
+      <!-- 指标条（示例数据） -->
+      <div class="kpis num">
+        <div class="kpi"><span class="kico info"><svg class="ic"><use href="#i-doc"/></svg></span><div><div class="v">32</div><div class="k">今日订单</div></div></div>
+        <div class="kpi"><span class="kico success"><svg class="ic"><use href="#i-cart"/></svg></span><div><div class="v">¥268.00</div><div class="k">今日销售额</div></div></div>
+        <div class="kpi"><span class="kico neutral"><svg class="ic"><use href="#i-bell"/></svg></span><div><div class="v">0</div><div class="k">未处理告警</div></div></div>
+        <div class="kpi"><span class="kico neutral"><svg class="ic"><use href="#i-box"/></svg></span><div><div class="v">4 / 36</div><div class="k">缺货货道</div></div></div>
+      </div>
+
+      <div class="page-body">
+        <!-- ============ 主栏 ============ -->
+        <div class="page-main">
+
+          <!-- 卡片 1：基本信息 -->
+          <section class="card" id="c1">
+            <div class="card-head"><h2><svg class="ic"><use href="#i-cab"/></svg>基本信息</h2>
+              <div class="card-tools"><button class="link" data-edit><svg class="ic"><use href="#i-pen"/></svg>编辑</button></div></div>
+
+            <div class="view">
+              <div class="agrid">
+                <div class="atile tint"><div class="top"><svg class="ic"><use href="#i-tag"/></svg>货柜编码</div><div class="v num">SN0010150</div></div>
+                <div class="atile tint"><div class="top"><svg class="ic"><use href="#i-chip"/></svg>主控编码</div><div class="v num">863418055923007</div></div>
+                <div class="atile tint"><div class="top"><svg class="ic"><use href="#i-card"/></svg>设备铭牌号</div><div class="v empty">未绑定</div></div>
+                <div class="atile tint"><div class="top"><svg class="ic"><use href="#i-layers"/></svg>设备模板</div><div class="v">创想友道</div></div>
+                <div class="atile"><div class="top"><svg class="ic"><use href="#i-star"/></svg>名称</div><div class="v empty">未填写</div></div>
+                <div class="atile"><div class="top"><svg class="ic"><use href="#i-cab"/></svg>类型</div><div class="v">开门柜</div></div>
+                <div class="atile"><div class="top"><svg class="ic"><use href="#i-layers"/></svg>子类</div><div class="v empty">未选择</div></div>
+                <div class="atile"><div class="top"><svg class="ic"><use href="#i-tag"/></svg>品牌</div><div class="v empty">未选择</div></div>
+                <div class="atile"><div class="top"><svg class="ic"><use href="#i-model"/></svg>设备型号</div><div class="v empty">未填写</div></div>
+                <div class="atile"><div class="top"><svg class="ic"><use href="#i-screen"/></svg>是否有屏幕</div><div class="v">是</div></div>
+                <div class="atile"><div class="top"><svg class="ic"><use href="#i-sim"/></svg>ICCID</div><div class="v empty">未填写</div></div>
+                <div class="atile"><div class="top"><svg class="ic"><use href="#i-cal"/></svg>SIM 卡有效期</div><div class="v empty">未填写</div></div>
+              </div>
+            </div>
+
+            <div class="edit">
+            <div class="agrid" style="margin-bottom:16px">
+                <div class="atile tint"><div class="top"><svg class="ic"><use href="#i-tag"/></svg>货柜编码</div><div class="v num">SN0010150</div></div>
+                <div class="atile tint"><div class="top"><svg class="ic"><use href="#i-chip"/></svg>主控编码</div><div class="v num">863418055923007</div></div>
+                <div class="atile tint"><div class="top"><svg class="ic"><use href="#i-card"/></svg>设备铭牌号</div><div class="v empty">未绑定</div></div>
+                <div class="atile tint"><div class="top"><svg class="ic"><use href="#i-layers"/></svg>设备模板</div><div class="v">创想友道</div></div></div>
+              <div class="form-grid">
+                <div class="field"><label for="f-name"><svg class="ic sm"><use href="#i-star"/></svg>名称</label><input class="input" id="f-name" placeholder="未填写"></div>
+                <div class="field"><label for="f-type"><svg class="ic sm"><use href="#i-cab"/></svg>类型<span class="req">*</span></label>
+                  <select id="f-type"><option>开门柜</option><option>弹簧机</option><option>现调机</option></select></div>
+                <div class="field"><label for="f-sub"><svg class="ic sm"><use href="#i-layers"/></svg>子类</label>
+                  <select id="f-sub"><option>—</option><option>寻址机</option></select></div>
+                <div class="field"><label for="f-brand"><svg class="ic sm"><use href="#i-tag"/></svg>品牌</label>
+                  <select id="f-brand"><option>—</option><option>首元</option></select></div>
+                <div class="field"><label for="f-model"><svg class="ic sm"><use href="#i-model"/></svg>设备型号<span class="req">*</span></label><input class="input" id="f-model" placeholder="未填写"></div>
+                <div class="field"><label for="f-screen"><svg class="ic sm"><use href="#i-screen"/></svg>是否有屏幕</label>
+                  <select id="f-screen"><option>是</option><option>否</option></select></div>
+                <div class="field"><label for="f-icc"><svg class="ic sm"><use href="#i-sim"/></svg>ICCID</label><input class="input num" id="f-icc" placeholder="SIM 卡卡号"></div>
+                <div class="field"><label for="f-sim"><svg class="ic sm"><use href="#i-cal"/></svg>SIM 卡有效期</label><input class="input num" id="f-sim" type="date"></div>
+              </div>
+            </div>
+            <div class="card-foot"><button class="btn" data-cancel>取消</button><button class="btn primary" data-save>保存</button></div>
+          </section>
+
+          <!-- 卡片 2：支付能力 -->
+          <section class="card" id="c2">
+            <div class="card-head"><h2><svg class="ic"><use href="#i-card"/></svg>支付能力</h2>
+              <div class="card-tools"><span class="meta">已启用 2 项</span><button class="link" data-edit><svg class="ic"><use href="#i-pen"/></svg>编辑</button></div></div>
+            <div class="view">
+              <div class="pay">
+                <span class="ptile static on"><span class="plogo" style="background:#07C160"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><circle cx="9.6" cy="9.3" r="5.4"/><circle cx="16.6" cy="14" r="4.3"/></svg></span><b>微信支付分</b></span>
+                <span class="ptile static on"><span class="plogo" style="background:#1677FF">支</span><b>支付宝单次代扣</b></span>
+                <span class="ptile static"><span class="plogo" style="background:#E8452C">随</span><b>随行付</b></span>
+                <span class="ptile static"><span class="plogo" style="background:#1B2A4A;font-size:20px">F</span><b>FIUU 线上</b></span>
+                <span class="ptile static"><span class="plogo" style="background:#0B3D91;font-size:13px">ABA</span><b>ABA PayWay</b></span>
+              </div>
+            </div>
+            <div class="edit">
+              <div class="pay">
+                <label class="ptile on"><input type="checkbox" checked><span class="plogo" style="background:#07C160"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><circle cx="9.6" cy="9.3" r="5.4"/><circle cx="16.6" cy="14" r="4.3"/></svg></span><b>微信支付分</b></label>
+                <label class="ptile on"><input type="checkbox" checked><span class="plogo" style="background:#1677FF">支</span><b>支付宝单次代扣</b></label>
+                <label class="ptile"><input type="checkbox"><span class="plogo" style="background:#E8452C">随</span><b>随行付</b></label>
+                <label class="ptile"><input type="checkbox"><span class="plogo" style="background:#1B2A4A;font-size:20px">F</span><b>FIUU 线上</b></label>
+                <label class="ptile"><input type="checkbox"><span class="plogo" style="background:#0B3D91;font-size:13px">ABA</span><b>ABA PayWay</b></label>
+              </div>
+            </div>
+            <div class="card-foot"><button class="btn" data-cancel>取消</button><button class="btn primary" data-save>保存</button></div>
+          </section>
+
+          <!-- 卡片 3：固件 -->
+          <section class="card" id="c3">
+            <div class="card-head"><h2><svg class="ic"><use href="#i-chip"/></svg>固件</h2>
+              <div class="card-tools"><button class="link" data-edit><svg class="ic"><use href="#i-pen"/></svg>编辑</button></div></div>
+            <div class="view">
+              <div class="agrid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+                <div class="atile"><div class="top"><svg class="ic"><use href="#i-up"/></svg>固件</div><div class="v empty">未指定</div></div>
+                <div class="atile"><div class="top"><svg class="ic"><use href="#i-cal"/></svg>已安装版本时间</div><div class="v empty">未填写</div></div>
+                <div class="atile tint"><div class="top"><svg class="ic"><use href="#i-chip"/></svg>设备上报版本</div><div class="v num">v1.0.48</div></div>
+                <div class="atile"><div class="top"><svg class="ic"><use href="#i-right"/></svg>快捷入口</div><div class="v"><a href="#" style="color:var(--brand);font-weight:400">前往远程升级 ›</a></div></div>
+              </div>
+            </div>
+            <div class="edit">
+              <div class="form-grid">
+                <div class="field"><label for="f-fw"><svg class="ic sm"><use href="#i-up"/></svg>固件</label><input class="input" id="f-fw" placeholder="未指定"></div>
+                <div class="field"><label for="f-fwdate"><svg class="ic sm"><use href="#i-cal"/></svg>已安装版本时间</label><input class="input num" id="f-fwdate" type="date"></div>
+              </div>
+            </div>
+            <div class="card-foot"><button class="btn" data-cancel>取消</button><button class="btn primary" data-save>保存</button></div>
+          </section>
+
+          <!-- 卡片 4：运维状态：时间线 -->
+          <section class="card">
+            <div class="card-head"><h2><svg class="ic"><use href="#i-wifi"/></svg>运维状态</h2>
+              <span class="badge success"><i></i>在线</span></div>
+            <ul class="tl num">
+              <li class="ok"><span class="n"><svg class="ic"><use href="#i-refresh"/></svg></span><span class="k">最近运维联系</span><span class="v">2026-11-17 09:35:57</span></li>
+              <li><span class="n"><svg class="ic"><use href="#i-phone"/></svg></span><span class="k">运维 APP 版本</span><span class="v">1.0.33</span></li>
+              <li><span class="n"><svg class="ic"><use href="#i-mode"/></svg></span><span class="k">运行模式</span><span class="v">正式运营</span></li>
+              <li><span class="n"><svg class="ic"><use href="#i-link"/></svg></span><span class="k">身份绑定时间</span><span class="v">2026-11-04 12:40:37</span></li>
+              <li><span class="n"><svg class="ic"><use href="#i-card"/></svg></span><span class="k">设备识别号来源</span><span class="v">IMEI</span></li>
+            </ul>
+          </section>
+
+          <!-- 占位 -->
+          <section class="card ghost"><div class="card-head"><h2><svg class="ic"><use href="#i-mode"/></svg>运营配置</h2><span class="meta">下一步改造</span></div></section>
+          <section class="card ghost"><div class="card-head"><h2><svg class="ic"><use href="#i-screen"/></svg>终端内容</h2><span class="meta">下一步改造</span></div></section>
+        </div>
+
+        <!-- ============ 侧栏 ============ -->
+        <aside class="page-aside">
+          <div class="card" style="margin-bottom:0">
+            <div class="card-head"><h2><svg class="ic"><use href="#i-grid"/></svg>设备状态</h2></div>
+            <div class="hero"><span class="hico"><svg class="ic"><use href="#i-wifi"/></svg></span><div><b>在线</b><span>运营中 · 最后在线 11-17 09:38:37</span></div></div>
+            <div class="stgrid">
+              <div class="stile tint"><span class="tico"><svg class="ic"><use href="#i-play"/></svg></span><div><b>运营中</b><span>生命周期</span></div></div>
+              <div class="stile tint"><span class="tico"><svg class="ic"><use href="#i-cart"/></svg></span><div><b>在售</b><span>销售状态</span></div></div>
+              <div class="stile neutral tint"><span class="tico"><svg class="ic"><use href="#i-lock"/></svg></span><div><b>未知</b><span>门锁状态</span></div></div>
+              <div class="stile tint"><span class="tico"><svg class="ic"><use href="#i-bell"/></svg></span><div><b>无严重告警</b><span>告警</span></div></div>
+            </div>
+            <div class="aside-block num">
+              <div class="fact"><svg class="ic"><use href="#i-cal"/></svg><span>激活时间</span><b>2026-10-08 16:53</b></div>
+              <div class="fact"><svg class="ic"><use href="#i-chip"/></svg><span>当前版本</span><b>v1.0.48</b></div>
+            </div>
+            <div class="aside-block">
+              <a class="go" href="#"><svg class="ic"><use href="#i-bell"/></svg><em>IoT 和告警</em><svg class="ic"><use href="#i-right"/></svg></a>
+              <a class="go" href="#"><svg class="ic"><use href="#i-doc"/></svg><em>设备日志</em><svg class="ic"><use href="#i-right"/></svg></a>
+              <a class="go" href="#"><svg class="ic"><use href="#i-up"/></svg><em>远程升级</em><svg class="ic"><use href="#i-right"/></svg></a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="note"><button onclick="this.parentNode.remove()">×</button><b>方案 D · 概览优先 + 图标与设计元素</b>基于方案 B：默认只读，点卡片「编辑」后变表单。新增指标条、状态摘要块、带底色的信息块、品牌图标块、运维时间线。</div>
+
+<script>
+(function(){
+  var body=document.body;
+  Array.prototype.forEach.call(document.querySelectorAll('.edit .ptile input'),function(i){
+    i.addEventListener('change',function(){ i.parentNode.classList.toggle('on',i.checked); });
+  });
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    var ed=t.closest('[data-edit]'), cn=t.closest('[data-cancel]'), sv=t.closest('[data-save]');
+    if(ed){ ed.closest('.card').classList.add('editing'); }
+    if(cn){ cn.closest('.card').classList.remove('editing'); }
+    if(sv){ sv.closest('.card').classList.remove('editing'); }
+  });
+  var more=document.getElementById('more');
+  document.getElementById('moreBtn').addEventListener('click',function(e){ e.stopPropagation(); more.classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(!e.target.closest('.more')) more.classList.remove('open'); });
+})();
+</script>
+</body>
+</html>

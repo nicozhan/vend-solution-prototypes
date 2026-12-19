@@ -86,10 +86,10 @@ body{
 }
 .qico svg{width:18px;height:18px}
 .qi span{font-size:11px;color:var(--text-2);white-space:nowrap}
-.badge{
-  position:absolute;top:-2px;right:calc(50% - 24px);min-width:17px;height:17px;
-  border-radius:9px;background:#E5484D;color:#fff;font-size:10px;font-weight:700;
-  display:grid;place-items:center;padding:0 4px;font-variant-numeric:tabular-nums;
+.qi .badge{
+  position:static;margin-top:-4px;min-width:0;height:auto;line-height:15px;
+  border-radius:0;background:none;color:var(--text-2);font-size:11px;font-weight:500;
+  display:block;padding:0;font-variant-numeric:tabular-nums;
 }
 
 /* 功能列表 */
@@ -159,29 +159,29 @@ body{
       <div class="ord-hd"><h3>我的订单</h3><a id="allLink">查看全部 ›</a></div>
       <div class="quick" id="quick">
         <button class="qi" type="button" data-tab="unpay">
-          <span class="badge">2</span>
           <span class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2Z"/><path d="M9 9h6M9 13h4"/></svg></span>
           <span>待支付</span>
+          <span class="badge">2</span>
         </button>
         <button class="qi" type="button" data-tab="run">
-          <span class="badge">2</span>
           <span class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M17 3h4v4"/></svg></span>
           <span>进行中</span>
+          <span class="badge">2</span>
         </button>
         <button class="qi" type="button" data-tab="done">
-          <span class="badge">3</span>
           <span class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span>
           <span>已支付</span>
+          <span class="badge">3</span>
         </button>
         <button class="qi" type="button" data-tab="refund">
-          <span class="badge">2</span>
           <span class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 2 7"/><path d="M4 5v5h5"/><path d="M12 8v5l3 2"/></svg></span>
           <span>已退款</span>
+          <span class="badge">2</span>
         </button>
         <button class="qi" type="button" data-tab="all">
-          <span class="badge">7</span>
           <span class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
           <span>全部</span>
+          <span class="badge">7</span>
         </button>
       </div>
     </div>

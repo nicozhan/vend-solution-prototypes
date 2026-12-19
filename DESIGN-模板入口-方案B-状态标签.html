@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VS-0103 模板入口 · 方案 B 状态标签</title>
+<style>
+  :root{
+    --brand:#3b5bdb;--brand-hover:#2f4ab8;--brand-soft:#eff3ff;
+    --ink:#0f172b;--ink-2:#45556c;--muted:#62748e;--line:#d9e1ec;--line-2:#e5e7eb;
+    --canvas:#f4f6f8;--card:#fff;--ok:#007a55;--warn:#bb4d00;--danger:#dc2626;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--canvas);color:var(--ink);
+    font:14px/1.6 Inter,"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  button{font:inherit;cursor:pointer}
+  button:disabled{cursor:not-allowed;opacity:.55}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px}
+
+  .demo-note{border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:8px;
+    background:#fff;padding:12px 16px;margin-bottom:16px;font-size:12px;color:var(--muted)}
+  .demo-note b{color:var(--ink)}
+  .demo-note code{background:#f1f4f9;padding:1px 5px;border-radius:4px;font-size:11px}
+
+  /* 模拟料仓工作台头部 */
+  .panel{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 18px 48px rgba(15,23,42,.08)}
+  .p-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line-2)}
+  .p-head h1{margin:0;font-size:18px;font-weight:700}
+  .p-head .sub{font-size:12px;color:var(--muted);margin-left:4px}
+  .p-head .spacer{flex:1}
+  .btn{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink-2);font-size:12px;font-weight:600}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{border-color:var(--brand);background:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-hover);color:#fff}
+
+  /* ===== 方案 B：模板入口（状态标签 + 平铺按钮） ===== */
+  .entry-tag{display:flex;align-items:center;gap:8px;height:38px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}
+  .entry-k{font-size:12px;font-weight:700;color:var(--brand);padding-right:9px;border-right:1px solid var(--line-2)}
+  .entry-v{font-size:12px;color:var(--ink-2)}
+  .entry-v b{font-weight:700;color:var(--ink)}
+  .entry-v.none{color:var(--muted)}
+  .entry-ver{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:var(--muted);margin-left:6px;padding:1px 6px;background:#eef1f6;border-radius:5px}
+  .head-actions{display:flex;align-items:center;gap:8px}
+
+  .stat-row{display:flex;gap:10px;padding:14px 22px;background:#f8fafc;border-bottom:1px solid var(--line-2)}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:120px}
+  .stat .n{font-size:20px;font-weight:700;color:var(--ink)}
+  .stat .l{font-size:11px;color:var(--muted)}
+  .empty-body{padding:56px 22px;text-align:center;color:var(--muted);font-size:13px}
+  .empty-body .big{font-size:15px;color:var(--ink-2);font-weight:600;margin-bottom:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;background:#fff;color:var(--ink-2)}
+
+  /* ===== 导入弹窗 ===== */
+  .mask{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:24px}
+  .mask[hidden]{display:none}
+  .dialog{width:min(1040px,100%);max-height:90vh;background:#fff;border-radius:16px;box-shadow:0 30px 80px rgba(15,23,42,.3);display:flex;flex-direction:column;overflow:hidden}
+  .dialog.sm{width:min(520px,100%)}
+  .d-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line-2)}
+  .d-head h2{margin:0;font-size:16px;font-weight:700}
+  .d-head .badge-src{font-size:11px;color:var(--ok);background:#e7f6f0;border:1px solid #bfe6d7;border-radius:999px;padding:2px 9px}
+  .d-head .badge-src.off{color:var(--warn);background:#fff4e8;border-color:#f3d5b5}
+  .d-head .spacer{flex:1}
+  .x{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;width:30px;height:30px;border-radius:8px}
+  .x:hover{background:#f1f4f9;color:var(--ink)}
+
+  /* 导入重置警告条 */
+  .warn-bar{display:flex;gap:11px;align-items:flex-start;margin:16px 20px 0;padding:12px 14px;border:1px solid #f3d5b5;border-radius:10px;background:#fffaeb}
+  .warn-bar svg{flex:none;width:18px;height:18px;color:var(--warn);margin-top:1px}
+  .warn-t{font-size:13px;font-weight:700;color:#9a3c00}
+  .warn-d{font-size:11px;color:#a85a12;margin-top:2px}
+
+  .toolbar{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line-2);background:#fbfcfe}
+  .search{position:relative;flex:1;max-width:420px}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94a3b8}
+  .search input{width:100%;height:36px;padding:0 12px 0 34px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:12px;outline:0}
+  .search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(59,91,219,.12)}
+  .filter{height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink-2);font-size:12px}
+  .toolbar .meta{font-size:11px;color:var(--muted);margin-left:auto}
+
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px 20px;overflow-y:auto;align-content:start;background:#f8fafc;min-height:300px}
+  @media(max-width:880px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .tpl{position:relative;border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px;cursor:pointer;transition:border-color .14s,box-shadow .14s,transform .14s;min-width:0}
+  .tpl:hover{border-color:#9fafe6;box-shadow:0 6px 18px rgba(15,23,42,.08);transform:translateY(-1px)}
+  .tpl.sel{border-color:var(--brand);box-shadow:0 0 0 2px rgba(59,91,219,.16)}
+  .tpl .check{position:absolute;top:10px;right:10px;width:18px;height:18px;border:1px solid #cbd5e1;border-radius:5px;background:#fff}
+  .tpl.sel .check{border-color:var(--brand);background:var(--brand)}
+  .tpl.sel .check::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .tpl .name{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:20px}
+  .tpl.sel .name{color:var(--brand)}
+  .tpl .id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:var(--muted);margin-top:1px}
+  .tpl .cnt{font-size:11px;color:var(--muted);margin-top:9px;padding-top:8px;border-top:1px solid var(--line-2)}
+  .empty{grid-column:1/-1;padding:56px 0;text-align:center;color:var(--muted);font-size:12px}
+
+  .d-foot{display:flex;align-items:center;gap:12px;padding:13px 20px;border-top:1px solid var(--line-2);background:#fafbfe}
+  .d-foot .spacer{flex:1}
+  .d-foot .actions{display:flex;gap:9px}
+
+  /* ===== 保存为模板弹窗 ===== */
+  .save-body{padding:20px;overflow-y:auto}
+  .save-body .lead{font-size:12px;color:var(--muted);margin:0 0 16px}
+  .mode{display:flex;flex-direction:column;gap:10px}
+  .mode-opt{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:13px 14px;cursor:pointer;transition:border-color .14s,background .14s}
+  .mode-opt[hidden]{display:none}
+  .mode-opt:hover{border-color:#9fafe6}
+  .mode-opt.on{border-color:var(--brand);background:var(--brand-soft)}
+  .mode-opt input{margin:3px 0 0;accent-color:var(--brand)}
+  .mode-opt .mo-main{flex:1;min-width:0}
+  .mo-t{font-size:13px;font-weight:700;color:var(--ink)}
+  .mo-d{font-size:11px;color:var(--muted);margin-top:2px}
+  .mo-f{margin-top:11px}
+  .mode-opt label.fl{display:block;font-size:11px;font-weight:600;color:var(--ink-2);margin-bottom:5px}
+  .mode-opt input.txt{width:100%;height:36px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:12px;outline:0}
+  .mode-opt input.txt:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(59,91,219,.12)}
+  .mode-opt input.txt.err{border-color:var(--danger);box-shadow:0 0 0 3px rgba(220,38,38,.1)}
+  .field-err{font-size:11px;color:var(--danger);margin-top:5px;display:none}
+  .field-err.on{display:block}
+  .hint{font-size:11px;color:var(--muted);margin-top:7px}
+  .hint b{color:var(--brand);font-family:ui-monospace,Menlo,Consolas,monospace}
+  .save-foot{display:flex;align-items:center;gap:12px;padding:13px 20px;border-top:1px solid var(--line-2);background:#fafbfe}
+  .save-foot .spacer{flex:1}
+  .save-foot .actions{display:flex;gap:9px}
+
+  .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:90;background:var(--ink);color:#fff;
+    padding:10px 18px;border-radius:10px;font-size:12px;box-shadow:0 12px 34px rgba(15,23,42,.32);opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+  .loaded{color:var(--ok);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo-note">
+    <b>方案 B · 状态标签 + 平铺按钮</b> — 「模板」为常显状态标签（当前模板 / 无模板），右侧平铺「保存为模板 / 从模板导入」两个操作，一眼可见。
+    导入＝整包重置（不追加）；保存＝覆盖当前模板，无模板则新建。数据源优先读取 <code>localStorage: vendsolution_product_template_demo_v3</code>，否则用内置种子。
+  </div>
+
+  <div class="panel">
+    <div class="p-head">
+      <h1>货道 &amp; 商品展示</h1>
+      <span class="sub">VS-0103 · 现制饮品机</span>
+      <span class="spacer"></span>
+      <div class="entry-tag">
+        <span class="entry-k">模板</span>
+        <span class="entry-v none" id="entryState">当前：无模板</span>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="menuSave">保存为模板</button>
+        <button class="btn primary" id="menuImport">从模板导入</button>
+      </div>
+      <button class="btn" id="btnAdd">＋ 添加商品</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="n" id="statCount">0</div><div class="l">商品数</div></div>
+      <div class="stat"><div class="n" id="statGrp">0</div><div class="l">分组</div></div>
+      <div class="stat"><div class="n" id="statTag">0</div><div class="l">标签</div></div>
+      <div class="stat"><div class="n" id="statSrc">内置</div><div class="l">模板数据源</div></div>
+    </div>
+    <div class="empty-body" id="body">
+      <div class="big">当前机器商品配置</div>
+      <div>点击「模板 → 从模板导入」选择模板，导入后当前内容将被重置。</div>
+      <div class="chips" id="chipRow"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 导入弹窗 -->
+<div class="mask" id="mask" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-label="从模板导入">
+    <div class="d-head">
+      <h2>从模板导入</h2>
+      <span class="badge-src" id="srcBadge">数据来自商品模板页</span>
+      <span class="spacer"></span>
+      <button class="x" id="btnX" aria-label="关闭">×</button>
+    </div>
+    <div class="warn-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 2 20h20L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>
+      <div>
+        <div class="warn-t">导入新模板将重置当前内容</div>
+        <div class="warn-d" id="warnDetail">现有内容将被替换，此操作不可撤销。</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 17 17"/></svg>
+        <input id="q" type="search" placeholder="搜索模板名称 / 模板 ID" autocomplete="off">
+      </div>
+      <select class="filter" id="statusFilter">
+        <option value="">全部状态</option>
+        <option value="Published">已发布</option>
+        <option value="Draft">草稿</option>
+        <option value="Disabled">已停用</option>
+      </select>
+      <span class="meta" id="meta">—</span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="d-foot">
+      <span class="spacer"></span>
+      <div class="actions">
+        <button class="btn" id="btnCancel">取消</button>
+        <button class="btn primary" id="btnConfirm" disabled>确认导入并重置</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 保存为模板弹窗 -->
+<div class="mask" id="saveMask" hidden>
+  <div class="dialog sm" role="dialog" aria-modal="true" aria-label="保存为模板">
+    <div class="d-head">
+      <h2>保存为模板</h2>
+      <span class="spacer"></span>
+      <button class="x" id="btnSaveX" aria-label="关闭">×</button>
+    </div>
+    <div class="save-body">
+      <p class="lead" id="saveLead">将当前配置保存到模板。</p>
+      <div class="mode">
+        <label class="mode-opt" id="optCover" hidden>
+          <input type="radio" name="saveMode" value="cover">
+          <span class="mo-main">
+            <span class="mo-t">覆盖当前模板</span>
+            <span class="mo-d" id="coverDesc">用当前配置更新「」</span>
+            <span class="hint" id="coverHint">—</span>
+          </span>
+        </label>
+        <label class="mode-opt" id="optNew">
+          <input type="radio" name="saveMode" value="new" checked>
+          <span class="mo-main">
+            <span class="mo-t">新建模板</span>
+            <span class="mo-d">用当前配置创建一个新模板</span>
+            <span class="mo-f">
+              <label class="fl" for="newTplName">模板名称</label>
+              <input class="txt" id="newTplName" type="text" maxlength="40" placeholder="例如：机场咖啡菜单">
+              <span class="field-err" id="newNameErr">请输入模板名称</span>
+              <span class="hint">初始版本 <b>V1.0</b></span>
+            </span>
+          </span>
+        </label>
+      </div>
+    </div>
+    <div class="save-foot">
+      <span class="spacer"></span>
+      <div class="actions">
+        <button class="btn" id="btnSaveCancel">取消</button>
+        <button class="btn primary" id="btnSaveOk">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- 1. 数据互联 ---------- */
+var TPL_KEY = 'vendsolution_product_template_demo_v3';
+var source = '内置种子';
+function seedTemplates(){
+  var recipes = {
+    'SPU-AMER':{steps:[{identity:'MI-CF001',qty:'18g'},{identity:'MI-WT001',qty:'120ml'}]},
+    'SPU-LATT':{steps:[{identity:'MI-CF001',qty:'18g'},{identity:'MI-MK001',qty:'20g'},{identity:'MI-WT001',qty:'100ml'}]},
+    'SPU-CAPP':{steps:[{identity:'MI-CF001',qty:'18g'},{identity:'MI-MK001',qty:'25g'},{identity:'MI-WT001',qty:'80ml'}]},
+    'SPU-MOCHA':{steps:[{identity:'MI-CF001',qty:'18g'},{identity:'MI-MK001',qty:'20g'},{identity:'MI-CC001',qty:'15g'},{identity:'MI-WT001',qty:'100ml'}]}
+  };
+  var identities = {'MI-CF001':'咖啡豆 A','MI-MK001':'奶粉 A','MI-CC001':'可可粉','MI-WT001':'饮用水','MI-SG001':'糖浆'};
+  var products = [
+    {spu:'SPU-AMER',name:'美式',en:'Americano',group:'G1',tags:['TG1'],specs:[{k:'杯型',v:['小杯','中杯','大杯']}],recipe:recipes['SPU-AMER'],refPrice:22,sort:1},
+    {spu:'SPU-LATT',name:'拿铁',en:'Latte',group:'G1',tags:['TG1','TG2'],specs:[{k:'杯型',v:['小杯','中杯','大杯']},{k:'温度',v:['热饮','冰饮']}],recipe:recipes['SPU-LATT'],refPrice:25,sort:2},
+    {spu:'SPU-CAPP',name:'卡布奇诺',en:'Cappuccino',group:'G1',tags:['TG1'],specs:[{k:'杯型',v:['小杯','中杯','大杯']}],recipe:recipes['SPU-CAPP'],refPrice:26,sort:3},
+    {spu:'SPU-MOCHA',name:'摩卡',en:'Mocha',group:'G2',tags:['TG2'],specs:[{k:'杯型',v:['小杯','中杯','大杯']},{k:'温度',v:['热饮','冰饮']}],recipe:recipes['SPU-MOCHA'],refPrice:28,sort:4}
+  ];
+  var groups = [{id:'G1',name:'咖啡'},{id:'G2',name:'特色饮品'}];
+  var tags = [{id:'TG1',name:'热销'},{id:'TG2',name:'新品'}];
+  return {
+    templates:[
+      {id:'TP-001',name:'越南咖啡标准菜单',desc:'美式 / 拿铁 / 卡布奇诺 / 摩卡',status:'Published',currentVersion:'V1.1',createdBy:'WSD 管理员'},
+      {id:'TP-002',name:'机场精简菜单',desc:'机场精简菜单',status:'Published',currentVersion:'V1.0',createdBy:'WSD 管理员'},
+      {id:'TP-003',name:'校园菜单',desc:'校园菜单草稿',status:'Draft',currentVersion:'V0.1',createdBy:'OPA 管理员'},
+      {id:'TP-004',name:'高端菜单',desc:'高端菜单（已停用）',status:'Disabled',currentVersion:'V1.2',createdBy:'OPC 管理员'}
+    ],
+    versions:{
+      'TP-001':{id:'VER-001',version:'V1.1',snapshot:{products:products,groups:groups,tags:tags,identities:identities}},
+      'TP-002':{id:'VER-002',version:'V1.0',snapshot:{products:products.slice(0,2),groups:groups,tags:tags,identities:identities}},
+      'TP-003':{id:'VER-003',version:'V0.1',snapshot:{products:products.slice(0,2),groups:groups,tags:tags,identities:identities}},
+      'TP-004':{id:'VER-004',version:'V1.2',snapshot:{products:products,groups:groups,tags:tags,identities:identities}}
+    }
+  };
+}
+function loadTemplates(){
+  try{
+    var raw = localStorage.getItem(TPL_KEY);
+    if(raw){
+      var d = JSON.parse(raw);
+      if(d && d.productTemplates && d.templateVersions){
+        var versions = {};
+        d.templateVersions.forEach(function(v){ versions[v.template] = v; });
+        return {
+          templates: d.productTemplates.map(function(t){
+            return {id:t.id,name:t.name,desc:t.desc||'',status:t.status,currentVersion:t.currentVersion,createdBy:t.createdBy||'—'};
+          }),
+          versions: versions,
+          _identities: (d.materialIdentities||[]).reduce(function(m,i){m[i.id]=i.name;return m;},{})
+        };
+      }
+    }
+  }catch(e){}
+  return seedTemplates();
+}
+var TPL = loadTemplates();
+if(TPL.templates[0] && localStorage.getItem(TPL_KEY)) source = '商品模板页（实时）';
+
+/* ---------- 2. 状态 ---------- */
+var selected = null;
+var state = {products:[],groups:[],tags:[]};
+var currentTemplate = null; // {id,name,version}
+var IDENT = TPL._identities || {};
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function renderEntry(){
+  var el = document.getElementById('entryState');
+  if(!el) return;
+  if(currentTemplate){
+    el.className = 'entry-v';
+    el.innerHTML = '<b>'+esc(currentTemplate.name)+'</b><span class="entry-ver">'+esc(currentTemplate.version)+'</span>';
+  }else{
+    el.className = 'entry-v none';
+    el.textContent = '当前：无模板';
+  }
+}
+renderEntry();
+
+/* ---------- 3. 导入卡片 ---------- */
+var grid = document.getElementById('grid');
+var q = document.getElementById('q');
+var sf = document.getElementById('statusFilter');
+function versionOf(t){ return TPL.versions[t.id]; }
+function productsOf(t){ var v=versionOf(t); return v ? (v.snapshot.products||[]) : []; }
+function render(){
+  var kw = (q.value||'').trim().toLowerCase();
+  var st = sf.value;
+  var list = TPL.templates.filter(function(t){
+    var hit = !kw || t.name.toLowerCase().indexOf(kw)>=0 || t.id.toLowerCase().indexOf(kw)>=0 || (t.desc||'').toLowerCase().indexOf(kw)>=0;
+    var sOk = !st || t.status===st;
+    return hit && sOk;
+  });
+  grid.innerHTML = list.map(function(t){
+    var cnt = productsOf(t).length;
+    return '<div class="tpl'+(selected===t.id?' sel':'')+'" data-id="'+t.id+'" role="checkbox" aria-checked="'+(selected===t.id)+'">'
+      + '<span class="check"></span>'
+      + '<div class="name" title="'+esc(t.name)+'">'+esc(t.name)+'</div>'
+      + '<div class="id">'+t.id+'</div>'
+      + '<div class="cnt">'+cnt+' 个商品</div>'
+      + '</div>';
+  }).join('') || '<div class="empty">没有匹配的模板</div>';
+  document.getElementById('meta').textContent = '共 '+TPL.templates.length+' 个模板 · 显示 '+list.length+' 个';
+  updateFoot();
+}
+function updateFoot(){
+  var t = TPL.templates.filter(function(x){return x.id===selected;})[0];
+  var btn = document.getElementById('btnConfirm');
+  btn.disabled = !t || productsOf(t).length===0;
+}
+
+/* ---------- 4. 导入弹窗（整包重置） ---------- */
+var mask = document.getElementById('mask');
+function openImport(){
+  var d = document.getElementById('warnDetail');
+  d.textContent = state.products.length
+    ? '现有的 '+state.products.length+' 个商品、'+state.groups.length+' 个分组与 '+state.tags.length+' 个标签将被替换，此操作不可撤销。'
+    : '导入后将载入所选模板的商品、分组与标签，此操作不可撤销。';
+  var b = document.getElementById('srcBadge');
+  var live = source.indexOf('实时')>=0;
+  b.textContent = live ? '数据来自商品模板页' : '内置种子数据（未访问模板页）';
+  b.classList.toggle('off', !live);
+  mask.hidden=false; render();
+}
+function closeImport(){ mask.hidden=true; }
+document.getElementById('menuImport').onclick = openImport;
+document.getElementById('btnX').onclick = closeImport;
+document.getElementById('btnCancel').onclick = closeImport;
+mask.addEventListener('click', function(e){ if(e.target===mask) closeImport(); });
+q.addEventListener('input', render);
+sf.addEventListener('change', render);
+grid.addEventListener('click', function(e){
+  var card = e.target.closest('.tpl');
+  if(!card) return;
+  selected = card.getAttribute('data-id');
+  render();
+});
+document.getElementById('btnConfirm').onclick = function(){
+  var t = TPL.templates.filter(function(x){return x.id===selected;})[0];
+  if(!t) return;
+  var v = versionOf(t); if(!v) return;
+  var snap = v.snapshot;
+  // 整包重置：覆盖，不追加
+  state.products = (snap.products||[]).map(function(p){
+    return {
+      spu:p.spu, n:p.name, en:p.en||'',
+      price:'¥'+Number(p.refPrice||0).toFixed(2),
+      specs:(p.specs||[]).map(function(s){ return s.v.map(function(val){ return [val, s.k==='杯型'?(val==='大杯'?'26.00':val==='中杯'?'22.00':'18.00'):'22.00']; }).shift(); }),
+      def:(p.specs&&p.specs[0]||{}).v&&p.specs[0].v[1] || (p.specs&&p.specs[0]&&p.specs[0].v[0]) || '中杯'
+    };
+  });
+  state.groups = JSON.parse(JSON.stringify(snap.groups||[]));
+  state.tags = JSON.parse(JSON.stringify(snap.tags||[]));
+  var ver = v.version || t.currentVersion;
+  currentTemplate = {id:t.id, name:t.name, version:ver};
+  closeImport(); renderEntry(); paintLoaded();
+  toast('已导入「'+t.name+'」，当前内容已重置为 '+state.products.length+' 个商品');
+};
+function paintLoaded(){
+  document.getElementById('statCount').textContent = state.products.length;
+  document.getElementById('statGrp').textContent = state.groups.length;
+  document.getElementById('statTag').textContent = state.tags.length;
+  document.getElementById('statSrc').innerHTML = '<span class="loaded">'+(currentTemplate?currentTemplate.name:source)+'</span>';
+  document.getElementById('chipRow').innerHTML = state.products.map(function(p){ return '<span class="chip">'+esc(p.n)+'</span>'; }).join('');
+  var body = document.getElementById('body');
+  body.querySelector('.big').textContent = '已导入 '+state.products.length+' 个商品';
+  body.querySelector('div:nth-child(2)').textContent = '来源：'+(currentTemplate?currentTemplate.name:source)+' · 可再次导入以切换模板';
+}
+
+/* ---------- 6. 保存为模板弹窗（覆盖当前 / 无则新建） ---------- */
+var saveMask = document.getElementById('saveMask');
+var optCover = document.getElementById('optCover');
+var optNew = document.getElementById('optNew');
+var newTplName = document.getElementById('newTplName');
+function saveMode(){ return document.querySelector('input[name="saveMode"]:checked').value; }
+function nextVersion(cur){
+  var m = /^V(\d+)\.(\d+)$/.exec(cur||'');
+  return m ? 'V'+m[1]+'.'+(parseInt(m[2],10)+1) : 'V1.1';
+}
+function syncModeUI(){
+  optCover.classList.toggle('on', saveMode()==='cover' && !optCover.hidden);
+  optNew.classList.toggle('on', saveMode()==='new');
+  document.getElementById('newNameErr').classList.remove('on');
+  newTplName.classList.remove('err');
+}
+function openSave(){
+  var has = !!currentTemplate;
+  optCover.hidden = !has;
+  document.getElementById('saveLead').textContent = has
+    ? '将当前配置保存到模板。'
+    : '当前尚无模板，将创建一个新模板。';
+  if(has){
+    document.getElementById('coverDesc').textContent = '用当前配置更新「'+currentTemplate.name+'」';
+    document.getElementById('coverHint').innerHTML = '当前 <b>'+esc(currentTemplate.version)+'</b> → 将生成 <b>'+nextVersion(currentTemplate.version)+'</b>，原版本保留';
+    document.querySelector('input[name="saveMode"][value="cover"]').checked = true;
+  }else{
+    document.querySelector('input[name="saveMode"][value="new"]').checked = true;
+  }
+  newTplName.value='';
+  syncModeUI();
+  saveMask.hidden=false;
+}
+function closeSave(){ saveMask.hidden=true; }
+document.getElementById('menuSave').onclick = openSave;
+document.getElementById('btnSaveX').onclick = closeSave;
+document.getElementById('btnSaveCancel').onclick = closeSave;
+saveMask.addEventListener('click', function(e){ if(e.target===saveMask) closeSave(); });
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape'){ if(!saveMask.hidden) closeSave(); else if(!mask.hidden) closeImport(); }
+});
+document.querySelectorAll('input[name="saveMode"]').forEach(function(r){ r.addEventListener('change', syncModeUI); });
+newTplName.addEventListener('input', function(){ document.getElementById('newNameErr').classList.remove('on'); newTplName.classList.remove('err'); });
+
+document.getElementById('btnSaveOk').onclick = function(){
+  var m = saveMode();
+  var db = null;
+  try{ var raw=localStorage.getItem(TPL_KEY); if(raw) db=JSON.parse(raw); }catch(e){}
+  var today = new Date().toISOString().slice(0,10);
+  var snapshot = {products:JSON.parse(JSON.stringify(state.products)),groups:JSON.parse(JSON.stringify(state.groups)),tags:JSON.parse(JSON.stringify(state.tags)),identities:Object.keys(IDENT)};
+  if(m==='cover' && currentTemplate){
+    var id = currentTemplate.id;
+    var t = TPL.templates.filter(function(x){return x.id===id;})[0];
+    if(!t) return;
+    var nv = nextVersion(t.currentVersion);
+    var vid = 'VER-'+String(Math.max.apply(null,Object.keys(TPL.versions).map(function(k){return parseInt(String(TPL.versions[k].id||'').split('-')[1],10)||0;}).concat([0]))+1).padStart(3,'0');
+    t.currentVersion = nv;
+    TPL.versions[id] = {id:vid,version:nv,snapshot:snapshot};
+    if(db && db.productTemplates){
+      var dbt = db.productTemplates.filter(function(x){return x.id===id;})[0];
+      if(dbt){ dbt.currentVersion=nv; dbt.updatedAt=today; }
+      db.templateVersions.push({id:vid,template:id,version:nv,snapshot:snapshot,change:'从料仓配置覆盖保存',by:'WSD 管理员',at:today,immutable:false});
+      try{ localStorage.setItem(TPL_KEY, JSON.stringify(db)); }catch(e){}
+    }
+    currentTemplate = {id:id,name:t.name,version:nv};
+    closeSave(); renderEntry(); render();
+    toast('已覆盖「'+t.name+'」，生成新版本 '+nv);
+  }else{
+    var name = (newTplName.value||'').trim();
+    if(!name){ document.getElementById('newNameErr').classList.add('on'); newTplName.classList.add('err'); newTplName.focus(); return; }
+    var nid = 'TP-'+String(Math.max.apply(null,TPL.templates.map(function(t){return parseInt(t.id.split('-')[1],10)||0;}).concat([0]))+1).padStart(3,'0');
+    var nv0 = 'V1.0';
+    var vid0 = 'VER-'+String(Math.max.apply(null,Object.keys(TPL.versions).map(function(k){return parseInt(String(TPL.versions[k].id||'').split('-')[1],10)||0;}).concat([0]))+1).padStart(3,'0');
+    TPL.templates.push({id:nid,name:name,desc:name,status:'Draft',currentVersion:nv0,createdBy:'WSD 管理员'});
+    TPL.versions[nid] = {id:vid0,version:nv0,snapshot:snapshot};
+    if(db && db.productTemplates){
+      db.productTemplates.push({id:nid,name:name,owner:'WSD',desc:name,status:'Draft',currentVersion:nv0,createdBy:'WSD 管理员',createdAt:today,updatedAt:today});
+      db.templateVersions.push({id:vid0,template:nid,version:nv0,snapshot:snapshot,change:'新建模板',by:'WSD 管理员',at:today,immutable:false});
+      try{ localStorage.setItem(TPL_KEY, JSON.stringify(db)); }catch(e){}
+    }
+    currentTemplate = {id:nid,name:name,version:nv0};
+    closeSave(); renderEntry(); render();
+    toast('已新建模板「'+name+'」（'+nid+' · V1.0）');
+  }
+};
+
+document.getElementById('btnAdd').onclick = function(){ toast('添加商品（demo 占位）'); };
+var toastEl = document.getElementById('toast'), toastTimer;
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add('on');
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ toastEl.classList.remove('on'); },2200);
+}
+</script>
+</body>
+</html>

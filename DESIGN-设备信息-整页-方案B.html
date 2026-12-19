@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设备信息 · 整页 · 方案B</title>
+<style>
+:root{
+  --bg:#F1F1F1;--surface:#FFFFFF;--surface-2:#F7F7F7;
+  --border:#E3E3E3;--border-input:#8A8A8A;--border-hover:#616161;
+  --text:#303030;--text-2:#616161;--text-3:#8A8A8A;--disabled:#B5B5B5;
+  --brand:#3b5bdb;--brand-hover:#2f4ab8;--brand-bg:#EEF2FF;--brand-border:#C7D2FE;
+  --success-bg:#E8F5F0;--success-text:#014B40;--success:#047B5D;
+  --neutral-bg:#F1F1F1;--neutral-text:#616161;
+  --critical:#C70A24;--critical-text:#8E0B21;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;
+  --r-xs:4px;--r-sm:8px;--r-lg:12px;
+  --focus:0 0 0 2px #fff,0 0 0 4px rgba(59,91,219,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.5 var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+/* ===== 外壳（沿用现状） ===== */
+.app{display:flex;min-height:100vh}
+.side{flex:0 0 220px;width:220px;background:var(--surface);border-right:1px solid var(--border);padding:14px 10px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:0 8px 14px;border-bottom:1px solid var(--border)}
+.logo{width:22px;height:22px;border-radius:6px;background:var(--brand)}
+.nav-sec{font-size:11px;color:var(--text-3);letter-spacing:.04em;padding:16px 10px 6px}
+.nav-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:var(--r-sm);color:var(--text-2);cursor:pointer;font-size:13px;margin-bottom:1px}
+.nav-item i{width:14px;height:14px;border:1.5px solid currentColor;border-radius:4px;opacity:.55;flex:0 0 auto}
+.nav-item.on{background:var(--brand-bg);color:var(--brand)}
+.nav-item.on i{opacity:1}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:54px;flex:0 0 54px;position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 var(--sp-6);gap:14px}
+.crumbs{color:var(--text-2)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--brand-bg);color:var(--brand);display:grid;place-items:center;font-weight:600;font-size:12px}
+
+/* ===== 页头 ===== */
+.content{width:100%;max-width:1200px;margin:0 auto;padding:var(--sp-5) var(--sp-6) 48px}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--text-2);text-decoration:none;font-size:13px;margin-bottom:var(--sp-2)}
+.back:hover{color:var(--brand)}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4)}
+h1{margin:0;font-size:24px;line-height:32px;font-weight:600;display:flex;align-items:center;gap:var(--sp-3)}
+.subtitle{margin:var(--sp-1) 0 0;color:var(--text-2);font-size:13px}
+.actions{display:flex;align-items:center;gap:var(--sp-2);flex:0 0 auto}
+.dirty{color:var(--text-3);font-size:12px;margin-right:var(--sp-2);display:none}
+body.dirty .dirty{display:inline}
+.btn{height:36px;padding:0 14px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--border-hover);color:var(--text)}
+.btn:disabled{color:var(--disabled);cursor:not-allowed;background:var(--surface-2)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:500}
+.btn.primary:hover:not(:disabled){background:var(--brand-hover);border-color:var(--brand-hover);color:#fff}
+.btn.primary:disabled{background:var(--disabled);border-color:var(--disabled);color:#fff}
+.more{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 4px);min-width:148px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);box-shadow:0 8px 24px rgba(26,26,26,.14);padding:4px;display:none;z-index:40}
+.more.open .menu{display:block}
+.menu button{display:block;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:var(--r-xs);cursor:pointer}
+.menu button:hover{background:var(--surface-2)}
+.menu button.danger{color:var(--critical-text)}
+
+/* ===== 二级 Tab ===== */
+.tabs{position:sticky;top:54px;z-index:20;display:flex;gap:26px;height:48px;margin:var(--sp-4) 0 var(--sp-4);border-bottom:1px solid var(--border);background:var(--bg)}
+.tab{padding:0;border:0;background:none;color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--text);font-weight:600;border-bottom-color:var(--brand)}
+
+/* ===== 两栏 ===== */
+.page-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--sp-4);align-items:start}
+.page-aside{position:sticky;top:calc(54px + 48px + var(--sp-4))}
+@media (max-width:1023px){.page-body{grid-template-columns:minmax(0,1fr)}.page-aside{position:static}}
+
+/* ===== 卡片 ===== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4);margin-bottom:var(--sp-4)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.card-head h2{margin:0;font-size:16px;line-height:24px;font-weight:600}
+.card-tools{display:flex;align-items:center;gap:var(--sp-3)}
+.meta{color:var(--text-3);font-size:12px}
+.link{border:0;background:none;color:var(--brand);cursor:pointer;padding:4px 6px;border-radius:var(--r-xs);font-size:13px}
+.link:hover{background:var(--brand-bg)}
+.card.ghost{background:transparent;border-style:dashed;color:var(--text-3)}
+.card.ghost .card-head{margin-bottom:0}
+
+/* ===== 描述列表（只读） ===== */
+.sub{font-size:14px;font-weight:600;margin:var(--sp-4) 0 var(--sp-2)}
+.sub:first-child{margin-top:0}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3) var(--sp-4)}
+dt{color:var(--text-3);font-size:12px}
+dd{margin:2px 0 0;font-size:14px;word-break:break-all}
+.hr{height:1px;background:var(--border);margin:var(--sp-4) calc(-1 * var(--sp-4))}
+.empty{color:var(--text-3)}
+.copy{border:0;background:none;color:var(--text-3);cursor:pointer;padding:0 2px;margin-left:4px}
+
+/* ===== 表单 ===== */
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3) var(--sp-4)}
+.field label{display:block;font-size:13px;color:var(--text-2);margin-bottom:var(--sp-1)}
+.req{color:var(--critical);margin-left:2px}
+.input,.field select{width:100%;height:36px;padding:0 10px;border:1px solid var(--border-input);border-radius:var(--r-sm);background:var(--surface)}
+.input:focus,.field select:focus{outline:none;box-shadow:var(--focus);border-color:var(--brand)}
+.input::placeholder{color:var(--text-3)}
+.hint{margin:var(--sp-1) 0 0;font-size:12px;color:var(--text-3)}
+.card-foot{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px solid var(--border)}
+
+/* ===== 徽标 ===== */
+.badge{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:400;white-space:nowrap}
+.badge.success{background:var(--success-bg);color:var(--success-text)}
+.badge.neutral{background:var(--neutral-bg);color:var(--neutral-text)}
+.badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
+h1 .badge{font-size:13px;height:22px}
+
+/* ===== 支付能力 ===== */
+.pay{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer}
+.chip input{position:absolute;opacity:0;width:0;height:0}
+.chip b{width:16px;height:16px;border:1.5px solid var(--border-input);border-radius:var(--r-xs);display:grid;place-items:center;flex:0 0 auto}
+.chip.on{border-color:var(--brand-border);background:var(--brand-bg);color:var(--text)}
+.chip.on b{background:var(--brand);border-color:var(--brand)}
+.chip.on b::after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.view .pay{pointer-events:none}
+
+/* ===== 侧栏 ===== */
+.status li{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:8px 0}
+.status li+li{border-top:1px solid var(--border)}
+.status ul{list-style:none;margin:0;padding:0}
+.status .k{color:var(--text-2)}
+.mini{color:var(--text-3);font-size:12px;margin-top:2px}
+.aside-block+.aside-block{margin-top:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--border)}
+.fact{display:flex;justify-content:space-between;gap:var(--sp-3);padding:4px 0}
+.fact span{color:var(--text-2)}
+.go{display:flex;justify-content:space-between;align-items:center;padding:8px 0;color:var(--text);text-decoration:none}
+.go:hover{color:var(--brand)}
+
+/* ===== 方案差异 ===== */
+body[data-scheme="a"] .card .view{display:none}
+body[data-scheme="a"] .card [data-edit]{display:none}
+body[data-scheme="a"] .card-foot{display:none}
+body[data-scheme="b"] .card:not(.editing) .card-foot{display:none}
+body[data-scheme="b"] .card .edit{display:none}
+body[data-scheme="b"] .card.editing .view{display:none}
+body[data-scheme="b"] .card.editing .edit{display:block}
+body[data-scheme="b"] .card.editing [data-edit]{display:none}
+body[data-scheme="b"] #save{display:none}
+
+.note{position:fixed;left:16px;bottom:16px;z-index:50;width:300px;background:#1F1F1F;color:#fff;border-radius:var(--r-lg);padding:12px 14px;font-size:12px;line-height:1.6;box-shadow:0 8px 24px rgba(26,26,26,.24)}
+.note b{display:block;font-size:13px;margin-bottom:4px}
+.note button{position:absolute;right:8px;top:6px;border:0;background:none;color:#999;cursor:pointer;font-size:16px}
+</style>
+</head>
+<body data-scheme="b">
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo"></span><span>VendSolution</span></div>
+    <div class="nav-sec">运营</div>
+    <button class="nav-item"><i></i>数据看板</button>
+    <button class="nav-item"><i></i>租户管理</button>
+    <button class="nav-item"><i></i>商品 ›</button>
+    <button class="nav-item"><i></i>品牌组件 ›</button>
+    <button class="nav-item on"><i></i>机器</button>
+    <button class="nav-item"><i></i>订单</button>
+    <button class="nav-item"><i></i>支付管理</button>
+    <button class="nav-item"><i></i>报表与分析</button>
+    <div class="nav-sec">平台</div>
+    <button class="nav-item"><i></i>系统设置</button>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">机器 / 设备详情</div>
+      <span class="avatar">祥</span>
+    </header>
+
+    <div class="content">
+      <!-- 页头：返回 / 标题+状态 / 副标题 / 操作 -->
+      <a class="back" href="#">‹ 设备列表</a>
+      <div class="title-row">
+        <div>
+          <h1>佳存大悦城设备 <span class="badge success"><i></i>运营中</span></h1>
+          <p class="subtitle num">SN0010150 · 开门柜 · 创想友道 · 租户 佳存</p>
+        </div>
+        <div class="actions">
+          <span class="dirty">有未保存的更改</span>
+          <button class="btn">开门</button>
+          <button class="btn">重启</button>
+          <div class="more" id="more">
+            <button class="btn" id="moreBtn">更多 ▾</button>
+            <div class="menu">
+              <button>进入维护模式</button>
+              <button>远程升级</button>
+              <button class="danger">解绑设备</button>
+            </div>
+          </div>
+          <button class="btn primary" id="save" disabled>保存</button>
+        </div>
+      </div>
+
+      <!-- 二级 Tab（方案 C：概览 + 4 个重型分区） -->
+      <nav class="tabs">
+        <button class="tab on">概览</button>
+        <button class="tab">料仓&amp;商品</button>
+        <button class="tab">IoT和告警</button>
+        <button class="tab">设备日志</button>
+        <button class="tab">远程升级</button>
+      </nav>
+
+      <div class="page-body">
+        <!-- ============ 主栏 ============ -->
+        <div class="page-main">
+
+          <!-- 卡片 1：基本信息 -->
+          <section class="card" id="c1">
+            <div class="card-head"><h2>基本信息</h2>
+              <div class="card-tools"><button class="link" data-edit>编辑</button></div></div>
+
+            <!-- 只读视图（方案 B 默认） -->
+            <div class="view">
+              <div class="sub">设备标识</div>
+              <dl>
+                <div class="num"><dt>货柜编码</dt><dd>SN0010150</dd></div>
+                <div class="num"><dt>主控编码</dt><dd>863418055923007</dd></div>
+                <div><dt>设备铭牌号</dt><dd class="empty">未绑定</dd></div>
+                <div><dt>设备模板</dt><dd>创想友道</dd></div>
+                <div><dt>租户</dt><dd>佳存</dd></div>
+              </dl>
+              <div class="sub">设备属性</div>
+              <dl>
+                <div><dt>名称</dt><dd class="empty">未填写</dd></div>
+                <div><dt>类型</dt><dd>开门柜</dd></div>
+                <div><dt>子类</dt><dd class="empty">未选择</dd></div>
+                <div><dt>品牌</dt><dd class="empty">未选择</dd></div>
+                <div><dt>设备型号</dt><dd class="empty">未填写</dd></div>
+                <div><dt>是否有屏幕</dt><dd>是</dd></div>
+                <div><dt>ICCID</dt><dd class="empty">未填写</dd></div>
+                <div><dt>SIM 卡有效期</dt><dd class="empty">未填写</dd></div>
+              </dl>
+            </div>
+
+            <!-- 表单（方案 A 常驻 / 方案 B 点编辑后） -->
+            <div class="edit">
+              <div class="sub">设备标识</div>
+              <dl>
+                <div class="num"><dt>货柜编码</dt><dd>SN0010150</dd></div>
+                <div class="num"><dt>主控编码</dt><dd>863418055923007</dd></div>
+                <div><dt>设备铭牌号</dt><dd class="empty">未绑定</dd></div>
+                <div><dt>设备模板</dt><dd>创想友道</dd></div>
+                <div><dt>租户</dt><dd>佳存</dd></div>
+              </dl>
+              <div class="hr"></div>
+              <div class="sub">设备属性</div>
+              <div class="form-grid">
+                <div class="field"><label for="f-name">名称</label><input class="input" id="f-name" placeholder="未填写"></div>
+                <div class="field"><label for="f-type">类型<span class="req">*</span></label>
+                  <select id="f-type"><option>开门柜</option><option>弹簧机</option><option>现调机</option></select></div>
+                <div class="field"><label for="f-sub">子类</label>
+                  <select id="f-sub"><option>—</option><option>寻址机</option></select></div>
+                <div class="field"><label for="f-brand">品牌</label>
+                  <select id="f-brand"><option>—</option><option>首元</option></select></div>
+                <div class="field"><label for="f-model">设备型号<span class="req">*</span></label><input class="input" id="f-model" placeholder="未填写"></div>
+                <div class="field"><label for="f-screen">是否有屏幕</label>
+                  <select id="f-screen"><option>是</option><option>否</option></select></div>
+                <div class="field"><label for="f-icc">ICCID</label><input class="input" id="f-icc" placeholder="未填写"><p class="hint">SIM 卡卡号</p></div>
+                <div class="field"><label for="f-sim">SIM 卡有效期</label><input class="input num" id="f-sim" type="date"></div>
+              </div>
+            </div>
+            <div class="card-foot"><button class="btn" data-cancel>取消</button><button class="btn primary" data-save>保存</button></div>
+          </section>
+
+          <!-- 卡片 2：支付能力 -->
+          <section class="card" id="c2">
+            <div class="card-head"><h2>支付能力</h2>
+              <div class="card-tools"><span class="meta">可多选</span><button class="link" data-edit>编辑</button></div></div>
+            <div class="view">
+              <div class="pay">
+                <span class="chip on"><b></b>微信支付分</span><span class="chip on"><b></b>支付宝单次代扣</span><span class="chip"><b></b>随行付</span><span class="chip"><b></b>FIUU 线上</span><span class="chip"><b></b>ABA PayWay</span>
+              </div>
+            </div>
+            <div class="edit">
+              <div class="pay">
+                <label class="chip on"><input type="checkbox" checked><b></b>微信支付分</label>
+                <label class="chip on"><input type="checkbox" checked><b></b>支付宝单次代扣</label>
+                <label class="chip"><input type="checkbox"><b></b>随行付</label>
+                <label class="chip"><input type="checkbox"><b></b>FIUU 线上</label>
+                <label class="chip"><input type="checkbox"><b></b>ABA PayWay</label>
+              </div>
+            </div>
+            <div class="card-foot"><button class="btn" data-cancel>取消</button><button class="btn primary" data-save>保存</button></div>
+          </section>
+
+          <!-- 卡片 3：固件 -->
+          <section class="card" id="c3">
+            <div class="card-head"><h2>固件</h2>
+              <div class="card-tools"><button class="link" data-edit>编辑</button></div></div>
+            <div class="view">
+              <dl>
+                <div><dt>固件</dt><dd class="empty">未指定</dd></div>
+                <div class="num"><dt>已安装版本时间</dt><dd class="empty">未填写</dd></div>
+              </dl>
+            </div>
+            <div class="edit">
+              <div class="form-grid">
+                <div class="field"><label for="f-fw">固件</label><input class="input" id="f-fw" placeholder="未指定"></div>
+                <div class="field"><label for="f-fwdate">已安装版本时间</label><input class="input num" id="f-fwdate" type="date"></div>
+              </div>
+            </div>
+            <div class="card-foot"><button class="btn" data-cancel>取消</button><button class="btn primary" data-save>保存</button></div>
+          </section>
+
+          <!-- 卡片 4：运维状态（纯只读） -->
+          <section class="card ro">
+            <div class="card-head"><h2>运维状态</h2></div>
+            <dl class="num">
+              <div><dt>运维连接状态</dt><dd><span class="badge success"><i></i>在线</span></dd></div>
+              <div><dt>运行模式</dt><dd>正式运营</dd></div>
+              <div><dt>设备识别号来源</dt><dd>IMEI</dd></div>
+              <div><dt>最近运维联系时间</dt><dd>2026-11-17 09:35:57</dd></div>
+              <div><dt>身份绑定时间</dt><dd>2026-11-04 12:40:37</dd></div>
+              <div><dt>运维 APP 版本</dt><dd>1.0.33</dd></div>
+            </dl>
+          </section>
+
+          <!-- 占位：后续按同一规范改造 -->
+          <section class="card ghost"><div class="card-head"><h2>运营配置</h2><span class="meta">下一步改造</span></div></section>
+          <section class="card ghost"><div class="card-head"><h2>终端内容</h2><span class="meta">下一步改造</span></div></section>
+        </div>
+
+        <!-- ============ 侧栏：设备状态 ============ -->
+        <aside class="page-aside">
+          <div class="card" style="margin-bottom:0">
+            <div class="card-head"><h2>设备状态</h2></div>
+            <div class="status">
+              <ul>
+                <li><span class="k">生命周期</span><span class="badge success"><i></i>运营中</span></li>
+                <li><span class="k">机器在线</span><span class="badge success"><i></i>在线</span></li>
+                <li><span class="k">销售状态</span><span class="badge success"><i></i>在售</span></li>
+                <li><span class="k">门锁状态</span><span class="badge neutral"><i></i>未知</span></li>
+                <li><span class="k">告警</span><span class="badge success"><i></i>无严重告警</span></li>
+              </ul>
+            </div>
+            <div class="aside-block">
+              <div class="fact"><span>最后在线</span><b class="num">2026-11-17 09:38:37</b></div>
+              <div class="fact"><span>激活时间</span><b class="num">2026-10-08 16:53:07</b></div>
+              <div class="fact"><span>当前版本</span><b class="num">v1.0.48</b></div>
+            </div>
+            <div class="aside-block">
+              <a class="go" href="#">查看 IoT 和告警 <span>›</span></a>
+              <a class="go" href="#">查看设备日志 <span>›</span></a>
+              <a class="go" href="#">远程升级 <span>›</span></a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="note"><button onclick="this.parentNode.remove()">×</button><b>方案 B · 概览优先</b>默认全部只读、可快速浏览；点卡片右上「编辑」才变表单，卡内取消 / 保存。</div>
+
+<script>
+(function(){
+  var body=document.body, scheme=body.getAttribute('data-scheme');
+  /* 支付能力勾选 */
+  Array.prototype.forEach.call(document.querySelectorAll('.edit .chip input'),function(i){
+    i.addEventListener('change',function(){ i.parentNode.classList.toggle('on',i.checked); markDirty(); });
+  });
+  /* 方案 A：有改动后启用页头保存 */
+  function markDirty(){
+    if(scheme!=='a') return;
+    body.classList.add('dirty'); document.getElementById('save').disabled=false;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.card .edit .input, .card .edit select'),function(i){
+    i.addEventListener('input',markDirty); i.addEventListener('change',markDirty);
+  });
+  /* 方案 B：卡片内 编辑 / 取消 / 保存 */
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    var ed=t.closest('[data-edit]'), cn=t.closest('[data-cancel]'), sv=t.closest('[data-save]');
+    if(ed){ ed.closest('.card').classList.add('editing'); }
+    if(cn){ cn.closest('.card').classList.remove('editing'); }
+    if(sv){ var c=sv.closest('.card'); c.classList.remove('editing'); toast('已保存'); }
+  });
+  document.getElementById('save').addEventListener('click',function(){ body.classList.remove('dirty'); this.disabled=true; });
+  /* 更多菜单 */
+  var more=document.getElementById('more');
+  document.getElementById('moreBtn').addEventListener('click',function(e){ e.stopPropagation(); more.classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(!e.target.closest('.more')) more.classList.remove('open'); });
+  function toast(m){ var n=document.querySelector('.note'); if(n){ n.querySelector('b').textContent=m; } }
+})();
+</script>
+</body>
+</html>

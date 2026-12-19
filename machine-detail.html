@@ -1370,6 +1370,7 @@ html.is-standalone #mdClose{display:none!important}
     save: save,
     isDirty: function(){ return dirty; },
     guardClose: function(){ if(dirty){ openMask("closeMask"); return true; } return false; },
+    resetDirty: function(){ dirty = false; },
     setSrc: setSrc
   };
 
@@ -2737,5 +2738,382 @@ renderSide();render();
   window.addEventListener('scroll',hide,true);
 })();
 })();</script>
+<style id="pg-style">
+/* ===== 整页 + 方案 B（默认只读、卡内编辑）：只覆盖外壳与卡片层，不改各分区内部样式 ===== */
+html.pg-on{--pg-bg:#F1F1F1;--pg-line:#E3E3E3;--pg-text:#303030;--pg-text-2:#616161;--pg-text-3:#8A8A8A;--pg-brand:#3b5bdb;--pg-brand-bg:#EEF2FF;--pg-ok-bg:#E8F5F0;--pg-ok-text:#014B40;--pg-neutral-bg:#F1F1F1;--pg-neutral-text:#616161;background:var(--pg-bg)}
+html.pg-on body{background:var(--pg-bg)}
+html.pg-on .el-overlay.is-drawer{position:relative!important;height:auto;overflow:visible;background:var(--pg-bg)}
+html.pg-on .device-drawer-root.el-drawer{position:static!important;height:auto;background:transparent;box-shadow:none}
+html.pg-on .device-drawer-root.el-drawer,html.pg-on.is-standalone .device-drawer-root.el-drawer{width:100%!important;max-width:none!important;left:0!important;right:auto!important;box-shadow:none!important}
+html.pg-on body,html.pg-on.is-standalone body{overflow:visible!important;background:var(--pg-bg)!important}
+html.pg-on .el-overlay.is-drawer,html.pg-on.is-standalone .el-overlay.is-drawer{background:var(--pg-bg)!important}
+html.pg-on .device-drawer-root .el-drawer__body{overflow:visible}
+html.pg-on .device-drawer{height:auto;min-height:100vh;background:transparent}
+
+/* 页头 */
+html.pg-on .pg-back{display:flex;align-items:center;gap:4px;width:1248px;max-width:100%;margin:0 auto;padding:16px 24px 0;font-size:13px;color:var(--pg-text-2);cursor:pointer}
+html.pg-on .pg-back:hover{color:var(--pg-brand)}
+html.pg-on .drawer-header{width:1248px;max-width:100%;margin:0 auto;padding:6px 24px 12px!important;background:transparent;border-bottom:0;align-items:center!important;gap:16px}
+html.pg-on .drawer-title{font-size:24px!important;font-weight:600!important;line-height:32px!important;letter-spacing:0!important;overflow:visible;white-space:normal;display:flex;align-items:center;gap:10px}
+html.pg-on .drawer-subtitle{margin-top:4px!important;font-size:13px!important;color:var(--pg-text-2)!important}
+html.pg-on .pg-badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;background:var(--pg-ok-bg);color:var(--pg-ok-text);font-size:13px;font-weight:400;flex:0 0 auto}
+html.pg-on .pg-badge.neutral{background:var(--pg-neutral-bg);color:var(--pg-neutral-text)}
+html.pg-on .pg-badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
+html.pg-on .pg-acts{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+html.pg-on .pg-btn{height:36px!important;padding:0 14px!important;border:1px solid var(--pg-line)!important;border-radius:8px!important;background:#fff!important;color:var(--pg-text-2)!important;font-size:13px!important;font-weight:400!important;box-shadow:none!important;cursor:pointer}
+html.pg-on .pg-btn:hover{border-color:#616161!important;color:var(--pg-text)!important}
+html.pg-on .drawer-footer{display:none!important}
+html.pg-on .pg-back,html.pg-on .drawer-header,html.pg-on .drawer-tabs,html.pg-on #db{box-sizing:border-box}
+
+/* 二级 Tab */
+html.pg-on .drawer-tabs{position:sticky;top:0;z-index:20;width:1248px;max-width:100%;margin:0 auto;padding:0 24px!important;background:var(--pg-bg);border-bottom:1px solid var(--pg-line);gap:26px!important;overflow:visible!important}
+html.pg-on .drawer-tab{padding:14px 0!important;font-size:14px!important;font-weight:600!important;color:var(--pg-text-2)!important;border-bottom:2px solid transparent;margin-bottom:-1px}
+html.pg-on .drawer-tab--active{color:var(--pg-brand)!important;border-bottom-color:var(--pg-brand)!important}
+
+/* 内容区：常规 Tab 两栏（主栏 + 侧栏），重型 Tab 全宽 */
+html.pg-on #db{width:1248px;max-width:100%;margin:0 auto;padding:16px 24px 48px!important;background:var(--pg-bg)!important;overflow:visible;box-sizing:border-box}
+html.pg-on.pg-base #db{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+html.pg-on #db .md-pane{display:none}
+html.pg-on #db .md-pane.on{display:block;grid-column:1;min-width:0}
+html.pg-on .drawer-body--product-style .basic-tab{gap:16px!important}
+html.pg-on .drawer-body--product-style .basic-section{padding:16px!important;border:1px solid var(--pg-line)!important;border-radius:12px!important;box-shadow:none!important}
+html.pg-on .pg-gone{display:none!important}
+
+/* 侧栏：设备状态 */
+html.pg-on .pg-aside{display:none}
+html.pg-on.pg-base .pg-aside{display:block;grid-column:2;position:sticky;top:68px}
+html.pg-on .pg-panel{background:#fff;border:1px solid var(--pg-line);border-radius:12px;padding:16px}
+html.pg-on .pg-panel h3{margin:0 0 12px;font-size:16px;line-height:24px;font-weight:600;color:var(--pg-text)}
+html.pg-on .pg-st{list-style:none;margin:0;padding:0}
+html.pg-on .pg-st li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+html.pg-on .pg-st li+li{border-top:1px solid var(--pg-line)}
+html.pg-on .pg-st .k{color:var(--pg-text-2);font-size:13px}
+html.pg-on .pg-blk+.pg-blk{margin-top:12px;padding-top:12px;border-top:1px solid var(--pg-line)}
+html.pg-on .pg-fact{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-variant-numeric:tabular-nums}
+html.pg-on .pg-fact span{color:var(--pg-text-2)}
+
+/* 卡片：编辑入口 / 只读值 / 卡内保存 */
+html.pg-on .pg-card{position:relative}
+html.pg-on .terminal-section__label-row .pg-edit-btn{position:absolute;right:16px;top:14px;margin:0}
+html.pg-on .pg-edit-btn{border:0;background:transparent;color:var(--pg-brand);font:inherit;font-size:13px;line-height:20px;padding:2px 8px;margin-left:auto;border-radius:4px;cursor:pointer;white-space:nowrap}
+html.pg-on .pg-edit-btn:hover{background:var(--pg-brand-bg)}
+html.pg-on .pg-hide{display:none!important}
+html.pg-on .pg-val{display:block;font-size:14px;line-height:20px;padding:6px 0;color:#0f172b;word-break:break-word;min-height:32px}
+html.pg-on .pg-val.empty{color:var(--pg-text-3)}
+html.pg-on .pg-card.pg-view .pa-i,html.pg-on .pg-card.pg-view .src-i{cursor:default}
+html.pg-on .pg-foot{display:none;align-items:center;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--pg-line)}
+html.pg-on .pg-card.pg-editing .pg-foot{display:flex}
+html.pg-on .pg-foot button{height:36px;padding:0 16px;border:1px solid var(--pg-line);border-radius:8px;background:#fff;color:var(--pg-text-2);font-size:13px;cursor:pointer}
+html.pg-on .pg-foot button:hover{border-color:#616161;color:var(--pg-text)}
+html.pg-on .pg-foot .pg-save{background:var(--pg-brand);border-color:var(--pg-brand);color:#fff;font-weight:500}
+html.pg-on .pg-foot .pg-save:hover{background:#2f4ab8;border-color:#2f4ab8;color:#fff}
+html.pg-on .md-toast{z-index:3000}
+</style>
+
+<script id="pg-script">
+/* ===== 设备详情：抽屉改整页 + 方案 B（默认只读，卡片内编辑/保存） =====
+   适用：设备信息(0)、运营配置(1)、终端内容(2)、IoT和告警(4)、设备日志(5)、远程升级(6)
+   不动：货道&商品展示(3)，保持 iframe 加载料仓稿 */
+(function(){
+  "use strict";
+  var doc = document, root = doc.documentElement;
+  function $(s, r){ return (r || doc).querySelector(s); }
+  function $$(s, r){ return [].slice.call((r || doc).querySelectorAll(s)); }
+  function txt(n){ return n ? n.textContent.replace(/\s+/g, " ").trim() : ""; }
+  var toastEl = doc.getElementById("mdToast"), toastTimer = 0;
+  function toast(msg){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 2200);
+  }
+
+  root.classList.add("pg-on");
+
+  /* ---------- 1. 页头：返回链接 + 状态徽标 + 操作按钮 ---------- */
+  var head = $(".drawer-header"), foot = $(".drawer-footer"), body = $("#db");
+  if(head){
+    var back = doc.createElement("div");
+    back.className = "pg-back";
+    back.textContent = "‹ 设备列表";
+    back.addEventListener("click", function(){ var x = doc.getElementById("mdClose"); if(x) x.click(); });
+    head.parentNode.insertBefore(back, head);
+
+    var acts = doc.createElement("div");
+    acts.className = "pg-acts";
+    if(foot) $$(".drawer-footer__actions [data-md]", foot).forEach(function(b){ b.classList.add("pg-btn"); acts.appendChild(b); });
+    head.appendChild(acts);
+    var x = doc.getElementById("mdClose");
+    if(x) x.remove();
+  }
+
+  /* ---------- 2. 侧栏：设备状态（从「设备信息」第一分区读出，原分区移出主栏） ---------- */
+  var pane0 = $(".md-pane[data-tab='0']");
+  var items = [], times = [], secStatus = null;
+  if(pane0){
+    $$(".basic-section", pane0).forEach(function(s){ if(txt($(".basic-section__title", s)) === "设备状态") secStatus = s; });
+    if(secStatus){
+      $$(".st-tile", secStatus).forEach(function(t){
+        items.push({ k: txt($(".st-l", t)).replace(/^无严重告警$/, "告警"), v: txt($(".st-v", t)), muted: !!$(".st-v.muted", t) });
+      });
+      if(!items.length) $$(".status-item", secStatus).forEach(function(it){
+        var b = $(".status-badge", it);
+        items.push({ k: txt($(".status-item__label", it)).replace(/^无严重告警$/, "告警"), v: b ? txt(b) : "未知", muted: !b || txt(b) === "未知" });
+      });
+      $$(".st-fact", secStatus).forEach(function(f){ times.push({ k: txt($("span", f)), v: txt($("b", f)) }); });
+      if(!times.length) $$(".status-time", secStatus).forEach(function(f){ times.push({ k: txt($(".status-time__label", f)), v: txt($("strong", f)) }); });
+      secStatus.classList.add("pg-gone");
+    }
+  }
+  var aside = doc.createElement("aside");
+  aside.className = "pg-aside";
+  aside.innerHTML = '<div class="pg-panel"><h3>设备状态</h3>' +
+    '<ul class="pg-st">' + items.map(function(o){
+      return '<li><span class="k">' + o.k + '</span><span class="pg-badge' + (o.muted ? " neutral" : "") + '"><i></i>' + o.v + '</span></li>';
+    }).join("") + '</ul>' +
+    (times.length ? '<div class="pg-blk">' + times.map(function(o){ return '<div class="pg-fact"><span>' + o.k + '</span><b>' + o.v + '</b></div>'; }).join("") + '</div>' : '') +
+    '</div>';
+  if(body) body.appendChild(aside);
+
+  /* 生命周期状态挂到标题旁 */
+  if(items.length){
+    var t = $("#devName");
+    if(t && !$(".pg-badge", t.parentNode)){
+      var life = items.filter(function(o){ return o.k === "生命周期"; })[0] || items[0];
+      t.insertAdjacentHTML("afterend", '<span class="pg-badge' + (life.muted ? " neutral" : "") + '"><i></i>' + life.v + '</span>');
+    }
+  }
+
+  /* ---------- 3. 常规 Tab 两栏 / 重型 Tab 全宽 ---------- */
+  var BASE_TABS = [0, 1, 2, 6];
+  function curTab(){ var on = $(".md-pane.on"); return on ? +on.getAttribute("data-tab") : -1; }
+  function syncMode(){ root.classList.toggle("pg-base", BASE_TABS.indexOf(curTab()) > -1); }
+
+  /* ---------- 4. 方案 B：卡片定义 ---------- */
+  var CARDS = [];
+  function addCard(el, type, opts){ if(el) CARDS.push({ el: el, type: type, opts: opts || {} }); }
+  function sectionByTitle(rootEl, title){
+    var hit = null;
+    $$(".basic-section", rootEl).forEach(function(s){ if(!hit && txt($(".basic-section__title", s)) === title) hit = s; });
+    return hit;
+  }
+  function secByTitle(rootEl, title){
+    var hit = null;
+    $$(".sec", rootEl).forEach(function(s){ if(!hit && txt($(".sec-hd h2", s)) === title) hit = s; });
+    return hit;
+  }
+
+  /* 设备信息：三张可编辑表单卡 + 一张只读卡 */
+  addCard(sectionByTitle(pane0, "基本信息"), "form", { head: ".basic-section__head" });
+  addCard(sectionByTitle(pane0, "支付能力"), "form", { head: ".basic-section__head" });
+  addCard(sectionByTitle(pane0, "固件"), "form", { head: ".basic-section__head" });
+  addCard(sectionByTitle(pane0, "运维状态"), "static");
+  /* 运营配置：营业信息、交易配置可编辑；终端安全为账号操作表，保持原样 */
+  var pane1 = $(".md-pane[data-tab='1']");
+  addCard(secByTitle(pane1, "营业信息"), "form", { head: ".sec-hd", ops: true, keep: ".pcard" });
+  addCard(secByTitle(pane1, "终端安全"), "static");
+  addCard(secByTitle(pane1, "交易配置"), "form", { head: ".sec-hd", hide: [".qrx-slot"], hideText: ["更换", "删除"] });
+  /* 终端内容：每个素材分区各成一张可编辑卡 */
+  var pane2 = $(".md-pane[data-tab='2']");
+  $$(".terminal-panel .terminal-section", pane2).forEach(function(s){
+    addCard(s, "form", {
+      head: ".terminal-section__header-row, .terminal-section__label-row",
+      hide: [".terminal-media-card__remove", ".image-upload__remove", ".terminal-media-card__handle", ".image-upload__trigger"],
+      keep: ".terminal-media-card__visual"
+    });
+  });
+  /* IoT和告警 / 设备日志 / 远程升级：记录类卡片保持只读，命令表单与筛选保持可用 */
+  [[4, ".alert-records"], [5, ".history-section"], [6, ".status-bar"], [6, ".history-section"]].forEach(function(p){
+    addCard($(".md-pane[data-tab='" + p[0] + "'] " + p[1]), "static");
+  });
+
+  var TEXT_CTRL = "input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea";
+
+  function valText(el){
+    if(el.tagName === "SELECT"){
+      var o = el.options[el.selectedIndex];
+      var v = o ? o.textContent.trim() : "";
+      return (v === "" || v === "—") ? "" : v;
+    }
+    return (el.value || "").trim();
+  }
+  function shownText(el){
+    var v = valText(el);
+    if(v) return { t: v, empty: false };
+    if(el.tagName === "SELECT") return { t: "未选择", empty: true };
+    return { t: el.placeholder || "未填写", empty: !el.placeholder };
+  }
+  function enterView(card){
+    card.el.classList.remove("pg-editing");
+    card.el.classList.add("pg-view");
+    $$(TEXT_CTRL, card.el).forEach(function(c){
+      if(c.closest(".mask")) return;
+      c.classList.add("pg-hide", "pg-src");
+      var nxt = c.nextSibling;
+      if(!(nxt && nxt.nodeType === 1 && nxt.classList.contains("pg-val"))){
+        nxt = doc.createElement("span");
+        nxt.className = "pg-val";
+        c.parentNode.insertBefore(nxt, c.nextSibling);
+      }
+      var s = shownText(c);
+      nxt.textContent = s.t;
+      nxt.classList.toggle("empty", s.empty);
+    });
+    (card.hideEls || []).forEach(function(h){ h.classList.add("pg-hide"); });
+  }
+  function enterEdit(card){
+    $$(".pg-val", card.el).forEach(function(n){ n.remove(); });
+    $$(".pg-src", card.el).forEach(function(c){ c.classList.remove("pg-hide"); });
+    (card.hideEls || []).forEach(function(h){ h.classList.remove("pg-hide"); });
+    card.el.classList.remove("pg-view");
+    card.el.classList.add("pg-editing");
+    card.snap = $$(TEXT_CTRL + ",input[type=checkbox],input[type=radio]", card.el).filter(function(c){ return !c.closest(".mask"); })
+      .map(function(c){ return { el: c, v: c.value, c: c.checked }; });
+  }
+  function restore(card){
+    (card.snap || []).forEach(function(s){
+      if(s.el.type === "checkbox" || s.el.type === "radio") s.el.checked = s.c;
+      else s.el.value = s.v;
+    });
+    card.snap = null;
+    if(card.opts.ops && window.MACHINE_OPS){
+      var r = $(".src-i input:checked", card.el);
+      if(r && typeof window.MACHINE_OPS.setSrc === "function") window.MACHINE_OPS.setSrc(r.value);
+      if(typeof window.MACHINE_OPS.resetDirty === "function") window.MACHINE_OPS.resetDirty();
+    }
+    enterView(card);
+  }
+  function doSave(card){
+    if(card.opts.ops && window.MACHINE_OPS && window.MACHINE_OPS.save){
+      window.MACHINE_OPS.save();
+      if(window.MACHINE_OPS.isDirty && window.MACHINE_OPS.isDirty()) return; /* 校验未通过，留在编辑态 */
+    } else {
+      toast("已保存");
+    }
+    card.snap = null;
+    enterView(card);
+  }
+  function exitAll(){ CARDS.forEach(function(c){ if(c.el.classList.contains("pg-editing")) restore(c); }); }
+
+  /* ---------- 5. 初始化每张卡片 ---------- */
+  CARDS.forEach(function(card){
+    card.el.classList.add("pg-card");
+    if(card.type !== "form") return;
+    var hdr = null;
+    (card.opts.head || "").split(",").forEach(function(s){ if(!hdr) hdr = $(s.trim(), card.el); });
+    card.hideEls = [];
+    [].concat(card.opts.hide || []).forEach(function(sel){ $$(sel, card.el).forEach(function(h){ card.hideEls.push(h); }); });
+    [].concat(card.opts.hideText || []).forEach(function(w){ $$("button", card.el).forEach(function(b){ if(txt(b) === w) card.hideEls.push(b); }); });
+    [].concat(card.opts.keep || []).forEach(function(sel){ $$(sel, card.el).forEach(function(k){ k.setAttribute("data-pg-keep", ""); }); });
+
+    var btn = doc.createElement("button");
+    btn.type = "button";
+    btn.className = "pg-edit-btn";
+    btn.textContent = "编辑";
+    btn.addEventListener("click", function(e){ e.stopPropagation(); enterEdit(card); });
+    if(hdr) hdr.appendChild(btn); else card.el.insertBefore(btn, card.el.firstChild);
+
+    var f = doc.createElement("div");
+    f.className = "pg-foot";
+    f.innerHTML = '<button type="button" class="pg-cancel">取消</button><button type="button" class="pg-save">保存</button>';
+    card.el.appendChild(f);
+    $(".pg-cancel", f).addEventListener("click", function(){ restore(card); });
+    $(".pg-save", f).addEventListener("click", function(){ doSave(card); });
+    enterView(card);
+  });
+
+  /* ---------- 6. 只读态：拦截卡片内的交互（保留「编辑」入口与显式放行的元素） ---------- */
+  function locked(e){
+    var t = e.target;
+    if(!t || !t.closest) return false;
+    var card = t.closest(".pg-card.pg-view");
+    if(!card || t.closest(".pg-edit-btn,[data-pg-keep]")) return false;
+    return !!t.closest("button,input,select,textarea,label,a,[draggable='true']");
+  }
+  ["mousedown", "click", "change", "keydown", "dragstart", "input"].forEach(function(ev){
+    doc.addEventListener(ev, function(e){ if(locked(e)){ e.preventDefault(); e.stopPropagation(); } }, true);
+  });
+
+  /* ---------- 7. Tab 切换：退出编辑态并切换布局 ---------- */
+  $$(".drawer-tab").forEach(function(b){ b.addEventListener("click", function(){ exitAll(); syncMode(); }); });
+  syncMode();
+})();
+</script>
+<script>
+/* VS device detail · product-tab language toggle only (no whole-page i18n) */
+(function(){
+  if (window.__vsTabLangReady) return;
+  window.__vsTabLangReady = true;
+
+  var KEY = 'vsProductTabLang';
+  var ZH = 'DESIGN-料仓商品-表格列表.html?from=vs0103';
+  var EN = 'DESIGN-料仓商品-英文版.html?from=vs0103';
+  var lang = 'zh';
+  try { lang = localStorage.getItem(KEY) || 'zh'; } catch(e){}
+  if (lang !== 'en') lang = 'zh';
+
+  var btn = null, lastLabel = null, lastDisplay = null, lastTitle = null;
+
+  function frames(){
+    return [].slice.call(document.querySelectorAll('iframe.sp-final-frame'));
+  }
+  function isEN(f){
+    return ((f && f.getAttribute('src')) || '').indexOf('英文版') >= 0;
+  }
+  function syncFrame(){
+    frames().forEach(function(f){
+      if (lang === 'en' && !isEN(f)) f.setAttribute('src', EN);
+      else if (lang === 'zh' && isEN(f)) f.setAttribute('src', ZH);
+    });
+  }
+  function paint(){
+    if (!btn) return;
+    var label = (lang === 'en') ? '中' : 'EN';
+    if (label !== lastLabel) { btn.textContent = label; lastLabel = label; }
+    var title = (lang === 'en') ? 'Switch product tab to Chinese' : 'Switch product tab to English';
+    if (title !== lastTitle) { btn.title = title; lastTitle = title; }
+    var disp = frames().length ? '' : 'none';
+    if (disp !== lastDisplay) { btn.style.display = disp; lastDisplay = disp; }
+  }
+  function ensureBtn(){
+    var acts = document.querySelector('.pg-acts');
+    if (!acts) return;
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pg-btn vs-tablang-btn';
+      btn.setAttribute('data-vs-no-i18n', '1');
+      btn.addEventListener('click', function(){
+        lang = (lang === 'en') ? 'zh' : 'en';
+        try { localStorage.setItem(KEY, lang); } catch(e){}
+        paint();
+        syncFrame();
+      });
+      acts.insertBefore(btn, acts.firstChild);
+      var st = document.createElement('style');
+      st.textContent = '.vs-tablang-btn{min-width:44px;font-weight:700;letter-spacing:.02em}';
+      document.head.appendChild(st);
+      lastLabel = null; lastDisplay = null; lastTitle = null;
+    } else if (btn.parentNode !== acts) {
+      acts.insertBefore(btn, acts.firstChild);
+    }
+    paint();
+  }
+  function tick(){ ensureBtn(); syncFrame(); }
+
+  tick();
+  /* 只监听 childList：等待动态注入的 .pg-acts / iframe；幂等 paint 避免自触发循环 */
+  var mo = new MutationObserver(function(){ tick(); });
+  mo.observe(document.body, { childList: true, subtree: true });
+
+  window.__vsTabLang = {
+    get lang(){ return lang; },
+    set: function(v){ lang = (v === 'en') ? 'en' : 'zh'; try{ localStorage.setItem(KEY, lang); }catch(e){} paint(); syncFrame(); },
+    frames: function(){ return frames().map(function(f){ return f.getAttribute('src'); }); }
+  };
+})();
+
+</script>
 </body>
 </html>

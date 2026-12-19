@@ -99,6 +99,9 @@
   /* 预包装 2.0：同目录 prepack2/index.html 整页嵌入，保留生产 UI */
   .content.pp2-mode{padding:0;max-width:none}
   .pp2-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
+  /* 商品模板：同目录 product-template/index.html 整页嵌入（embed=1 隐藏原型外壳） */
+  .content.tpl-mode{padding:0;max-width:none}
+  .tpl-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
   .bc-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:var(--surface)}
   /* 支付管理：无二级菜单，内容整页嵌入 */
   body.no-sub .app{grid-template-columns:var(--nav-w) minmax(0,1fr)}
@@ -540,10 +543,10 @@
 
   /* 机器 · 设备详情抽屉（iframe 载入本地页面 machine-detail.html，头部 / 七个 Tab / 底栏均由页面自身提供） */
   body.mdr-open{overflow:hidden}
-  .mdr-mask{position:fixed;inset:0;background:rgba(26,26,26,.42);z-index:80;opacity:0;pointer-events:none;transition:opacity .22s ease}
+  .mdr-mask{display:none;position:fixed;inset:0;background:rgba(26,26,26,.42);z-index:80;opacity:0;pointer-events:none;transition:opacity .22s ease}
   .mdr-mask.on{opacity:1;pointer-events:auto}
-  .mdr{position:fixed;top:0;right:0;height:100vh;width:1200px;max-width:100vw;background:#F1F1F1;z-index:81;display:flex;flex-direction:column;box-shadow:var(--sh-modal);transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1)}
-  .mdr.on{transform:none}
+  .mdr{position:fixed;top:54px;left:calc(var(--nav-w) + var(--sub-w));right:0;height:calc(100vh - 54px);width:auto;background:#F1F1F1;z-index:81;display:flex;flex-direction:column;box-shadow:none;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .18s ease,transform .18s ease}
+  .mdr.on{transform:none;opacity:1;pointer-events:auto}
   .mdr-frame{flex:1;width:100%;min-height:0;border:0;display:block;background:#F1F1F1}
   tr.mrow{cursor:pointer}
   tr.mrow:hover td{background:var(--ds-surface-2)}
@@ -905,6 +908,7 @@
       <button class="nav-child" data-catsub="prepack"><span class="nc-dot"></span><span>预包装商品</span></button>
       <button class="nav-child" data-catsub="freshmadeui"><span class="nc-dot"></span><span>现制商品</span></button>
       <button class="nav-child" data-catsub="prepack2"><span class="nc-dot"></span><span>预包装 2.0</span></button>
+      <button class="nav-child" data-catsub="template"><span class="nc-dot"></span><span>商品模板</span></button>
     </div>
     <button class="nav-item" data-mod="brandcomp" data-tip="品牌组件"><svg class="ic"><use href="#i-device"/></svg><span class="nav-label">品牌组件</span><span class="nav-caret">›</span></button>
     <div class="nav-children" id="bcChildren">
@@ -1071,7 +1075,7 @@ const SECTIONS={
   analytics:{name:'报表与分析',sub:'7 个模块 · 按优先级开放',foot:'P0 基础统计 · P1 需数据前提<br />P2 自定义分析',
     subs:MODULES.map(m=>({id:m.id,name:m.name,pri:m.pri}))},
   catalog:{name:'商品',sub:'预包装商品 · 现制商品',foot:'商品库 · 配方',
-    subs:[{id:'prepack',name:'预包装商品'},{id:'freshmadeui',name:'现制商品'},{id:'prepack2',name:'预包装 2.0'}]},
+    subs:[{id:'prepack',name:'预包装商品'},{id:'freshmadeui',name:'现制商品'},{id:'prepack2',name:'预包装 2.0'},{id:'template',name:'商品模板'}]},
   machine:{name:'机器',sub:'设备资产 · 机器模板',foot:'设备资产<br />模板配置',
     subs:[{id:'list',name:'机器列表'},{id:'template',name:'机器模板'}]},
   /* 订单：整页嵌入 orders/index.html（保留生产 UI，iframe 隔离样式） */
@@ -2124,12 +2128,7 @@ const FRESHMADE_ROWS=[
 const MACHINE_LIST_ROWS=[
   {id:'VS-0142',name:'VS-0142',model:'AI 视觉开门柜 · L-1200',loc:'中环中心 H6',status:'在线',mode:'运营商',tenant:'Aurora Vending'},
   {id:'VS-0088',name:'VS-0088',model:'传统售卖机 · V-600',loc:'尖沙咀 K11',status:'在线',mode:'租户',tenant:'佳存'},
-  {id:'VS-0103',name:'VS-0103',model:'现制饮品机 · B-300',loc:'樟宜机场 T3',status:'离线',mode:'工厂',tenant:'VendSolution'},
-  {id:'VS-0205',name:'VS-0205',model:'AI 视觉开门柜 · L-900',loc:'Mid Valley',status:'在线',mode:'运营商',tenant:'Aurora Vending'},
-  {id:'VS-0311',name:'VS-0311',model:'传统售卖机 · V-600',loc:'Siam Paragon',status:'在线',mode:'租户',tenant:'佳存'},
-  {id:'VS-0409',name:'VS-0409',model:'现制饮品机 · B-300',loc:'未分配点位',status:'离线',mode:'工厂',tenant:'VendSolution'},
-  {id:'VS-0522',name:'VS-0522',model:'双开门售卖机 · D-200',loc:'学校 A 栋',status:'在线',mode:'运营商',tenant:'Aurora Vending'},
-  {id:'VS-0617',name:'VS-0617',model:'AI 视觉开门柜 · L-1200',loc:'办公室 B2',status:'在线',mode:'租户',tenant:'佳存'}
+  {id:'VS-0103',name:'VS-0103',model:'现制饮品机 · B-300',loc:'樟宜机场 T3',status:'离线',mode:'工厂',tenant:'VendSolution'}
 ];
 const TENANT_LIST=[
   {id:'TN-001',name:'Aurora Vending',plan:'Enterprise',region:'HK / SG',status:'启用'},
@@ -2204,13 +2203,13 @@ const TAG_BIND={
   'T-MT-4':['MT-004'],
   'T-MT-5':['MT-005'],
   'T-MT-6':['MT-001','MT-006'],
-  'T-VM-1':['VS-0142','VS-0205','VS-0522'],
-  'T-VM-2':['VS-0088','VS-0311','VS-0617'],
-  'T-VM-3':['VS-0409'],
-  'T-VM-4':['VS-0142','VS-0409'],
-  'T-VM-5':['VS-0311'],
-  'T-VM-6':['VS-0522'],
-  'T-VM-7':['VS-0617'],
+  'T-VM-1':['VS-0142'],
+  'T-VM-2':['VS-0088'],
+  'T-VM-3':[],
+  'T-VM-4':['VS-0142'],
+  'T-VM-5':[],
+  'T-VM-6':[],
+  'T-VM-7':[],
   'T-TN-1':['TN-001','TN-002','TN-004'], 'T-TN-2':['TN-001','TN-003'], 'T-TN-3':['TN-005'], 'T-TN-4':['TN-002','TN-004'],
   'T-PL-1':['PL-001','PL-002','PL-004'], 'T-PL-2':['PL-002','PL-005'], 'T-PL-3':['PL-004'], 'T-PL-4':['PL-006']
 };
@@ -2517,8 +2516,8 @@ const GROUP_BIND={
   'G-PK-4':['PK-005'], 'G-PK-5':['PK-007','PK-008'], 'G-PK-6':['PK-002','PK-004'],
   'G-MT-1':['MT-001','MT-003','MT-006'], 'G-MT-2':['MT-004','MT-008'], 'G-MT-3':['MT-001','MT-004','MT-007'],
   'G-MT-4':['MT-004','MT-005'], 'G-MT-5':['MT-002','MT-006'], 'G-MT-6':['MT-001','MT-003'],
-  'G-VM-1':['VS-0142','VS-0205','VS-0522'], 'G-VM-2':['VS-0088','VS-0311','VS-0617'], 'G-VM-3':['VS-0409'],
-  'G-VM-4':['VS-0142','VS-0205','VS-0311'], 'G-VM-5':['VS-0311','VS-0617'], 'G-VM-6':['VS-0522','VS-0088'],   'G-VM-7':['VS-0205','VS-0617'],
+  'G-VM-1':['VS-0142'], 'G-VM-2':['VS-0088'], 'G-VM-3':[],
+  'G-VM-4':['VS-0142'], 'G-VM-5':[], 'G-VM-6':['VS-0088'],   'G-VM-7':[],
   'G-TN-1':['TN-001','TN-002','TN-003'], 'G-TN-2':['TN-004'], 'G-TN-3':['TN-001'],
   'G-PL-1':['PL-001','PL-002','PL-003'], 'G-PL-2':['PL-004','PL-005'], 'G-PL-3':['PL-006']
 };
@@ -4613,6 +4612,10 @@ let BC_LAST='models';
 function pp2Page(){
   return '<iframe id="pp2Frame" class="pp2-frame" src="prepack2/index.html" title="预包装 2.0" loading="eager"></iframe>';
 }
+/* 商品模板：整页嵌入 product-template/index.html，embed=1 由宿主菜单接管导航 */
+function tplPage(){
+  return '<iframe id="tplFrame" class="tpl-frame" src="product-template/index.html?embed=1" title="商品模板" loading="eager"></iframe>';
+}
 function ordersPage(){
   return '<iframe id="ordFrame" class="ord-frame" src="orders/index.html" title="订单管理" loading="eager"></iframe>';
 }
@@ -4675,7 +4678,7 @@ function contentHTML(){
   if(state.sec==='settings') return (state.mod==='lang'||state.mod==='matrix')?localizationPage():tagGroupAdminPage();
   if(state.role==='root') return pageHTML();
   if(state.sec==='analytics') return pageHTML();
-  if(state.sec==='catalog') return state.mod==='prepack2'?pp2Page():(state.mod==='freshmadeui'?oldUIPage():catalogPage());
+  if(state.sec==='catalog') return state.mod==='prepack2'?pp2Page():(state.mod==='template'?tplPage():(state.mod==='freshmadeui'?oldUIPage():catalogPage()));
   if(state.sec==='machine') return state.mod==='template'?machineTemplatePage():machinePage();
   return '';
 }
@@ -4726,6 +4729,7 @@ function render(){
   document.getElementById('content').classList.toggle('bc-mode',state.sec==='brandcomp');
   document.getElementById('content').classList.toggle('ord-mode',state.sec==='orders');
   document.getElementById('content').classList.toggle('pp2-mode',state.sec==='catalog'&&state.mod==='prepack2');
+  document.getElementById('content').classList.toggle('tpl-mode',state.sec==='catalog'&&state.mod==='template');
   document.getElementById('content').classList.toggle('pay-mode',state.sec==='payment');
   document.getElementById('content').innerHTML=contentHTML();
   if(state.role==='admin' && state.sec==='analytics' && state.mod==='custom') updateBuilder();
