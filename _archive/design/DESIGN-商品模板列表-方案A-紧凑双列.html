@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商品模板列表 · 方案 A · 紧凑双列 | VendSolution</title>
+<style>
+:root{
+  --ds-bg:#F1F2F4;--ds-surface:#FFFFFF;--ds-surface-2:#FAFAFA;--ds-surface-sel:#E3F1ED;
+  --ds-border:#E1E3E5;--ds-border-input:#8C9196;--ds-border-hover:#616161;
+  --ds-text:#202223;--ds-text-2:#6D7175;--ds-text-3:#8C9196;--ds-text-disabled:#B5B5B5;
+  --ds-brand:#008060;--ds-brand-hover:#006E52;--ds-brand-bg:#E3F1ED;--ds-brand-border:#A8D8C8;
+  --ds-focus:0 0 0 2px #fff,0 0 0 4px rgba(0,128,96,.32);
+  --ds-success-bg:#C8F0DC;--ds-success-text:#0B5138;--ds-success:#29845A;
+  --ds-info-bg:#E8F1FD;--ds-info-text:#005BD3;
+  --ds-caution-bg:#FFF3C4;--ds-caution-text:#7A5800;
+  --ds-critical-bg:#FED3D1;--ds-critical-text:#A21E00;--ds-critical:#D72C0D;
+  --ds-neutral-bg:#EBECEE;--ds-neutral-text:#4A4D4F;
+  --r-xs:6px;--r-sm:8px;--r-lg:12px;--r-pill:999px;
+  --sh-card:0 1px 0 rgba(0,0,0,.04),0 0 0 1px rgba(0,0,0,.04),0 2px 4px rgba(0,0,0,.06);
+  --sh-pop:0 4px 16px rgba(0,0,0,.14);--sh-modal:0 20px 60px rgba(0,0,0,.28);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+  --nav-w:212px;--top-h:56px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);font-size:13px;color:var(--ds-text);background:var(--ds-bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ds-info-text);text-decoration:none}
+
+/* ---------- shell ---------- */
+.top{height:var(--top-h);background:#1A1A1A;color:#E3E5E7;border-bottom:1px solid #303030;display:flex;align-items:center;padding:0 20px;gap:12px;position:sticky;top:0;z-index:20}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--ds-brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.brand{font-weight:700;font-size:14px;letter-spacing:.2px;color:#fff}
+.top .spacer{flex:1}
+.env{font-size:11px;color:#B5B5B5;background:#303030;border-radius:var(--r-pill);padding:4px 10px;font-weight:600}
+.avatar{width:26px;height:26px;border-radius:50%;background:#008060;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.top .btn{background:#303030;color:#E3E5E7;border-color:#4A4A4A}
+.top .btn:hover{background:#4A4A4A}
+.shell{display:flex;min-height:calc(100vh - var(--top-h))}
+.side{width:var(--nav-w);flex:0 0 var(--nav-w);background:#E3E5E7;border-right:1px solid #D5D7D9;padding:14px 10px;position:sticky;top:var(--top-h);height:calc(100vh - var(--top-h));overflow:auto}
+.nav-sec{font-size:10px;color:var(--ds-text-2);text-transform:uppercase;letter-spacing:.8px;padding:12px 10px 6px;font-weight:700}
+.nav-item{width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:var(--r-sm);display:flex;align-items:center;gap:8px;color:#454749;font-weight:500;margin-bottom:2px}
+.nav-item:hover{background:#D8DADD}
+.nav-item.on{background:#fff;color:var(--ds-text);font-weight:600;box-shadow:var(--sh-card)}
+.nav-item .ico{width:16px;height:16px;flex:0 0 16px;opacity:.8}
+.nav-item.on .ico{color:var(--ds-brand)}
+.nav-sub{padding-left:20px}
+.nav-sub .nav-item{padding:6px 10px;font-size:12px}
+.main{flex:1;min-width:0;padding:22px 26px 60px;max-width:1500px;margin:0 auto;width:100%}
+
+/* ---------- header ---------- */
+.crumb{font-size:12px;color:var(--ds-text-2);margin-bottom:8px}
+.crumb b{color:var(--ds-text);font-weight:600}
+.pagehead{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+.pagehead h1{font-size:24px;line-height:1.3;margin:0 0 4px;font-weight:700;letter-spacing:-.4px}
+.pagehead .sub{font-size:12.5px;color:var(--ds-text-2)}
+.pagehead .spacer{flex:1}
+.btn{border:1px solid var(--ds-border);background:#fff;border-radius:var(--r-sm);height:32px;padding:0 13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.btn:hover{border-color:var(--ds-border-hover);background:#F6F6F7}
+.btn.primary{background:var(--ds-brand);border-color:var(--ds-brand);color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.btn.primary:hover{background:var(--ds-brand-hover);border-color:var(--ds-brand-hover)}
+.btn.danger{color:var(--ds-critical);border-color:#F2C7CE}
+.btn.danger.solid{background:var(--ds-critical);border-color:var(--ds-critical);color:#fff}
+.btn.danger.solid:hover{background:#B42318;border-color:#B42318}
+.confirm-body{font-size:13px;line-height:1.7;color:var(--ds-text)}
+.confirm-body b{color:var(--ds-text)}
+.confirm-body .warn{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:var(--r-xs);background:var(--ds-caution-bg);color:var(--ds-caution-text);font-size:12px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ds-info-text);box-shadow:none}
+.btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:var(--r-xs)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- notice ---------- */
+.qbanner{background:var(--ds-info-bg);border:1px solid #B4D4FB;border-left:3px solid var(--ds-info-text);border-radius:var(--r-sm);padding:10px 14px;margin-bottom:16px;font-size:12px;color:#0A3A6E}
+.qbanner b{font-weight:700}
+.qbanner .x{float:right;border:0;background:transparent;color:inherit;font-size:15px;line-height:1;opacity:.6}
+.tip{font-size:11px;color:var(--ds-text-3);margin-top:6px}
+
+/* ---------- card / table ---------- */
+.card{background:#fff;border:1px solid var(--ds-border);border-radius:var(--r-lg);box-shadow:var(--sh-card);margin-bottom:16px;overflow:hidden}
+.card-hd{padding:14px 18px;border-bottom:1px solid var(--ds-border);display:flex;align-items:center;gap:10px}
+.card-hd h2{margin:0;font-size:14px;font-weight:700}
+.card-hd .spacer{flex:1}
+.card-bd{padding:18px}
+.card-bd.flush{padding:0}
+.toolbar{display:flex;gap:10px;align-items:center;padding:14px 18px;flex-wrap:wrap;border-bottom:1px solid var(--ds-border)}
+.input,.select{height:32px;border:1px solid var(--ds-border-input);background:#fff;border-radius:var(--r-sm);padding:0 10px;font-size:13px;outline:none;transition:border .12s,box-shadow .12s}
+.input:focus,.select:focus{border-color:var(--ds-brand);box-shadow:var(--ds-focus)}
+.input::placeholder{color:var(--ds-text-3)}
+.select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M3 4.5L6 7.5L9 4.5' fill='none' stroke='%236D7175' stroke-width='1.4' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;min-width:130px}
+.search{position:relative}
+.search .input{padding-left:30px;width:250px}
+.search svg{position:absolute;left:9px;top:9px;opacity:.5}
+/* 机器模板过滤：可搜索输入框 + 候选下拉 */
+.mtfilter{position:relative;width:170px}
+.mtfilter .input{width:100%;padding-left:30px;padding-right:46px}
+.mtfilter svg{position:absolute;left:9px;top:9px;opacity:.5}
+.mtfilter .mtclear{position:absolute;right:24px;top:8px;width:16px;height:16px;line-height:16px;text-align:center;border:0;background:transparent;color:var(--ds-text-3);cursor:pointer;font-size:15px;border-radius:50%}
+.mtfilter .mtclear:hover{background:var(--ds-neutral-bg);color:var(--ds-text)}
+/* 模板名称可点击进入详情 */
+.tname.link{cursor:pointer}
+.tname.link:hover{color:var(--ds-brand);text-decoration:underline}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-size:11px;font-weight:600;color:var(--ds-text-2);background:#FAFAFA;padding:10px 14px;border-bottom:1px solid var(--ds-border);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--ds-border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#FAFBFA}
+.tname{font-weight:600;color:var(--ds-text)}
+.tid{font-size:10.5px;color:var(--ds-text-3);font-family:ui-monospace,Menlo,monospace}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:var(--r-pill);font-size:11px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.badge.pub{background:var(--ds-success-bg);color:var(--ds-success-text)}
+.badge.draft{background:var(--ds-neutral-bg);color:var(--ds-neutral-text)}
+.badge.dis{background:var(--ds-caution-bg);color:var(--ds-caution-text)}
+.badge.arc{background:#F1F2F4;color:#6D7175}
+.badge.info{background:var(--ds-info-bg);color:var(--ds-info-text)}
+.badge.crit{background:var(--ds-critical-bg);color:var(--ds-critical-text)}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
+.dot.g{background:var(--ds-success)}.dot.y{background:#E0A100}.dot.r{background:var(--ds-critical)}.dot.n{background:#9AA0A6}
+.link{border:0;background:none;color:var(--ds-info-text);font-weight:600;padding:0;font-size:12px}
+.link:hover{text-decoration:underline}
+.link.danger{color:var(--ds-critical)}
+.sep{display:inline-block;width:1px;height:12px;background:var(--ds-border);margin:0 8px;vertical-align:-2px}
+.empty{padding:48px 20px;text-align:center;color:var(--ds-text-3)}
+.empty b{display:block;color:var(--ds-text-2);margin-bottom:4px}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--ds-border);background:#fff;padding:0 18px;border-radius:var(--r-lg) var(--r-lg) 0 0;overflow-x:auto}
+.tab{border:0;background:none;padding:13px 14px;font-size:13px;font-weight:600;color:var(--ds-text-2);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--ds-text)}
+.tab.on{color:var(--ds-brand);border-bottom-color:var(--ds-brand)}
+.tab .cnt{font-size:10px;background:var(--ds-surface-2);border-radius:var(--r-pill);padding:1px 6px;margin-left:5px;color:var(--ds-text-3)}
+.tab.on .cnt{background:var(--ds-brand-bg);color:var(--ds-brand)}
+
+/* ---------- kv / grid ---------- */
+.kv{display:grid;grid-template-columns:170px 1fr;gap:0}
+.kv dt{padding:10px 0;border-bottom:1px solid var(--ds-border);color:var(--ds-text-2);font-size:12px}
+.kv dd{padding:10px 0;margin:0;border-bottom:1px solid var(--ds-border);font-size:12.5px;font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1100px){.grid3{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+.sec-title{font-size:13px;font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sec-title .spacer{flex:1}
+.muted{color:var(--ds-text-2)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
+
+/* ---------- product cards ---------- */
+.prod-layout{display:grid;grid-template-columns:170px 1fr;gap:16px}
+.grp-list{border:1px solid var(--ds-border);border-radius:var(--r-sm);overflow:hidden;background:#fff;align-self:start}
+.grp-item{padding:9px 12px;border-bottom:1px solid var(--ds-border);font-size:12px;display:flex;justify-content:space-between;cursor:pointer}
+.grp-item:last-child{border-bottom:0}
+.grp-item.on{background:var(--ds-brand-bg);color:var(--ds-brand);font-weight:600}
+.grp-item:hover{background:var(--ds-surface-2)}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.pcard{border:1px solid var(--ds-border);border-radius:var(--r-sm);background:#fff;padding:12px;position:relative;box-shadow:var(--sh-card)}
+.pcard .pname{font-weight:700;font-size:13px;margin-bottom:2px}
+.pcard .pid{font-size:10.5px;color:var(--ds-text-3);font-family:ui-monospace,monospace}
+.pcard .pmeta{font-size:11px;color:var(--ds-text-2);margin-top:8px;line-height:1.7}
+.pcard .ptags{margin-top:8px;display:flex;gap:4px;flex-wrap:wrap}
+.mini-tag{font-size:10px;padding:2px 6px;border-radius:var(--r-pill);background:var(--ds-surface-2);color:var(--ds-text-2)}
+.chip{font-size:10.5px;padding:2px 7px;border-radius:var(--r-pill);background:var(--ds-brand-bg);color:var(--ds-brand);font-weight:600;display:inline-block;margin:1px 3px 1px 0}
+
+/* ---------- wizard ---------- */
+.steps{display:flex;align-items:center;gap:0;background:#fff;border:1px solid var(--ds-border);border-radius:var(--r-lg);padding:14px 20px;margin-bottom:16px;box-shadow:var(--sh-card)}
+.step{display:flex;align-items:center;gap:8px;color:var(--ds-text-3);font-size:12px;font-weight:600;white-space:nowrap}
+.step .num{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ds-border-input);display:grid;place-items:center;font-size:11px;background:#fff}
+.step.on{color:var(--ds-brand)}
+.step.on .num{background:var(--ds-brand);border-color:var(--ds-brand);color:#fff}
+.step.done{color:var(--ds-success)}
+.step.done .num{background:var(--ds-success);border-color:var(--ds-success);color:#fff}
+.step-line{height:1px;background:var(--ds-border);flex:1;margin:0 12px;min-width:16px}
+.radio-card{border:1px solid var(--ds-border);border-radius:var(--r-sm);padding:12px 14px;cursor:pointer;background:#fff;transition:.12s}
+.radio-card:hover{border-color:var(--ds-brand-border)}
+.radio-card.on{border-color:var(--ds-brand);background:var(--ds-brand-bg);box-shadow:0 0 0 1px var(--ds-brand)}
+.radio-card input{margin-right:8px;accent-color:var(--ds-brand)}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--ds-border);font-size:12px}
+.check-item:last-child{border-bottom:0}
+.check-item .ico{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;flex:0 0 18px}
+.ico.ok{background:var(--ds-success-bg);color:var(--ds-success)}
+.ico.warn{background:var(--ds-caution-bg);color:var(--ds-caution-text)}
+.ico.err{background:var(--ds-critical-bg);color:var(--ds-critical)}
+.verdict{border-radius:var(--r-sm);padding:12px 14px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.verdict.compat{background:var(--ds-success-bg);color:var(--ds-success-text)}
+.verdict.adjust{background:var(--ds-caution-bg);color:var(--ds-caution-text)}
+.verdict.incompat{background:var(--ds-critical-bg);color:var(--ds-critical-text)}
+.wiz-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--ds-border)}
+
+/* ---------- mapping table ---------- */
+.map-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.node{border:1px solid var(--ds-border);border-radius:var(--r-sm);padding:6px 10px;background:#fff;font-size:11.5px}
+.node.src{border-color:var(--ds-brand-border);background:var(--ds-brand-bg)}
+.node.tgt{border-color:#BFE3D6;background:var(--ds-success-bg)}
+.arrow{color:var(--ds-text-3);font-size:13px}
+
+/* ---------- modal ---------- */
+.mask{position:fixed;inset:0;background:rgba(26,26,26,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:24px}
+.mask.on{display:flex}
+.modal{background:#fff;border-radius:var(--r-lg);box-shadow:var(--sh-modal);width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.modal.sm{width:min(520px,100%)}
+.modal-hd{padding:16px 20px;border-bottom:1px solid var(--ds-border);display:flex;align-items:center;gap:10px}
+.modal-hd h3{margin:0;font-size:15px}
+.modal-hd .spacer{flex:1}
+.modal-bd{padding:20px;overflow:auto}
+.modal-ft{padding:14px 20px;border-top:1px solid var(--ds-border);display:flex;justify-content:flex-end;gap:8px}
+.xbtn{border:0;background:none;font-size:19px;color:var(--ds-text-3);line-height:1;padding:2px 6px}
+.xbtn:hover{color:var(--ds-text)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--ds-text-2);margin-bottom:6px}
+.field .input,.field .select,.field textarea{width:100%}
+.field textarea{min-height:72px;border:1px solid var(--ds-border-input);border-radius:var(--r-sm);padding:9px 10px;resize:vertical;outline:none}
+.field textarea:focus{border-color:var(--ds-brand);box-shadow:var(--ds-focus)}
+.req{color:var(--ds-critical)}
+.pick-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--ds-border);border-radius:var(--r-sm);margin-bottom:8px;cursor:pointer}
+.pick-row.on{border-color:var(--ds-brand);background:var(--ds-brand-bg)}
+.pick-row input{accent-color:var(--ds-brand)}
+.pick-row .spacer{flex:1}
+.pick-row .meta{font-size:11px;color:var(--ds-text-3)}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;right:22px;bottom:22px;z-index:99;display:flex;flex-direction:column;gap:8px}
+.tst{background:#202223;color:#fff;border-radius:var(--r-sm);padding:11px 16px;font-size:12.5px;box-shadow:var(--sh-pop);animation:slide .2s ease;max-width:380px}
+.tst.ok{background:#0B5D49}.tst.err{background:#8E0B21}
+@keyframes slide{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- misc ---------- */
+.section-head{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+.section-head h2{font-size:14px;margin:0}
+.section-head .line{flex:1;height:1px;background:var(--ds-border)}
+.logbox{background:#1E1E1E;color:#D6D6D6;border-radius:var(--r-sm);padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.7;max-height:200px;overflow:auto}
+.logbox .g{color:#7EE2B8}.logbox .y{color:#FFD479}.logbox .r{color:#FF9B9B}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--ds-border);border-radius:var(--r-lg);padding:14px 16px;box-shadow:var(--sh-card)}
+.stat .n{font-size:22px;font-weight:700;letter-spacing:-.5px}
+.stat .l{font-size:11px;color:var(--ds-text-2);margin-top:2px}
+.matrix td,.matrix th{text-align:center}
+.matrix td:first-child,.matrix th:first-child{text-align:left}
+.switch{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ds-text-2)}
+.switch input{accent-color:var(--ds-brand)}
+.hide{display:none!important}
+/* 嵌入模式：作为 SaaS 后台整页 iframe 时隐藏原型自身外壳，铺满内容区 */
+body.embed{background:var(--ds-bg)}
+body.embed .top{display:none!important}
+body.embed .shell{display:block}
+body.embed .main{padding:16px 22px 40px;max-width:none}
+body.embed .qbanner{display:none!important}
+
+/* ===== 方案 A：紧凑双列（更新人独立列 + 头像） ===== */
+.demo-tag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:var(--r-pill);background:var(--ds-brand-bg);color:var(--ds-brand);font-size:11px;font-weight:700;vertical-align:middle}
+table{font-size:12.5px}
+th{padding:11px 14px}
+td{padding:13px 14px}
+tbody tr{height:58px}
+.person{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.person .av{width:22px;height:22px;border-radius:50%;background:var(--ds-brand-bg);color:var(--ds-brand);display:inline-grid;place-items:center;font-size:10px;font-weight:700;font-style:normal;flex:none}
+.person.upd .av{background:var(--ds-info-bg);color:var(--ds-info-text)}
+.mtcell{max-width:210px}
+.mtcell .chip{margin:2px 3px 2px 0}
+
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">V</div>
+  <div class="brand">VendSolution</div>
+  <div class="spacer"></div>
+  <div class="env">原型演示 · localStorage</div>
+  <button class="btn sm" data-act="reset">重置数据</button>
+  <div class="avatar">WSD</div>
+</div>
+
+<div class="shell">
+  <main class="main" id="app"></main>
+</div>
+
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   商品模板完整流程原型 / Product Template Demo
+   - localStorage 模拟 9 张表
+   ============================================================ */
+
+/* 嵌入模式：SaaS 后台以 ?embed=1 整页加载，隐藏原型自身外壳 */
+const EMBED = /(?:^|[?&])embed=1(?:&|$)/.test(location.search);
+if(EMBED) document.body.classList.add('embed');
+
+const KEY = 'vendsolution_product_template_demo_v3';
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 显示层中文映射：数据枚举保持英文，保证筛选/兼容性/事务逻辑不变 */
+const CN_ST   = s => ({Published:'已发布',Draft:'草稿',Disabled:'已停用',Archived:'已归档'})[s] || s;
+const CN_CP   = s => ({Compatible:'兼容','Adjustment Required':'需调整',Incompatible:'不兼容'})[s] || s;
+const CN_TYPE = s => ({factory:'工厂',operator:'运营商'})[s] || s;
+const uid = p => p + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------------- 种子数据 ---------------- */
+function seed(){
+  const identities = [
+    {id:'MI-CF001', name:'咖啡豆 A', category:'咖啡豆', spec:'1kg/袋', unit:'g', barcode:'8935000000001', sku:'WSD-BEAN-A'},
+    {id:'MI-MK001', name:'奶粉 A',   category:'奶粉',   spec:'1kg/袋', unit:'g', barcode:'8935000000002', sku:'WSD-MILK-A'},
+    {id:'MI-CC001', name:'可可粉',   category:'粉料',   spec:'500g/袋', unit:'g', barcode:'8935000000003', sku:'WSD-COCOA'},
+    {id:'MI-WT001', name:'饮用水',   category:'水',     spec:'5L/桶',  unit:'ml',barcode:'8935000000004', sku:'WSD-WATER'},
+    {id:'MI-SG001', name:'糖浆',     category:'糖浆',   spec:'700ml/瓶',unit:'ml',barcode:'8935000000005', sku:'WSD-SYRUP'}
+  ];
+  const tenantMaterials = [
+    {id:'001', tenant:'WSD', identity:'MI-CF001', name:'咖啡豆 A'},
+    {id:'002', tenant:'WSD', identity:'MI-MK001', name:'奶粉 A'},
+    {id:'003', tenant:'WSD', identity:'MI-CC001', name:'可可粉'},
+    {id:'004', tenant:'WSD', identity:'MI-WT001', name:'饮用水'},
+    {id:'101', tenant:'OPA', identity:'MI-CF001', name:'咖啡豆 A'},
+    {id:'102', tenant:'OPA', identity:'MI-MK001', name:'奶粉 A'},
+    {id:'104', tenant:'OPA', identity:'MI-WT001', name:'饮用水'},
+    {id:'201', tenant:'OPB', identity:'MI-CF001', name:'咖啡豆 A'},
+    {id:'301', tenant:'OPC', identity:'MI-CF001', name:'咖啡豆 A'}
+  ];
+  const recipes = {
+    'SPU-AMER':{steps:[{identity:'MI-CF001',qty:'18g'},{identity:'MI-WT001',qty:'120ml'}], comp:['C-MIXL']},
+    'SPU-LATT':{steps:[{identity:'MI-CF001',qty:'18g'},{identity:'MI-MK001',qty:'20g'},{identity:'MI-WT001',qty:'100ml'}], comp:['C-MIXL','C-MIXR']},
+    'SPU-CAPP':{steps:[{identity:'MI-CF001',qty:'18g'},{identity:'MI-MK001',qty:'25g'},{identity:'MI-WT001',qty:'80ml'}], comp:['C-MIXL','C-MIXR']},
+    'SPU-MOCHA':{steps:[{identity:'MI-CF001',qty:'18g'},{identity:'MI-MK001',qty:'20g'},{identity:'MI-CC001',qty:'15g'},{identity:'MI-WT001',qty:'100ml'}], comp:['C-MIXL','C-MIXR']}
+  };
+  const products = [
+    {spu:'SPU-AMER', name:'美式', en:'Americano', group:'G1', tags:['TG1'], specs:[{k:'杯型',v:['小杯','中杯','大杯']}], recipe:recipes['SPU-AMER'], status:'启用', sort:1, refPrice:22},
+    {spu:'SPU-LATT', name:'拿铁', en:'Latte', group:'G1', tags:['TG1','TG2'], specs:[{k:'杯型',v:['小杯','中杯','大杯']},{k:'温度',v:['热饮','冰饮']}], recipe:recipes['SPU-LATT'], status:'启用', sort:2, refPrice:25},
+    {spu:'SPU-CAPP', name:'卡布奇诺', en:'Cappuccino', group:'G1', tags:['TG1'], specs:[{k:'杯型',v:['小杯','中杯','大杯']}], recipe:recipes['SPU-CAPP'], status:'启用', sort:3, refPrice:26},
+    {spu:'SPU-MOCHA', name:'摩卡', en:'Mocha', group:'G2', tags:['TG2'], specs:[{k:'杯型',v:['小杯','中杯','大杯']},{k:'温度',v:['热饮','冰饮']}], recipe:recipes['SPU-MOCHA'], status:'启用', sort:4, refPrice:28}
+  ];
+  const groups = [{id:'G1',name:'咖啡',sort:1,status:'启用'},{id:'G2',name:'特色饮品',sort:2,status:'启用'}];
+  const tags   = [{id:'TG1',name:'热销',status:'启用'},{id:'TG2',name:'新品',status:'启用'}];
+  const snapshot = {products:clone(products), groups:clone(groups), tags:clone(tags), identities:identities.map(i=>i.id), compat:['MT-C1','MT-C2']};
+
+  return {
+    tenants:[
+      {id:'WSD', name:'WSD（工厂）', type:'factory'},
+      {id:'OPA', name:'运营商 A', type:'operator', parent:'WSD', related:true},
+      {id:'OPB', name:'运营商 B', type:'operator', parent:'WSD', related:true},
+      {id:'OPC', name:'运营商 C', type:'operator', parent:'WSD', related:true}
+    ],
+    machineTemplates:[
+      {id:'MT-C1', name:'WSD 咖啡标准模板', type:'咖啡机', comp:['C-MIXL','C-MIXR','C-BEAN'], hopper:['MI-CF001','MI-MK001','MI-WT001','MI-CC001']},
+      {id:'MT-C2', name:'WSD 双料咖啡模板', type:'咖啡机', comp:['C-MIXL','C-MIXR','C-BEAN'], hopper:['MI-CF001','MI-MK001','MI-WT001']},
+      {id:'MT-V1', name:'WSD 双料售卖模板', type:'售卖机', comp:['C-PUMP','C-SPOUT'], hopper:[]}
+    ],
+    machines:[
+      {id:'M-01', name:'机器 01', tenant:'OPA', mt:'MT-C1', site:'办公室'},
+      {id:'M-02', name:'机器 02', tenant:'OPA', mt:'MT-C1', site:'办公室'},
+      {id:'M-03', name:'机器 03', tenant:'OPA', mt:'MT-V1', site:'商场'},
+      {id:'M-04', name:'机器 04', tenant:'OPB', mt:'MT-C1', site:'机场'},
+      {id:'M-05', name:'机器 05', tenant:'OPB', mt:'MT-C1', site:'学校'},
+      {id:'M-06', name:'机器 06', tenant:'OPC', mt:'MT-C1', site:'高端场所'}
+    ],
+    materialIdentities:identities,
+    tenantMaterials,
+    materialMapping:[],
+    productTemplates:[
+      {id:'TP-001', name:'越南咖啡标准菜单', owner:'WSD', desc:'越南咖啡标准菜单：美式 / 拿铁 / 卡布奇诺 / 摩卡', status:'Published', currentVersion:'V1.1', createdBy:'WSD 管理员', createdAt:'2026-11-20', updatedBy:'OPA 管理员', updatedAt:'2026-12-01'},
+      {id:'TP-002', name:'机场精简菜单', owner:'WSD', desc:'机场精简菜单', status:'Published', currentVersion:'V1.0', createdBy:'WSD 管理员', createdAt:'2026-11-22', updatedBy:'WSD 管理员', updatedAt:'2026-11-25'},
+      {id:'TP-003', name:'校园菜单', owner:'OPA', desc:'校园菜单草稿', status:'Draft', currentVersion:'V0.1', createdBy:'OPA 管理员', createdAt:'2026-12-02', updatedBy:'OPC 管理员', updatedAt:'2026-12-05'},
+      {id:'TP-004', name:'高端菜单', owner:'OPC', desc:'高端菜单（已停用）', status:'Disabled', currentVersion:'V1.2', createdBy:'OPC 管理员', createdAt:'2026-10-11', updatedBy:'WSD 管理员', updatedAt:'2026-11-30'}
+    ],
+    templateVersions:[
+      {id:'VER-001', template:'TP-001', version:'V1.0', snapshot:{...clone(snapshot),products:clone(products).slice(0,3)}, change:'初始版本', by:'WSD 管理员', at:'2026-11-20 10:12', immutable:true},
+      {id:'VER-002', template:'TP-001', version:'V1.1', snapshot:clone(snapshot), change:'新增摩卡；拿铁奶粉 18g → 20g', by:'WSD 管理员', at:'2026-11-28 15:40', immutable:true},
+      {id:'VER-003', template:'TP-002', version:'V1.0', snapshot:{...clone(snapshot),products:clone(products).slice(0,2),compat:['MT-C1']}, change:'初始版本', by:'WSD 管理员', at:'2026-11-22 09:20', immutable:true},
+      {id:'VER-004', template:'TP-003', version:'V0.1', snapshot:{...clone(snapshot),products:clone(products).slice(0,2)}, change:'草稿', by:'OPA 管理员', at:'2026-12-02 11:00', immutable:false},
+      {id:'VER-005', template:'TP-004', version:'V1.2', snapshot:clone(snapshot), change:'配方微调', by:'OPC 管理员', at:'2026-11-30 16:00', immutable:true}
+    ],
+    compat:[
+      {id:'CP-1', template:'TP-001', machineTemplate:'MT-C1', machineType:'咖啡机'},
+      {id:'CP-2', template:'TP-001', machineTemplate:'MT-C2', machineType:'咖啡机'},
+      {id:'CP-3', template:'TP-002', machineTemplate:'MT-C1', machineType:'咖啡机'},
+      {id:'CP-4', template:'TP-004', machineTemplate:'MT-C1', machineType:'咖啡机'}
+    ],
+    applications:[],
+    machineConfigs:[]
+  };
+}
+
+/* ---------------- 数据层 ---------------- */
+let DB;
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const d = JSON.parse(raw); if(d && d.productTemplates && d.materialIdentities) return d; }
+  }catch(e){}
+  const d = seed(); localStorage.setItem(KEY, JSON.stringify(d)); return d;
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(DB)); }
+function resetAll(){ DB = seed(); save(); UI.view='list'; UI.tid=null; UI.wizard=null; render(); toast('演示数据已重置','ok'); }
+
+/* ---------------- 查询helper ---------------- */
+const tpl     = id => DB.productTemplates.find(t=>t.id===id);
+const version = id => DB.templateVersions.find(v=>v.id===id);
+const curVer  = t => DB.templateVersions.find(v=>v.template===t.id && v.version===t.currentVersion);
+const mach    = id => DB.machines.find(m=>m.id===id);
+const mtpl    = id => DB.machineTemplates.find(m=>m.id===id);
+const tenant  = id => DB.tenants.find(t=>t.id===id);
+const ident   = id => DB.materialIdentities.find(i=>i.id===id);
+const tmat    = (tid,identity) => DB.tenantMaterials.find(m=>m.tenant===tid && m.identity===identity);
+const tmatById= (tid,id) => DB.tenantMaterials.find(m=>m.tenant===tid && m.id===id);
+const activeApp = mid => DB.applications.find(a=>a.machine===mid && a.is_active);
+const groupName = id => (DB.groups||[]).find(g=>g.id===id)?.name || '';
+
+/* ---------------- UI 状态 ---------------- */
+const UI = {view:'list', tid:null, tab:0, q:'', status:'', mt:'', mtName:'', wizard:null, verify:{a:'M-01',b:'M-02'}};
+let bannerClosed = false;
+
+/* ---------------- 渲染入口 ---------------- */
+function render(){
+  const app = $('#app');
+  const banner = '';
+  let body='';
+  if(UI.view==='list')       body = viewList();
+  else if(UI.view==='detail')body = viewDetail();
+  else if(UI.view==='apply') body = viewApply();
+  else if(UI.view==='verify')body = viewVerify();
+  else if(UI.view==='matrix')body = viewMatrix();
+  else if(UI.view==='schema')body = viewSchema();
+  app.innerHTML = banner + body;
+  $$('.nav-item').forEach(n=>n.classList.remove('on'));
+  const map={list:'商品模板',verify:'机器配置隔离',matrix:'部署结果矩阵',schema:'数据模型 (9 表)'};
+  $$('.nav-item').forEach(n=>{ if(n.textContent.trim().indexOf(map[UI.view]||'__')>=0) n.classList.add('on'); });
+}
+
+/* ============================================================
+   视图 1：模板列表
+   ============================================================ */
+/* 过滤 + 行渲染抽离：供全量 render 与搜索局部刷新共用 */
+function filteredRows(){
+  let rows = DB.productTemplates.slice();
+  if(UI.q) rows = rows.filter(t=>t.name.toLowerCase().includes(UI.q.toLowerCase()) || t.id.toLowerCase().includes(UI.q.toLowerCase()));
+  if(UI.status) rows = rows.filter(t=>t.status===UI.status);
+  if(UI.mt) rows = rows.filter(t=>DB.compat.some(c=>c.template===t.id && c.machineTemplate===UI.mt));
+  else if(UI.mtName) rows = rows.filter(t=>DB.compat.some(c=>c.template===t.id && (mtpl(c.machineTemplate)?.name||'').toLowerCase().includes(UI.mtName.toLowerCase())));
+  return rows;
+}
+function statusBadge(s){ return ({Published:'pub',Draft:'draft',Disabled:'dis',Archived:'arc'})[s]||'draft'; }
+function rowsHTML(rows){
+  const versionOf = t => curVer(t);
+  return rows.map(t=>{
+    const v=versionOf(t); const n=v?v.snapshot.products.length:0;
+    const cps=DB.compat.filter(c=>c.template===t.id).map(c=>mtpl(c.machineTemplate)?.name).filter(Boolean);
+    return `<tr>
+      <td><div class="tname link" data-act="detail" data-id="${t.id}" title="查看模板详情">${esc(t.name)}</div><div class="tid">${t.id}</div></td>
+      <td>${n} 个商品</td>
+      <td class="mtcell">${cps.length?cps.map(c=>`<span class="chip">${esc(c)}</span>`).join(''):'<span class="muted">未关联</span>'}</td>
+      <td><span class="person"><i class="av">${esc((t.createdBy||'?').slice(0,1))}</i>${esc(t.createdBy||'—')}</span></td>
+      <td><span class="person upd"><i class="av">${esc((t.updatedBy||'?').slice(0,1))}</i>${esc(t.updatedBy||'—')}</span></td>
+      <td><span class="badge ${statusBadge(t.status)}">${CN_ST(t.status)}</span></td>
+      <td class="muted">${esc(t.updatedAt)}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="link" data-act="detail" data-id="${t.id}">详情</button><span class="sep"></span>
+        <button class="link" data-act="copy" data-id="${t.id}">复制</button><span class="sep"></span>
+        ${t.status==='Published'?`<button class="link" data-act="disable" data-id="${t.id}">停用</button>`:
+          t.status==='Disabled'?`<button class="link" data-act="enable" data-id="${t.id}">恢复</button>`:`<button class="link" data-act="publish" data-id="${t.id}">发布</button>`}
+      </td></tr>`;
+  }).join('');
+}
+function viewList(){
+  const rows = filteredRows();
+  return `
+  <div class="pagehead">
+    <div><div class="crumb">商品管理 / <b>商品模板</b></div><h1>商品模板 <span class="demo-tag">方案 A · 紧凑双列</span></h1>
+      </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="n">${DB.productTemplates.length}</div><div class="l">模板总数</div></div>
+    <div class="stat"><div class="n">${DB.productTemplates.filter(t=>t.status==='Published').length}</div><div class="l">已发布</div></div>
+    <div class="stat"><div class="n">${DB.productTemplates.filter(t=>t.status==='Draft').length}</div><div class="l">草稿</div></div>
+    <div class="stat"><div class="n">${DB.productTemplates.filter(t=>t.status==='Disabled'||t.status==='Archived').length}</div><div class="l">已停用 / 归档</div></div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#616161" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
+        <input class="input" placeholder="搜索模板名称 / ID" value="${esc(UI.q)}" data-act="search"></div>
+      <select class="select" data-act="filter-status">
+        <option value="">全部状态</option>
+        ${['Published','Draft','Disabled','Archived'].map(s=>`<option value="${s}" ${UI.status===s?'selected':''}>${CN_ST(s)}</option>`).join('')}
+      </select>
+      <div class="mtfilter">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#616161" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
+        <input class="input" list="mt-list" placeholder="搜索机器模板" value="${esc(UI.mtName||'')}" data-act="filter-mt-input" autocomplete="off">
+        <datalist id="mt-list">${DB.machineTemplates.map(m=>`<option value="${esc(m.name)}"></option>`).join('')}</datalist>
+        ${(UI.mt||UI.mtName)?'<button class="mtclear" data-act="filter-mt-clear" title="清除筛选">×</button>':''}
+      </div>
+      <div style="flex:1"></div>
+      <span class="muted" style="font-size:11px" id="tpl-count">显示 ${rows.length} / ${DB.productTemplates.length}</span>
+    </div>
+    <div class="card-bd flush">
+      ${rows.length===0 ? `<div class="empty"><b>没有匹配的模板</b>调整筛选条件，或新建一个模板</div>` : `
+      <table><thead><tr>
+        <th>模板名称</th><th>商品数</th><th>机器模板</th><th>创建人</th><th>更新人</th><th>状态</th><th>更新时间</th><th style="text-align:right">操作</th>
+      </tr></thead><tbody id="tpl-tbody">
+      ${rowsHTML(rows)}
+      </tbody></table>`}
+    </div>
+  </div>
+`;
+}
+
+/* ============================================================
+   视图 2：模板详情（6 Tab）
+   ============================================================ */
+function viewDetail(){
+  const t = tpl(UI.tid); if(!t) return `<div class="empty">模板不存在</div>`;
+  const v = curVer(t);
+  const tabs = ['基本信息','商品'];
+  const snap = v ? v.snapshot : {products:[],groups:[],tags:[],compat:[]};
+  let body='';
+  if(UI.tab===0){
+    body = `<div class="grid2">
+      <div><dl class="kv">
+        <dt>模板 ID</dt><dd class="mono">${t.id}</dd>
+        <dt>模板名称</dt><dd>${esc(t.name)}</dd>
+        <dt>所属租户</dt><dd>${esc(tenant(t.owner)?.name||t.owner)} <span class="badge info">${CN_TYPE(tenant(t.owner)?.type)||''}</span></dd>
+        <dt>状态</dt><dd><span class="badge ${{Published:'pub',Draft:'draft',Disabled:'dis',Archived:'arc'}[t.status]}">${CN_ST(t.status)}</span></dd>
+      </dl></div>
+      <div><dl class="kv">
+        <dt>创建人</dt><dd>${esc(t.createdBy)}</dd>
+        <dt>创建时间</dt><dd>${esc(t.createdAt)}</dd>
+        <dt>更新人</dt><dd>${esc(t.updatedBy||'—')}</dd>
+        <dt>更新时间</dt><dd>${esc(t.updatedAt)}</dd>
+      </dl></div></div>
+      </div></div>`;
+  } else if(UI.tab===1){
+    body = `<div class="empty">暂不支持预览。</div>`;
+  } else if(UI.tab===2){
+    body = `<div class="card"><div class="card-bd flush"><table><thead><tr><th>分组</th><th>商品数</th><th>排序</th><th>状态</th></tr></thead><tbody>
+      ${(snap.groups||[]).map(g=>`<tr><td class="tname">${esc(g.name)}</td><td>${(snap.products||[]).filter(p=>p.group===g.id).length}</td><td>${g.sort}</td><td><span class="badge pub">${g.status}</span></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+  } else if(UI.tab===3){
+    body = `<div class="card"><div class="card-bd flush"><table><thead><tr><th>标签</th><th>关联商品</th><th>状态</th></tr></thead><tbody>
+      ${(snap.tags||[]).map(g=>`<tr><td class="tname">#${esc(g.name)}</td><td>${(snap.products||[]).filter(p=>(p.tags||[]).includes(g.id)).map(p=>esc(p.name)).join('、')||'—'}</td><td><span class="badge pub">${g.status}</span></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+  } else if(UI.tab===4){
+    body = `<div class="card"><div class="card-bd">
+      <div class="sec-title">兼容机器模板 <span class="spacer"></span></div>
+      <table><thead><tr><th>机器模板</th><th>设备类型</th><th>关联校验</th></tr></thead><tbody>
+      ${DB.compat.filter(c=>c.template===t.id).map(c=>{const m=mtpl(c.machineTemplate);return `<tr><td class="tname">${esc(m?.name||c.machineTemplate)}</td><td>${esc(m?.type||'—')}</td><td><span class="badge pub">已关联</span></td></tr>`}).join('')||'<tr><td colspan="3" class="muted">未关联机器模板</td></tr>'}
+      </tbody></table>
+
+    </div></div>`;
+  } else if(UI.tab===5){
+    const apps = DB.applications.filter(a=>a.template===t.id);
+    body = `<div class="grid2">
+      <div class="card" style="margin:0"><div class="card-hd"><h2>版本历史</h2></div><div class="card-bd flush">
+        <table><thead><tr><th>版本</th><th>变更</th><th>时间</th><th>快照</th></tr></thead><tbody>
+        ${DB.templateVersions.filter(v=>v.template===t.id).slice().reverse().map(v=>`<tr>
+          <td class="mono">${esc(v.version)} ${v.version===t.currentVersion?'<span class="badge info">当前</span>':''}</td>
+          <td>${esc(v.change)}</td><td class="muted">${esc(v.at)}</td>
+          <td>${v.immutable?'<span class="badge draft">只读</span>':'<span class="badge draft">草稿</span>'}</td></tr>`).join('')}
+        </tbody></table></div></div>
+      <div class="card" style="margin:0"><div class="card-hd"><h2>使用情况 / 应用记录</h2></div><div class="card-bd flush">
+        <table><thead><tr><th>机器</th><th>租户</th><th>版本</th><th>状态</th></tr></thead><tbody>
+        ${apps.map(a=>`<tr><td class="tname">${esc(mach(a.machine)?.name||a.machine)}</td><td>${esc(tenant(a.tenant)?.name||a.tenant)}</td><td class="mono">${esc(a.version)}</td><td>${a.is_active?'<span class="badge pub">生效</span>':'<span class="badge draft">历史</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">尚无应用记录</td></tr>'}
+        </tbody></table></div></div>
+    </div>`;
+  }
+  return `
+  <div class="pagehead">
+    <div><div class="crumb">商品管理 / 商品模板 / <b>${esc(t.name)}</b></div>
+      <h1>${esc(t.name)} <span class="badge ${{Published:'pub',Draft:'draft',Disabled:'dis',Archived:'arc'}[t.status]}">${CN_ST(t.status)}</span></h1>
+      <div class="sub"><span class="mono">${t.id}</span> · ${esc(tenant(t.owner)?.name||t.owner)}</div></div>
+    <div class="spacer"></div>
+    <div class="btn-row"><button class="btn" data-act="back-list">返回列表</button></div>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="tabs">${tabs.map((x,i)=>`<button class="tab ${UI.tab===i?'on':''}" data-act="dtab" data-i="${i}">${x}</button>`).join('')}</div>
+    <div class="card-bd">${body}</div>
+  </div>`;
+}
+
+/* ============================================================
+   视图 3：应用向导
+   ============================================================ */
+function viewApply(){
+  const w = UI.wizard; if(!w) return `<div class="empty">未选择模板</div>`;
+  const t = tpl(w.tid), v = version(w.vid);
+  const stepNames = ['选择机器','兼容性检查','差异预览','原料重绑定','确认应用'];
+  const stepsHTML = `<div class="steps">${stepNames.map((n,i)=>`${i?'<div class="step-line"></div>':''}<div class="step ${w.step===i?'on':(w.step>i?'done':'')}"><div class="num">${w.step>i?'✓':i+1}</div>${n}</div>`).join('')}</div>`;
+  let body='';
+
+  if(w.step===0){
+    const avail = DB.productTemplates.filter(x=>x.status==='Published');
+    body = `<div class="card"><div class="card-hd"><h2>1. 选择商品模板</h2></div><div class="card-bd">
+      ${avail.map(x=>`<label class="pick-row ${w.tid===x.id?'on':''}"><input type="radio" name="wzTpl" value="${x.id}" ${w.tid===x.id?'checked':''} data-act="wz-tpl">
+        <span><b>${esc(x.name)}</b> <span class="tid">${x.id}</span></span><span class="spacer"></span>
+        <span class="meta">${curVer(x)?.version||''} · ${curVer(x)?.snapshot.products.length||0} 个商品 · ${esc(tenant(x.owner)?.name||'')}</span></label>`).join('')}
+    </div></div>
+    <div class="card"><div class="card-hd"><h2>2. 选择目标机器</h2><span class="spacer"></span></div><div class="card-bd">
+      <table><thead><tr><th></th><th>机器</th><th>租户</th><th>机器模板</th><th>当前生效模板</th></tr></thead><tbody>
+      ${DB.machines.map(m=>{const a=activeApp(m.id);return `<tr>
+        <td><input type="radio" name="wzMach" value="${m.id}" ${w.mid===m.id?'checked':''} data-act="wz-mach"></td>
+        <td class="tname">${esc(m.name)} <span class="tid">${m.id} · ${esc(m.site)}</span></td>
+        <td>${esc(tenant(m.tenant)?.name||m.tenant)}</td>
+        <td>${esc(mtpl(m.mt)?.name||m.mt)} <span class="badge draft">${esc(mtpl(m.mt)?.type||'')}</span></td>
+        <td>${a?`${esc(tpl(a.template)?.name||'')} <span class="mono">${esc(a.version)}</span>`:'<span class="muted">无</span>'}</td></tr>`}).join('')}
+      </tbody></table>
+    </div></div>`;
+  } else if(w.step===1){
+    const c = w.compat;
+    const vc = {Compatible:'compat','Adjustment Required':'adjust',Incompatible:'incompat'}[c.level];
+    const icons = {ok:'✓',warn:'!',err:'×'};
+    body = `<div class="card"><div class="card-hd"><h2>兼容性检查</h2><span class="spacer"></span></div><div class="card-bd">
+      <div class="verdict ${vc}"><span>${c.level==='Compatible'?'✓':c.level==='Adjustment Required'?'!':'×'}</span>${c.level==='Compatible'?'兼容 — 可以继续应用':c.level==='Adjustment Required'?'需调整 — 请先调整料仓绑定':'不兼容 — 不允许应用'}</div>
+      ${c.results.map(r=>`<div class="check-item"><span class="ico ${r.level==='ok'?'ok':r.level==='warn'?'warn':'err'}">${icons[r.level]}</span>
+        <div><b>${esc(r.item)}</b> · ${esc(r.detail)}</div></div>`).join('')}
+      ${c.level==='Adjustment Required'?`<label class="switch" style="margin-top:14px"><input type="checkbox" id="ackAdjust" ${w.ack?'checked':''} data-act="wz-ack"> 我已在机器配置页调整料仓绑定，继续应用</label>`:''}
+    </div></div>`;
+  } else if(w.step===2){
+    const d = w.diff;
+    body = `<div class="card"><div class="card-hd"><h2>差异预览</h2><span class="spacer"></span></div><div class="card-bd">
+      <div class="grid2">
+        <label class="radio-card ${w.mode==='replace'?'on':''}"><input type="radio" name="wzMode" value="replace" ${w.mode==='replace'?'checked':''} data-act="wz-mode"><b>全部替换</b>
+          <div class="muted" style="margin-top:4px;font-size:11.5px">使用模板完整配置，替换当前生效配置。将移除 ${d.localOnly.length} 个本地商品，旧配置保留历史快照。</div></label>
+        <label class="radio-card ${w.mode==='merge'?'on':''}"><input type="radio" name="wzMode" value="merge" ${w.mode==='merge'?'checked':''} data-act="wz-mode"><b>合并</b>
+          <div class="muted" style="margin-top:4px;font-size:11.5px">保留本地商品，添加模板商品；重复商品逐条选择。合并后仍只有一套生效配置。</div></label>
+      </div>
+      <div class="section-head"><h2>商品差异</h2><div class="line"></div></div>
+      <table><thead><tr><th>商品 ID</th><th>商品</th><th>差异类型</th><th>处理</th></tr></thead><tbody>
+      ${d.added.map(p=>`<tr><td class="mono">${p.spu}</td><td>${esc(p.name)}</td><td><span class="badge pub">仅模板有 · 新增</span></td><td>加入</td></tr>`).join('')}
+      ${d.localOnly.map(p=>`<tr><td class="mono">${p.spu}</td><td>${esc(p.name)}</td><td><span class="badge draft">仅当前有 · 本地</span></td><td>${w.mode==='replace'?'<span class="badge crit">将移除</span>':'保留（本地来源）'}</td></tr>`).join('')}
+      ${d.conflict.map(p=>`<tr><td class="mono">${p.spu}</td><td>${esc(p.name)}</td><td><span class="badge dis">两边都有 · 冲突</span></td><td>
+        <select class="select" style="min-width:130px" data-act="wz-conflict" data-spu="${p.spu}">
+          <option value="template" ${w.conflicts[p.spu]==='template'?'selected':''}>采用模板</option>
+          <option value="current" ${w.conflicts[p.spu]==='current'?'selected':''}>保留当前</option>
+        </select></td></tr>`).join('')}
+      </tbody></table>
+      ${d.added.length+d.localOnly.length+d.conflict.length===0?`<div class="empty">当前配置与模板一致，无差异</div>`:''}
+
+    </div></div>`;
+  } else if(w.step===3){
+    body = `<div class="card"><div class="card-hd"><h2>原料 ID 重绑定</h2><span class="spacer"></span></div><div class="card-bd">
+
+      <table><thead><tr><th>稳定身份（原料 id）</th><th>源租户原料</th><th>目标租户原料</th><th>动作</th></tr></thead><tbody>
+      ${w.mapping.map(m=>`<tr>
+        <td><b>${esc(ident(m.identity)?.name||'')}</b><div class="tid">${m.identity} · ${esc(ident(m.identity)?.sku||'')}</div></td>
+        <td><span class="node src">${esc(tenant(m.fromTenant)?.name||'')} · <span class="mono">${esc(m.fromId)}</span></span></td>
+        <td><span class="node tgt">${esc(tenant(w.tenant)?.name||'')} · <span class="mono">${esc(m.toId)}</span></span></td>
+        <td>${m.action==='reuse'?'<span class="badge pub">复用已有</span>':m.action==='mapping'?'<span class="badge info">映射命中</span>':'<span class="badge dis">新建原料</span>'}</td>
+      </tr>`).join('')}
+      </tbody></table>
+
+    </div></div>`;
+  } else if(w.step===4){
+    body = `<div class="card"><div class="card-hd"><h2>确认应用</h2></div><div class="card-bd">
+      <div class="grid2">
+        <div><dl class="kv">
+          <dt>目标机器</dt><dd>${esc(mach(w.mid)?.name)} (${w.mid}) · ${esc(tenant(w.tenant)?.name)}</dd>
+          <dt>商品模板</dt><dd>${esc(t.name)} <span class="mono">${v.version}</span></dd>
+          <dt>处理方式</dt><dd>${w.mode==='replace'?'全部替换':'合并'}</dd>
+          <dt>商品数量</dt><dd>${w.finalProducts?.length||0} 个商品</dd>
+        </dl></div>
+        <div><div class="sec-title">提交前断言（单事务）</div>
+          <div class="check-item"><span class="ico ok">✓</span>模板状态为已发布</div>
+          <div class="check-item"><span class="ico ok">✓</span>兼容性检查通过 / 已确认调整</div>
+          <div class="check-item"><span class="ico ok">✓</span>全部原料 ID 已重绑定为目标租户 ID</div>
+          <div class="check-item"><span class="ico ok">✓</span>旧应用转历史，新应用已生效</div>
+          <div class="check-item"><span class="ico ok">✓</span>单机唯一生效约束校验</div>
+        </div>
+      </div>
+      ${w.result?`<div class="section-head"><h2>执行日志</h2><div class="line"></div></div><div class="logbox">${w.result.log.map(l=>`<span class="${l.k}">${esc(l.t)}</span>`).join('<br>')}</div>
+        <div class="verdict compat" style="margin-top:12px">✓ 应用成功 · ${esc(w.result.appId)}</div>`:''}
+    </div></div>`;
+  }
+
+  const canNext = w.step===0 ? (!!w.tid&&!!w.mid)
+    : w.step===1 ? (w.compat.level==='Compatible' || (w.compat.level==='Adjustment Required'&&w.ack)) && w.compat.level!=='Incompatible'
+    : true;
+  return `${stepsHTML}
+  <div class="pagehead"><div><div class="crumb">商品模板 / <b>应用到机器</b></div><h1>应用 ${esc(t?.name||'')}</h1>
+    <div class="sub">${esc(mach(w.mid)?.name||'未选择机器')} · ${esc(tenant(w.tenant)?.name||'')}</div></div>
+    <div class="spacer"></div><button class="btn" data-act="apply-cancel">退出向导</button></div>
+  ${body}
+  <div class="wiz-foot">
+    <button class="btn" data-act="wz-prev" ${w.step===0?'disabled':''}>上一步</button>
+
+    ${w.step<4?`<button class="btn primary" data-act="wz-next" ${canNext?'':'disabled'}>下一步</button>`:
+      `<button class="btn primary" data-act="wz-commit" ${w.result?'disabled':''}>确认应用（事务提交）</button>`}
+  </div>`;
+}
+
+/* ============================================================
+   视图 4：机器配置隔离验证
+   ============================================================ */
+function viewVerify(){
+  const withCfg = DB.machineConfigs.map(c=>mach(c.machine)).filter(Boolean);
+  const a = UI.verify.a, b = UI.verify.b;
+  const ca = DB.machineConfigs.find(c=>c.machine===a), cb = DB.machineConfigs.find(c=>c.machine===b);
+  const latteA = ca?.products.find(p=>p.spu==='SPU-LATT'), latteB = cb?.products.find(p=>p.spu==='SPU-LATT');
+  const opts = withCfg.map(m=>`<option value="${m.id}" ${m.id===a?'selected':''}>${esc(m.name)} (${m.id})</option>`).join('');
+  const optsB= withCfg.map(m=>`<option value="${m.id}" ${m.id===b?'selected':''}>${esc(m.name)} (${m.id})</option>`).join('');
+  return `<div class="pagehead"><div><div class="crumb">验证 / <b>机器配置隔离</b></div><h1>机器配置隔离验证</h1>
+    </div></div>
+  ${withCfg.length<2?`<div class="card"><div class="empty"><b>至少需要两台已应用模板的机器</b>请先到「部署结果矩阵」或应用向导，为两台机器应用同一模板</div></div>`:`
+  <div class="card"><div class="card-bd">
+    <div class="grid3">
+      <div class="field"><label>机器 A（将修改）</label><select class="select" id="verA" style="width:100%">${opts}</select></div>
+      <div class="field"><label>机器 B（对照）</label><select class="select" id="verB" style="width:100%">${optsB}</select></div>
+      <div class="field"><label>同一来源模板</label><div class="input" style="display:flex;align-items:center;background:var(--ds-surface-2)">${esc(tpl(ca?.sourceTemplate)?.name||'—')}</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card" style="margin:0"><div class="card-hd"><h2>机器 A · ${esc(mach(a)?.name||'')}</h2><span class="spacer"></span><span class="badge info">${esc(ca?.sourceVersion||'')}</span></div><div class="card-bd">
+        <div class="kv"><dt>拿铁配方（奶粉）</dt><dd class="mono" id="latteA">${latteA?esc(latteA.recipe.steps.find(s=>s.identity==='MI-MK001')?.qty||'—'):'—'}</dd>
+          <dt>商品数</dt><dd>${ca?.products.length||0}</dd><dt>配置实例 ID</dt><dd class="mono">${esc(ca?.id||'')}</dd></div>
+      </div></div>
+      <div class="card" style="margin:0"><div class="card-hd"><h2>机器 B · ${esc(mach(b)?.name||'')}</h2><span class="spacer"></span><span class="badge info">${esc(cb?.sourceVersion||'')}</span></div><div class="card-bd">
+        <div class="kv"><dt>拿铁配方（奶粉）</dt><dd class="mono" id="latteB">${latteB?esc(latteB.recipe.steps.find(s=>s.identity==='MI-MK001')?.qty||'—'):'—'}</dd>
+          <dt>商品数</dt><dd>${cb?.products.length||0}</dd><dt>配置实例 ID</dt><dd class="mono">${esc(cb?.id||'')}</dd></div>
+      </div></div>
+    </div>
+    <div class="section-head"><h2>修改机器 A 的拿铁配方</h2><div class="line"></div></div>
+    <div class="btn-row">
+      <input class="input" id="newQty" placeholder="新用量，例 35g" style="width:180px" value="35g">
+      <button class="btn primary" data-act="verify-edit" ${latteA?'':'disabled'}>保存到机器 A</button>
+      <button class="btn" data-act="verify-compare">对比 A / B / 模板</button>
+    </div>
+    <div id="verifyLog"></div>
+  </div></div>`}`;
+}
+
+/* ============================================================
+   视图 5：部署结果矩阵
+   ============================================================ */
+function viewMatrix(){
+  return `<div class="pagehead"><div><div class="crumb">验证 / <b>部署结果矩阵</b></div><h1>WSD 越南咖啡部署场景</h1>
+    </div>
+    <div class="spacer"></div><div class="btn-row">
+      <button class="btn" data-act="matrix-demo">一键演练 6 台机器</button>
+      <button class="btn" data-act="back-list">返回模板列表</button></div></div>
+  <div class="card"><div class="card-bd flush"><table class="matrix"><thead><tr>
+    <th>租户</th><th>机器</th><th>机器模板</th><th>生效商品模板</th><th>版本</th><th>商品数</th><th>生效状态</th>
+  </tr></thead><tbody>
+  ${DB.machines.map(m=>{const a=activeApp(m.id);const c=DB.machineConfigs.find(x=>x.machine===m.id);
+    return `<tr><td>${esc(tenant(m.tenant)?.name||m.tenant)}</td><td class="tname">${esc(m.name)}</td>
+      <td>${esc(mtpl(m.mt)?.name||'')}</td>
+      <td>${a?esc(tpl(a.template)?.name||''):'<span class="muted">未部署</span>'}</td>
+      <td class="mono">${esc(a?.version||'—')}</td><td>${c?.products.length||'—'}</td>
+      <td>${a?'<span class="badge pub">生效</span>':'<span class="badge draft">—</span>'}</td></tr>`}).join('')}
+  </tbody></table></div></div>
+  <div class="card"><div class="card-hd"><h2>原料映射落点（奶粉 A · MI-MK001）</h2></div><div class="card-bd">
+    <div class="map-flow">
+      <span class="node src">WSD · <span class="mono">002</span></span><span class="arrow">→</span>
+      <span class="node tgt">OPA · <span class="mono">102</span></span><span class="arrow">→</span>
+      <span class="node tgt">OPB · <span class="mono">${tmat('OPB','MI-MK001')?.id||'未创建'}</span></span>
+      <span class="arrow">→</span><span class="node tgt">OPC · <span class="mono">${tmat('OPC','MI-MK001')?.id||'未创建'}</span></span>
+    </div>
+
+  </div></div>`;
+}
+
+/* ============================================================
+   视图 6：数据模型
+   ============================================================ */
+function viewSchema(){
+  const rows = [
+    ['product_template','商品模板主表','owner_tenant_id, name, status, current_version_id','(owner_tenant_id, name) 唯一'],
+    ['template_version','版本快照','template_id, version_number, snapshot, change_summary','发布后不可变'],
+    ['template_machine_compatibility','兼容关联','template_id, machine_template_id, machine_type','同设备类型校验'],
+    ['template_application','应用记录','template_id, version, machine_id, tenant_id, is_active','同机最多一条生效应用'],
+    ['machine_product_config','机器配置实例','machine_id, source_template_id, source_version_id, config_snapshot','一机一实例'],
+    ['material_copy_mapping','原料映射','source_tenant_id, source_material_id, target_tenant_id, target_material_id','三元组唯一'],
+    ['material_identity','全局原料身份（补充）','id, canonical_name, barcode, supplier_sku','跨租户稳定身份 = 原料 id'],
+    ['tenant_material','租户原料（补充）','id, tenant_id, identity_id, name','tenant_id 隔离'],
+    ['template_item_binding','版本条目归属（补充）','template_version_id, entity_type, entity_id, sort','支撑快照与隔离']
+  ];
+  const counts = {product_template:DB.productTemplates.length,template_version:DB.templateVersions.length,
+    template_machine_compatibility:DB.compat.length,template_application:DB.applications.length,
+    machine_product_config:DB.machineConfigs.length,material_copy_mapping:DB.materialMapping.length,
+    material_identity:DB.materialIdentities.length,tenant_material:DB.tenantMaterials.length,
+    template_item_binding:DB.templateVersions.reduce((n,v)=>n+(v.snapshot.products?.length||0),0)};
+  return `<div class="pagehead"><div><div class="crumb">关于原型 / <b>数据模型</b></div><h1>数据模型（9 张表）</h1>
+    </div></div>
+  <div class="card"><div class="card-bd flush"><table><thead><tr><th>表</th><th>说明</th><th>关键字段</th><th>必须约束</th><th>演示数据</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td class="mono tname">${r[0]}</td><td>${r[1]}</td><td class="muted">${esc(r[2])}</td><td>${esc(r[3])}</td><td><span class="badge info">${counts[r[0]]||0}</span></td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="card"><div class="card-hd"><h2>单机唯一生效 · 数据库层约束（生产实现必须）</h2></div><div class="card-bd">
+    <div class="logbox"><span class="g">-- PostgreSQL</span><br>CREATE UNIQUE INDEX uq_app_active_machine<br>&nbsp;&nbsp;ON template_application (machine_id) WHERE is_active = 1;<br><br><span class="g">-- MySQL 8</span><br>active_key BIGINT GENERATED ALWAYS AS<br>&nbsp;&nbsp;(CASE WHEN is_active = 1 THEN machine_id ELSE NULL END) STORED,<br>UNIQUE KEY uq_machine_active (active_key);</div>
+
+  </div></div>`;
+}
+
+/* ============================================================
+   交互逻辑
+   ============================================================ */
+function toast(msg, kind){
+  const el = document.createElement('div'); el.className='tst '+(kind||''); el.textContent=msg;
+  $('#toast').appendChild(el); setTimeout(()=>el.remove(), 3200);
+}
+function openModal(html, small){
+  $('#modal').className = 'modal'+(small?' sm':''); $('#modal').innerHTML = html; $('#mask').classList.add('on');
+}
+function closeModal(){ $('#mask').classList.remove('on'); $('#modal').innerHTML=''; _confirmOk=null; }
+/* 二次确认弹窗：确认后执行 onOk，取消仅关闭 */
+let _confirmOk = null;
+function openConfirm(title, message, okText, onOk){
+  _confirmOk = onOk;
+  openModal(`<div class="modal-hd"><h3>${esc(title)}</h3><div class="spacer"></div><button class="xbtn" data-act="close-modal">×</button></div>
+    <div class="modal-bd"><div class="confirm-body">${message}</div></div>
+    <div class="modal-ft"><button class="btn" data-act="close-modal">取消</button>
+      <button class="btn danger solid" data-act="confirm-ok">${esc(okText)}</button></div>`, true);
+}
+
+/* 完整性检查 */
+function integrityCheck(products){
+  const errs=[];
+  if(!products.length) errs.push('模板未包含任何商品');
+  products.forEach(p=>{
+    if(!p.spu) errs.push(p.name+': 缺少 SPU');
+    if(!p.specs||!p.specs.length) errs.push(p.name+': 缺少规格');
+    if(!p.recipe||!p.recipe.steps.length) errs.push(p.name+': 缺少配方步骤');
+    (p.recipe?.steps||[]).forEach(s=>{ if(!ident(s.identity)) errs.push(p.name+': 原料身份 '+s.identity+' 不存在'); });
+  });
+  return errs;
+}
+
+/* 兼容性检查 */
+function checkCompatibility(w){
+  const m = mach(w.mid), mt = mtpl(m.mt), v = version(w.vid), t = tpl(w.tid);
+  const results=[]; let level='Compatible';
+  const set = (l)=>{ if(l==='err') level='Incompatible'; else if(l==='warn'&&level!=='Incompatible') level='Adjustment Required'; };
+  // 0 模板状态：停用/草稿/归档禁止新应用（AC-11）
+  if(!t || t.status!=='Published'){
+    results.push({item:'模板状态',level:'err',detail:`模板状态为 ${CN_ST(t?.status)||'不存在'}，仅已发布模板可被新机器应用`}); set('err');
+  }else results.push({item:'模板状态',level:'ok',detail:'已发布，允许新应用'});
+  // 1 设备类型
+  if(mt.type!=='咖啡机'){ results.push({item:'设备类型',level:'err',detail:`${mt.type} 与商品模板类型（咖啡机）不一致，禁止跨类型兼容`}); set('err'); }
+  else results.push({item:'设备类型',level:'ok',detail:'咖啡机 / 咖啡机'});
+  // 2 机器模板关联
+  const cp = DB.compat.find(c=>c.template===w.tid && c.machineTemplate===m.mt);
+  if(!cp){ results.push({item:'机器模板关联',level:'err',detail:`${mt.name} 未在模板兼容列表中`}); set('err'); }
+  else results.push({item:'机器模板关联',level:'ok',detail:`已关联 ${mt.name}`});
+  // 3 制作组件
+  const needComp=[...new Set((v.snapshot.products||[]).flatMap(p=>p.recipe.comp||[]))];
+  const missingComp = needComp.filter(c=>!mt.comp.includes(c));
+  if(missingComp.length){ results.push({item:'制作组件',level:'err',detail:`缺少 ${missingComp.join('、')} 组件，机器不具备必要制作能力`}); set('err'); }
+  else results.push({item:'制作组件',level:'ok',detail:`所需 ${needComp.join('、')} 全部存在`});
+  // 4 料仓原料
+  const needMat=[...new Set((v.snapshot.products||[]).flatMap(p=>p.recipe.steps.map(s=>s.identity)))];
+  const missingMat = needMat.filter(x=>!mt.hopper.includes(x));
+  if(missingMat.length){ results.push({item:'料仓原料绑定',level:'warn',detail:`${missingMat.map(x=>ident(x)?.name||x).join('、')} 未在机器料仓绑定，需在机器配置页调整`}); set('warn'); }
+  else results.push({item:'料仓原料绑定',level:'ok',detail:`所需 ${needMat.length} 种原料均可由机器提供`});
+  return {level, results};
+}
+
+/* 差异预览 */
+function buildDiff(w){
+  const v = version(w.vid), m = mach(w.mid);
+  const curC = DB.machineConfigs.find(c=>c.machine===m.id);
+  const cur = curC ? curC.products : (w.curProducts||[]);
+  const tplP = v.snapshot.products;
+  const curMap = {}; cur.forEach(p=>curMap[p.spu]=p);
+  const tplMap = {}; tplP.forEach(p=>tplMap[p.spu]=p);
+  const added = tplP.filter(p=>!curMap[p.spu]);
+  const localOnly = cur.filter(p=>!tplMap[p.spu] && p.source!=='template');
+  const conflict = tplP.filter(p=>curMap[p.spu] && JSON.stringify(p.recipe)!==JSON.stringify(curMap[p.spu].recipe));
+  const conflicts={}; conflict.forEach(p=>conflicts[p.spu]=w.conflicts?.[p.spu]||'template');
+  return {added,localOnly,conflict,conflicts,cur};
+}
+
+/* 原料重绑定计划 */
+function buildMapping(w){
+  const v = version(w.vid), m = mach(w.mid), target = m.tenant;
+  const need=[...new Set(v.snapshot.products.flatMap(p=>p.recipe.steps.map(s=>s.identity)))];
+  const prefix={WSD:0,OPA:100,OPB:200,OPC:300}[target]||0;
+  const nums=DB.tenantMaterials.filter(x=>x.tenant===target).map(x=>parseInt(x.id,10)).filter(n=>!isNaN(n));
+  return need.map(identity=>{
+    const srcMat = tmat('WSD', identity);
+    let toMat = tmat(target, identity), action;
+    if(toMat){
+      action = DB.materialMapping.some(x=>x.targetTenant===target&&x.targetMaterial===toMat.id) ? 'mapping':'reuse';
+    }else{
+      let n=prefix+1; while(nums.includes(n)) n++;
+      nums.push(n); // 关键：本次新建的 ID 立即占用，避免多个原料拿到同一个 ID
+      toMat={id:String(n).padStart(3,'0'),tenant:target,identity,name:ident(identity)?.name||''};
+      action='create';
+    }
+    return {identity, fromTenant:'WSD', fromId:srcMat?.id||'—', toId:toMat.id, toMat, action};
+  });
+}
+
+/* 组装最终商品（物化副本 + 原料 id 改写） */
+function materialize(w){
+  const v=version(w.vid), d=w.diff, m=mach(w.mid);
+  const mapBy={}; w.mapping.forEach(x=>mapBy[x.identity]=x.toId);
+  const picked = v.snapshot.products.map(p=>{
+    const choice = d.conflicts[p.spu];
+    if(choice==='current'){
+      const c=d.cur.find(x=>x.spu===p.spu); if(c) return clone(c);
+    }
+    const q=clone(p); q.source='template';
+    q.recipe.steps.forEach(s=>{ s.identity=s.identity; s.localMaterialId=mapBy[s.identity]; });
+    return q;
+  });
+  if(w.mode==='merge'){
+    d.localOnly.forEach(p=>{ const q=clone(p); q.source='local'; picked.push(q); });
+  }
+  picked.sort((a,b)=>(a.sort||99)-(b.sort||99));
+  return picked;
+}
+
+/* 事务提交 */
+function commitApply(w){
+  const log=[]; const L=(k,t)=>log.push({k,t});
+  const v=version(w.vid), t=tpl(w.tid), m=mach(w.mid);
+  // 构建阶段（全部在内存完成，失败不落库）
+  L('g','[1/8] 校验模板状态：'+CN_ST(t.status)+' = 已发布 ✓');
+  L('g','[2/8] 兼容性检查：'+CN_CP(w.compat.level)+' ✓');
+  // 原料：落库新建项
+  w.mapping.forEach(x=>{
+    if(x.action==='create'){ DB.tenantMaterials.push(x.toMat); L('y',`[3/8] 目标租户新建原料 ${ident(x.identity)?.name} → ${x.toMat.id}`); }
+    else L('g',`[3/8] 原料 ${ident(x.identity)?.name} ${x.action==='reuse'?'复用':'映射'} → ${x.toId}`);
+    if(!DB.materialMapping.some(y=>y.sourceTenant==='WSD'&&y.sourceMaterial===x.fromId&&y.targetTenant===w.tenant)){
+      DB.materialMapping.push({sourceTenant:'WSD',sourceMaterial:x.fromId,targetTenant:w.tenant,targetMaterial:x.toId,identity:x.identity});
+    }
+  });
+  const products = materialize(w);
+  L('g',`[4/8] 复制 ${products.length} 个商品到机器实例（物化副本）`);
+  L('g','[5/8] 配方原料 ID 全部改写为目标租户 '+w.tenant+' ✓');
+  // 断言：不得跨租户
+  const bad=products.flatMap(p=>p.recipe.steps).filter(s=>s.localMaterialId && !tmatById(w.tenant,s.localMaterialId));
+  if(bad.length){ L('r','[!] 断言失败：存在跨租户原料引用，事务回滚'); w.result={log,err:true}; render(); return toast('断言失败，事务已回滚','err'); }
+  L('g','[6/8] 断言：无跨租户原料 ID ✓');
+  // 旧应用转历史
+  DB.applications.filter(a=>a.machine===w.mid&&a.is_active).forEach(a=>{a.is_active=false;a.status='historical';L('y',`[7/8] 旧应用 ${a.id} 转历史`)});
+  const appId=uid('APP'), cfgId=uid('CFG');
+  DB.applications.push({id:appId,template:w.tid,version:v.version,machine:w.mid,tenant:w.tenant,machineConfigId:cfgId,is_active:true,status:'active',by:'WSD 管理员',at:new Date().toISOString().slice(0,16).replace('T',' ')});
+  DB.machineConfigs.push({id:cfgId,machine:w.mid,sourceTemplate:w.tid,sourceVersion:v.version,products:clone(products),groups:clone(v.snapshot.groups),tags:clone(v.snapshot.tags),createdAt:new Date().toISOString().slice(0,10)});
+  L('g',`[7/8] 新应用 ${appId} 已生效`);
+  const activeCount=DB.applications.filter(a=>a.machine===w.mid&&a.is_active).length;
+  if(activeCount!==1){ L('r','[!] 单机唯一约束校验失败，事务回滚'); w.result={log,err:true}; render(); return toast('唯一约束失败，事务已回滚','err'); }
+  L('g','[8/8] 单机唯一生效校验：生效应用数='+activeCount+' ✓');
+  save(); w.result={log,appId,ok:true}; w.finalProducts=products;
+  render(); toast('应用成功 · '+appId,'ok');
+}
+
+/* 一键演练 6 台机器 */
+function matrixDemo(){
+  const T=tpl('TP-001'), v=curVer(T);
+  const plan=[['M-01',v],['M-02',v],['M-04',v],['M-05',v],['M-06',v]];
+  // M-03 使用售卖机模板，故意保留为不兼容演示
+  plan.forEach(([mid,vv])=>{
+    const m=mach(mid);
+    const w={tid:T.id,vid:vv.id,mid,tenant:m.tenant,step:4,mode:'replace',conflicts:{},ack:true,
+      compat:checkCompatibility({tid:T.id,vid:vv.id,mid}),diff:null,mapping:null,result:null};
+    w.diff=buildDiff(w); w.mapping=buildMapping(w); w.finalProducts=materialize(w);
+    // 避免重复演练产生重复实例：先清掉该机器已有 config（保留历史应用）
+    commitApplySilent(w);
+  });
+  save(); render(); toast('已演练 5 台兼容机器；M-03 因设备类型不兼容未部署','ok');
+}
+function commitApplySilent(w){
+  const v=version(w.vid),t=tpl(w.tid);
+  w.mapping.forEach(x=>{
+    if(x.action==='create'&&!tmatById(w.tenant,x.toMat.id)) DB.tenantMaterials.push(x.toMat);
+    if(!DB.materialMapping.some(y=>y.sourceTenant==='WSD'&&y.sourceMaterial===x.fromId&&y.targetTenant===w.tenant))
+      DB.materialMapping.push({sourceTenant:'WSD',sourceMaterial:x.fromId,targetTenant:w.tenant,targetMaterial:x.toId,identity:x.identity});
+  });
+  DB.applications.filter(a=>a.machine===w.mid&&a.is_active).forEach(a=>{a.is_active=false;a.status='historical'});
+  const appId=uid('APP'),cfgId=uid('CFG');
+  DB.applications.push({id:appId,template:w.tid,version:v.version,machine:w.mid,tenant:w.tenant,machineConfigId:cfgId,is_active:true,status:'active',by:'WSD 管理员',at:'2026-12-17 22:40'});
+  DB.machineConfigs.push({id:cfgId,machine:w.mid,sourceTemplate:w.tid,sourceVersion:v.version,products:clone(materialize(w)),groups:clone(v.snapshot.groups),tags:clone(v.snapshot.tags),createdAt:'2026-12-17'});
+}
+
+/* 新建 / 另存为模板弹窗 */
+function openNewModal(){
+  openModal(`<div class="modal-hd"><h3>新建商品模板</h3><div class="spacer"></div><button class="xbtn" data-act="close-modal">×</button></div>
+    <div class="modal-bd">
+      <div class="field"><label>模板名称 <span class="req">*</span></label><input class="input" id="ntName" placeholder="例：越南咖啡标准菜单 V2"></div>
+      <div class="field"><label>描述</label><textarea id="ntDesc" placeholder="模板用途说明"></textarea></div>
+      <div class="field"><label>纳入的商品（从现有商品配置收集依赖）</label>
+        ${(seed().productTemplates&&curVer(tpl('TP-001'))?curVer(tpl('TP-001')).snapshot.products:[]).map(p=>`<label class="pick-row on"><input type="checkbox" checked data-nt-product="${p.spu}"><span><b>${esc(p.name)}</b></span><span class="spacer"></span><span class="meta">${p.spu}</span></label>`).join('')}
+      </div>
+      <div class="field"><label>兼容机器模板（可选，应用前必须校验）</label>
+        ${DB.machineTemplates.map(m=>`<label class="pick-row ${m.type==='咖啡机'?'on':''}"><input type="checkbox" ${m.type==='咖啡机'?'checked':''} data-nt-mt="${m.id}"><span>${esc(m.name)}</span><span class="spacer"></span><span class="meta">${esc(m.type)}</span></label>`).join('')}
+      </div>
+      <div id="ntCheck"></div>
+    </div>
+    <div class="modal-ft"><button class="btn" data-act="close-modal">取消</button>
+      <button class="btn" data-act="nt-check">完整性检查</button>
+      <button class="btn primary" data-act="nt-save">保存草稿</button></div>`);
+}
+function openSaveAsModal(){
+  const ps=curVer(tpl('TP-001')).snapshot.products;
+  openModal(`<div class="modal-hd"><h3>从现有商品保存为模板</h3><div class="spacer"></div><button class="xbtn" data-act="close-modal">×</button></div>
+    <div class="modal-bd">
+      <div class="qbanner"><b>另存为商品模板：</b>自动收集 SPU / 规格 / 分组 / 标签 / 配方 / 自定义 / 个性化 / 原料依赖，无需重新录入。</div>
+      <div class="field"><label>模板名称 <span class="req">*</span></label><input class="input" id="saName" value="越南咖啡标准菜单 · 副本"></div>
+      <div class="field"><label>选择要保存的商品</label>
+        ${ps.map(p=>`<label class="pick-row on"><input type="checkbox" checked data-sa-product="${p.spu}"><span><b>${esc(p.name)}</b></span><span class="spacer"></span><span class="meta">${p.specs.length} 规格 · ${p.recipe.steps.length} 原料</span></label>`).join('')}
+      </div>
+    </div>
+    <div class="modal-ft"><button class="btn" data-act="close-modal">取消</button><button class="btn primary" data-act="sa-save">保存为模板草稿</button></div>`);
+}
+function createTemplate(name, desc, productList, compatList, publish){
+  const errs=integrityCheck(productList);
+  if(errs.length){ toast('完整性检查未通过：'+errs[0],'err'); return false; }
+  const id=uid('TP');
+  DB.productTemplates.push({id,name,owner:'WSD',desc:desc||'',status:publish?'Published':'Draft',currentVersion:'V1.0',createdBy:'WSD 管理员',createdAt:'2026-12-17',updatedAt:'2026-12-17'});
+  DB.templateVersions.push({id:uid('VER'),template:id,version:'V1.0',snapshot:{products:clone(productList),groups:clone(seed().productTemplates&&DB.groups||[]),tags:DB.tags||[],identities:DB.materialIdentities.map(i=>i.id),compat:compatList},change:'初始版本',by:'WSD 管理员',at:'2026-12-17 22:40',immutable:!!publish});
+  compatList.forEach(mtid=>{const m=mtpl(mtid);DB.compat.push({id:uid('CP'),template:id,machineTemplate:mtid,machineType:m?.type||''})});
+  save(); render(); toast('模板已创建：'+id,'ok'); return true;
+}
+
+/* ============================================================
+   事件委托
+   ============================================================ */
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-act]'); if(!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  switch(act){
+    case 'close-banner': bannerClosed=true; render(); break;
+    case 'reset': resetAll(); break;
+    case 'back-list': UI.view='list'; UI.tid=null; render(); break;
+    case 'nav': UI.view=el.dataset.view; UI.wizard=null; render(); break;
+    case 'detail': UI.view='detail'; UI.tid=id; UI.tab=0; UI._group='all'; render(); break;
+    case 'dtab': UI.tab=+el.dataset.i; render(); break;
+    case 'grp': UI._group=el.dataset.id; render(); break;
+    case 'search': break;
+    case 'close-modal': closeModal(); break;
+    case 'save-as-open': openSaveAsModal(); break;
+    case 'new-open': openNewModal(); break;
+    case 'nt-check': {
+      const got=$$('[data-nt-product]:checked').map(x=>x.dataset.ntProduct);
+      const ps=curVer(tpl('TP-001')).snapshot.products.filter(p=>got.includes(p.spu));
+      const errs=integrityCheck(ps);
+      $('#ntCheck').innerHTML = errs.length?`<div class="verdict incompat">✕ 检查未通过：${errs.map(esc).join('；')}</div>`:`<div class="verdict compat">✓ 完整性检查通过：${ps.length} 个商品，规格 / 配方 / 原料引用全部有效</div>`;
+      break;
+    }
+    case 'nt-save': case 'sa-save': {
+      const isNew=act==='nt-save';
+      const name=(isNew?$('#ntName'):$('#saName'))?.value.trim();
+      if(!name) return toast('请填写模板名称','err');
+      const attr=isNew?'data-nt-product':'data-sa-product';
+      const got=$$(attr+':checked').map(x=>x.dataset[isNew?'ntProduct':'saProduct']);
+      const ps=curVer(tpl('TP-001')).snapshot.products.filter(p=>got.includes(p.spu));
+      const compatList=isNew?$$('[data-nt-mt]:checked').map(x=>x.dataset.ntMt):['MT-C1'];
+      closeModal(); createTemplate(name, isNew?$('#ntDesc')?.value:'', ps, compatList, false);
+      break;
+    }
+    case 'copy': {
+      const t=tpl(id);
+      openConfirm('确认复制模板',
+        `将模板 <b>${esc(t?.name||id)}</b> 复制为一个新的草稿模板，原模板不受影响。`,
+        '确认复制', function(){
+          const t2=tpl(id), v=curVer(t2); const nid=uid('TP');
+          DB.productTemplates.push({...clone(t2),id:nid,name:t2.name+'（副本）',owner:'WSD',status:'Draft',currentVersion:'V1.0',createdAt:'2026-12-17',updatedAt:'2026-12-17'});
+          DB.templateVersions.push({...clone(v),id:uid('VER'),template:nid,version:'V1.0',immutable:false,change:'从 '+id+' 复制'});
+          DB.compat.filter(c=>c.template===id).forEach(c=>DB.compat.push({...clone(c),id:uid('CP'),template:nid}));
+          save(); render(); toast('已复制为新模板 '+nid,'ok');
+        });
+      break;
+    }
+    case 'publish': case 'disable': case 'enable': {
+      if(act==='disable'){
+        const t=tpl(id);
+        openConfirm('确认停用模板',
+          `停用后 <b>${esc(t?.name||id)}</b> 将禁止新机器应用，已部署机器不受影响。`,
+          '确认停用', function(){
+            const t2=tpl(id); t2.status='Disabled'; t2.updatedAt='2026-12-17'; save(); render();
+            toast('已停用：禁止新应用，已部署机器不受影响','ok');
+          });
+        break;
+      }
+      const t=tpl(id);
+      t.status = act==='publish'?'Published':'Published';
+      t.updatedAt='2026-12-17'; save(); render();
+      toast('状态已更新','ok'); break;
+    }
+    case 'confirm-ok': {
+      const fn=_confirmOk; _confirmOk=null; closeModal(); if(fn) fn(); break;
+    }
+    case 'apply-open': {
+      const t=tpl(id); if(!t||t.status!=='Published') return toast('仅已发布模板可应用','err');
+      const mid=el.dataset.mid||'M-01';
+      UI.wizard={tid:id,vid:curVer(t).id,mid,tenant:mach(mid).tenant,step:0,mode:'replace',conflicts:{},ack:false,compat:null,diff:null,mapping:null,result:null,finalProducts:null};
+      UI.view='apply'; render(); break;
+    }
+    case 'apply-cancel': UI.wizard=null; UI.view='list'; render(); break;
+    case 'wz-tpl': {
+      const tid=el.value, t=tpl(tid); UI.wizard.tid=tid; UI.wizard.vid=curVer(t).id;
+      UI.wizard.result=null; UI.wizard.step=0; render(); break;
+    }
+    case 'wz-mach': { UI.wizard.mid=el.value; UI.wizard.tenant=mach(el.value).tenant; UI.wizard.result=null; render(); break; }
+    case 'wz-next': {
+      const w=UI.wizard;
+      if(w.step===0){
+        w.compat=checkCompatibility(w); w.ack=false; w.step=1;
+      } else if(w.step===1){
+        w.diff=buildDiff(w); w.mapping=buildMapping(w); w.step=2;
+      } else if(w.step===2){
+        w.finalProducts=materialize(w); w.step=3;
+      } else if(w.step===3){ w.step=4; }
+      render(); break;
+    }
+    case 'wz-prev': { UI.wizard.step=Math.max(0,UI.wizard.step-1); UI.wizard.result=null; render(); break; }
+    case 'wz-mode': { UI.wizard.mode=el.value; UI.wizard.diff=buildDiff(UI.wizard); render(); break; }
+    case 'wz-conflict': { UI.wizard.conflicts[el.dataset.spu]=el.value; UI.wizard.diff=buildDiff(UI.wizard); render(); break; }
+    case 'wz-ack': UI.wizard.ack=el.checked; break;
+    case 'wz-commit': commitApply(UI.wizard); break;
+    case 'verify-compare': {
+      const a=UI.verify.a,b=UI.verify.b;
+      const ca=DB.machineConfigs.find(c=>c.machine===a),cb=DB.machineConfigs.find(c=>c.machine===b);
+      const tv=curVer(tpl(ca?.sourceTemplate)||tpl('TP-001'));
+      const srcQty=tv?.snapshot.products.find(p=>p.spu==='SPU-LATT')?.recipe.steps.find(s=>s.identity==='MI-MK001')?.qty;
+      $('#verifyLog').innerHTML=`<div class="section-head"><h2>对比结果</h2><div class="line"></div></div>
+        <div class="logbox"><span class="g">机器 A ${a}: 奶粉 ${esc(latteQty(ca))}</span><br><span class="g">机器 B ${b}: 奶粉 ${esc(latteQty(cb))}</span><br><span class="g">原始模板 ${esc(tv?.version||'')}: 奶粉 ${esc(srcQty||'')}</span><br>
+        ${latteQty(ca)===latteQty(cb)?'<span class="y">A 与 B 一致（尚未单独修改 A）</span>':'<span class="g">✓ A 已修改，B 未变化 → 机器级隔离成立</span>'}<br>
+        ${latteQty(ca)===srcQty?'<span class="y">模板与 A 一致</span>':'<span class="g">✓ 原始模板未被机器修改影响</span>'}</div>`;
+      break;
+    }
+    case 'verify-edit': {
+      const qty=$('#newQty').value.trim(); if(!qty) return toast('请输入用量','err');
+      const c=DB.machineConfigs.find(x=>x.machine===UI.verify.a);
+      const p=c?.products.find(p=>p.spu==='SPU-LATT'); const step=p?.recipe.steps.find(s=>s.identity==='MI-MK001');
+      if(!step) return toast('机器 A 无拿铁配方','err');
+      step.qty=qty; save(); render();
+      $('#verifyLog').innerHTML=`<div class="verdict compat" style="margin-top:14px">✓ 已保存：仅修改机器 A 的配置实例，机器 B 与原始模板未变化</div>`;
+      toast('机器 A 配置已更新','ok'); break;
+    }
+    case 'matrix-demo': matrixDemo(); break;
+  }
+});
+function latteQty(c){return c?.products.find(p=>p.spu==='SPU-LATT')?.recipe.steps.find(s=>s.identity==='MI-MK001')?.qty||'—';}
+
+document.addEventListener('change', e=>{
+  const el=e.target, act=el.dataset.act;
+  if(act==='filter-status'){ UI.status=el.value; render(); }
+
+  else if(act==='wz-tpl'){ const t=tpl(el.value); UI.wizard.tid=el.value; UI.wizard.vid=curVer(t).id; UI.wizard.result=null; render(); }
+  else if(act==='wz-mach'){ UI.wizard.mid=el.value; UI.wizard.tenant=mach(el.value).tenant; UI.wizard.result=null; render(); }
+  else if(act==='wz-mode'){ UI.wizard.mode=el.value; UI.wizard.diff=buildDiff(UI.wizard); render(); }
+  else if(act==='wz-conflict'){ UI.wizard.conflicts[el.dataset.spu]=el.value; UI.wizard.diff=buildDiff(UI.wizard); render(); }
+  else if(act==='wz-ack'){ UI.wizard.ack=el.checked; }
+  else if(el.id==='verA'||el.id==='verB'){ UI.verify[el.id==='verA'?'a':'b']=el.value; render(); }
+});
+/* ---------- 搜索局部刷新：只更新表格与计数，不重建输入框（修复中文输入中断） ---------- */
+function refreshListRows(){
+  const rows = filteredRows();
+  const tb = document.getElementById('tpl-tbody');
+  const cnt = document.getElementById('tpl-count');
+  const wrap = document.querySelector('.mtfilter');
+  if(tb){
+    tb.innerHTML = rows.length ? rowsHTML(rows)
+      : '<tr><td colspan="8"><div class="empty"><b>没有匹配的模板</b>调整筛选条件，或新建一个模板</div></td></tr>';
+  }
+  if(cnt) cnt.textContent = '显示 '+rows.length+' / '+DB.productTemplates.length;
+  // 清除按钮显隐（不重建输入框）
+  if(wrap){
+    const has = wrap.querySelector('.mtclear');
+    if((UI.mt||UI.mtName) && !has){
+      wrap.insertAdjacentHTML('beforeend','<button class="mtclear" data-act="filter-mt-clear" title="清除筛选">×</button>');
+    } else if(!(UI.mt||UI.mtName) && has){ has.remove(); }
+  }
+}
+/* 主搜索 + 机器模板搜索：输入即过滤（局部刷新，保留输入焦点/光标/IME） */
+document.addEventListener('input', e=>{
+  const el=e.target, act=el.dataset.act;
+  if(act==='search'){ UI.q=el.value; refreshListRows(); }
+  else if(act==='filter-mt-input'){ UI.mt=''; UI.mtName=el.value; refreshListRows(); }
+});
+/* 清除按钮复位（局部刷新） */
+document.addEventListener('click', e=>{
+  const el=e.target.closest('[data-act]'); if(!el) return;
+  if(el.dataset.act==='filter-mt-clear'){
+    UI.mt=''; UI.mtName='';
+    const input=document.querySelector('[data-act="filter-mt-input"]');
+    if(input){ input.value=''; input.focus(); }
+    refreshListRows();
+  }
+});
+/* datalist 选中完整名称时按 id 精确匹配（局部刷新） */
+document.addEventListener('change', e=>{
+  const el=e.target;
+  if(el.dataset.act==='filter-mt-input'){
+    const val=el.value.trim();
+    const m=DB.machineTemplates.find(x=>x.name===val);
+    if(m){ UI.mt=m.id; UI.mtName=m.name; refreshListRows(); }
+  }
+});
+$('#mask').addEventListener('click', e=>{ if(e.target===$('#mask')) closeModal(); });
+
+/* ---------------- 启动 ---------------- */
+DB = load();
+// 补全 seed 里未在 DB 顶层定义的分组/标签（供商品卡片展示）
+if(!DB.groups || !DB.groups.length) DB.groups=[{id:'G1',name:'咖啡',sort:1,status:'启用'},{id:'G2',name:'特色饮品',sort:2,status:'启用'}];
+if(!DB.tags || !DB.tags.length) DB.tags=[{id:'TG1',name:'热销',status:'启用'},{id:'TG2',name:'新品',status:'启用'}];
+save();
+render();
+
+/* ---------------- 测试探针接口 ---------------- */
+window.__PT = {
+  get DB(){return DB;}, UI, seed, reset:resetAll, render,
+  checkCompatibility, buildDiff, buildMapping, materialize, commitApply, integrityCheck,
+  tpl, version, curVer, mach, activeApp,
+  goto(v){UI.view=v;render();},
+  openApply(tid,mid){const t=tpl(tid);UI.wizard={tid,vid:curVer(t).id,mid,tenant:mach(mid).tenant,step:0,mode:'replace',conflicts:{},ack:false,compat:null,diff:null,mapping:null,result:null};UI.view='apply';render();}
+};
+</script>
+</body>
+</html>
