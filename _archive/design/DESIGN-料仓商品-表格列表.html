@@ -621,8 +621,8 @@ html.vs-embed .src-note{display:none}
   .ta-step-warn{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 12px;border-radius:9px;background:#fffaeb;border:1px solid #f3d5b5;color:#9a3c00;font-size:12px}
   .ta-step-warn svg{flex:none;width:16px;height:16px}
   .ta-progress{height:8px;border-radius:99px;background:#eef2f7;overflow:hidden}
-  .ta-progress-fill{height:100%;width:0;background:var(--brand);transition:width .18s linear}
-  .ta-pct{text-align:right;margin-top:8px;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .ta-progress-fill{height:100%;width:35%;background:var(--brand);position:relative;animation:ta-indeterminate 1.1s ease-in-out infinite}
+  @keyframes ta-indeterminate{0%{left:-40%}100%{left:100%}}
   .ta-spin{width:18px;height:18px;border:2px solid #c7d2fe;border-top-color:var(--brand);border-radius:50%;animation:ta-spin 1s linear infinite}
   @keyframes ta-spin{to{transform:rotate(360deg)}}
   .ta-okdot{width:26px;height:26px;border-radius:50%;background:#e7f6f0;display:grid;place-items:center;flex:none}
@@ -826,7 +826,7 @@ html.vs-embed .src-note{display:none}
 <div class="ta-step-mask" id="taImportMask" hidden>
   <div class="ta-step-dialog slim" role="dialog" aria-modal="true" aria-label="导入中">
     <div class="ta-step-hd"><span class="ta-spin"></span><h2>导入中</h2></div>
-    <div class="ta-step-bd"><div class="ta-progress"><div class="ta-progress-fill" id="taImportFill"></div></div><div class="ta-pct" id="taImportPct">0%</div></div>
+    <div class="ta-step-bd"><div class="ta-progress"><div class="ta-progress-fill" id="taImportFill"></div></div></div>
   </div>
 </div>
 <div class="ta-step-mask" id="taResultMask" hidden>
@@ -1587,15 +1587,9 @@ if (addTagButton) addTagButton.onclick = () => openChecks('选择商品标签',P
   function hideConfirm(){ q1('#taConfirmMask').hidden=true; }
   function startImport(){
     hideConfirm();
-    q1('#taImportFill').style.width='0%'; q1('#taImportPct').textContent='0%';
     q1('#taImportMask').hidden=false;
-    let p=0;
-    clearInterval(importTimer);
-    importTimer=setInterval(function(){
-      p=Math.min(100,p+9);
-      q1('#taImportFill').style.width=p+'%'; q1('#taImportPct').textContent=p+'%';
-      if(p===100){ clearInterval(importTimer); setTimeout(applyImport,320); }
-    },170);
+    clearTimeout(importTimer);
+    importTimer=setTimeout(applyImport,1800);
   }
   function applyImport(){
     const t=pendingTpl, v=t&&verOf(t); if(!t||!v) return;
