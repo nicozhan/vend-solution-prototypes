@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机型与料仓 · PRD 与线框图</title>
+<style>
+:root{
+  --bg:#F6F7F9; --surface:#fff;
+  --border:#E4E6EA; --border-strong:#CBD0D8;
+  --text:#1C1F23; --text-2:#5A616B; --text-3:#8A9099;
+  --accent:#2B6CF6; --accent-bg:#EEF3FE;
+  --warn:#9A5B00; --warn-bg:#FDF4E3;
+  --danger:#B03227; --danger-bg:#FBEDEB;
+  --ok:#1B6E45; --ok-bg:#EAF6EF;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 28px 80px}
+header.hd{margin-bottom:22px}
+.eyebrow{font-size:11px;letter-spacing:.08em;color:var(--text-3);text-transform:uppercase;margin-bottom:8px}
+h1{margin:0 0 8px;font-size:23px;line-height:1.35;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--text-2);font-size:13.5px;max-width:820px}
+.meta{margin-top:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-3)}
+.meta b{color:var(--text-2);font-weight:500}
+
+nav.tabs{display:flex;gap:4px;margin:26px 0 18px;border-bottom:1px solid var(--border);padding-bottom:0}
+nav.tabs button{appearance:none;border:0;background:none;padding:9px 14px;font:inherit;font-size:13.5px;
+  color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav.tabs button.on{color:var(--text);border-bottom-color:var(--text);font-weight:500}
+nav.tabs button:hover{color:var(--text)}
+
+section.pane{display:none}
+section.pane.on{display:block}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin-bottom:14px}
+h2{font-size:16px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+h2 .n{display:inline-block;min-width:22px;color:var(--text-3);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}
+.lead{color:var(--text-2);font-size:13px;margin:0 0 16px}
+h3{font-size:13.5px;font-weight:600;margin:20px 0 8px}
+h3:first-of-type{margin-top:4px}
+p{margin:0 0 10px}
+p.note{color:var(--text-2);font-size:12.5px}
+ul,ol{margin:0 0 10px;padding-left:20px}
+li{margin-bottom:5px}
+li b{font-weight:600}
+code{font-family:var(--mono);font-size:12px;background:#F1F3F6;padding:1px 5px;border-radius:4px}
+
+table.data{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 14px}
+table.data th{text-align:left;font-weight:600;font-size:11.5px;color:var(--text-3);
+  padding:0 10px 7px 0;border-bottom:1px solid var(--border);white-space:nowrap}
+table.data td{padding:8px 10px 8px 0;border-bottom:1px solid #F0F1F4;vertical-align:top;line-height:1.55}
+table.data tr:last-child td{border-bottom:0}
+table.data td.k{font-weight:500;white-space:nowrap}
+table.data code{font-size:11.5px}
+
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;line-height:1.6;white-space:nowrap}
+.tag.b{background:var(--accent-bg);color:var(--accent)}
+.tag.g{background:var(--ok-bg);color:var(--ok)}
+.tag.w{background:var(--warn-bg);color:var(--warn)}
+.tag.d{background:var(--danger-bg);color:var(--danger)}
+.tag.n{background:#F1F3F6;color:var(--text-2)}
+
+.callout{background:#FAFBFC;border:1px solid var(--border);border-left:2px solid var(--border-strong);
+  border-radius:8px;padding:12px 14px;margin:14px 0;font-size:12.5px;color:var(--text-2)}
+.callout b{color:var(--text);font-weight:600}
+.callout.acc{border-left-color:var(--accent);background:var(--accent-bg);color:#2A3E63}
+.callout.acc b{color:#18305C}
+.callout.warn{border-left-color:#D79B33;background:var(--warn-bg);color:#6B4A0C}
+.callout.warn b{color:#4A3206}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mini{border:1px solid var(--border);border-radius:10px;padding:13px 14px;background:#FCFCFD}
+.mini .t{font-size:12.5px;font-weight:600;margin-bottom:4px}
+.mini .d{font-size:12px;color:var(--text-2);line-height:1.55}
+
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 16px 38px;border-left:1px solid var(--border);margin-left:11px}
+.steps li:last-child{border-left-color:transparent;padding-bottom:0}
+.steps li:before{content:counter(s);position:absolute;left:-12px;top:-2px;width:24px;height:24px;border-radius:50%;
+  background:var(--surface);border:1px solid var(--border-strong);color:var(--text-2);font-size:11.5px;
+  display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.steps .st{font-size:13px;font-weight:600;margin-bottom:5px}
+.steps .sd{font-size:12.5px;color:var(--text-2)}
+
+/* ---------- wireframe ---------- */
+.wfgrid{display:flex;flex-direction:column;gap:26px}
+.wfcase{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 16px 18px}
+.wfcap{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.wfcap .id{font-family:var(--mono);font-size:11px;color:var(--text-3);letter-spacing:.06em}
+.wfcap .ttl{font-size:13px;font-weight:600}
+.wfcap .why{font-size:12px;color:var(--text-3);margin-left:auto}
+
+.wf{border:1px solid var(--border-strong);border-radius:10px;overflow:hidden;background:#fff}
+.wf-bar{height:34px;background:#FAFAFB;border-bottom:1px solid var(--border);display:flex;align-items:center;
+  gap:7px;padding:0 12px;font-size:11.5px;color:var(--text-3)}
+.wf-bar .d{width:7px;height:7px;border-radius:50%;background:#DCE0E6}
+.wf-bar .u{margin-left:12px;color:var(--text-2);font-size:11.5px}
+.wf-bar .r{margin-left:auto;display:flex;gap:6px}
+
+.wf-split{display:flex;min-height:340px}
+.wf-nav{width:158px;border-right:1px solid var(--border);padding:12px 10px;background:#FCFCFD;flex:0 0 auto}
+.wf-nav .it{height:24px;border-radius:5px;display:flex;align-items:center;padding:0 8px;font-size:11.5px;color:var(--text-2);margin-bottom:3px}
+.wf-nav .it.on{background:#EDEFF3;color:var(--text);font-weight:500}
+.wf-nav .grp{font-size:10.5px;color:var(--text-3);padding:9px 8px 4px;letter-spacing:.04em}
+.wf-main{flex:1;min-width:0;padding:16px 18px}
+
+.wf-h{display:flex;align-items:center;margin-bottom:14px}
+.wf-h .t{font-size:13px;font-weight:600}
+.wf-h .r{margin-left:auto;display:flex;gap:7px}
+.btn{height:26px;padding:0 11px;border-radius:6px;border:1px solid var(--border-strong);background:#fff;
+  font-size:11.5px;color:var(--text-2);display:inline-flex;align-items:center;white-space:nowrap}
+.btn.pri{background:var(--text);border-color:var(--text);color:#fff}
+
+table.wt{width:100%;border-collapse:collapse;font-size:11.5px}
+table.wt th{text-align:left;font-size:10.5px;color:var(--text-3);font-weight:500;
+  padding:0 8px 7px 0;border-bottom:1px solid var(--border);white-space:nowrap}
+table.wt td{padding:8px 8px 8px 0;border-bottom:1px solid #F1F2F5;color:var(--text-2)}
+table.wt td.b{color:var(--text);font-weight:500}
+table.wt tr:last-child td{border-bottom:0}
+
+.stepbar{display:flex;align-items:center;gap:0;margin-bottom:18px}
+.stepbar .s{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-3)}
+.stepbar .s .c{width:18px;height:18px;border-radius:50%;border:1px solid var(--border-strong);
+  font-size:10px;display:flex;align-items:center;justify-content:center}
+.stepbar .s.on{color:var(--text);font-weight:500}
+.stepbar .s.on .c{background:var(--text);border-color:var(--text);color:#fff}
+.stepbar .s.dn .c{background:var(--ok-bg);border-color:#B9DEC9;color:var(--ok)}
+.stepbar .ln{flex:1;height:1px;background:var(--border);margin:0 10px}
+
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+.fld{min-width:0}
+.fld .lb{font-size:11px;color:var(--text-3);margin-bottom:4px}
+.fld .in{height:30px;border:1px solid var(--border-strong);border-radius:6px;display:flex;align-items:center;
+  padding:0 9px;font-size:12px;color:var(--text-2);background:#fff}
+.fld .in .ph{color:#B4BAC2}
+.fld .in.sel:after{content:"";margin-left:auto;width:0;height:0;border-left:4px solid transparent;
+  border-right:4px solid transparent;border-top:5px solid #B4BAC2}
+.fld .hint{font-size:10.5px;color:var(--text-3);margin-top:4px}
+.fld.w2{grid-column:span 2}
+
+.topo{padding:4px 0}
+.trow{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.slot{width:104px;height:46px;border:1px solid var(--border-strong);border-radius:7px;background:#FAFAFB;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;flex:0 0 auto}
+.slot .a{font-size:11.5px;color:var(--text);font-weight:500}
+.slot .b{font-size:10px;color:var(--text-3);margin-top:1px}
+.slot.sel{border-color:var(--accent);background:var(--accent-bg)}
+.slot.sel .a{color:#18305C}
+.slot.sel .b{color:#4A6BA8}
+.slot.fix{background:#F4F5F7;border-style:dashed}
+.grp{border:1px dashed #D8DCE2;border-radius:9px;padding:9px 10px;display:flex;align-items:center;gap:8px}
+.grp .gl{font-size:10px;color:var(--text-3);writing-mode:horizontal-tb;margin-right:2px}
+.act{height:46px;border:1px solid var(--border-strong);border-radius:7px;background:#F1F3F6;
+  display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--text-2);padding:0 14px;flex:0 0 auto}
+.arw{width:18px;height:1px;background:var(--border-strong);position:relative;flex:0 0 auto}
+.arw:after{content:"";position:absolute;right:0;top:-3px;border-left:5px solid var(--border-strong);
+  border-top:4px solid transparent;border-bottom:4px solid transparent}
+.lbl{font-size:10.5px;color:var(--text-3);margin-bottom:6px;letter-spacing:.02em}
+
+.insp{width:270px;border-left:1px solid var(--border);background:#FCFCFD;padding:14px;flex:0 0 auto}
+.insp .ih{font-size:12px;font-weight:600;margin-bottom:3px}
+.insp .is{font-size:10.5px;color:var(--text-3);margin-bottom:12px}
+.insp .row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;
+  padding:7px 0;border-bottom:1px solid #EEEFF3;color:var(--text-2)}
+.insp .row:last-child{border-bottom:0}
+.insp .row .v{color:var(--text);font-weight:500}
+.insp .sec{font-size:10.5px;color:var(--text-3);margin:14px 0 6px;letter-spacing:.04em}
+
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:20px;
+  border:1px solid var(--border-strong);font-size:11px;color:var(--text-2);background:#fff;margin:0 5px 5px 0}
+.chip.on{background:var(--text);border-color:var(--text);color:#fff}
+
+.step-chain{display:flex;align-items:center;gap:8px;padding:16px 4px;overflow-x:auto}
+.nd{width:118px;height:82px;border:1px solid var(--border-strong);border-radius:8px;background:#FAFAFB;
+  padding:8px;flex:0 0 auto}
+.nd .n1{font-size:10px;color:var(--text-3);font-family:var(--mono)}
+.nd .n2{font-size:11.5px;color:var(--text);font-weight:500;margin:2px 0 4px}
+.nd .n3{font-size:10px;color:var(--text-2);line-height:1.5}
+.nd.sel{border-color:var(--accent);background:var(--accent-bg)}
+.nd.add{border-style:dashed;display:flex;align-items:center;justify-content:center;color:var(--text-3);font-size:11.5px}
+.ch-arw{width:16px;height:1px;background:var(--border-strong);flex:0 0 auto}
+
+.vlist .vi{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #F1F2F5;font-size:12px;align-items:flex-start}
+.vlist .vi:last-child{border-bottom:0}
+.vlist .vi .dot{width:6px;height:6px;border-radius:50%;margin-top:7px;flex:0 0 auto}
+.vlist .vi .tx{flex:1;color:var(--text-2)}
+.vlist .vi .tx b{color:var(--text);font-weight:500}
+.vlist .vi .st{font-size:10.5px;flex:0 0 auto;padding-top:2px}
+
+.wfnote{font-size:11.5px;color:var(--text-3);margin-top:10px;line-height:1.6}
+.wfnote b{color:var(--text-2);font-weight:500}
+
+@media (max-width:1080px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .wf-split{flex-direction:column}
+  .wf-nav{width:100%;border-right:0;border-bottom:1px solid var(--border);display:flex;gap:4px;overflow-x:auto}
+  .wf-nav .grp{display:none}
+  .insp{width:100%;border-left:0;border-top:1px solid var(--border)}
+  .wrap{padding:24px 16px 60px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hd">
+  <div class="eyebrow">Product spec · 内部评审稿</div>
+  <h1>机型与料仓：从「配组件」改为「配料仓」</h1>
+  <div class="sub">当配方的一步绑定的是一个<b>仓位</b>而不是一个<b>组件</b>时，机型建档要从「关联部件」改成「画拓扑 → 装配载 → 设机构默认值」。本文是这条链路的 PRD 与七张线框图。</div>
+  <div class="meta">
+    <span>版本 <b>v0.1</b></span>
+    <span>日期 <b>2026-11-29</b></span>
+    <span>状态 <b>待评审</b></span>
+    <span>范围 <b>机型建档 + 配方步骤 + 装载</b></span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-tab="prd" class="on">PRD</button>
+  <button data-tab="wf">线框图</button>
+  <button data-tab="rule">规则与数据模型</button>
+</nav>
+
+<!-- ================= PRD ================= -->
+<section class="pane on" id="prd">
+
+<div class="card">
+  <h2><span class="n">1</span>为什么推翻旧模型</h2>
+  <p class="lead">旧链路是 <code>品牌 → 型号 → 关联组件 → 配方按组件配参</code>。这条链路里，「组件」这一层没有承载任何信息。</p>
+  <table class="data">
+    <tr><th style="width:180px">证据</th><th>数据</th><th style="width:230px">说明</th></tr>
+    <tr><td class="k">同组件、参数差一倍</td><td>黑咖啡热饮糖水 <b>100 ml</b>，冰饮 <b>60 ml</b>；咖啡豆热饮 <b>60+60</b>，冰饮 <b>30+30</b></td><td>同一个糖仓、同一个冲泡器，参数由配方决定，组件给不出值</td></tr>
+    <tr><td class="k">配方无法落到具体仓</td><td>配方写「糖 10 g」，机器不知道 C1 还是 C3 装糖</td><td>缺装载层，导出指令时无法定位</td></tr>
+    <tr><td class="k">跨机型物理不通</td><td>1008i 无糖浆位，6008 的 12 杯含香草/焦糖/西瓜糖浆</td><td>缺的不是参数，是仓位类型</td></tr>
+  </table>
+  <div class="callout acc"><b>一句话：</b>组件回答「机器能做什么」，料仓回答「这杯要用什么」。配方要的是后者。</div>
+</div>
+
+<div class="card">
+  <h2><span class="n">2</span>名词表</h2>
+  <p class="lead">先把词定死，后面所有页面和接口都用这套叫法。</p>
+  <table class="data">
+    <tr><th style="width:120px">名词</th><th>定义</th><th style="width:190px">1008i 的例子</th></tr>
+    <tr><td class="k">机型 Model</td><td>一个可售卖的设备型号，自带仓位拓扑</td><td>1008i</td></tr>
+    <tr><td class="k">仓位 Slot</td><td>机器上一个有物理位置、能装东西的格子</td><td>C1、D1、I1、W</td></tr>
+    <tr><td class="k">仓位组 Group</td><td>两个粉仓 + 一个搅拌器构成的就近组合</td><td>C1+C2 → M1</td></tr>
+    <tr><td class="k">装载 Loadout</td><td>仓位与物料的绑定关系，可随时更换</td><td>C1=糖、C2=奶粉</td></tr>
+    <tr><td class="k">机构 Actuator</td><td>不出料、只提供执行能力的部件</td><td>B1 冲泡器、M1~M3 搅拌器</td></tr>
+    <tr><td class="k">配方 Recipe</td><td>一个商品在一个机型下的出料序列</td><td>黑咖啡（冰）3 分甜</td></tr>
+    <tr><td class="k">步骤 Step</td><td>一次出料动作，绑定一个仓位</td><td>第 2 步 = C1 糖 10 g</td></tr>
+    <tr><td class="k">规格 Variant</td><td>同一商品的可选维度组合</td><td>温度 热/冰 × 甜度 3/5/7</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2><span class="n">3</span>仓位分四类，只有一类需要配</h2>
+  <p class="lead">这是整套设计的收敛点——运营真正能改的东西很少。</p>
+  <table class="data">
+    <tr><th style="width:110px">类别</th><th style="width:170px">例子</th><th>能不能换料</th><th style="width:150px">进装载表</th></tr>
+    <tr><td class="k">锁死仓</td><td>D1 咖啡豆</td><td>不能，且必须接研磨与冲泡器</td><td><span class="tag n">不进</span></td></tr>
+    <tr><td class="k">可换仓</td><td>C1~C6 粉料</td><td>粉料之间互斥互换，不与咖啡豆互通</td><td><span class="tag b">只有这类进</span></td></tr>
+    <tr><td class="k">固定资源</td><td>I1 冰、W 水</td><td>物理上装不了别的，等于永远已装</td><td><span class="tag n">不进</span></td></tr>
+    <tr><td class="k">机构</td><td>B1 冲泡器、M1~M3 搅拌器</td><td>不出料</td><td><span class="tag n">不进</span></td></tr>
+  </table>
+  <div class="callout"><b>推论：</b>1008i 上可配的只有 C1~C6 六个格子，其中 C5/C6 目前留空。机型建档的复杂度因此被压到很低。</div>
+</div>
+
+<div class="card">
+  <h2><span class="n">4</span>四条主线</h2>
+  <p class="lead">系统里实际发生的只有这四件事，分别对应四类角色。</p>
+  <div class="grid2" style="margin-top:14px">
+    <div class="mini"><div class="t">A · 建机型 <span class="tag n">产品 / 技术</span></div><div class="d">新机型上市时做一次：画拓扑、定机构默认值、发布。不涉及任何物料。</div></div>
+    <div class="mini"><div class="t">B · 配装载 <span class="tag n">运营 / 店长</span></div><div class="d">换料时做：把某个粉仓从抹茶粉换成可可粉。系统提示受影响的配方。</div></div>
+    <div class="mini"><div class="t">C · 建饮品 <span class="tag n">产品</span></div><div class="d">新商品时做：建商品、加规格、逐步选仓位填参数。</div></div>
+    <div class="mini"><div class="t">D · 调机构 <span class="tag n">技术 / 售后</span></div><div class="d">调试时做：改搅拌档位、出料速度、冲泡水温这类机器级默认值。</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="n">5</span>建机型的四步向导</h2>
+  <p class="lead">你问的「下一步怎么建新机型」，就是这四步。每一步的产物都能单独保存，允许建到一半退出。</p>
+
+  <h3>Step 1 · 基本信息</h3>
+  <table class="data">
+    <tr><th style="width:150px">字段</th><th style="width:130px">必填</th><th>说明</th></tr>
+    <tr><td class="k">品牌</td><td>是</td><td>下拉，来自品牌库</td></tr>
+    <tr><td class="k">机型名称</td><td>是</td><td>对外可读名，如「1008i」</td></tr>
+    <tr><td class="k">机型族</td><td>是</td><td>1008 / 6008 / …，决定配方能否互相参考</td></tr>
+    <tr><td class="k">豆仓数量</td><td>是</td><td>1008i 固定为 1；有双豆仓机型时选 2</td></tr>
+    <tr><td class="k">标准杯量</td><td>是</td><td>240 ml，作为水位上限与出杯校验的基准</td></tr>
+  </table>
+
+  <h3>Step 2 · 仓位拓扑</h3>
+  <p>按类别往画布上放仓位。每放一个，右侧面板填它的属性。</p>
+  <table class="data">
+    <tr><th style="width:120px">仓位类型</th><th style="width:120px">编号规则</th><th>必填属性</th></tr>
+    <tr><td class="k">粉料仓</td><td>C1 ~ Cn</td><td>所属搅拌组、单仓容量、单次出粉上限、出料速度</td></tr>
+    <tr><td class="k">咖啡豆仓</td><td>D1 ~ Dn</td><td>研磨器档位范围、对应冲泡器</td></tr>
+    <tr><td class="k">糖浆仓</td><td>S1 ~ Sn</td><td>对应泵号、泵速范围（6008 才有）</td></tr>
+    <tr><td class="k">冰仓</td><td>I1</td><td>容量、单块重量、出冰速度</td></tr>
+    <tr><td class="k">水路</td><td>W</td><td>锅炉容量、热水温度上限、流速</td></tr>
+    <tr><td class="k">出杯口</td><td>O1</td><td>商品说暂不建模，先占位</td></tr>
+  </table>
+  <div class="callout warn"><b>分组是软的，不是硬的。</b>「C1+C2 用 M1」只是就近默认。抹茶拿铁要糖、抹茶粉、奶粉三种粉进同一个杯，若分组是硬约束就做不出来。所以：<b>仓位组只用于展示与装载建议，不参与配方校验</b>；每个粉仓在控制上都能下到任一搅拌杯。</div>
+
+  <h3>Step 3 · 机构与默认值</h3>
+  <p>这是「设置」的落点。要区分两类参数：<b>仓位级</b>跟着仓走，<b>机构级</b>跟着部件走。</p>
+  <table class="data">
+    <tr><th style="width:110px">归属</th><th style="width:130px">参数</th><th style="width:150px">默认值</th><th>作用</th></tr>
+    <tr><td class="k" rowspan="3">仓位级</td><td>出料速度</td><td>螺杆 3 档</td><td>粉料下落快慢，影响单杯时长与精度</td></tr>
+    <tr><td>单次出粉上限</td><td>30 g</td><td>防止配方写超导致堵粉</td></tr>
+    <tr><td>容量 / 余量告警</td><td>1.2 kg / 15%</td><td>缺料停售的判定依据</td></tr>
+    <tr><td class="k" rowspan="3">机构级 · 搅拌器</td><td>档位</td><td>3 档（共 5 档）</td><td>转速档，决定溶解效果</td></tr>
+    <tr><td>默认搅拌时长</td><td>6.7 s</td><td>配方未覆盖时取此值</td></tr>
+    <tr><td>清洗间隔</td><td>20 杯</td><td>触发自动冲洗</td></tr>
+    <tr><td class="k" rowspan="3">机构级 · 冲泡器</td><td>研磨档位</td><td>3（共 8 档）</td><td>咖啡豆粗细</td></tr>
+    <tr><td>水温</td><td>92 ℃</td><td>锅炉目标温度</td></tr>
+    <tr><td>预浸泡 / 冲泡时长</td><td>2 s / 18 s</td><td>萃取曲线</td></tr>
+    <tr><td class="k">机构级 · 出冰</td><td>出冰速度 / 单块重量</td><td>3.5 s / 8 g</td><td>按重量或按块数出冰</td></tr>
+  </table>
+  <div class="callout"><b>优先级：</b>配方值 &gt; 仓位级默认 &gt; 机构级默认。配方留空时逐级回退，界面上要能看到「当前值来自哪一层」，否则调试时无法定位。</div>
+
+  <h3>Step 4 · 校验与发布</h3>
+  <p>九条规则全部通过才能发布，任一条阻断级失败则禁用「发布」按钮。规则清单见「规则与数据模型」页。</p>
+</div>
+
+<div class="card">
+  <h2><span class="n">6</span>装载表</h2>
+  <p class="lead">运营唯一会天天碰的页面。核心是「一个物料在这个机型里只能占一个仓」。</p>
+  <table class="data">
+    <tr><th style="width:52px">编号</th><th style="width:170px">规则</th><th>处理方式</th></tr>
+    <tr><td class="k">R1</td><td class="k">一料一仓</td><td>同一物料在同一机型实例内只能占一个仓位。否则配方写「糖」时无法定位。</td></tr>
+    <tr><td class="k">R2</td><td class="k">兼容域</td><td>粉料仓只能装粉料（糖/奶粉/抹茶/可可/胭脂）；咖啡豆仓只装咖啡豆；冰水仓不可改。</td></tr>
+    <tr><td class="k">R3</td><td class="k">空仓允许</td><td>C5/C6 可以为空，保存不报错，但引用该仓的配方不可下发。</td></tr>
+    <tr><td class="k">R4</td><td class="k">变更影响</td><td>改某个仓的物料时，列出受影响配方数，并要求二次确认。</td></tr>
+    <tr><td class="k">R5</td><td class="k">可制作性</td><td>保存后实时算出「当前装载下不可制作的饮品清单」，供门店决策。</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2><span class="n">7</span>一步的字段与六类步骤</h2>
+  <p class="lead">配方的基本单位从「一个组件的一次动作」改成「一个仓位的一次出料」。</p>
+  <table class="data">
+    <tr><th style="width:120px">字段</th><th style="width:130px">必填</th><th>说明</th></tr>
+    <tr><td class="k">仓位</td><td>是</td><td>C1 / D1 / I1 / W / O1，只能从当前机型的已装载仓位里选</td></tr>
+    <tr><td class="k">物料</td><td>是</td><td>由仓位装载关系自动带出，不可手改</td></tr>
+    <tr><td class="k">机构</td><td>否</td><td>需要搅拌/冲泡/研磨时自动挂上，不写具体编号</td></tr>
+    <tr><td class="k">出料量</td><td>是</td><td>粉量 g / 水量 ml / 冰量 g / 泵量 ml</td></tr>
+    <tr><td class="k">时间</td><td>否</td><td>下粉时长、冲泡时长、出冰时长</td></tr>
+    <tr><td class="k">注水</td><td>否</td><td>跟随本步（溶糖水）或独立成步（纯注水）</td></tr>
+    <tr><td class="k">搅拌</td><td>否</td><td>本步结束后是否搅拌，时长与档位</td></tr>
+  </table>
+  <table class="data">
+    <tr><th style="width:130px">步骤类型</th><th style="width:150px">绑定仓位</th><th>参数来源</th><th style="width:120px">分批</th></tr>
+    <tr><td class="k">粉料投料</td><td>粉料仓 C*</td><td>粉量、下粉时长、出料速度</td><td><span class="tag g">MVP</span></td></tr>
+    <tr><td class="k">研磨冲泡</td><td>咖啡豆仓 D1</td><td>粉量、研磨档、注水量、水温、冲泡时长</td><td><span class="tag g">MVP</span></td></tr>
+    <tr><td class="k">糖浆泵送</td><td>糖浆仓 S*</td><td>泵量、泵速</td><td><span class="tag g">MVP</span></td></tr>
+    <tr><td class="k">冰块</td><td>冰仓 I1</td><td>冰量、出冰时长</td><td><span class="tag g">MVP</span></td></tr>
+    <tr><td class="k">独立注水</td><td>水路 W</td><td>注水量、水温</td><td><span class="tag g">MVP</span></td></tr>
+    <tr><td class="k">落杯 / 压盖</td><td>出杯口 O1</td><td>无参数，固定动作</td><td><span class="tag w">P1 占位</span></td></tr>
+  </table>
+  <div class="callout"><b>关于杯和盖：</b>每杯都有、参数为零，做成<b>默认尾步</b>——新建配方时自动追加两步，可整体关闭，但不在步骤里占编辑位。这样不会让每条配方都多出两行噪音。</div>
+</div>
+
+<div class="card">
+  <h2><span class="n">8</span>模块归属：插在现有菜单的哪里</h2>
+  <p class="lead">你问的「在现有现制产品之后应该怎么设置」，我的建议是<b>不新建第三个商品模块</b>，而是把机型与配方拆成两处。</p>
+  <table class="data">
+    <tr><th style="width:190px">模块</th><th style="width:170px">职责</th><th>变更</th></tr>
+    <tr><td class="k">组件库三<span class="tag b">新</span></td><td>机型与料仓</td><td>只做机型建档：拓扑、装载、机构默认值。菜单里紧跟「组件库」之后，便于与旧版对照。</td></tr>
+    <tr><td class="k">现制商品2<span class="tag n">改造</span></td><td>商品与配方</td><td>抽屉第二步「机型配方」不改结构，只把「选组件」换成「选仓位」。数据结构从 <code>step.mat</code> 换成 <code>step.slot</code>。</td></tr>
+    <tr><td class="k">配方库</td><td>只读查看</td><td>增加「仓位视角」：按 C1~C6 统计每个仓被多少配方使用。</td></tr>
+    <tr><td class="k">组件库 / 品牌型号</td><td>历史模块</td><td>冻结，只读，用于对比与回溯。不再新增数据。</td></tr>
+  </table>
+  <div class="callout warn"><b>不建议新建「现制商品3」。</b>配方结构没有变，只是绑定对象从组件换成仓位；再开一个模块会出现三套并行数据，上线后合并成本远大于现在改造。若确需对照，用「现制商品2」做一个只读快照即可。</div>
+</div>
+
+<div class="card">
+  <h2><span class="n">9</span>分期</h2>
+  <table class="data">
+    <tr><th style="width:90px">阶段</th><th style="width:280px">范围</th><th>验收口径</th></tr>
+    <tr><td class="k">MVP</td><td>机型四步向导 + 装载表 + 机构默认值 + 配方步骤绑仓位 + 九条校验</td><td>1008i 全量建档，43 杯里 1008i 的 31 杯能完整录入并导出指令</td></tr>
+    <tr><td class="k">P1</td><td>装载变更影响分析、可制作性矩阵、跨机型重映射、杯/盖尾步</td><td>改一次装载能看到停售清单；6008 配方复制到 1008i 自动标出缺仓位</td></tr>
+    <tr><td class="k">P2</td><td>三工位并行调度、耗材余量预测、缺料自动停售</td><td>同一时刻三杯并行不互相锁死</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2><span class="n">10</span>开放问题</h2>
+  <ol>
+    <li><b>奶粉 6.7 s 还是 67 s。</b>原表是 6.7，口述是 67，差十倍。这个数直接决定单杯时长与产能，需技术确认后回填。</li>
+    <li><b>1008i 的 C5/C6 装什么。</b>目前留空。若长期空置，装载表的默认值应显式标「未配置」而非「空」。</li>
+    <li><b>6008 的糖浆泵数量。</b>香草/焦糖/西瓜三种糖浆，是三个泵还是一个泵多路阀？多路阀要在两步之间加冲洗，配方模型要留字段。</li>
+    <li><b>冰的步位语义。</b>数据里冰排第 1 步，物理上是最后落杯。顺序字段存「下发顺序」还是「杯中顺序」，需与固件对齐。</li>
+    <li><b>双豆仓机型。</b>不在 1008i 范围，但拓扑要预留 D1/D2，避免以后改表。</li>
+  </ol>
+</div>
+
+</section>
+
+<!-- ================= WIREFRAME ================= -->
+<section class="pane" id="wf">
+<div class="wfgrid">
+
+  <div class="wfcase">
+    <div class="wfcap"><span class="id">W1</span><span class="ttl">机型列表 · 组件库三首页</span><span class="why">入口：只看机型，不涉及物料</span></div>
+    <div class="wf">
+      <div class="wf-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="u">组件库三 / 机型</span></div>
+      <div class="wf-split" style="min-height:270px">
+        <div class="wf-nav">
+          <div class="grp">设备</div>
+          <div class="it on">机型</div>
+          <div class="it">品牌</div>
+          <div class="it">机构参数模板</div>
+          <div class="grp">关联</div>
+          <div class="it">装载记录</div>
+          <div class="it">发布历史</div>
+        </div>
+        <div class="wf-main">
+          <div class="wf-h"><span class="t">机型</span><span class="r"><span class="btn">导入</span><span class="btn pri">+ 新建机型</span></span></div>
+          <table class="wt">
+            <tr><th style="width:110px">机型</th><th style="width:70px">族</th><th style="width:110px">仓位</th><th style="width:110px">机构</th><th style="width:90px">配方数</th><th style="width:80px">状态</th><th></th></tr>
+            <tr><td class="b">1008i</td><td>1008</td><td>6 粉仓 · 1 豆仓</td><td>1 冲泡 · 3 搅拌</td><td>31</td><td><span class="tag g">已发布</span></td><td style="color:var(--text-3)">编辑</td></tr>
+            <tr><td class="b">6008</td><td>6008</td><td>4 粉仓 · 3 糖浆</td><td>1 冲泡 · 2 搅拌</td><td>12</td><td><span class="tag g">已发布</span></td><td style="color:var(--text-3)">编辑</td></tr>
+            <tr><td class="b">1008s</td><td>1008</td><td>—</td><td>—</td><td>0</td><td><span class="tag w">草稿</span></td><td style="color:var(--text-3)">继续建档</td></tr>
+          </table>
+          <div class="wfnote">机型列表只显示拓扑概况，不显示物料。物料在装载页，两者分离是有意的——拓扑属于型号，装载属于这台机器。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wfcase">
+    <div class="wfcap"><span class="id">W2</span><span class="ttl">新建机型 · Step 1 基本信息</span><span class="why">四步向导，可中途保存</span></div>
+    <div class="wf">
+      <div class="wf-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="u">组件库三 / 机型 / 新建</span></div>
+      <div class="wf-main" style="padding:20px 22px">
+        <div class="stepbar">
+          <div class="s on"><span class="c">1</span>基本信息</div><div class="ln"></div>
+          <div class="s"><span class="c">2</span>仓位拓扑</div><div class="ln"></div>
+          <div class="s"><span class="c">3</span>机构与参数</div><div class="ln"></div>
+          <div class="s"><span class="c">4</span>校验发布</div>
+        </div>
+        <div class="frm">
+          <div class="fld"><div class="lb">品牌</div><div class="in sel"><span>WSD</span></div></div>
+          <div class="fld"><div class="lb">机型名称</div><div class="in"><span class="ph">如 1008i</span></div></div>
+          <div class="fld"><div class="lb">机型族</div><div class="in sel"><span>1008</span></div><div class="hint">决定配方能否跨机型参考</div></div>
+          <div class="fld"><div class="lb">豆仓数量</div><div class="in sel"><span>1 个</span></div><div class="hint">双豆仓机型选 2</div></div>
+          <div class="fld"><div class="lb">标准杯量</div><div class="in"><span>240</span><span style="margin-left:auto;color:#8A9099">ml</span></div><div class="hint">水位上限与出杯校验的基准</div></div>
+          <div class="fld"><div class="lb">单杯时长上限</div><div class="in"><span>90</span><span style="margin-left:auto;color:#8A9099">s</span></div><div class="hint">超限时配方保存会告警</div></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:22px">
+          <span class="btn">保存草稿</span><span class="btn pri">下一步：仓位拓扑</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wfcase">
+    <div class="wfcap"><span class="id">W3</span><span class="ttl">Step 2 仓位拓扑 · 核心页</span><span class="why">左画布右属性，一次性把机器画出来</span></div>
+    <div class="wf">
+      <div class="wf-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="u">组件库三 / 机型 / 1008s / 仓位拓扑</span></div>
+      <div class="wf-split">
+        <div class="wf-main">
+          <div class="wf-h"><span class="t">仓位拓扑</span><span class="r"><span class="btn">+ 粉料仓</span><span class="btn">+ 豆仓</span><span class="btn">+ 糖浆仓</span></span></div>
+          <div class="topo">
+            <div class="lbl">咖啡与共用资源</div>
+            <div class="trow">
+              <div class="slot"><span class="a">D1 咖啡豆</span><span class="b">接研磨</span></div>
+              <div class="arw"></div>
+              <div class="act">冲泡器 B1</div>
+              <div style="margin-left:14px" class="slot fix"><span class="a">I1 冰仓</span><span class="b">固定</span></div>
+              <div class="slot fix"><span class="a">W 水路</span><span class="b">固定</span></div>
+            </div>
+            <div class="lbl" style="margin-top:14px">粉料仓与搅拌组</div>
+            <div class="trow">
+              <div class="grp">
+                <span class="gl">组 1</span>
+                <div class="slot sel"><span class="a">C1</span><span class="b">糖</span></div>
+                <div class="slot"><span class="a">C2</span><span class="b">奶粉</span></div>
+              </div>
+              <div class="arw"></div>
+              <div class="act">搅拌器 M1</div>
+            </div>
+            <div class="trow">
+              <div class="grp">
+                <span class="gl">组 2</span>
+                <div class="slot"><span class="a">C3</span><span class="b">抹茶粉</span></div>
+                <div class="slot"><span class="a">C4</span><span class="b">可可粉</span></div>
+              </div>
+              <div class="arw"></div>
+              <div class="act">搅拌器 M2</div>
+            </div>
+            <div class="trow">
+              <div class="grp">
+                <span class="gl">组 3</span>
+                <div class="slot"><span class="a">C5</span><span class="b">空</span></div>
+                <div class="slot"><span class="a">C6</span><span class="b">空</span></div>
+              </div>
+              <div class="arw"></div>
+              <div class="act">搅拌器 M3</div>
+            </div>
+            <div class="trow" style="margin-top:6px">
+              <div class="act" style="width:104px">出杯口 O1</div>
+              <span style="font-size:10.5px;color:var(--text-3);margin-left:8px">落杯与压盖为默认尾步，P1 再开参数</span>
+            </div>
+          </div>
+        </div>
+        <div class="insp">
+          <div class="ih">C1 · 粉料仓</div>
+          <div class="is">组 1 · 搅拌器 M1</div>
+          <div class="sec">仓位属性</div>
+          <div class="row"><span>单仓容量</span><span class="v">1.2 kg</span></div>
+          <div class="row"><span>单次出粉上限</span><span class="v">30 g</span></div>
+          <div class="row"><span>出料速度</span><span class="v">3 档</span></div>
+          <div class="row"><span>余量告警</span><span class="v">15%</span></div>
+          <div class="sec">兼容域</div>
+          <div><span class="chip on">糖</span><span class="chip">奶粉</span><span class="chip">抹茶粉</span><span class="chip">可可粉</span><span class="chip">胭脂粉</span></div>
+          <div class="sec">装载物料</div>
+          <div class="row"><span>当前</span><span class="v">糖</span></div>
+          <div class="row"><span>上次更换</span><span class="v">11-20</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="wfnote">选中任一仓位，右侧出现属性面板。<b>属性属于仓位（属于这台机器），物料属于装载（可随时换）</b>，两者不要混在同一区块里。</div>
+  </div>
+
+  <div class="wfcase">
+    <div class="wfcap"><span class="id">W4</span><span class="ttl">装载表 · 运营唯一日常页</span><span class="why">一料一仓，改完立刻出影响</span></div>
+    <div class="wf">
+      <div class="wf-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="u">组件库三 / 机型 / 1008i / 装载</span></div>
+      <div class="wf-main" style="padding:18px 20px">
+        <div class="wf-h"><span class="t">装载表 · 1008i</span><span class="r"><span class="btn">导出</span><span class="btn pri">保存装载</span></span></div>
+        <table class="wt">
+          <tr><th style="width:70px">仓位</th><th style="width:110px">类型</th><th style="width:130px">装载物料</th><th style="width:90px">容量</th><th style="width:90px">余量</th><th style="width:100px">状态</th><th></th></tr>
+          <tr><td class="b">D1</td><td>咖啡豆仓</td><td>咖啡豆</td><td>1.5 kg</td><td>62%</td><td><span class="tag g">正常</span></td><td style="color:var(--text-3)">更换</td></tr>
+          <tr><td class="b">C1</td><td>粉料仓 · 组 1</td><td>糖</td><td>1.2 kg</td><td>48%</td><td><span class="tag g">正常</span></td><td style="color:var(--text-3)">更换</td></tr>
+          <tr><td class="b">C2</td><td>粉料仓 · 组 1</td><td>奶粉</td><td>1.0 kg</td><td>21%</td><td><span class="tag w">偏低</span></td><td style="color:var(--text-3)">更换</td></tr>
+          <tr><td class="b">C3</td><td>粉料仓 · 组 2</td><td>抹茶粉</td><td>0.8 kg</td><td>55%</td><td><span class="tag g">正常</span></td><td style="color:var(--text-3)">更换</td></tr>
+          <tr><td class="b">C4</td><td>粉料仓 · 组 2</td><td>可可粉</td><td>0.8 kg</td><td>70%</td><td><span class="tag g">正常</span></td><td style="color:var(--text-3)">更换</td></tr>
+          <tr><td class="b">C5</td><td>粉料仓 · 组 3</td><td style="color:#B4BAC2">未配置</td><td>0.8 kg</td><td>—</td><td><span class="tag n">空仓</span></td><td style="color:var(--text-3)">配置</td></tr>
+          <tr><td class="b">C6</td><td>粉料仓 · 组 3</td><td style="color:#B4BAC2">未配置</td><td>0.8 kg</td><td>—</td><td><span class="tag n">空仓</span></td><td style="color:var(--text-3)">配置</td></tr>
+          <tr><td class="b">I1</td><td>冰仓</td><td>冰</td><td>3.0 kg</td><td>35%</td><td><span class="tag g">正常</span></td><td style="color:#B4BAC2">不可改</td></tr>
+          <tr><td class="b">W</td><td>水路</td><td>水</td><td>—</td><td>—</td><td><span class="tag g">已接</span></td><td style="color:#B4BAC2">不可改</td></tr>
+        </table>
+        <div class="callout warn" style="margin:14px 0 0"><b>当前装载下可制作 28 / 31 杯。</b>3 杯不可制作：2 杯引用未配置的 C5/C6，1 杯缺指定物料。<span style="color:var(--accent);cursor:pointer">查看清单</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wfcase">
+    <div class="wfcap"><span class="id">W5</span><span class="ttl">Step 3 机构与参数</span><span class="why">档位、出料速度都在这一页</span></div>
+    <div class="wf">
+      <div class="wf-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="u">组件库三 / 机型 / 1008i / 机构</span></div>
+      <div class="wf-main" style="padding:18px 20px">
+        <div class="wf-h"><span class="t">机构与默认值</span><span class="r"><span class="btn">恢复默认</span><span class="btn pri">保存</span></span></div>
+        <div class="grid3" style="gap:12px">
+          <div class="mini">
+            <div class="t">搅拌器 M1 ~ M3</div>
+            <div style="margin-top:9px">
+              <div class="lb" style="font-size:10.5px;color:var(--text-3);margin-bottom:4px">档位</div>
+              <div><span class="chip">1</span><span class="chip">2</span><span class="chip on">3</span><span class="chip">4</span><span class="chip">5</span></div>
+              <div class="lb" style="font-size:10.5px;color:var(--text-3);margin:8px 0 4px">默认搅拌时长</div>
+              <div class="in" style="height:28px;border:1px solid var(--border-strong);border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:11.5px;color:var(--text-2)">6.7 s</div>
+              <div class="lb" style="font-size:10.5px;color:var(--text-3);margin:8px 0 4px">清洗间隔</div>
+              <div class="in" style="height:28px;border:1px solid var(--border-strong);border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:11.5px;color:var(--text-2)">20 杯</div>
+            </div>
+          </div>
+          <div class="mini">
+            <div class="t">冲泡器 B1</div>
+            <div style="margin-top:9px">
+              <div class="lb" style="font-size:10.5px;color:var(--text-3);margin-bottom:4px">研磨档位</div>
+              <div><span class="chip">1</span><span class="chip">2</span><span class="chip on">3</span><span class="chip">4</span><span class="chip">5</span><span class="chip">6</span></div>
+              <div class="lb" style="font-size:10.5px;color:var(--text-3);margin:8px 0 4px">水温</div>
+              <div class="in" style="height:28px;border:1px solid var(--border-strong);border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:11.5px;color:var(--text-2)">92 ℃</div>
+              <div class="lb" style="font-size:10.5px;color:var(--text-3);margin:8px 0 4px">预浸泡 / 冲泡</div>
+              <div class="in" style="height:28px;border:1px solid var(--border-strong);border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:11.5px;color:var(--text-2)">2 s / 18 s</div>
+            </div>
+          </div>
+          <div class="mini">
+            <div class="t">出冰 I1 / 水泵 W</div>
+            <div style="margin-top:9px">
+              <div class="lb" style="font-size:10.5px;color:var(--text-3);margin-bottom:4px">出冰速度</div>
+              <div class="in" style="height:28px;border:1px solid var(--border-strong);border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:11.5px;color:var(--text-2)">3.5 s / 100 g</div>
+              <div class="lb" style="font-size:10.5px;color:var(--text-3);margin:8px 0 4px">单块重量</div>
+              <div class="in" style="height:28px;border:1px solid var(--border-strong);border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:11.5px;color:var(--text-2)">8 g</div>
+              <div class="lb" style="font-size:10.5px;color:var(--text-3);margin:8px 0 4px">水流速</div>
+              <div class="in" style="height:28px;border:1px solid var(--border-strong);border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:11.5px;color:var(--text-2)">6 ml/s</div>
+            </div>
+          </div>
+        </div>
+        <div class="wfnote" style="margin-top:14px">这一页的每个字段都是<b>机型级默认值</b>。配方里填了就以配方为准，没填才回退到这里。出料速度按仓位配，所以放在仓位属性里，不在这页。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wfcase">
+    <div class="wfcap"><span class="id">W6</span><span class="ttl">配方第二步 · 选仓位而不是选组件</span><span class="why">沿用画布 + 检查器</span></div>
+    <div class="wf">
+      <div class="wf-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="u">现制商品 / 黑咖啡 / 机型配方</span><span class="r"><span class="btn">关闭</span></span></div>
+      <div style="padding:0">
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px">
+          <div>
+            <div style="font-size:13px;font-weight:600">黑咖啡</div>
+            <div style="font-size:11px;color:var(--text-3);margin-top:2px">规格：冰 · 3 分甜</div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:6px">
+            <span class="chip on">1008i</span><span class="chip">6008</span>
+            <span class="chip">热</span><span class="chip on">冰</span><span class="chip">3</span><span class="chip">5</span><span class="chip">7</span>
+          </div>
+        </div>
+        <div style="display:flex">
+          <div style="flex:1;min-width:0;padding:6px 16px 16px">
+            <div class="step-chain">
+              <div class="nd"><div class="n1">01</div><div class="n2">I1 冰仓</div><div class="n3">120 g<br>出冰 3.5 s</div></div>
+              <div class="ch-arw"></div>
+              <div class="nd sel"><div class="n1">02</div><div class="n2">C1 糖</div><div class="n3">10 g / 1.4 s<br>水 60 ml</div></div>
+              <div class="ch-arw"></div>
+              <div class="nd"><div class="n1">03</div><div class="n2">D1 咖啡豆</div><div class="n3">12 g / 档 3<br>水 30 ml</div></div>
+              <div class="ch-arw"></div>
+              <div class="nd"><div class="n1">04</div><div class="n2">D1 咖啡豆</div><div class="n3">12 g / 档 3<br>水 30 ml</div></div>
+              <div class="ch-arw"></div>
+              <div class="nd add">+ 加一步</div>
+            </div>
+            <div class="wfnote" style="padding:0 4px">第 3、4 步是同一个仓位出两次。步骤主键是「第几步」，不是物料——否则两个咖啡豆步会被合并。</div>
+            <div style="display:flex;gap:10px;margin-top:18px;padding:0 4px">
+              <div class="mini" style="flex:1;padding:10px 12px">
+                <div class="d" style="font-size:10.5px;color:var(--text-3)">总水</div>
+                <div style="font-size:15px;font-weight:600;margin-top:2px">120 ml</div>
+              </div>
+              <div class="mini" style="flex:1;padding:10px 12px">
+                <div class="d" style="font-size:10.5px;color:var(--text-3)">总粉</div>
+                <div style="font-size:15px;font-weight:600;margin-top:2px">34 g</div>
+              </div>
+              <div class="mini" style="flex:1;padding:10px 12px">
+                <div class="d" style="font-size:10.5px;color:var(--text-3)">冰块</div>
+                <div style="font-size:15px;font-weight:600;margin-top:2px">120 g</div>
+              </div>
+              <div class="mini" style="flex:1;padding:10px 12px">
+                <div class="d" style="font-size:10.5px;color:var(--text-3)">预计时长</div>
+                <div style="font-size:15px;font-weight:600;margin-top:2px">46 s</div>
+              </div>
+            </div>
+            <div style="margin:16px 4px 0">
+              <div style="font-size:10.5px;color:var(--text-3);margin-bottom:5px">下发指令预览</div>
+              <div style="border:1px dashed #D8DCE2;border-radius:8px;padding:9px 11px;font-family:var(--mono);font-size:10.5px;line-height:1.75;color:var(--text-2);background:#FCFCFD">
+                I1:120g/3.5s → C1:10g/1.4s/w60<span style="color:var(--text-3)"> → </span>D1:12g/g3/w30/b8s<span style="color:var(--text-3)"> → </span>D1:12g/g3/w30/b8s<span style="color:var(--text-3)"> → </span>O1:cup+lid
+              </div>
+            </div>
+          </div>
+          <div class="insp" style="width:262px">
+            <div class="ih">第 2 步</div>
+            <div class="is">出料仓 · C1（糖）</div>
+            <div class="sec">出料仓</div>
+            <div class="in" style="height:28px;border:1px solid var(--accent);border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:11.5px;background:var(--accent-bg);color:#18305C">C1 · 糖</div>
+            <div class="sec">参数</div>
+            <div class="row"><span>粉量</span><span class="v">10 g</span></div>
+            <div class="row"><span>下粉时长</span><span class="v">1.4 s</span></div>
+            <div class="row"><span>出料速度</span><span class="v">继承仓位 3 档</span></div>
+            <div class="row"><span>注水</span><span class="v">60 ml · 热水</span></div>
+            <div class="row"><span>搅拌</span><span class="v">不搅拌</span></div>
+            <div class="sec">校验</div>
+            <div class="row"><span>仓位已装载</span><span class="v" style="color:var(--ok)">通过</span></div>
+            <div class="row"><span>粉量未超上限</span><span class="v" style="color:var(--ok)">通过</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wfnote">第二步的结构没变，变的是下拉内容：<b>从「组件库里的组件」换成「当前机型的已装载仓位」</b>。这样配方永远只能选到真实存在的仓。</div>
+  </div>
+
+  <div class="wfcase">
+    <div class="wfcap"><span class="id">W7</span><span class="ttl">Step 4 校验与发布</span><span class="why">九条规则，阻断项不能发布</span></div>
+    <div class="wf">
+      <div class="wf-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="u">组件库三 / 机型 / 1008s / 校验</span></div>
+      <div class="wf-main" style="padding:18px 20px">
+        <div class="wf-h"><span class="t">发布前校验</span><span class="r"><span class="btn">重新检查</span><span class="btn pri" style="opacity:.45">发布机型</span></span></div>
+        <div class="vlist">
+          <div class="vi"><span class="dot" style="background:#2FA36B"></span><span class="tx"><b>每个粉仓都已归属搅拌组</b> · 6 / 6</span><span class="st" style="color:var(--ok)">通过</span></div>
+          <div class="vi"><span class="dot" style="background:#2FA36B"></span><span class="tx"><b>咖啡豆仓已接研磨与冲泡器</b> · D1 → B1</span><span class="st" style="color:var(--ok)">通过</span></div>
+          <div class="vi"><span class="dot" style="background:#2FA36B"></span><span class="tx"><b>仓位编号无重复</b></span><span class="st" style="color:var(--ok)">通过</span></div>
+          <div class="vi"><span class="dot" style="background:#2FA36B"></span><span class="tx"><b>机构数量与机型族一致</b> · 1 冲泡 / 3 搅拌</span><span class="st" style="color:var(--ok)">通过</span></div>
+          <div class="vi"><span class="dot" style="background:#D79B33"></span><span class="tx"><b>两个仓位未装物料</b> · C5、C6 为空。允许保存，但引用它们的配方不可下发。</span><span class="st" style="color:var(--warn)">告警</span></div>
+          <div class="vi"><span class="dot" style="background:#D79B33"></span><span class="tx"><b>标准杯量 240 ml 小于最大出杯 262 ml</b> · 建议调整水位上限。</span><span class="st" style="color:var(--warn)">告警</span></div>
+          <div class="vi"><span class="dot" style="background:#C0392B"></span><span class="tx"><b>水路 W 未设置锅炉容量</b> · 无法校验单杯总水量上限。</span><span class="st" style="color:var(--danger)">阻断</span></div>
+          <div class="vi"><span class="dot" style="background:#C0392B"></span><span class="tx"><b>冲泡器缺少默认研磨档位</b> · 配方未填时将无法下发。</span><span class="st" style="color:var(--danger)">阻断</span></div>
+        </div>
+        <div class="callout" style="margin:14px 0 0">2 项阻断未解决，发布按钮保持禁用。修完自动转为可发布。</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ================= RULE ================= -->
+<section class="pane" id="rule">
+
+<div class="card">
+  <h2><span class="n">A</span>校验规则清单</h2>
+  <p class="lead">九条规则，分三级：阻断（不能发布）、告警（可发但提示）、通过。</p>
+  <table class="data">
+    <tr><th style="width:52px">编号</th><th style="width:330px">规则</th><th style="width:70px">级别</th><th>触发时机</th></tr>
+    <tr><td class="k">V1</td><td>每个粉仓必须归属一个搅拌组</td><td><span class="tag d">阻断</span></td><td>保存拓扑时</td></tr>
+    <tr><td class="k">V2</td><td>咖啡豆仓必须接研磨器与冲泡器</td><td><span class="tag d">阻断</span></td><td>保存拓扑时</td></tr>
+    <tr><td class="k">V3</td><td>仓位编号唯一，且符合 C/D/S/I/W/O 前缀</td><td><span class="tag d">阻断</span></td><td>新建仓位时</td></tr>
+    <tr><td class="k">V4</td><td>同一物料只能占一个仓位</td><td><span class="tag d">阻断</span></td><td>保存装载时</td></tr>
+    <tr><td class="k">V5</td><td>物料必须落在兼容域内（粉料仓不能装咖啡豆）</td><td><span class="tag d">阻断</span></td><td>选择物料时</td></tr>
+    <tr><td class="k">V6</td><td>配方引用的仓位在机型内必须存在且已装载</td><td><span class="tag d">阻断</span></td><td>保存配方 / 下发前</td></tr>
+    <tr><td class="k">V7</td><td>单步出料量不超仓位单次上限</td><td><span class="tag w">告警</span></td><td>填参数时</td></tr>
+    <tr><td class="k">V8</td><td>单杯总水量不超锅炉容量与标准杯量</td><td><span class="tag w">告警</span></td><td>保存配方时</td></tr>
+    <tr><td class="k">V9</td><td>单杯总时长不超机型上限</td><td><span class="tag w">告警</span></td><td>保存配方时</td></tr>
+  </table>
+  <div class="callout warn"><b>V4 会约束运营。</b>一旦「一料一仓」，糖就只能有一个家。若要支持「双糖仓」，需要先把 V4 放宽为「一料最多两仓，且必须指定主仓」，否则配方无法确定出哪一个。</div>
+</div>
+
+<div class="card">
+  <h2><span class="n">B</span>数据模型</h2>
+  <p class="lead">七张表。关键是 <code>recipe_step.slot_id</code> 取代了原来的 <code>component_id</code>。</p>
+  <table class="data">
+    <tr><th style="width:150px">表</th><th style="width:250px">关键字段</th><th>说明</th></tr>
+    <tr><td class="k">model</td><td><code>id, brand, name, family, bean_count, cup_ml, max_sec</code></td><td>机型</td></tr>
+    <tr><td class="k">slot</td><td><code>id, model_id, code, type, group_id, cap_g, max_dose_g, feed_speed</code></td><td>仓位；<code>type</code> ∈ 粉料/豆/糖浆/冰/水/出杯</td></tr>
+    <tr><td class="k">slot_group</td><td><code>id, model_id, name, actuator_id</code></td><td>两仓一组，挂一个搅拌器</td></tr>
+    <tr><td class="k">actuator</td><td><code>id, model_id, type, count, params_json</code></td><td>机构及其默认值（档位、时长、水温…）</td></tr>
+    <tr><td class="k">loadout</td><td><code>id, model_id, slot_id, material_id, updated_at</code></td><td>装载；同机型内 <code>material_id</code> 唯一</td></tr>
+    <tr><td class="k">recipe</td><td><code>id, product_id, model_id, variant_json, status</code></td><td>配方按「商品 × 机型」建，规格存 JSON</td></tr>
+    <tr><td class="k">recipe_step</td><td><code>id, recipe_id, seq, slot_id, material_id, dose, duration, water_ml, water_mode, mix_json</code></td><td>主键是 <code>seq</code>，同一槽可多次出现</td></tr>
+  </table>
+  <div class="callout acc"><b>一条硬规则：</b><code>recipe_step</code> 同时存 <code>slot_id</code> 与 <code>material_id</code>。前者用于下发定位，后者用于跨机型重映射。只存一个都会出问题。</div>
+</div>
+
+<div class="card">
+  <h2><span class="n">C</span>与旧模块的迁移</h2>
+  <table class="data">
+    <tr><th style="width:180px">旧数据</th><th style="width:200px">新位置</th><th>处理</th></tr>
+    <tr><td class="k">组件库的组件</td><td>actuator（机构）</td><td>按类型映射：冲泡器→B、搅拌器→M；电机类丢弃</td></tr>
+    <tr><td class="k">型号关联的组件</td><td>slot + actuator 的初始拓扑</td><td>人工确认一遍，很多型号的组件数量与真实拓扑不一致</td></tr>
+    <tr><td class="k">配方的物料步骤</td><td>recipe_step.slot_id</td><td>按「物料 → 装载表的仓」反查；查不到的人工指定</td></tr>
+    <tr><td class="k">配方的参数</td><td>recipe_step 各字段</td><td>直接搬，字段名对齐</td></tr>
+  </table>
+  <div class="callout"><b>建议：</b>1008i 与 6008 各手工建一次机型，再把 43 杯按新模型重录。数据量不大（146 步），比写迁移脚本更可靠。</div>
+</div>
+
+</section>
+
+</div>
+
+<script>
+(function(){
+  var btns = document.querySelectorAll('nav.tabs button');
+  var panes = document.querySelectorAll('section.pane');
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      btns.forEach(function(x){ x.classList.remove('on'); });
+      panes.forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      var p = document.getElementById(b.dataset.tab);
+      if(p) p.classList.add('on');
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+})();
+</script>
+</body>
+</html>

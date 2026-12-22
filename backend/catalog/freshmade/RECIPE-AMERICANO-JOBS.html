@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美式配方 · 任务图（Databricks Jobs 结构）</title>
+<style>
+  :root{
+    --ds-bg:#F1F1F1; --ds-surface:#fff; --ds-surface-2:#F7F7F7;
+    --ds-border:#E3E3E3; --ds-border-input:#8A8A8A;
+    --ds-text:#303030; --ds-text-2:#616161; --ds-text-3:#8A8A8A;
+    --ds-brand:#3b5bdb; --ds-brand-bg:#EEF2FF; --ds-brand-border:#C7D2FE;
+    --ds-success:#047B5D; --ds-success-bg:#E8F5F0;
+    --ds-caution-bg:#FFF4D6; --ds-caution-text:#B87700;
+    --r-sm:8px; --r-lg:12px; --r-pill:999px;
+    --sh-card:0 1px 0 rgba(26,26,26,.05); --sh-pop:0 8px 28px rgba(0,0,0,.10);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --border:var(--ds-border); --border-strong:#C9C9C9; --text:var(--ds-text); --text-2:var(--ds-text-2); --text-3:var(--ds-text-3);
+    --accent:var(--ds-brand); --accent-weak:var(--ds-brand-bg); --accent-line:var(--ds-brand-border);
+    --surface-2:var(--ds-surface-2);
+    --t-sugar:#B87700; --t-sugar-bg:#FFF4D6; --t-sugar-line:#F0C36A;
+    --t-bean:#7A4E2D;  --t-bean-bg:#F5EADF;  --t-bean-line:#D9BBA0;
+    --t-ice:#3b5bdb;   --t-ice-bg:#EEF2FF;   --t-ice-line:#B9C6F2;
+    --diff-line:#F0C36A; --diff-bg:#FFF4D6; --diff-text:#8A5A00;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--ds-bg);color:var(--text);font-size:14px;line-height:22px;-webkit-font-smoothing:antialiased}
+  .page{max-width:1200px;margin:0 auto;padding:24px 28px 52px}
+  header h1{font-size:17px;font-weight:600;letter-spacing:-.2px}
+  header p{font-size:12.5px;color:var(--text-2);margin-top:6px;max-width:880px;line-height:1.7}
+
+  /* ===== 应用框 ===== */
+  .app{margin-top:16px;background:var(--ds-surface);border:1px solid var(--border);border-radius:var(--r-lg);
+    box-shadow:0 2px 10px rgba(0,0,0,.06);overflow:hidden}
+  .app-bar{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--border)}
+  .crumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3);min-width:0}
+  .crumb b{color:var(--text);font-weight:600;font-size:13px}
+  .crumb .sep{color:#C9C9C9}
+  .app-bar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .btn{height:28px;padding:0 11px;border:1px solid var(--border);border-radius:6px;background:var(--ds-surface);
+    font:inherit;font-size:12px;color:var(--text-2);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:var(--ds-border-input);color:var(--text)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:hover{background:#2f4bc4;border-color:#2f4bc4}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .jtabs{display:flex;align-items:stretch;gap:0;padding:0 10px;border-bottom:1px solid var(--border);background:var(--ds-surface)}
+  .jtab{height:38px;padding:0 13px;display:inline-flex;align-items:center;gap:7px;background:none;border:0;
+    border-bottom:2px solid transparent;font:inherit;font-size:12.5px;color:var(--text-2);cursor:pointer}
+  .jtab:hover{color:var(--text)}
+  .jtab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+  .jtab .tag{font-size:9.5px;line-height:14px;padding:0 5px;border-radius:4px;border:1px solid var(--border);
+    color:var(--text-3);font-weight:500;background:var(--surface-2)}
+  .jtab.on .tag{border-color:var(--accent-line);background:var(--accent-weak);color:var(--accent)}
+  .jtabs .sp{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-3)}
+
+  .body{display:flex;align-items:stretch;height:468px;min-height:0}
+  .canvas-wrap{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+  .cv-bar{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--border);
+    background:var(--ds-surface);font-size:11.5px;color:var(--text-3)}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--ds-surface)}
+  .seg button{height:24px;padding:0 9px;border:0;background:none;font:inherit;font-size:11.5px;color:var(--text-2);cursor:pointer}
+  .seg button.on{background:var(--accent-weak);color:var(--accent);font-weight:600}
+  .cv-bar .sum{margin-left:auto;display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+  .cv-bar .sum b{color:var(--text-2);font-family:var(--mono);font-size:11px;font-weight:600}
+  .cv-bar .sum .k{color:var(--text-3)}
+
+  .canvas{position:relative;flex:1 1 auto;min-height:270px;padding:20px 14px;overflow:auto;display:flex;
+    align-items:center;background:radial-gradient(circle at 1px 1px,#E6E6E6 1px,transparent 0) 0 0/14px 14px,var(--ds-surface-2)}
+  .canvas.compare{align-items:flex-start;flex-direction:column;justify-content:center;gap:14px;padding:16px}
+  .chain{display:flex;align-items:center;width:max-content}
+
+  /* 节点 */
+  .node{position:relative;width:158px;height:92px;flex:0 0 auto;border:1px solid var(--border);border-radius:9px;
+    background:var(--ds-surface);padding:8px 9px;display:flex;flex-direction:column;gap:4px;cursor:pointer;
+    transition:border-color .12s,box-shadow .12s}
+  .node:hover{border-color:var(--border-strong);box-shadow:var(--sh-pop)}
+  .node.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-weak)}
+  .node .nt{display:flex;align-items:center;gap:5px;height:12px}
+  .node .idx{font-family:var(--mono);font-size:9.5px;color:var(--text-3);letter-spacing:.4px}
+  .node .dot{width:6px;height:6px;border-radius:50%;margin-left:auto;flex:0 0 auto}
+  .node .dot.ok{background:var(--ds-success)} .node .dot.part{background:var(--ds-caution-text)}
+  .node .nm{font-size:13px;font-weight:600;line-height:1.25;display:flex;align-items:center;gap:5px;min-width:0}
+  .node .nm .ty{font-size:9.5px;font-weight:500;line-height:14px;padding:0 4px;border:1px solid;border-radius:4px;flex:0 0 auto}
+  .node .chips{display:flex;gap:4px;margin-top:1px}
+  .node .chips span{flex:1;min-width:0;display:flex;align-items:baseline;gap:2px;height:21px;border:1px solid var(--border);
+    border-radius:4px;background:var(--surface-2);padding:0 4px;overflow:hidden}
+  .node .chips b{font-family:var(--mono);font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums}
+  .node .chips i{font-style:normal;font-size:9px;color:var(--text-3);flex:0 0 auto}
+  .node .chips .z b{color:var(--text-3);font-weight:500}
+  .node .chips .df{border-color:var(--diff-line);background:var(--diff-bg)}
+  .node .chips .df b{color:var(--diff-text)}
+  .node .rt{font-size:9.5px;color:var(--text-3);line-height:12px;height:12px}
+  .node.add{width:112px;height:92px;border-style:dashed;background:none;align-items:center;justify-content:center;
+    color:var(--text-3);font-size:11.5px;gap:2px;cursor:pointer}
+  .node.add:hover{border-color:var(--accent-line);color:var(--accent);background:var(--accent-weak)}
+  .node.add b{font-size:16px;font-weight:400;line-height:18px}
+  .edge{position:relative;width:40px;height:92px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+  .edge:before{content:'';position:absolute;left:5px;right:13px;top:50%;height:1px;background:var(--border-strong)}
+  .edge:after{content:'';position:absolute;right:9px;top:50%;margin-top:-3px;border:3px solid transparent;
+    border-left-color:var(--border-strong)}
+  .edge .ep{position:relative;z-index:1;width:17px;height:17px;border-radius:50%;border:1px solid var(--border);
+    background:var(--ds-surface);font-size:11px;line-height:15px;color:var(--text-3);cursor:pointer;opacity:0;
+    padding:0;font-family:inherit}
+  .edge:hover .ep{opacity:1}
+  .edge .ep:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-weak)}
+
+  /* 对比 */
+  .cmprow{display:flex;align-items:center;gap:12px;width:max-content}
+  .cmprow .lbl{width:72px;flex:0 0 auto;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
+  .cmprow .lbl .tg{font-size:9px;font-weight:500;border:1px solid;border-radius:4px;padding:0 4px;line-height:13px}
+
+  /* 右侧检查器 */
+  .panel{width:322px;flex:0 0 auto;border-left:1px solid var(--border);display:flex;flex-direction:column;background:var(--ds-surface)}
+  .phd{display:flex;align-items:center;gap:7px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+  .phd .no{font-family:var(--mono);font-size:9.5px;color:var(--text-3);background:var(--ds-surface);
+    border:1px solid var(--border);border-radius:4px;padding:0 5px;line-height:15px}
+  .phd b{font-size:12.5px}
+  .phd .x{margin-left:auto;font-size:11px;color:var(--text-3);cursor:pointer}
+  .phd .x:hover{color:var(--text)}
+  .pbody{flex:1 1 auto;overflow-y:auto;padding:10px 12px 12px}
+  .fld{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:8px;margin-bottom:7px}
+  .fld > label{font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .inp{display:flex;align-items:center;height:28px;border:1px solid var(--border);border-radius:5px;background:var(--ds-surface);
+    padding:0 7px;gap:4px}
+  .inp:focus-within{border-color:var(--accent-line);box-shadow:0 0 0 2px var(--accent-weak)}
+  .inp input{flex:1;min-width:0;border:0;background:none;font:inherit;font-family:var(--mono);font-size:12px;
+    font-variant-numeric:tabular-nums;color:var(--text);outline:none}
+  .inp i{font-style:normal;font-size:10px;color:var(--text-3);flex:0 0 auto}
+  .inp.ro{background:var(--surface-2);color:var(--text-2)}
+  .inp.ro span{font-size:12px;color:var(--text-2)}
+  .sel{height:28px;width:100%;border:1px solid var(--border);border-radius:5px;background:var(--ds-surface);
+    font:inherit;font-size:12px;color:var(--text);padding:0 6px;outline:none}
+  .hint{font-size:10.5px;color:var(--text-3);line-height:1.5;margin:-2px 0 8px 74px}
+  .hint.df{color:var(--diff-text)}
+  .sect{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+  .sect .st{font-size:10.5px;color:var(--text-3);margin-bottom:6px;letter-spacing:.2px}
+  .kv2{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:var(--text-2);margin-bottom:4px}
+  .kv2 b{font-family:var(--mono);font-size:11.5px;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+  .kv2 .r{margin-left:auto;color:var(--text-3);font-size:10.5px}
+  .pft{display:flex;align-items:center;gap:5px;padding:8px 12px;border-top:1px solid var(--border);background:var(--surface-2)}
+  .pft .lnk{font-size:11.5px;color:var(--text-2);cursor:pointer;padding:2px 5px;border-radius:4px}
+  .pft .lnk:hover{background:var(--ds-surface);color:var(--text)}
+  .pft .lnk.dis{opacity:.35;cursor:not-allowed}
+  .pft .lnk.danger:hover{color:#B42318;background:#FEF3F2}
+  .pft .g{margin-left:auto;font-size:10.5px;color:var(--text-3);font-variant-numeric:tabular-nums}
+
+  /* 对比面板 */
+  .dt{width:100%;border-collapse:collapse;font-size:11px}
+  .dt th{font-size:10px;color:var(--text-3);font-weight:600;text-align:left;padding:0 4px 5px;border-bottom:1px solid var(--border)}
+  .dt td{padding:7px 4px;border-bottom:1px solid #F0F0F0;vertical-align:top;line-height:1.5}
+  .dt td.m{font-weight:600;font-size:11.5px;white-space:nowrap;color:var(--text)}
+  .dt td b{font-family:var(--mono);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+  .dt td .sub{display:block;font-family:var(--mono);font-size:9.5px;color:var(--text-3);margin-top:2px}
+  .dt td .sub.df{color:var(--diff-text);font-weight:600}
+  .dt td.mu{color:#C9C9C9}
+  .dnote{margin-top:10px;padding-top:9px;border-top:1px solid var(--border)}
+  .dnote div{font-size:11px;color:var(--text-2);line-height:1.6;padding-left:11px;position:relative;margin-bottom:5px}
+  .dnote div:before{content:'';position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:var(--diff-line)}
+
+  /* 列表视图 */
+  .lv{flex:1 1 auto;overflow:auto;padding:0;background:var(--ds-surface)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+  thead th{background:var(--surface-2);color:var(--text-3);font-size:11px;font-weight:600;position:sticky;top:0}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#FAFAFA}
+  tbody tr.on{background:var(--accent-weak)}
+  td.n{font-family:var(--mono);font-size:11px;color:var(--text-3)}
+  .num{font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .num .u{font-style:normal;font-size:9.5px;color:var(--text-3)}
+  .num.df{color:var(--diff-text);font-weight:600}
+
+  /* 选择器 */
+  .pick{position:absolute;z-index:20;display:none;width:168px;background:var(--ds-surface);border:1px solid var(--border);
+    border-radius:8px;box-shadow:var(--sh-pop);padding:5px}
+  .pick.on{display:block}
+  .pick .it{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:5px;cursor:pointer;font-size:12px}
+  .pick .it:hover{background:var(--accent-weak)}
+  .pick .it .d{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+  .pick .it .v{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--text-3)}
+  .pick .ttl{font-size:10px;color:var(--text-3);padding:3px 7px 5px}
+
+  /* 说明 */
+  .notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px}
+  .nc{background:var(--ds-surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--sh-card)}
+  .nc h4{font-size:12px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .nc h4 .n{width:16px;height:16px;border-radius:4px;background:var(--accent-weak);color:var(--accent);
+    font-size:9.5px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);flex:0 0 auto}
+  .nc p{font-size:11.5px;color:var(--text-2);line-height:1.65}
+  .nc code{font-family:var(--mono);font-size:10.5px;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:3px;padding:0 3px}
+  footer{margin-top:18px;font-size:11px;color:var(--text-3);line-height:1.7}
+  @media (max-width:1080px){
+    .body{flex-direction:column;height:auto}
+    .panel{width:auto;border-left:0;border-top:1px solid var(--border)}
+    .notes{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>美式配方 · 任务图（Databricks Jobs 结构）</h1>
+    <p>把冰 / 热美式这两条真实配方套进 Lakeflow Jobs 的 Tasks 版式：<b>画布上只放摘要</b>（原料、类型、含量、热水），<b>参数只在右侧检查器里改</b>，一次只展开一个步骤。顶部两个页签是两个 Job，第三个页签把两条链叠在一起看差异。</p>
+  </header>
+
+  <div class="app">
+    <div class="app-bar">
+      <div class="crumb">
+        <span>工作流</span><span class="sep">/</span><span>配方任务</span><span class="sep">/</span>
+        <b id="crumbName">冰美式</b>
+        <span class="tag" id="crumbState" style="font-size:9.5px;line-height:15px;padding:0 5px;border-radius:4px;
+          border:1px solid var(--ds-success-bg);background:var(--ds-success-bg);color:var(--ds-success)">草稿</span>
+      </div>
+      <div class="right">
+        <button class="btn" id="resetBtn">重置</button>
+        <button class="btn">另存为副本</button>
+        <button class="btn primary">运行 ▾</button>
+      </div>
+    </div>
+
+    <div class="jtabs" id="jtabs"></div>
+
+    <div class="body">
+      <div class="canvas-wrap">
+        <div class="cv-bar">
+          <div class="seg" id="seg">
+            <button data-view="graph" class="on">图</button>
+            <button data-view="list">列表</button>
+          </div>
+          <span id="legend"></span>
+          <div class="sum" id="sum"></div>
+        </div>
+        <div class="canvas" id="canvas"></div>
+        <div class="lv" id="lv" style="display:none"></div>
+      </div>
+      <div class="panel" id="panel"></div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="nc">
+      <h4><span class="n">1</span>图上只放摘要</h4>
+      <p>节点里是<b>原料 + 类型 + 两个数值</b>，不放输入框。要改哪个值，先选中节点，在右侧改——这样 5 步以上也不会把画布撑成一条长表单。</p>
+    </div>
+    <div class="nc">
+      <h4><span class="n">2</span>顺序靠边连出来</h4>
+      <p>箭头就是下发顺序，插入步骤用箭头上的 <code>+</code>，改顺序用检查器里的上移 / 下移。<b>冰美式多一步</b>，图上直接多一个节点，不用另建一份配方。</p>
+    </div>
+    <div class="nc">
+      <h4><span class="n">3</span>差异带上下文</h4>
+      <p>选中糖时，检查器会提示<b>另一杯同原料的取值</b>（热 120 / 冰 20 ml）。跨 Job 的对照不用来回切页签。</p>
+    </div>
+  </div>
+
+  <footer>
+    数据：冰美式 冰 100 g/0 → 糖 4 g/20 ml → 咖啡豆粉 14 g/80 ml；热美式 咖啡豆粉 14 g/80 ml → 糖 4 g/120 ml。两杯出杯同为 218 g。<br>
+    页面里的增删改只在内存中生效，刷新即回到这两条配方；「重置」可手工回滚。
+  </footer>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+var DEF={
+  '冰':    {amt:100, w:0,  ty:'冰块', tone:[
+    'var(--t-ice)','var(--t-ice-bg)','var(--t-ice-line)']},
+  '糖':    {amt:4,   w:20, ty:'粉料', tone:[
+    'var(--t-sugar)','var(--t-sugar-bg)','var(--t-sugar-line)']},
+  '咖啡豆':{amt:14,  w:80, ty:'粉料', tone:[
+    'var(--t-bean)','var(--t-bean-bg)','var(--t-bean-line)']}
+};
+var JOBS=[
+  {id:'ice', name:'冰美式', temp:'冰', steps:[
+    {g:'冰',     amt:100, w:0,  ty:'冰块'},
+    {g:'糖',     amt:4,   w:20, ty:'粉料'},
+    {g:'咖啡豆', amt:14,  w:80, ty:'粉料'}
+  ]},
+  {id:'hot', name:'热美式', temp:'热', steps:[
+    {g:'咖啡豆', amt:14,  w:80, ty:'粉料'},
+    {g:'糖',     amt:4,   w:120,ty:'粉料'}
+  ]}
+];
+var ORIG=JSON.stringify(JOBS);
+var st={job:0, sel:0, view:'graph', pick:null};
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function fmt(n){ var v=Number(n); if(!isFinite(v)) v=0; return (Math.round(v*100)/100).toString(); }
+function job(){ return JOBS[st.job]; }
+function twin(name){
+  if(st.job>1) return null;
+  var o=JOBS[1-st.job], r=null;
+  o.steps.forEach(function(s){ if(s.g===name) r=s; });
+  return r;
+}
+function total(j){ return j.steps.reduce(function(a,s){ return a+(Number(s.amt)||0)+(Number(s.w)||0); },0); }
+function toneOf(g){ return (DEF[g]||{tone:['var(--text-2)','var(--surface-2)','var(--border)']}).tone; }
+
+/* ================= 顶部 Job 页签 ================= */
+function renderTabs(){
+  var h=JOBS.map(function(j,i){
+    return '<button class="jtab'+(st.job===i?' on':'')+'" data-job="'+i+'">'+esc(j.name)
+      + '<span class="tag">'+j.steps.length+' 步</span></button>';
+  }).join('');
+  h+='<button class="jtab'+(st.job===2?' on':'')+'" data-job="2">对比两杯<span class="tag">差异</span></button>';
+  h+='<div class="sp">最后保存 22:20 · 未提交</div>';
+  document.getElementById('jtabs').innerHTML=h;
+  document.getElementById('crumbName').textContent = st.job===2?'冰美式 ↔ 热美式':job().name;
+}
+
+/* ================= 画布 ================= */
+function nodeHTML(s,i,vsIdx){
+  var tone=toneOf(s.g);
+  var tw=null;
+  if(vsIdx!=null){ JOBS[vsIdx].steps.forEach(function(x){ if(x.g===s.g) tw=x; }); }
+  var dw = !!(tw && Number(tw.w)!==Number(s.w));
+  var da = !!(tw && Number(tw.amt)!==Number(s.amt));
+  var dot = (s.amt!=='' && s.w!=='')?'ok':'part';
+  return '<div class="node'+((st.job!==2&&st.sel===i)?' on':'')+'" data-node="'+i+'">'
+    + '<div class="nt"><span class="idx">'+String(i+1).padStart(2,'0')+'</span>'
+    +   '<span class="dot '+dot+'"></span></div>'
+    + '<div class="nm">'+esc(s.g)
+    +   '<span class="ty" style="color:'+tone[0]+';background:'+tone[1]+';border-color:'+tone[2]+'">'+esc(s.ty)+'</span></div>'
+    + '<div class="chips">'
+    +   '<span class="'+(da?'df ':'')+(Number(s.amt)===0?'z':'')+'"><b>'+fmt(s.amt)+'</b><i>g</i></span>'
+    +   '<span class="'+(dw?'df ':'')+(Number(s.w)===0?'z':'')+'"><b>'+fmt(s.w)+'</b><i>ml</i></span>'
+    + '</div>'
+    + '</div>';
+}
+function chainHTML(j,vsIdx,noAdd){
+  var h='';
+  j.steps.forEach(function(s,i){
+    if(i) h+='<span class="edge"><button class="ep" data-ins="'+i+'" title="在此处插入">+</button></span>';
+    h+=nodeHTML(s,i,vsIdx);
+  });
+  if(!noAdd) h+='<span class="edge"></span><div class="node add" data-add="1"><b>+</b>添加步骤</div>';
+  return h;
+}
+function renderCanvas(){
+  var cv=document.getElementById('canvas'), lv=document.getElementById('lv');
+  var graph = st.view!=='list';
+  cv.style.display = graph?'flex':'none';
+  lv.style.display = graph?'none':'block';
+  document.getElementById('seg').querySelectorAll('button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.view===st.view);
+  });
+
+  if(st.view==='list'){
+    lv.innerHTML = listHTML();
+  } else if(st.job===2){
+    cv.classList.add('compare');
+    cv.innerHTML =
+      '<div class="cmprow"><div class="lbl">'+esc(JOBS[0].name)
+        + '<span class="tg" style="color:var(--t-ice);background:var(--t-ice-bg);border-color:var(--t-ice-line)">冰</span></div>'
+        + '<div class="chain">'+chainHTML(JOBS[0],1,true)+'</div></div>'
+      + '<div class="cmprow"><div class="lbl">'+esc(JOBS[1].name)
+        + '<span class="tg" style="color:var(--text-2);background:var(--surface-2);border-color:var(--border)">热</span></div>'
+        + '<div class="chain">'+chainHTML(JOBS[1],0,true)+'</div></div>';
+  } else {
+    cv.classList.remove('compare');
+    cv.innerHTML = '<div class="chain">'+chainHTML(job(),1-st.job)+'</div>';
+  }
+
+  document.getElementById('legend').innerHTML = (st.job===2)
+    ? '<span style="color:var(--diff-text)">▨ 黄底 = 两杯取值不同</span>'
+    : '';
+  var j=job();
+  document.getElementById('sum').innerHTML = (st.job===2)
+    ? '<span class="k">两杯出杯</span> <b>'+fmt(total(JOBS[0]))+' g</b> / <b>'+fmt(total(JOBS[1]))+' g</b>'
+    : '<span class="k">步数</span> <b>'+j.steps.length+'</b>'
+      + '<span class="k">总投料</span> <b>'+fmt(j.steps.reduce(function(a,s){return a+(Number(s.amt)||0)},0))+' g</b>'
+      + '<span class="k">总热水</span> <b>'+fmt(j.steps.reduce(function(a,s){return a+(Number(s.w)||0)},0))+' ml</b>'
+      + '<span class="k">出杯</span> <b>'+fmt(total(j))+' g</b>';
+}
+
+/* ================= 列表视图 ================= */
+function listHTML(){
+  if(st.job===2){
+    var rows='';
+    var maxLen=Math.max(JOBS[0].steps.length,JOBS[1].steps.length);
+    for(var i=0;i<maxLen;i++){
+      var a=JOBS[0].steps[i], b=JOBS[1].steps[i];
+      rows+='<tr><td class="n">'+String(i+1).padStart(2,'0')+'</td>'
+        + '<td>'+(a?esc(a.g):'<span style="color:#C9C9C9">—</span>')+'</td>'
+        + '<td class="num">'+(a?fmt(a.amt)+'<span class="u"> g</span>':'—')+'</td>'
+        + '<td class="num'+(a&&b&&Number(a.w)!==Number(b.w)?' df':'')+'">'+(a?fmt(a.w)+'<span class="u"> ml</span>':'—')+'</td>'
+        + '<td>'+(b?esc(b.g):'<span style="color:#C9C9C9">—</span>')+'</td>'
+        + '<td class="num">'+(b?fmt(b.amt)+'<span class="u"> g</span>':'—')+'</td>'
+        + '<td class="num">'+(b?fmt(b.w)+'<span class="u"> ml</span>':'—')+'</td></tr>';
+    }
+    return '<table><thead><tr><th style="width:52px">#</th><th colspan="3">冰美式</th><th colspan="3">热美式</th></tr>'
+      + '<tr><th></th><th>原料</th><th>含量</th><th>热水</th><th>原料</th><th>含量</th><th>热水</th></tr></thead>'
+      + '<tbody>'+rows+'</tbody></table>';
+  }
+  var j=job(), acc=0, tb='';
+  j.steps.forEach(function(s,i){
+    acc += (Number(s.amt)||0)+(Number(s.w)||0);
+    tb+='<tr class="'+(st.sel===i?'on':'')+'" data-node="'+i+'"><td class="n">'+String(i+1).padStart(2,'0')+'</td>'
+      + '<td style="font-weight:600">'+esc(s.g)+'</td><td>'+esc(s.ty)+'</td>'
+      + '<td class="num">'+fmt(s.amt)+'<span class="u"> g</span></td>'
+      + '<td class="num">'+fmt(s.w)+'<span class="u"> ml</span></td>'
+      + '<td class="num" style="color:var(--text-3)">'+fmt(acc)+'<span class="u"> g</span></td></tr>';
+  });
+  return '<table><thead><tr><th style="width:52px">#</th><th>原料</th><th>任务类型</th><th>含量</th><th>热水</th><th>累计出杯</th></tr></thead>'
+    + '<tbody>'+tb+'</tbody></table>';
+}
+
+/* ================= 右侧检查器 ================= */
+function renderPanel(){
+  var p=document.getElementById('panel');
+  p.style.display='';
+  if(st.job===2){ p.innerHTML=diffPanel(); return; }
+  var j=job(), s=j.steps[st.sel];
+  if(!s){ p.innerHTML=''; return; }
+  var tw=twin(s.g);
+  var hint='';
+  if(tw && Number(tw.w)!==Number(s.w)){
+    hint='<div class="hint df">另一杯同原料为 '+fmt(tw.w)+' ml（差 '+fmt(Math.abs(tw.w-s.w))+' ml）</div>';
+  } else if(tw){
+    hint='<div class="hint">与另一杯同原料取值一致</div>';
+  }
+  var acc=0;
+  for(var i=0;i<=st.sel;i++){ acc += (Number(j.steps[i].amt)||0)+(Number(j.steps[i].w)||0); }
+
+  p.innerHTML =
+    '<div class="phd"><span class="no">步骤 '+String(st.sel+1).padStart(2,'0')+'</span><b>'+esc(s.g)+'</b>'
+    + '<span style="font-size:10.5px;color:var(--text-3)">'+esc(s.ty)+'</span>'
+    + '<span class="x" id="pClose">收起</span></div>'
+    + '<div class="pbody">'
+    +   '<div class="fld"><label>步骤名称</label><div class="inp ro"><span>'+esc(s.g)+' 投料</span></div></div>'
+    +   '<div class="fld"><label>任务类型</label><select class="sel" data-f="ty">'
+    +     ['粉料','冰块','液体'].map(function(t){ return '<option'+(t===s.ty?' selected':'')+'>'+t+'</option>'; }).join('')
+    +   '</select></div>'
+    +   '<div class="fld"><label>含量</label><div class="inp"><input type="number" step="0.1" min="0" data-f="amt" value="'+esc(s.amt)+'"><i>g</i></div></div>'
+    +   '<div class="fld"><label>热水</label><div class="inp"><input type="number" step="1" min="0" data-f="w" value="'+esc(s.w)+'"><i>ml</i></div></div>'
+    +   hint
+    +   '<div class="sect"><div class="st">依赖与失败处理</div>'
+    +     '<div class="fld"><label>前置步骤</label><div class="inp ro"><span>'+(st.sel===0?'（无，起始步骤）':'步骤 '+String(st.sel).padStart(2,'0')+' · '+esc(j.steps[st.sel-1].g))+'</span></div></div>'
+    +     '<div class="fld"><label>失败重试</label><select class="sel" data-f="retry"><option>不重试</option><option selected>1 次</option><option>2 次</option></select></div>'
+    +   '</div>'
+    +   '<div class="sect"><div class="st">本步合计</div>'
+    +     '<div class="kv2">投料 <b>'+fmt(s.amt)+' g</b><span class="r">热水 '+fmt(s.w)+' ml</span></div>'
+    +     '<div class="kv2">累计到本步 <b>'+fmt(acc)+' g</b><span class="r">整杯 '+fmt(total(j))+' g</span></div>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="pft"><span class="lnk'+(st.sel===0?' dis':'')+'" data-mv="-1">上移</span>'
+    +   '<span class="lnk'+(st.sel===j.steps.length-1?' dis':'')+'" data-mv="1">下移</span>'
+    +   '<span class="lnk" data-dup="1">复制</span>'
+    +   '<span class="lnk danger'+(j.steps.length<=1?' dis':'')+'" data-del="1">删除</span>'
+    +   '<span class="g">'+j.steps.length+' 步 · '+fmt(total(j))+' g</span></div>';
+}
+
+function diffPanel(){
+  var a=JOBS[0], b=JOBS[1];
+  function stp(jb,m){ var r=null; jb.steps.forEach(function(x){ if(x.g===m) r=x; }); return r; }
+  function cell(jb,m,dfW){
+    var x=stp(jb,m);
+    if(!x) return '<td class="mu">—</td>';
+    return '<td><b>'+fmt(x.amt)+' g</b><span class="sub'+(dfW?' df':'')+'">'
+      + fmt(x.w)+' ml · 第 '+(jb.steps.indexOf(x)+1)+' 步</span></td>';
+  }
+  var rows='';
+  ['冰','糖','咖啡豆'].forEach(function(m){
+    var xa=stp(a,m), xb=stp(b,m);
+    var df = !!(xa&&xb&&Number(xa.w)!==Number(xb.w));
+    rows+='<tr><td class="m">'+esc(m)+'</td>'+cell(a,m,df)+cell(b,m,df)+'</tr>';
+  });
+  return '<div class="phd"><span class="no">对比</span><b>冰美式 ↔ 热美式</b></div>'
+    + '<div class="pbody">'
+    + '<table class="dt"><thead><tr><th style="width:52px">原料</th><th>冰美式</th><th>热美式</th></tr></thead>'
+    + '<tbody>'+rows+'</tbody></table>'
+    + '<div class="dnote">'
+    +   '<div><b>冰按 1:1 替换热水</b>：多 100 g 冰、少 100 ml 热水，两杯同为 '+fmt(total(a))+' g。</div>'
+    +   '<div>糖量都是 <b>4 g</b>，只有冲糖的热水 <b>20 / 120 ml</b>。</div>'
+    +   '<div>咖啡豆步数值完全相同（14 g / 80 ml），只有步位 <b>3 ↔ 1</b>。</div>'
+    + '</div>'
+    + '<div class="sect"><div class="st">结论</div>'
+    +   '<div class="kv2">出杯 <b>'+fmt(total(a))+' g</b><span class="r">＝ '+fmt(total(b))+' g</span></div>'
+    + '</div></div>';
+}
+
+/* ================= 汇总渲染 ================= */
+function renderAll(){
+  document.getElementById('seg').style.display='flex';
+  renderTabs();
+  renderCanvas();
+  renderPanel();
+}
+
+/* ================= 交互 ================= */
+document.getElementById('jtabs').addEventListener('click',function(e){
+  var t=e.target.closest('[data-job]'); if(!t) return;
+  st.job=Number(t.dataset.job); st.sel=0; st.view='graph';
+  renderAll();
+});
+document.getElementById('seg').addEventListener('click',function(e){
+  var b=e.target.closest('[data-view]'); if(!b) return;
+  st.view=b.dataset.view; renderCanvas();
+});
+document.getElementById('canvas').addEventListener('click',function(e){
+  if(st.job===2) return;
+  if(e.target.closest('[data-add]')){ openPick(e.target.closest('[data-add]'), job().steps.length); return; }
+  var ins=e.target.closest('[data-ins]');
+  if(ins){ openPick(ins, Number(ins.dataset.ins)); return; }
+  var n=e.target.closest('[data-node]');
+  if(n && st.job!==2){
+    st.sel=Number(n.dataset.node);
+    renderCanvas(); renderPanel();
+  }
+});
+document.getElementById('lv').addEventListener('click',function(e){
+  var n=e.target.closest('[data-node]'); if(!n) return;
+  st.sel=Number(n.dataset.node); renderCanvas(); renderPanel();
+});
+document.getElementById('panel').addEventListener('input',function(e){
+  var f=e.target.dataset.f; if(!f || st.job===2) return;
+  var s=job().steps[st.sel]; if(!s) return;
+  if(f==='amt'||f==='w'){ s[f]= e.target.value===''?'':Number(e.target.value); }
+  liveRefresh();
+});
+document.getElementById('panel').addEventListener('change',function(e){
+  var f=e.target.dataset.f; if(!f || st.job===2) return;
+  var s=job().steps[st.sel]; if(!s) return;
+  if(f==='ty'){ s.ty=e.target.value; liveRefresh(); }
+});
+document.getElementById('panel').addEventListener('click',function(e){
+  var p=document.getElementById('panel');
+  if(e.target.id==='pClose'){ p.style.display='none'; return; }
+  var mv=e.target.closest('[data-mv]');
+  if(mv && !mv.classList.contains('dis')){
+    var d=Number(mv.dataset.mv), j=job(), i=st.sel, t=j.steps[i];
+    j.steps[i]=j.steps[i+d]; j.steps[i+d]=t; st.sel=i+d; renderAll(); return;
+  }
+  if(e.target.closest('[data-dup]')){
+    var jj=job(), src=jj.steps[st.sel];
+    jj.steps.splice(st.sel+1,0,{g:src.g,amt:src.amt,w:src.w,ty:src.ty});
+    st.sel=st.sel+1; renderAll(); return;
+  }
+  var del=e.target.closest('[data-del]');
+  if(del && !del.classList.contains('dis')){
+    var j2=job(); j2.steps.splice(st.sel,1); st.sel=Math.max(0,Math.min(st.sel,j2.steps.length-1)); renderAll();
+  }
+});
+
+/* 输入时只更新节点小卡与汇总，不整体重绘（避免丢焦点） */
+function liveRefresh(){
+  var j=job(), s=j.steps[st.sel];
+  var node=document.querySelector('.canvas [data-node="'+st.sel+'"]');
+  if(node){
+    var chips=node.querySelectorAll('.chips span');
+    chips[0].querySelector('b').textContent=fmt(s.amt);
+    chips[1].querySelector('b').textContent=fmt(s.w);
+    chips[0].classList.toggle('z', Number(s.amt)===0);
+    chips[1].classList.toggle('z', Number(s.w)===0);
+    var d=node.querySelector('.dot');
+    d.className='dot '+((s.amt!==''&&s.w!=='')?'ok':'part');
+  }
+  var acc=0; for(var i=0;i<=st.sel;i++){ acc+=(Number(j.steps[i].amt)||0)+(Number(j.steps[i].w)||0); }
+  var kv=document.querySelectorAll('#panel .kv2 b');
+  if(kv.length>=2){ kv[0].textContent=fmt(s.amt)+' g'; kv[1].textContent=fmt(acc)+' g'; }
+  var sum=document.getElementById('sum');
+  sum.innerHTML='<span class="k">步数</span> <b>'+j.steps.length+'</b>'
+    + '<span class="k">总投料</span> <b>'+fmt(j.steps.reduce(function(a,x){return a+(Number(x.amt)||0)},0))+' g</b>'
+    + '<span class="k">总热水</span> <b>'+fmt(j.steps.reduce(function(a,x){return a+(Number(x.w)||0)},0))+' ml</b>'
+    + '<span class="k">出杯</span> <b>'+fmt(total(j))+' g</b>';
+}
+
+/* 插入步骤选择器 */
+function openPick(anchor, at){
+  var pick=document.getElementById('pick');
+  if(!pick){
+    pick=document.createElement('div'); pick.className='pick'; pick.id='pick';
+    pick.innerHTML='<div class="ttl">插入原料</div>'+Object.keys(DEF).map(function(k){
+      return '<div class="it" data-mat="'+k+'"><span class="d" style="background:'+DEF[k].tone[0]+'"></span>'
+        + k+'<span class="v">'+DEF[k].amt+' g</span></div>';
+    }).join('');
+    document.getElementById('canvas').appendChild(pick);
+    pick.addEventListener('click',function(e){
+      var it=e.target.closest('[data-mat]'); if(!it) return;
+      var m=it.dataset.mat, d=DEF[m];
+      job().steps.splice(at,0,{g:m,amt:d.amt,w:d.w,ty:d.ty});
+      st.sel=at; pick.classList.remove('on'); renderAll();
+    });
+  }
+  var cr=document.getElementById('canvas').getBoundingClientRect();
+  var r=anchor.getBoundingClientRect();
+  pick.style.left=Math.max(8,Math.min(cr.width-176, r.left-cr.left-60))+'px';
+  pick.style.top=(r.bottom-cr.top+6)+'px';
+  pick.classList.add('on');
+}
+document.addEventListener('click',function(e){
+  var pick=document.getElementById('pick');
+  if(pick && !e.target.closest('#pick') && !e.target.closest('[data-add]') && !e.target.closest('[data-ins]')){
+    pick.classList.remove('on');
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click',function(){
+  JOBS=JSON.parse(ORIG); st.job=0; st.sel=0; st.view='graph';
+  var p=document.getElementById('panel'); p.style.display='';
+  renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>
