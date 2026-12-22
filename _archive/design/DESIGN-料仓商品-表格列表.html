@@ -268,6 +268,7 @@ html,body{margin:0;padding:0;background:#eef1f5;font-family:Inter,"PingFang SC",
 .sp-scope .sp-card__price{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;border-top:1px solid var(--line-2)}
 .sp-scope .sp-price{padding:0;border:0;background:transparent;color:var(--ink);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .sp-scope .sp-price:hover{color:var(--brand);text-decoration:underline}
+.sp-scope .sp-price-view{display:inline-flex;align-items:center;color:var(--ink);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:default}
 .sp-scope .sp-card__status{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px 8px;font-size:11px;font-weight:600}
 .sp-scope .sp-status-on{color:#15803d}
 .sp-scope .sp-status-off{color:#94a3b8}
@@ -420,11 +421,16 @@ html,body{margin:0;padding:0;background:#eef1f5;font-family:Inter,"PingFang SC",
 .sp-detail-b .sp-b-sec h3{margin:0;font-size:13px;font-weight:700}
 .sp-detail-b .sp-b-sec span{font-size:11px;color:var(--muted)}
 .sp-detail-b .sp-b-spec{border:1px solid var(--line);border-radius:11px;overflow:hidden}
-.sp-detail-b .sp-b-sh,.sp-detail-b .sp-b-sr{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px;gap:10px;align-items:center;padding:8px 11px}
+.sp-detail-b .sp-b-sh,.sp-detail-b .sp-b-sr{display:grid;grid-template-columns:26px minmax(0,1fr) 110px 110px;gap:10px;align-items:center;padding:8px 11px}
 .sp-detail-b .sp-b-sh{background:#f8fafc;font-size:11px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
-.sp-detail-b .sp-b-sr{border-bottom:1px solid var(--line-2);font-size:12px}
+.sp-detail-b .sp-b-sr{border-bottom:1px solid var(--line-2);font-size:12px;cursor:pointer;transition:background .15s}
+.sp-detail-b .sp-b-sr:hover{background:#f8faff}
+.sp-detail-b .sp-b-sr.on{background:var(--brand-soft)}
 .sp-detail-b .sp-b-sr:last-child{border-bottom:0}
 .sp-detail-b .sp-b-sr .sp-b-sname{font-weight:600;color:var(--ink-2)}
+.sp-detail-b .sp-b-sr.on .sp-b-sname{color:var(--brand)}
+.sp-detail-b .sp-b-pick{display:flex;align-items:center;justify-content:center}
+.sp-detail-b .sp-b-pick input{width:14px;height:14px;margin:0;accent-color:var(--brand);cursor:pointer}
 .sp-detail-b .sp-b-price{display:flex;align-items:center;gap:4px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px}
 .sp-detail-b .sp-b-price:focus-within{border-color:var(--brand);box-shadow:0 0 0 2px rgba(59,91,219,.12)}
 .sp-detail-b .sp-b-price input{width:100%;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:12px;font-weight:700;color:var(--ink)}
@@ -1144,15 +1150,14 @@ function cardHTML(p) {
       + '<div class="sp-card__name"><span>' + esc(p.n) + '</span><small>' + esc(specText) + '</small></div>'
       + '<div class="sp-card__tags">' + tagsHTML(p, true) + '</div>'
       + stockHTML(p)
-      + '<div class="sp-card__price"><label class="sp-inline-price" title="' + (p.specs.length === 1 ? '唯一规格' : '默认规格：' + esc(currentSpec[0])) + '；修改后保存"><span>¥</span><input type="number" min="0" step="0.01" value="' + esc(currentSpec[1]) + '" data-card-price="' + esc(p.n) + '" aria-label="' + esc(p.n) + '卡片售价" draggable="false"></label>'
-      + '<button class="sp-price-save" data-save-card-price="' + esc(p.n) + '" title="保存默认规格价格" hidden>✓</button>'
+      + '<div class="sp-card__price"><span class="sp-price-view">¥' + esc(currentSpec[1]) + '</span>'
       + '<button class="sp-state-toggle' + (p.on ? ' on' : '') + '" data-switch="' + esc(p.n) + '" aria-label="切换商品开启或关闭">' + (p.on ? '● 开启' : '○ 关闭') + '</button></div></article>';
   }
   return '<article class="sp-card' + (state.selected.has(p.n) ? ' picked' : '') + '" draggable="true" data-product="' + esc(p.n) + '">'
     + top + '<div class="sp-card__img">' + PM3.img(68) + '</div>'
     + '<div class="sp-card__name">' + esc(p.n) + '</div><div class="sp-card__en">' + esc(p.en) + '</div>'
     + '<div class="sp-card__tags">' + tagsHTML(p) + '</div>'
-    + '<div class="sp-card__price"><button class="sp-price" data-price="' + esc(p.n) + '" title="点击编辑价格">' + p.price + '</button><button class="sp-icon" data-price="' + esc(p.n) + '" title="编辑价格">' + PM3.pencil() + '</button></div>'
+    + '<div class="sp-card__price"><span class="sp-price-view">' + p.price + '</span></div>'
     + '<div class="sp-card__status"><span class="' + (p.on ? 'sp-status-on' : 'sp-status-off') + '">' + (p.on ? '● 启用' : '○ 停用') + '</span><button class="sp-switch' + (p.on ? ' on' : '') + '" data-switch="' + esc(p.n) + '" aria-label="切换商品启用状态"><span></span></button></div>'
     + '<button class="sp-card__detail" data-detail="' + esc(p.n) + '">查看详情 →</button></article>';
 }
@@ -1181,7 +1186,7 @@ function rowHTML(p) {
     + '<td>' + PM3.img(34) + '</td>'
     + '<td><button class="sp-row-name" data-detail="' + esc(p.n) + '" style="border:0;background:transparent;padding:0;text-align:left">' + esc(p.n) + '</button><div class="sp-row-sub">' + esc(p.en) + '</div></td>'
     + '<td><div class="tl-tags">' + pills(p.grp, 'g', 2) + pills(p.tags, 't', 2) + '</div></td>'
-    + '<td><div class="sp-cell-price"><label class="sp-inline-price" title="修改后保存"><span>¥</span><input type="number" min="0" step="0.01" value="' + esc(ds[1]) + '" data-card-price="' + esc(p.n) + '" aria-label="' + esc(p.n) + '售价" draggable="false"></label><button class="sp-price-save" data-save-card-price="' + esc(p.n) + '" title="保存价格" hidden>✓</button></div></td>'
+    + '<td><span class="sp-price-view">¥' + esc(ds[1]) + '</span></td>'
     + '<td><button class="sp-state-toggle' + (p.on ? ' on' : '') + '" data-switch="' + esc(p.n) + '">' + (p.on ? '● 开启' : '○ 关闭') + '</button></td>'
     + '<td><button class="sp-icon" data-card-menu="' + esc(p.n) + '" title="更多">' + PM3.dots() + '</button></td>'
     + '</tr>';
@@ -1274,22 +1279,46 @@ function openPrice(name) {
       closeModal(); renderGrid(); PM.toast('已保存「' + p.n + '」的价格设置');
     });
 }
-function recipeHTML(p) {
+/* 规格 → 个性化：不同规格使用不同的配方可选范围与默认档 */
+function recipeForSpec(p, specName) {
+  const recipe = PM3.recipes && PM3.recipes[p.n];
+  if (!recipe) return [];
+  if (recipe.bySpec && recipe.bySpec[specName]) return recipe.bySpec[specName];
+  const out = (recipe.options || []).map(o => Object.assign({}, o, { values: (o.values || []).slice() }));
+  if (/大杯/.test(specName)) {
+    const sugar = out.find(o => o.name === '糖度');
+    if (sugar && sugar.values.indexOf('无糖') < 0) sugar.values.push('无糖');
+    if (!out.some(o => o.name === '冰量')) out.push({ name:'冰量', values:['标准冰','少冰','去冰'], default:'标准冰', visible:true });
+  } else if (/小杯|单份/.test(specName)) {
+    const keep = out.filter(o => o.visible !== false).slice(0, 2);
+    keep.forEach(o => { if (o.name === '糖度') o.values = o.values.slice(0, 2); });
+    return keep;
+  } else if (/冰饮/.test(specName)) {
+    if (!out.some(o => o.name === '冰量')) out.push({ name:'冰量', values:['标准冰','少冰','去冰'], default:'标准冰', visible:true });
+  } else if (/热饮/.test(specName)) {
+    return out.filter(o => o.name !== '冰量');
+  }
+  return out.filter(o => o.visible !== false);
+}
+function recipeHTML(p, specName) {
   const recipe = PM3.recipes && PM3.recipes[p.n];
   if (!isSchemeB || !recipe) return '';
+  const name = specName || defaultSpec(p)[0];
+  const options = recipeForSpec(p, name);
+  if (!options.length) return '';
   if (window.__spDetailB) {
-    const rows = recipe.options.map(option =>
+    const rows = options.map(option =>
       '<div class="sp-b-rrow"><span class="sp-b-rk">' + esc(option.name) + '</span><span class="sp-b-rvals">'
       + option.values.map(value => '<span class="sp-b-v' + (value === option.default ? ' def' : '') + '">' + esc(value) + '</span>').join('')
       + '</span></div>').join('');
     return '<div class="sp-b-recipe"><div class="sp-b-sec"><h3>配方个性化</h3>'
-      + '<span class="sp-b-ro"><i class="sp-b-lock"></i>只读 · 来自配方 ' + esc(recipe.id) + '</span></div>'
+      + '<span class="sp-b-ro"><i class="sp-b-lock"></i>' + esc(name) + ' · 来自配方 ' + esc(recipe.id) + '</span></div>'
       + '<div class="sp-b-rbox">' + rows + '</div></div>';
   }
-  const configRows = recipe.options.map(option =>
+  const configRows = options.map(option =>
     '<div class="sp-recipe-row"><div class="sp-recipe-row__head"><b>' + esc(option.name) + '</b></div>'
     + '<div class="sp-recipe-values">' + option.values.map(value => '<span class="' + (value === option.default ? 'is-default' : '') + '">' + esc(value) + (value === option.default ? '<i>默认</i>' : '') + '</span>').join('') + '</div></div>').join('');
-  return '<section class="sp-recipe"><div class="sp-detail-section-title"><h3>配方个性化</h3></div>'
+  return '<section class="sp-recipe"><div class="sp-detail-section-title"><h3>配方个性化 · ' + esc(name) + '</h3></div>'
     + '<div class="sp-recipe-config">' + configRows + '</div></section>';
 }
 function openDetail(name) {
@@ -1310,7 +1339,10 @@ function openDetail(name) {
   if (isSchemeB && window.__spDetailB) {
     const specRows = p.specs.map(([n,v,listPrice],i) => {
       const lp = listPrice || (parseFloat(v) * 1.2).toFixed(2);
-      return '<div class="sp-b-sr"><span class="sp-b-sname">' + esc(n) + '</span>'
+      const on = n === activeSpec[0];
+      return '<div class="sp-b-sr' + (on ? ' on' : '') + '" data-spec-row="' + i + '">'
+        + '<label class="sp-b-pick"><input type="radio" name="bSpec" value="' + esc(n) + '"' + (on ? ' checked' : '') + ' title="选择该规格，查看对应个性化"></label>'
+        + '<span class="sp-b-sname">' + esc(n) + '</span>'
         + '<label class="sp-b-price"><span>¥</span><input data-spec="' + i + '" value="' + esc(v) + '"></label>'
         + '<label class="sp-b-price list"><span>¥</span><input data-list-price="' + i + '" value="' + esc(lp) + '"></label></div>';
     }).join('');
@@ -1328,9 +1360,9 @@ function openDetail(name) {
       +   '<div class="sp-b-mrow"><div class="sp-b-mk">标签</div><div class="sp-b-mv">' + tags + '</div></div>'
       +   '<div class="sp-b-mrow"><div class="sp-b-mk">状态</div><div class="sp-b-mv">' + status + '</div></div>'
       + '</div></div><div>'
-      + '<div class="sp-b-sec"><h3>规格与价格</h3><span>' + p.specs.length + ' 个规格 · 可编辑售价</span></div>'
-      + '<div class="sp-b-spec"><div class="sp-b-sh"><span>规格</span><span>售价</span><span>划线价格</span></div>' + specRows + '</div>'
-      + recipeHTML(p)
+      + '<div class="sp-b-sec"><h3>规格与价格</h3><span>' + p.specs.length + ' 个规格 · 选择规格查看个性化</span></div>'
+      + '<div class="sp-b-spec"><div class="sp-b-sh"><span>选择</span><span>规格</span><span>售价</span><span>划线价格</span></div>' + specRows + '</div>'
+      + '<div id="sp-b-personal">' + recipeHTML(p, activeSpec[0]) + '</div>'
       + '</div></div>';
     openModal('商品详情', bodyB, () => {
       const priceInputs = $$('#sp-modalBody [data-spec]');
@@ -1339,10 +1371,32 @@ function openDetail(name) {
       if (!valid) return PM.toast('请输入有效价格');
       priceInputs.forEach(input => { p.specs[+input.dataset.spec][1] = Number(input.value).toFixed(2); });
       listInputs.forEach(input => { p.specs[+input.dataset.listPrice][2] = Number(input.value).toFixed(2); });
+      const checked = $('#sp-modalBody input[name="bSpec"]:checked');
+      if (checked) p.def = checked.value;
       const row = defaultSpec(p);
       if (row) p.price = '¥' + Number(row[1]).toFixed(2);
-      closeModal(); renderGrid(); PM.toast('已保存「' + p.n + '」的规格与价格');
+      closeModal(); renderGrid(); PM.toast('已保存「' + p.n + '」：默认 ' + p.def + ' · 个性化已按规格更新');
     });
+    /* 选中规格 → 下方配方个性化随之切换 */
+    const bodyEl = $('#sp-modalBody');
+    const syncPersonal = () => {
+      const box = $('#sp-b-personal');
+      const checked = bodyEl.querySelector('input[name="bSpec"]:checked');
+      if (!box || !checked) return;
+      box.innerHTML = recipeHTML(p, checked.value);
+      $$('#sp-modalBody .sp-b-sr').forEach(row => {
+        const radio = row.querySelector('input[name="bSpec"]');
+        row.classList.toggle('on', !!(radio && radio.checked));
+      });
+    };
+    bodyEl.onchange = e => { if (e.target && e.target.name === 'bSpec') syncPersonal(); };
+    bodyEl.onclick = e => {
+      if (!e.target.closest || e.target.closest('input')) return;
+      const row = e.target.closest('[data-spec-row]');
+      if (!row) return;
+      const radio = row.querySelector('input[name="bSpec"]');
+      if (radio && !radio.checked) { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles:true })); }
+    };
     $('#sp-modal').querySelector('.sp-dialog').classList.add('sp-dialog--detail', 'sp-detail-b');
     window.__spDetailCurrent = p.n;
     return;
@@ -1352,7 +1406,7 @@ function openDetail(name) {
     '<div class="sp-detail-hero"><div class="sp-detail-img">' + PM3.img(82) + '</div><div class="sp-detail-summary"><h3 class="sp-detail-name">' + esc(p.n) + '</h3><p class="sp-detail-en">' + esc(p.en) + '</p><button class="sp-btn sp-btn--sm" data-demo="更换商品图片">更换图片</button></div></div>'
     + '<div class="sp-detail-section-title"><h3>规格与价格</h3></div>'
     + heading + rows
-    + recipeHTML(p),
+    + '<div data-personal>' + recipeHTML(p, activeSpec[0]) + '</div>',
     () => {
       const priceInputs = $$('#sp-modalBody [data-spec]');
       const listInputs = $$('#sp-modalBody [data-list-price]');
@@ -1366,6 +1420,12 @@ function openDetail(name) {
       if (row) p.price = '¥' + Number(row[1]).toFixed(2);
       closeModal(); renderGrid(); PM.toast('已保存「' + p.n + '」，默认选项 ' + p.def + ' · 主售价 ' + p.price);
     });
+  $('#sp-modalBody').onchange = function(e){
+    if (e.target && e.target.name === 'defaultSpec') {
+      const box = $('#sp-modalBody [data-personal]');
+      if (box) box.innerHTML = recipeHTML(p, e.target.value);
+    }
+  };
   $('#sp-modal').querySelector('.sp-dialog').classList.add('sp-dialog--detail');
 }
 function openChecks(title, values, checked, onSave) {
@@ -2134,6 +2194,7 @@ renderAll();
   });
   document.addEventListener('click',function(e){ if(!imgPop.hidden && !imgPop.contains(e.target)) imgPop.hidden=true; });
   $('#sp-modal').addEventListener('click',function(){ imgPop.hidden=true; },true);
+
 })();
 </script>
 </body>
