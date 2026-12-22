@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2434c8">
+<title>我的订单 · App 风格优化版 · VendSolution</title>
+<!--
+  06 我的订单 · App 风格优化版（2026-12-04）
+  统一设计规则（与商品列表 v1.4 / 03c v1.5 一致）：
+    - 品牌蓝 #2434c8、浅灰底 #f5f6fa、白色轻量卡（1px 描边 / 16px 圆角）
+    - 顶部蓝色区 126px（状态栏 30 + 标题 96）
+    - 5 个 tab 可点击切换：待支付 / 进行中 / 已支付 / 已退款 / 全部订单
+    - 订单卡三行结构：时间 + 状态 / 1:1 商品图 + 实际支付 / 共计件数
+    - 零外链、图片内联 data URI，可离线使用
+  仅设计稿（带最小 tab 切换脚本），未改动源码。
+-->
+<style>
+:root{
+  --brand:#2434c8;--brand-deep:#1b299e;--brand-weak:#edf0ff;
+  --ink:#0b102f;--text-2:#697095;--text-3:#9aa1b7;
+  --bg:#f5f6fa;--surface:#fff;--surface-2:#f0f2f8;--line:#e4e7ef;
+  --radius:16px;--radius-sm:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#dfe3ed;color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;align-items:center;justify-content:center;
+}
+.app{
+  position:relative;width:402px;height:874px;margin:20px auto;
+  background:var(--bg);overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 16px 46px rgba(11,16,47,.16);
+}
+
+/* 状态栏 + 标题区 = 126px */
+.status{
+  height:30px;flex:0 0 30px;background:var(--brand);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:4px 22px 0;font-size:12px;font-weight:700;
+}
+.status-icons{display:flex;align-items:center;gap:6px}
+.signal{width:16px;height:10px;display:flex;align-items:flex-end;gap:1.5px}
+.signal i{display:block;width:3px;background:currentColor;border-radius:1px}
+.signal i:nth-child(1){height:4px}.signal i:nth-child(2){height:6px}
+.signal i:nth-child(3){height:8px}.signal i:nth-child(4){height:10px}
+.battery{width:21px;height:10px;border:1.5px solid currentColor;border-radius:3px;padding:1px;position:relative}
+.battery:after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:currentColor;border-radius:0 1px 1px 0}
+.battery i{display:block;width:70%;height:100%;background:currentColor;border-radius:1px}
+.topbar{
+  height:96px;flex:0 0 96px;background:var(--brand);
+  display:flex;align-items:center;justify-content:center;padding:0 16px;
+}
+.topbar h1{font-size:24px;line-height:30px;font-weight:700;color:#fff;letter-spacing:1px}
+
+/* 5 个 tab */
+.tabbar{
+  flex:0 0 auto;display:flex;background:var(--surface);
+  border-bottom:1px solid var(--line);padding:0 4px;
+}
+.tab{
+  flex:1;min-width:0;height:44px;position:relative;border:0;background:none;
+  font-family:inherit;font-size:12px;color:var(--text-2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;
+}
+.tab:after{
+  content:"";position:absolute;left:14%;right:14%;bottom:0;height:2px;
+  border-radius:2px 2px 0 0;background:transparent;
+}
+.tab.on{color:var(--brand);font-weight:700}
+.tab.on:after{background:var(--brand)}
+
+/* 订单列表 */
+.list{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;padding:12px 14px}
+.list::-webkit-scrollbar{display:none}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:13px 14px;margin-bottom:10px;
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.time{font-size:11px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.st{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;flex:0 0 auto}
+.st-pay{background:#FFF7ED;color:#B4530F}
+.st-run{background:var(--brand-weak);color:var(--brand)}
+.st-done{background:#EAF7F0;color:#1E7A45}
+.st-refund{background:var(--surface-2);color:var(--text-2)}
+.card-body{display:flex;align-items:center;gap:12px;margin-top:11px}
+.pic{
+  width:72px;height:72px;flex:0 0 72px;border-radius:var(--radius-sm);
+  background:var(--surface-2)
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='%23c2c8d8' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1 12H6L5 8Z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E")
+  center/32px no-repeat;
+}
+.pic img{width:100%;height:100%;object-fit:cover;border-radius:var(--radius-sm);display:block}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.amt{font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.qty{font-size:12px;color:var(--text-2)}
+.empty{padding:64px 20px;text-align:center;color:var(--text-3);font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="status">
+    <span>16:32</span>
+    <div class="status-icons">
+      <span class="signal"><i></i><i></i><i></i><i></i></span>
+      <span aria-hidden="true">⌁</span>
+      <span class="battery"><i></i></span>
+    </div>
+  </div>
+
+  <div class="topbar"><h1>我的订单</h1></div>
+
+  <div class="tabbar" id="tabbar">
+    <button class="tab on" type="button" data-k="unpay">待支付</button>
+    <button class="tab" type="button" data-k="run">进行中</button>
+    <button class="tab" type="button" data-k="done">已支付</button>
+    <button class="tab" type="button" data-k="refund">已退款</button>
+    <button class="tab" type="button" data-k="all">全部订单</button>
+  </div>
+
+  <div class="list" id="list"></div>
+
+</div>
+
+<script>
+(function(){
+  var TABS = [
+    {k:"unpay", name:"待支付", st:"st-pay", items:[
+      {t:"2026-12-04 16:23:55",   s:"待支付", a:"3.14",  q:2},
+      {t:"2026-12-04 15:10:22",   s:"待支付", a:"59.00", q:1}
+    ]},
+    {k:"run", name:"进行中", st:"st-run", items:[
+      {t:"2026-12-04 14:32:08",   s:"进行中", a:"3.14", q:2},
+      {t:"2026-12-03 20:15:41",   s:"进行中", a:"2.00", q:3}
+    ]},
+    {k:"done", name:"已支付", st:"st-done", items:[
+      {t:"2026-12-02 18:40:16",   s:"已支付", a:"3.14", q:2},
+      {t:"2026-11-30 09:22:33",   s:"已支付", a:"149.00", q:1},
+      {t:"2026-11-28 12:05:18",   s:"已支付", a:"8.50", q:2}
+    ]},
+    {k:"refund", name:"已退款", st:"st-refund", items:[
+      {t:"2026-11-25 16:48:09",   s:"已退款", a:"3.14", q:1},
+      {t:"2026-11-20 11:30:45",   s:"已退款", a:"4.00", q:2}
+    ]},
+    {k:"all", name:"全部订单", st:"", items:[
+      {t:"2026-12-04 16:23:55",   s:"待支付", a:"3.14",  q:2, c:"st-pay"},
+      {t:"2026-12-04 15:10:22",   s:"待支付", a:"59.00", q:1, c:"st-pay"},
+      {t:"2026-12-04 14:32:08",   s:"进行中", a:"3.14",  q:2, c:"st-run"},
+      {t:"2026-12-03 20:15:41",   s:"进行中", a:"2.00",  q:3, c:"st-run"},
+      {t:"2026-12-02 18:40:16",   s:"已支付", a:"3.14",  q:2, c:"st-done"},
+      {t:"2026-11-30 09:22:33",   s:"已支付", a:"149.00",q:1, c:"st-done"},
+      {t:"2026-11-25 16:48:09",   s:"已退款", a:"3.14",  q:1, c:"st-refund"}
+    ]}
+  ];
+
+  var list = document.getElementById("list");
+  var tabbar = document.getElementById("tabbar");
+
+  function render(k){
+    var tab = null;
+    for(var i=0;i<TABS.length;i++){ if(TABS[i].k===k){ tab=TABS[i]; break; } }
+    if(!tab) return;
+    var html = "";
+    for(var j=0;j<tab.items.length;j++){
+      var it = tab.items[j];
+      var cls = it.c || tab.st;
+      html += '<div class="card">'
+        + '<div class="card-head"><span class="time">'+it.t+'</span>'
+        + '<span class="st '+cls+'">'+it.s+'</span></div>'
+        + '<div class="card-body">'
+        + '<div class="pic"></div>'
+        + '<div class="info">'
+        + '<div class="amt">实际支付：'+it.a+' 元</div>'
+        + '<div class="qty">共计 '+it.q+' 件</div>'
+        + '</div></div></div>';
+    }
+    list.innerHTML = html || '<div class="empty">暂无订单</div>';
+    list.scrollTop = 0;
+    var btns = tabbar.querySelectorAll(".tab");
+    for(var b=0;b<btns.length;b++){ btns[b].classList.toggle("on", btns[b].getAttribute("data-k")===k); }
+  }
+
+  tabbar.addEventListener("click", function(e){
+    var btn = e.target.closest(".tab");
+    if(btn) render(btn.getAttribute("data-k"));
+  });
+
+  // 支持从「我的」页带 tab 参数定位：?tab=unpay|run|done|refund|all
+  var wanted = "";
+  try { wanted = new URLSearchParams(location.search).get("tab") || ""; } catch(e){}
+  var valid = ["unpay","run","done","refund","all"];
+  render(valid.indexOf(wanted) >= 0 ? wanted : "unpay");
+})();
+</script>
+</body>
+</html>

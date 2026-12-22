@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>授权提示弹窗 · App 风格优化版 · VendSolution</title>
+<!--
+  授权提示弹窗 · App 风格优化版（来源 mini/src/pages/shop/index.vue）（仅设计，不动源码）
+  原稿：03-商品列表与开锁.html（还原 mini/src/pages/shop/index.vue）
+  依据：ui-design/App-UI设计规范.html v1.0（2026-11-24）
+  v1.1 应用限制调整：
+    1. 顶栏左右两侧不显示任何内容 —— 移除语言标签与原顶栏客服按钮，仅保留居中标题
+    2. 移除整个设备编号卡片与微信支付分 550 分免押金文案
+    3. 移除右侧悬浮客服按钮，页面不设客服入口
+    4. 商品图恢复 1:1 方形，卡片外框样式保持不变
+    5. 两行商品名 + 一行价格结构保持不变
+  v1.2 调整：
+    1. 移除底部提示「拿取商品后请关好柜门」
+    2. 主按钮「授权开锁」改为「立即开门」
+    3. 按钮下方新增说明「微信支付分授权成功后即可开始购物。」
+    4. 移除商品区标题「选择商品 / 共 9 件」
+    5. 微调商品卡尺寸，确保 9 件商品在商品区完整显示
+  v1.3 调整：
+    1. 顶部新增蓝色商品标题区，约占屏幕 15%（126px），居中显示「商品」
+    2. 同步压缩商品卡间距，9 件商品仍在屏幕内完整显示
+  v1.4 调整：
+    1. 采用 24px 标题定稿
+    2. 商品扩展为 20 件，按原卡片比例向下延伸，可下滑浏览
+    3. 滚动条隐藏（scrollbar-width:none + ::-webkit-scrollbar），底部「立即开门」栏固定不随滚动
+  保留：商品卡 1:1 方图 + 两行名称 + 一行品牌蓝价格、底部单一主操作；无客服悬浮钮
+-->
+<style>
+:root{
+  --brand:#2434c8;--brand-deep:#1b299e;--brand-weak:#edf0ff;
+  --ink:#0b102f;--text-2:#697095;--text-3:#9aa1b7;
+  --bg:#f5f6fa;--surface:#fff;--surface-2:#f0f2f8;--line:#e4e7ef;
+  --shadow:0 8px 24px rgba(11,16,47,.06);
+  --radius:16px;--radius-sm:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#dfe3ed;color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;align-items:center;justify-content:center;
+}
+.app{
+  position:relative;width:402px;height:874px;margin:20px auto;
+  background:var(--bg);overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 16px 46px rgba(11,16,47,.16);
+}
+
+/* 状态栏 + 顶栏：合并为顶部蓝色商品区，约 126px ≈ 屏高 15% */
+.status{
+  height:30px;flex:0 0 30px;background:var(--brand);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:4px 22px 0;font-size:12px;font-weight:700;
+}
+.status-icons{display:flex;align-items:center;gap:6px}
+.signal{width:16px;height:10px;display:flex;align-items:flex-end;gap:1.5px}
+.signal i{display:block;width:3px;background:currentColor;border-radius:1px}
+.signal i:nth-child(1){height:4px}.signal i:nth-child(2){height:6px}
+.signal i:nth-child(3){height:8px}.signal i:nth-child(4){height:10px}
+.battery{width:21px;height:10px;border:1.5px solid currentColor;border-radius:3px;padding:1px;position:relative}
+.battery:after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:currentColor;border-radius:0 1px 1px 0}
+.battery i{display:block;width:70%;height:100%;background:currentColor;border-radius:1px}
+
+/* 商品标题区：蓝色底、居中白色「商品」，左右两侧无内容 */
+.topbar{
+  height:96px;flex:0 0 96px;background:var(--brand);
+  display:flex;align-items:center;justify-content:center;padding:0 16px;
+}
+.topbar h1{font-size:24px;line-height:30px;font-weight:700;color:#fff;letter-spacing:1px}
+
+/* 商品区 */
+.catalog{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 18px;scrollbar-width:none}
+.catalog::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:8px 8px 10px;min-height:0;cursor:pointer;transition:border-color .15s,transform .12s;
+}
+.card:active{transform:scale(.985);border-color:#c9d2ff}
+.thumb{
+  width:100%;aspect-ratio:1/1;border-radius:var(--radius-sm);background:var(--surface-2)
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 24 24' fill='none' stroke='%23c2c8d8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1 12H6L5 8Z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E")
+  center/30px no-repeat;
+}
+.name{
+  margin-top:8px;font-size:12px;line-height:17px;color:var(--ink);height:34px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.price{margin-top:5px;font-size:14px;font-weight:700;color:var(--brand);line-height:18px}
+
+/* 底部唯一主操作 */
+.bottom{
+  flex:0 0 auto;background:var(--surface);border-top:1px solid var(--line);
+  padding:8px 16px 10px;
+}
+.bottom-note{margin-top:6px;text-align:center;font-size:11px;color:var(--text-2)}
+.primary-btn{
+  width:100%;height:48px;border:0;border-radius:var(--radius-sm);
+  background:var(--brand);color:#fff;font-size:15px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+}
+.primary-btn:active{background:var(--brand-deep)}
+.primary-btn svg{width:18px;height:18px}
+
+/* 授权弹窗 */
+.mask{position:absolute;inset:0;z-index:15;background:rgba(11,16,47,.45);display:flex;align-items:center;justify-content:center;padding:28px}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);width:100%;box-shadow:0 18px 48px rgba(11,16,47,.24);overflow:hidden}
+.auth-modal{padding:26px 20px 20px;text-align:center}
+.auth-icon{width:52px;height:52px;border-radius:16px;background:var(--brand-weak);color:var(--brand);display:grid;place-items:center;margin:0 auto 16px}
+.auth-icon svg{width:26px;height:26px}
+.auth-text{font-size:15px;font-weight:700;line-height:22px}
+.auth-dots{margin:18px 0 22px}
+.vs-dots{display:flex;gap:6px;justify-content:center}
+.vs-dot{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.auth-action{width:100%;height:44px;border:0;border-radius:var(--radius-sm);background:var(--brand);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="status">
+    <span>16:32</span>
+    <div class="status-icons">
+      <span class="signal"><i></i><i></i><i></i><i></i></span>
+      <span aria-hidden="true">⌁</span>
+      <span class="battery"><i></i></span>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <h1>商品</h1>
+  </div>
+
+  <div class="catalog">
+    <div class="grid">
+      <div class="card"><div class="thumb"></div><div class="name">Beats Solo Buds 真无线耳机 哑光黑</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">20W USB‑C 电源适配器</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">EarPods 闪电接头耳机</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">农夫山泉 饮用天然水 550ml</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">元气森林 白桃气泡水 480ml</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">可口可乐 330ml</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">乐事 薯片 原味</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">士力架 花生巧克力</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">康师傅 冰红茶 500ml</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">雪碧 柠檬味汽水 330ml</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">百事可乐 可乐型汽水 330ml</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">娃哈哈 纯净水 550ml</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">统一 冰红茶 500ml</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">三只松鼠 每日坚果 25g</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">良品铺子 猪肉脯 50g</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">德芙 丝滑牛奶巧克力</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">旺仔牛奶 调制乳 245ml</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">王老吉 凉茶 310ml</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">红牛 维生素功能饮料 250ml</div><div class="price">¥0.01</div></div>
+      <div class="card"><div class="thumb"></div><div class="name">奥利奥 夹心饼干 原味</div><div class="price">¥0.01</div></div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <button class="primary-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      立即开门
+    </button>
+    <div class="bottom-note">微信支付分授权成功后即可开始购物。</div>
+  </div>
+
+
+  <div class="mask">
+    <div class="modal auth-modal">
+      <div class="auth-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <div class="auth-text">正在准备购物授权，请稍候</div>
+      <div class="auth-dots vs-dots"><div class="vs-dot"></div><div class="vs-dot"></div><div class="vs-dot"></div></div>
+      <button class="auth-action" type="button">授权手机号后继续</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

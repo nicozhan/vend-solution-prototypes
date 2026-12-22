@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2434c8">
+<title>扫码 · 方案A2 一体沉浸版</title>
+<!--
+  方案 A2：一体沉浸版
+  基于方案 A 极简稿延展：主视觉与扫码动作合并为一张贯穿屏幕的整卡，
+  上半区居中柜机插画、下半区为浅蓝扫码区，彻底消除底部空白。
+  棚顶增加白色「京品无人零售GO」；右侧悬浮栏含放大 30% 的客服图标与「我的」入口。
+  独立设计稿，不改主稿、不动源码。零外链、零脚本。
+-->
+<style>
+:root{
+  --brand:#2434c8;--brand-deep:#1b299e;--brand-weak:#edf0ff;
+  --ink:#0b102f;--text-2:#697095;--text-3:#9aa1b7;
+  --bg:#f5f6fa;--surface:#fff;--surface-2:#f0f2f8;--line:#e4e7ef;
+  --radius:16px;--radius-sm:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#dfe3ed;color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;align-items:center;justify-content:center;
+}
+.app{
+  position:relative;width:402px;height:874px;margin:20px auto;
+  background:var(--bg);overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 16px 46px rgba(11,16,47,.16);
+}
+
+/* 顶部品牌蓝区：状态栏 30px + 标题区 96px = 126px ≈ 屏高 15% */
+.status{
+  height:30px;flex:0 0 30px;background:var(--brand);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:4px 22px 0;font-size:12px;font-weight:700;
+}
+.status-icons{display:flex;align-items:center;gap:6px}
+.signal{width:16px;height:10px;display:flex;align-items:flex-end;gap:1.5px}
+.signal i{display:block;width:3px;background:currentColor;border-radius:1px}
+.signal i:nth-child(1){height:4px}.signal i:nth-child(2){height:6px}
+.signal i:nth-child(3){height:8px}.signal i:nth-child(4){height:10px}
+.battery{width:21px;height:10px;border:1.5px solid currentColor;border-radius:3px;padding:1px;position:relative}
+.battery:after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:currentColor;border-radius:0 1px 1px 0}
+.battery i{display:block;width:70%;height:100%;background:currentColor;border-radius:1px}
+.topbar{
+  height:96px;flex:0 0 96px;background:var(--brand);
+  display:flex;align-items:center;justify-content:center;padding:0 16px;
+}
+.topbar h1{font-size:24px;line-height:30px;font-weight:700;color:#fff;letter-spacing:1px}
+
+/* 内容区：单张整卡填满剩余高度 */
+.content{flex:1 1 auto;min-height:0;display:flex;padding:14px 16px}
+.a-stage{
+  flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+}
+.stage-top{
+  flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;
+  padding:10px 14px;background:linear-gradient(180deg,#fff 0%,#f7f9ff 100%);
+}
+.scan-zone{
+  flex:0 0 180px;display:flex;align-items:center;justify-content:center;
+  background:var(--brand-weak);border-top:1px solid #d9dffb;
+}
+.machine{width:272px;height:360px;display:block}
+
+/* 右侧双悬浮入口：客服图标放大 30%（21px → 27px），下方增加「我的」 */
+.fab-rail{
+  position:absolute;right:0;top:calc(50% + 30px);transform:translateY(-50%);z-index:20;
+  display:flex;flex-direction:column;gap:2px;
+}
+.fab{
+  width:50px;height:64px;border:0;border-radius:12px 0 0 12px;
+  background:var(--brand);color:#fff;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  box-shadow:-3px 4px 14px rgba(36,52,200,.22);
+}
+.fab svg{width:27px;height:27px;flex:0 0 27px}
+.fab span{font-size:10px;line-height:12px;font-weight:600}
+
+.scan-btn{
+  width:112px;height:112px;border:0;border-radius:50%;
+  background:var(--brand);color:#fff;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;cursor:pointer;
+  box-shadow:0 12px 30px rgba(36,52,200,.24);
+}
+.scan-btn svg{width:40px;height:40px}
+.scan-btn span{font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="status">
+    <span>16:32</span>
+    <div class="status-icons">
+      <span class="signal"><i></i><i></i><i></i><i></i></span>
+      <span aria-hidden="true">⌁</span>
+      <span class="battery"><i></i></span>
+    </div>
+  </div>
+
+  <div class="topbar"><h1>扫码</h1></div>
+
+  <div class="content">
+    <div class="a-stage">
+      <div class="stage-top">
+        <svg class="machine" viewBox="0 0 160 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="京品无人零售柜机示意">
+  <ellipse cx="80" cy="200" rx="56" ry="6" fill="#d8def2"/>
+  <rect x="22" y="8" width="116" height="186" rx="14" fill="#fff" stroke="#d7dceb" stroke-width="2"/>
+  <rect x="22" y="8" width="116" height="38" rx="14" fill="#2434c8"/>
+  <path d="M22 32h116v14a14 14 0 0 1-14 14H36a14 14 0 0 1-14-14V32Z" fill="#2434c8"/>
+  <text x="80" y="31" fill="#fff" font-size="10" font-weight="700" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif">京品无人零售GO</text>
+  <rect x="33" y="54" width="94" height="106" rx="8" fill="#eef1fb" stroke="#dfe4f2"/>
+  <rect x="39" y="60" width="26" height="27" rx="4" fill="#c7d0f5"/>
+  <rect x="68" y="60" width="26" height="27" rx="4" fill="#e5c9c9"/>
+  <rect x="97" y="60" width="23" height="27" rx="4" fill="#cfe3d5"/>
+  <rect x="39" y="92" width="26" height="27" rx="4" fill="#d8cdf0"/>
+  <rect x="68" y="92" width="26" height="27" rx="4" fill="#f0dcc0"/>
+  <rect x="97" y="92" width="23" height="27" rx="4" fill="#c7d0f5"/>
+  <rect x="39" y="124" width="26" height="30" rx="4" fill="#e5c9c9"/>
+  <rect x="68" y="124" width="26" height="30" rx="4" fill="#cfe3d5"/>
+  <rect x="97" y="124" width="23" height="30" rx="4" fill="#d8cdf0"/>
+  <rect x="33" y="166" width="94" height="20" rx="5" fill="#2434c8"/>
+  <rect x="70" y="172" width="20" height="3" rx="1.5" fill="#fff" opacity=".75"/>
+  <circle cx="118" cy="176" r="2.5" fill="#7ee2a8"/>
+</svg>
+      </div>
+      <div class="scan-zone">
+        <button class="scan-btn" type="button" aria-label="扫码">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg>
+          <span>扫码</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="fab-rail">
+    <button class="fab" type="button" aria-label="客服">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M4 12v4a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2Z"/><path d="M20 12v4a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2Z"/><path d="M17 18v1a2 2 0 0 1-2 2h-2"/></svg>
+      <span>客服</span>
+    </button>
+    <button class="fab" type="button" aria-label="我的">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/></svg>
+      <span>我的</span>
+    </button>
+  </div>
+</div>
+</body>
+</html>
