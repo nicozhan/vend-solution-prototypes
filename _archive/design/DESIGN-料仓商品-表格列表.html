@@ -601,6 +601,35 @@ html.vs-embed .src-note{display:none}
   .ta-mask[hidden]{display:none}
   .ta-dialog{width:min(1040px,100%);max-height:90vh;background:#fff;border-radius:16px;box-shadow:0 30px 80px rgba(15,23,42,.3);display:flex;flex-direction:column;overflow:hidden}
   .ta-dialog.sm{width:min(520px,100%)}
+  .ta-step-mask{position:fixed;inset:0;z-index:140;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:24px}
+  .ta-step-mask[hidden]{display:none}
+  .ta-step-dialog{width:min(520px,100%);max-height:86vh;background:#fff;border-radius:14px;box-shadow:0 30px 80px rgba(15,23,42,.3);display:flex;flex-direction:column;overflow:hidden}
+  .ta-step-dialog.slim{width:min(440px,100%)}
+  .ta-step-hd{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line-2);flex:none}
+  .ta-step-hd h2{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
+  .ta-step-bd{padding:20px;overflow-y:auto}
+  .ta-step-ft{display:flex;justify-content:flex-end;gap:9px;padding:13px 20px;border-top:1px solid var(--line-2);background:#fafbfe;flex:none}
+  .ta-cmp{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:8px}
+  .ta-cmp-col{border:1px solid var(--line);border-radius:12px;padding:14px;background:#f8fafc}
+  .ta-cmp-col.next{border-color:#c7d2fe;background:#eef2ff}
+  .ta-cmp-k{font-size:11px;color:var(--muted);margin-bottom:6px}
+  .ta-cmp-col.next .ta-cmp-k{color:var(--brand)}
+  .ta-cmp-line{display:flex;align-items:baseline;gap:8px;height:30px}
+  .ta-cmp-line b{font-size:22px;font-weight:700;color:var(--ink);line-height:30px}
+  .ta-cmp-line span{font-size:12px;color:var(--ink-2)}
+  .ta-cmp-arrow{text-align:center;color:var(--muted);font-size:17px}
+  .ta-step-warn{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 12px;border-radius:9px;background:#fffaeb;border:1px solid #f3d5b5;color:#9a3c00;font-size:12px}
+  .ta-step-warn svg{flex:none;width:16px;height:16px}
+  .ta-progress{height:8px;border-radius:99px;background:#eef2f7;overflow:hidden}
+  .ta-progress-fill{height:100%;width:0;background:var(--brand);transition:width .18s linear}
+  .ta-pct{text-align:right;margin-top:8px;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .ta-spin{width:18px;height:18px;border:2px solid #c7d2fe;border-top-color:var(--brand);border-radius:50%;animation:ta-spin 1s linear infinite}
+  @keyframes ta-spin{to{transform:rotate(360deg)}}
+  .ta-okdot{width:26px;height:26px;border-radius:50%;background:#e7f6f0;display:grid;place-items:center;flex:none}
+  .ta-step-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .ta-step-metric{border:1px solid var(--line);border-radius:12px;padding:14px;background:#f8fafc;text-align:center}
+  .ta-step-metric b{display:block;font-size:28px;font-weight:700;color:var(--ink);line-height:36px}
+  .ta-step-metric span{font-size:12px;color:var(--ink-2)}
   .ta-dhead{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line-2);flex:none}
   .ta-dhead h2{margin:0;font-size:16px;font-weight:700;color:var(--ink)}
   .ta-badge-src{font-size:11px;color:var(--ok);background:#e7f6f0;border:1px solid #bfe6d7;border-radius:999px;padding:2px 9px}
@@ -783,8 +812,28 @@ html.vs-embed .src-note{display:none}
     <div class="ta-grid" id="taGrid"></div>
     <div class="ta-dfoot"><span style="flex:1"></span><div style="display:flex;gap:9px">
       <button class="ta-btn" id="taBtnCancel">取消</button>
-      <button class="ta-btn primary" id="taBtnConfirm" disabled>确认导入并重置</button>
+      <button class="ta-btn primary" id="taBtnConfirm" disabled>确认导入</button>
     </div></div>
+  </div>
+</div>
+<div class="ta-step-mask" id="taConfirmMask" hidden>
+  <div class="ta-step-dialog" role="dialog" aria-modal="true" aria-label="确认导入模板">
+    <div class="ta-step-hd"><h2 id="taConfirmTitle">确认导入</h2><button class="ta-x" id="taConfirmX" aria-label="关闭">×</button></div>
+    <div class="ta-step-bd" id="taConfirmBody"></div>
+    <div class="ta-step-ft"><button class="ta-btn" id="taConfirmCancel">取消</button><button class="ta-btn primary" id="taConfirmOk">确认导入</button></div>
+  </div>
+</div>
+<div class="ta-step-mask" id="taImportMask" hidden>
+  <div class="ta-step-dialog slim" role="dialog" aria-modal="true" aria-label="导入中">
+    <div class="ta-step-hd"><span class="ta-spin"></span><h2>导入中</h2></div>
+    <div class="ta-step-bd"><div class="ta-progress"><div class="ta-progress-fill" id="taImportFill"></div></div><div class="ta-pct" id="taImportPct">0%</div></div>
+  </div>
+</div>
+<div class="ta-step-mask" id="taResultMask" hidden>
+  <div class="ta-step-dialog slim" role="dialog" aria-modal="true" aria-label="导入完成">
+    <div class="ta-step-hd"><span class="ta-okdot"><svg width="16" height="16" viewBox="0 0 20 20"><path d="M4 10l4 4 8-8" fill="none" stroke="#047B5D" stroke-width="2"/></svg></span><h2>导入完成</h2></div>
+    <div class="ta-step-bd"><div class="ta-step-metrics" id="taResultMetrics"></div></div>
+    <div class="ta-step-ft"><button class="ta-btn primary" id="taResultOk">完成</button></div>
   </div>
 </div>
 <div class="ta-mask" id="taSaveMask" hidden>
@@ -1513,26 +1562,81 @@ if (addTagButton) addTagButton.onclick = () => openChecks('选择商品标签',P
     const card=e.target.closest('.ta-tpl'); if(!card) return;
     sel=card.getAttribute('data-id'); renderCards();
   });
-  q1('#taBtnConfirm').onclick=()=>{
-    const t=DB.templates.filter(x=>x.id===sel)[0]; if(!t) return;
-    const v=verOf(t); if(!v) return;
+  let pendingTpl=null, importTimer=null;
+  function showConfirm(t){
+    pendingTpl=t;
+    const v=verOf(t), snap=(v&&v.snapshot)||{};
+    const cur={p:PM3.products.length,g:PM3.groups.length,t:PM3.labels.length};
+    const next={p:(snap.products||[]).length,g:(snap.groups||[]).length,t:(snap.tags||[]).length};
+    q1('#taConfirmTitle').textContent='确认导入「'+t.name+'」';
+    q1('#taConfirmBody').innerHTML=
+      '<div class="ta-cmp">'+
+        '<div class="ta-cmp-col"><div class="ta-cmp-k">当前</div>'+
+          '<div class="ta-cmp-line"><b>'+cur.p+'</b><span>商品</span></div>'+
+          '<div class="ta-cmp-line"><b>'+cur.g+'</b><span>分组</span></div>'+
+          '<div class="ta-cmp-line"><b>'+cur.t+'</b><span>标签</span></div></div>'+
+        '<div class="ta-cmp-arrow">→</div>'+
+        '<div class="ta-cmp-col next"><div class="ta-cmp-k">模板</div>'+
+          '<div class="ta-cmp-line"><b>'+next.p+'</b><span>商品</span></div>'+
+          '<div class="ta-cmp-line"><b>'+next.g+'</b><span>分组</span></div>'+
+          '<div class="ta-cmp-line"><b>'+next.t+'</b><span>标签</span></div></div>'+
+      '</div>'+
+      '<div class="ta-step-warn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2 1.5 17h17L10 2Z"/><path d="M10 7v5M10 14.5v.5"/></svg>确认后当前商品、分组与标签将被清空并覆盖。</div>';
+    q1('#taConfirmMask').hidden=false;
+  }
+  function hideConfirm(){ q1('#taConfirmMask').hidden=true; }
+  function startImport(){
+    hideConfirm();
+    q1('#taImportFill').style.width='0%'; q1('#taImportPct').textContent='0%';
+    q1('#taImportMask').hidden=false;
+    let p=0;
+    clearInterval(importTimer);
+    importTimer=setInterval(function(){
+      p=Math.min(100,p+9);
+      q1('#taImportFill').style.width=p+'%'; q1('#taImportPct').textContent=p+'%';
+      if(p===100){ clearInterval(importTimer); setTimeout(applyImport,320); }
+    },170);
+  }
+  function applyImport(){
+    const t=pendingTpl, v=t&&verOf(t); if(!t||!v) return;
     const snap=v.snapshot;
+    const counts={p:(snap.products||[]).length,g:(snap.groups||[]).length,t:(snap.tags||[]).length};
     PM3.products=snapToProducts(snap);
-    PM3.groups=[{n:'咖啡',count:0,on:true},{n:'特色饮品',count:0,on:true}];
-    PM3.labels=[{n:'热销',count:0,on:true},{n:'新品',count:0,on:true}];
+    PM3.groups=(snap.groups||[]).map(g=>({n:g.name||g.n||g.id,count:0,on:true}));
+    PM3.labels=(snap.tags||[]).map(x=>({n:x.name||x.n||x.id,count:0,on:true}));
     PM3.machineOrder=PM3.products.map(p=>p.n);
     PM3.groupOrders={};
     if(typeof PM3.recount==='function') PM3.recount();
     if(typeof renderAll==='function') renderAll();
     current={id:t.id,name:t.name,version:v.version||t.currentVersion};
-    closeImport(); renderEntry(); PM.toast('已导入「'+t.name+'」，当前内容已重置为 '+PM3.products.length+' 个商品');
+    q1('#taImportMask').hidden=true;
+    q1('#taResultMetrics').innerHTML=
+      '<div class="ta-step-metric"><b>'+counts.p+'</b><span>商品</span></div>'+
+      '<div class="ta-step-metric"><b>'+counts.g+'</b><span>分组</span></div>'+
+      '<div class="ta-step-metric"><b>'+counts.t+'</b><span>标签</span></div>';
+    q1('#taResultMask').hidden=false;
+    renderEntry();
+  }
+  function closeResult(){ q1('#taResultMask').hidden=true; closeImport(); pendingTpl=null; }
+  q1('#taBtnConfirm').onclick=()=>{
+    const t=DB.templates.filter(x=>x.id===sel)[0]; if(!t) return;
+    if(!productsOf(t).length) return;
+    showConfirm(t);
   };
+  q1('#taConfirmX').onclick=hideConfirm;
+  q1('#taConfirmCancel').onclick=hideConfirm;
+  q1('#taConfirmMask').addEventListener('click',e=>{ if(e.target===q1('#taConfirmMask')) hideConfirm(); });
+  q1('#taConfirmOk').onclick=startImport;
+  q1('#taResultOk').onclick=closeResult;
   q1('#taBtnSaveX').onclick=closeSave; q1('#taBtnSaveCancel').onclick=closeSave;
   q1('#taSaveMask').addEventListener('click',e=>{ if(e.target===q1('#taSaveMask')) closeSave(); });
   document.querySelectorAll('input[name="taSaveMode"]').forEach(r=>r.addEventListener('change',syncModeUI));
   q1('#taNewName').addEventListener('input',()=>{ q1('#taNewNameErr').classList.remove('on'); q1('#taNewName').classList.remove('err'); });
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){ if(!q1('#taSaveMask').hidden) closeSave(); else if(!q1('#taMask').hidden) closeImport(); else toggleMenu(false); }
+    if(e.key!=='Escape') return;
+    if(!q1('#taImportMask').hidden||!q1('#taResultMask').hidden) return;
+    if(!q1('#taConfirmMask').hidden){ hideConfirm(); return; }
+    if(!q1('#taSaveMask').hidden) closeSave(); else if(!q1('#taMask').hidden) closeImport(); else toggleMenu(false);
   });
   q1('#taBtnSaveOk').onclick=()=>{
     const m=saveMode();
