@@ -133,6 +133,15 @@ tbody tr:hover{background:#FAFBFA}
 .tab .cnt{font-size:10px;background:var(--ds-surface-2);border-radius:var(--r-pill);padding:1px 6px;margin-left:5px;color:var(--ds-text-3)}
 .tab.on .cnt{background:var(--ds-brand-bg);color:var(--ds-brand)}
 
+/* ---------- 开放范围 tab ---------- */
+.openbar, .openfoot{display:flex;align-items:center;gap:8px;padding:12px 18px}
+.openbar{border-bottom:1px solid var(--ds-border)}
+.openfoot{border-top:1px solid var(--ds-border);background:var(--ds-surface)}
+.openbar .spacer, .openfoot .spacer{flex:1}
+.btn-sm{padding:5px 12px;font-size:12px}
+.open-tbl tbody tr.open-on{background:var(--ds-brand-bg)}
+.open-tbl input[type=checkbox]{width:15px;height:15px;accent-color:var(--ds-brand);cursor:pointer}
+
 /* ---------- kv / grid ---------- */
 .kv{display:grid;grid-template-columns:170px 1fr;gap:0}
 .kv dt{padding:10px 0;border-bottom:1px solid var(--ds-border);color:var(--ds-text-2);font-size:12px}
@@ -297,6 +306,13 @@ const CN_CP   = s => ({Compatible:'兼容','Adjustment Required':'需调整',Inc
 const CN_TYPE = s => ({factory:'工厂',operator:'运营商'})[s] || s;
 const uid = p => p + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
 const clone = o => JSON.parse(JSON.stringify(o));
+/* 可开放子租户：对齐主系统 TENANT_LIST，平台方 VendSolution 不纳入 */
+const OPEN_TENANTS = [
+  {id:'TN-001', name:'Aurora Vending', region:'HK / SG'},
+  {id:'TN-002', name:'佳存', region:'CN'},
+  {id:'TN-004', name:'BINH TAY FOOD COMPANY', region:'VN'},
+  {id:'TN-005', name:'GreenMart', region:'MY'}
+];
 
 /* ---------------- 种子数据 ---------------- */
 function seed(){
@@ -358,10 +374,10 @@ function seed(){
     tenantMaterials,
     materialMapping:[],
     productTemplates:[
-      {id:'TP-001', name:'越南咖啡标准菜单', owner:'WSD', desc:'越南咖啡标准菜单：美式 / 拿铁 / 卡布奇诺 / 摩卡', status:'Published', currentVersion:'V1.1', createdBy:'WSD 管理员', createdAt:'2026-11-20', updatedBy:'OPA 管理员', updatedAt:'2026-12-01'},
-      {id:'TP-002', name:'机场精简菜单', owner:'WSD', desc:'机场精简菜单', status:'Published', currentVersion:'V1.0', createdBy:'WSD 管理员', createdAt:'2026-11-22', updatedBy:'WSD 管理员', updatedAt:'2026-11-25'},
-      {id:'TP-003', name:'校园菜单', owner:'OPA', desc:'校园菜单草稿', status:'Draft', currentVersion:'V0.1', createdBy:'OPA 管理员', createdAt:'2026-12-02', updatedBy:'OPC 管理员', updatedAt:'2026-12-05'},
-      {id:'TP-004', name:'高端菜单', owner:'OPC', desc:'高端菜单（已停用）', status:'Disabled', currentVersion:'V1.2', createdBy:'OPC 管理员', createdAt:'2026-10-11', updatedBy:'WSD 管理员', updatedAt:'2026-11-30'}
+      {id:'TP-001', name:'越南咖啡标准菜单', owner:'WSD', desc:'越南咖啡标准菜单：美式 / 拿铁 / 卡布奇诺 / 摩卡', status:'Published', currentVersion:'V1.1', createdBy:'WSD 管理员', createdAt:'2026-11-20', updatedBy:'OPA 管理员', updatedAt:'2026-12-01', openTo:['TN-001','TN-002','TN-005']},
+      {id:'TP-002', name:'机场精简菜单', owner:'WSD', desc:'机场精简菜单', status:'Published', currentVersion:'V1.0', createdBy:'WSD 管理员', createdAt:'2026-11-22', updatedBy:'WSD 管理员', updatedAt:'2026-11-25', openTo:['TN-001']},
+      {id:'TP-003', name:'校园菜单', owner:'OPA', desc:'校园菜单草稿', status:'Draft', currentVersion:'V0.1', createdBy:'OPA 管理员', createdAt:'2026-12-02', updatedBy:'OPC 管理员', updatedAt:'2026-12-05', openTo:[]},
+      {id:'TP-004', name:'高端菜单', owner:'OPC', desc:'高端菜单（已停用）', status:'Disabled', currentVersion:'V1.2', createdBy:'OPC 管理员', createdAt:'2026-10-11', updatedBy:'WSD 管理员', updatedAt:'2026-11-30', openTo:['TN-002']}
     ],
     templateVersions:[
       {id:'VER-001', template:'TP-001', version:'V1.0', snapshot:{...clone(snapshot),products:clone(products).slice(0,3)}, change:'初始版本', by:'WSD 管理员', at:'2026-11-20 10:12', immutable:true},
@@ -511,7 +527,8 @@ function viewList(){
 function viewDetail(){
   const t = tpl(UI.tid); if(!t) return `<div class="empty">模板不存在</div>`;
   const v = curVer(t);
-  const tabs = ['基本信息','商品'];
+  const openList = Array.isArray(t.openTo) ? t.openTo : [];
+  const tabs = [{n:'基本信息',i:0},{n:'商品',i:1},{n:'开放范围',i:6,c:openList.length}];
   const snap = v ? v.snapshot : {products:[],groups:[],tags:[],compat:[]};
   let body='';
   if(UI.tab===0){
@@ -562,6 +579,31 @@ function viewDetail(){
         ${apps.map(a=>`<tr><td class="tname">${esc(mach(a.machine)?.name||a.machine)}</td><td>${esc(tenant(a.tenant)?.name||a.tenant)}</td><td class="mono">${esc(a.version)}</td><td>${a.is_active?'<span class="badge pub">生效</span>':'<span class="badge draft">历史</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">尚无应用记录</td></tr>'}
         </tbody></table></div></div>
     </div>`;
+  } else if(UI.tab===6){
+    const draft = Array.isArray(UI.openDraft) ? UI.openDraft : openList;
+    const checked = OPEN_TENANTS.filter(x=>draft.includes(x.id)).length;
+    const dirty = JSON.stringify(draft.slice().sort()) !== JSON.stringify(openList.slice().sort());
+    body = `<div class="card"><div class="card-hd"><h2>开放范围</h2>
+      <span class="muted" style="font-size:12px;font-weight:400;margin-left:10px">仅被选中的租户可见并使用此模板</span></div>
+      <div class="card-bd flush">
+      <div class="openbar">
+        <span class="muted">已选择 <b>${checked}</b> / ${OPEN_TENANTS.length} 个子租户${dirty?' · 有未保存的更改':''}</span>
+        <span class="spacer"></span>
+        <button class="btn btn-sm" data-act="open-all">全选</button>
+        <button class="btn btn-sm" data-act="open-none">清空</button>
+      </div>
+      <table class="open-tbl"><thead><tr><th style="width:46px"></th><th>租户名称</th><th style="width:130px">国家 / 地区</th><th style="width:110px">状态</th></tr></thead><tbody>
+      ${OPEN_TENANTS.map(x=>{
+        const on = draft.includes(x.id);
+        return `<tr class="${on?'open-on':''}"><td><input type="checkbox" data-act="open-tenant" data-tid="${x.id}" ${on?'checked':''}></td>
+          <td class="tname">${esc(x.name)}</td><td class="muted">${esc(x.region)}</td>
+          <td>${on?'<span class="badge pub">已开放</span>':'<span class="badge draft">未开放</span>'}</td></tr>`;
+      }).join('')}
+      </tbody></table>
+      <div class="openfoot"><span class="spacer"></span>
+        <button class="btn" data-act="open-discard">放弃更改</button>
+        <button class="btn primary" data-act="open-save">保存开放范围</button></div>
+      </div></div>`;
   }
   return `
   <div class="pagehead">
@@ -572,7 +614,7 @@ function viewDetail(){
     <div class="btn-row"><button class="btn" data-act="back-list">返回列表</button></div>
   </div>
   <div class="card" style="padding:0">
-    <div class="tabs">${tabs.map((x,i)=>`<button class="tab ${UI.tab===i?'on':''}" data-act="dtab" data-i="${i}">${x}</button>`).join('')}</div>
+    <div class="tabs">${tabs.map(x=>`<button class="tab ${UI.tab===x.i?'on':''}" data-act="dtab" data-i="${x.i}">${x.n}${x.c!==undefined?`<span class="cnt">${x.c}</span>`:''}</button>`).join('')}</div>
     <div class="card-bd">${body}</div>
   </div>`;
 }
@@ -1021,7 +1063,20 @@ document.addEventListener('click', e=>{
     case 'back-list': UI.view='list'; UI.tid=null; render(); break;
     case 'nav': UI.view=el.dataset.view; UI.wizard=null; render(); break;
     case 'detail': UI.view='detail'; UI.tid=id; UI.tab=0; UI._group='all'; render(); break;
-    case 'dtab': UI.tab=+el.dataset.i; render(); break;
+    case 'dtab': {
+      UI.tab=+el.dataset.i;
+      if(UI.tab===6){ const t=tpl(UI.tid); UI.openDraft=clone(Array.isArray(t?.openTo)?t.openTo:[]); }
+      render(); break;
+    }
+    case 'open-all': UI.openDraft=OPEN_TENANTS.map(x=>x.id); render(); break;
+    case 'open-none': UI.openDraft=[]; render(); break;
+    case 'open-discard': { const t=tpl(UI.tid); UI.openDraft=clone(Array.isArray(t?.openTo)?t.openTo:[]); render(); break; }
+    case 'open-save': {
+      const t=tpl(UI.tid); if(!t) break;
+      t.openTo=clone(UI.openDraft||[]);
+      t.updatedBy='WSD 管理员'; t.updatedAt='2026-12-22';
+      save(); render(); toast('已保存开放范围：'+t.openTo.length+' 个子租户','ok'); break;
+    }
     case 'grp': UI._group=el.dataset.id; render(); break;
     case 'search': break;
     case 'close-modal': closeModal(); break;
@@ -1139,6 +1194,13 @@ document.addEventListener('change', e=>{
   else if(act==='wz-mode'){ UI.wizard.mode=el.value; UI.wizard.diff=buildDiff(UI.wizard); render(); }
   else if(act==='wz-conflict'){ UI.wizard.conflicts[el.dataset.spu]=el.value; UI.wizard.diff=buildDiff(UI.wizard); render(); }
   else if(act==='wz-ack'){ UI.wizard.ack=el.checked; }
+  else if(act==='open-tenant'){
+    if(!Array.isArray(UI.openDraft)) UI.openDraft=[];
+    const tid=el.dataset.tid;
+    if(el.checked){ if(!UI.openDraft.includes(tid)) UI.openDraft.push(tid); }
+    else { UI.openDraft=UI.openDraft.filter(x=>x!==tid); }
+    render();
+  }
   else if(el.id==='verA'||el.id==='verB'){ UI.verify[el.id==='verA'?'a':'b']=el.value; render(); }
 });
 /* ---------- 搜索局部刷新：只更新表格与计数，不重建输入框（修复中文输入中断） ---------- */
@@ -1192,6 +1254,7 @@ DB = load();
 // 补全 seed 里未在 DB 顶层定义的分组/标签（供商品卡片展示）
 if(!DB.groups || !DB.groups.length) DB.groups=[{id:'G1',name:'咖啡',sort:1,status:'启用'},{id:'G2',name:'特色饮品',sort:2,status:'启用'}];
 if(!DB.tags || !DB.tags.length) DB.tags=[{id:'TG1',name:'热销',status:'启用'},{id:'TG2',name:'新品',status:'启用'}];
+if(Array.isArray(DB.productTemplates)) DB.productTemplates.forEach(t=>{ if(!Array.isArray(t.openTo)) t.openTo=[]; });
 save();
 render();
 
