@@ -18,6 +18,13 @@
   --border:oklch(0.922 0 0);--input:oklch(0.922 0 0);--ring:oklch(0.708 0 0);
   --sidebar:oklch(0.985 0 0);--sidebar-foreground:oklch(0.145 0 0);--sidebar-primary:oklch(0.546 0.245 262.881);--sidebar-primary-foreground:oklch(0.97 0.014 254.604);--sidebar-accent:oklch(0.97 0 0);--sidebar-accent-foreground:oklch(0.205 0 0);--sidebar-border:oklch(0.922 0 0);--sidebar-ring:oklch(0.708 0 0);
   --sidebar-width:16rem;--sidebar-width-icon:3rem;--radius:0.875rem;--radius-sm:calc(var(--radius)*0.6);--radius-md:calc(var(--radius)*0.8);--radius-lg:var(--radius);--radius-xl:calc(var(--radius)*1.4);
+  /* 浅色头像色板：组织=冷色，人=暖色，沿用 name / name-foreground 约定 */
+  --org-1:oklch(.925 .055 258);--org-2:oklch(.935 .045 228);--org-3:oklch(.925 .05 282);--org-4:oklch(.93 .045 200);--org-5:oklch(.94 .022 260);
+  --org-fg:oklch(.43 .16 262);
+  --person-1:oklch(.935 .06 82);--person-2:oklch(.925 .065 55);--person-3:oklch(.925 .055 18);--person-4:oklch(.935 .055 35);--person-5:oklch(.94 .022 60);
+  --person-fg:oklch(.45 .12 45);
+  /* 默认头像色号：未分配 / 占位，沿用预设原生中性 token */
+  --avatar-default:var(--secondary);--avatar-default-fg:var(--secondary-foreground);
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -50,6 +57,13 @@ body{margin:0;background:var(--background);color:var(--foreground);font-size:13p
 .badge-default{background:var(--primary);color:var(--primary-foreground)}
 .badge-secondary{background:var(--secondary);color:var(--secondary-foreground)}
 .badge-outline{border-color:var(--border);color:var(--foreground)}
+.status-cell{display:inline-flex;align-items:center;gap:10px;max-width:100%}
+.row-host{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 6px;border:none;border-radius:calc(var(--radius-sm) - 3px);background:none;color:var(--primary);font:inherit;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer}
+.row-host:hover{background:color-mix(in oklch,var(--primary) 8%,transparent)}
+.row-host:focus-visible{outline:none;box-shadow:0 0 0 2px var(--ring)}
+.row-host .ic{width:12px;height:12px}
+.row-host.exit{color:var(--destructive)}
+.row-host.exit:hover{background:color-mix(in oklch,var(--destructive) 10%,transparent)}
 
 /* Input */
 .input{width:100%;height:28px;padding:0 9px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);color:var(--foreground);font:inherit;font-size:12px;outline:none;transition:border-color .15s,box-shadow .15s,opacity .15s}
@@ -80,18 +94,21 @@ select.input{appearance:none;padding-right:28px;cursor:pointer;background-image:
 
 /* Table */
 .table-wrap{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);overflow:auto}
-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+table{width:100%;min-width:900px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13px}
 th{position:sticky;top:0;z-index:1;height:32px;padding:0 13px;text-align:left;font-weight:500;color:var(--muted-foreground);background:color-mix(in oklch,var(--muted) 50%,var(--card));border-bottom:1px solid var(--border);white-space:nowrap}
 td{height:40px;padding:0 13px;border-bottom:1px solid var(--border);white-space:nowrap}
 tbody tr:last-child td{border-bottom:none}
 tbody tr:hover{background:color-mix(in oklch,var(--muted) 45%,transparent)}
-th:not(.sel):not(.setcol):not(.name-col){width:1%}
 th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
 th.right,td.right{text-align:right}
 td.name{max-width:0;overflow:hidden;text-overflow:ellipsis}
 .cust{display:inline-flex;align-items:center;gap:8px;max-width:100%;vertical-align:middle}
-.logo{width:20px;height:20px;flex:none;border:1px solid var(--border);border-radius:calc(var(--radius-sm) - 2px);background:var(--secondary);color:var(--secondary-foreground);display:inline-grid;place-content:center;font-size:10px;font-weight:500;line-height:1;overflow:hidden}
+.logo{width:20px;height:20px;flex:none;border:1px solid var(--border);border-radius:calc(var(--radius-sm) - 2px);background:var(--avatar-default);color:var(--avatar-default-fg);display:inline-grid;place-content:center;font-size:10px;font-weight:500;line-height:1;overflow:hidden}
 .logo.lg{width:28px;height:28px;font-size:12px;border-radius:var(--radius-sm)}
+.logo.tinted,.host-logo.tinted{color:var(--org-fg);border-color:transparent}
+.logo.def{background:var(--avatar-default);color:var(--avatar-default-fg);border-color:var(--border)}
+.avatar.tinted{color:var(--person-fg)}
+.avatar.def{background:var(--avatar-default);color:var(--avatar-default-fg)}
 .cust-name{padding:0;margin:0 -1px;border:none;background:none;color:inherit;font:inherit;font-weight:500;line-height:1.5;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-radius:calc(var(--radius-sm) - 2px)}
 .cust-name:hover{text-decoration:underline;color:var(--primary)}
 .cust-name:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
@@ -126,7 +143,7 @@ dialog[open]{animation:in .16s ease-out}
 .dlg-head .dlg-t{margin:0}
 .dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:16px 18px}
 .host-target{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--muted)}
-.host-logo{width:28px;height:28px;border-radius:var(--radius-sm);background:var(--primary);color:var(--primary-foreground);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none}
+.host-logo{width:28px;height:28px;border-radius:var(--radius-sm);background:var(--avatar-default);color:var(--avatar-default-fg);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none}
 .host-name{font-size:13px;font-weight:500;line-height:1.4}
 .host-sub{font-size:11px;color:var(--muted-foreground);line-height:1.4}
 .host-role{margin:12px 0 0;font-size:12px;font-weight:500}
@@ -213,9 +230,9 @@ dialog[open]{animation:in .16s ease-out}
 .sb-btn:hover{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground)}
 .sb-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--sidebar-ring)}
 .sb-btn[data-active="true"]{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground);font-weight:500}
-.brand{font-size:14px;font-weight:600;height:32px}
-.brand .brand-mark{width:20px;height:20px;flex:none;border-radius:6px}
-.brand-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand{height:52px;display:flex;align-items:center}
+.brand-logo{display:block;width:144px;height:auto;mix-blend-mode:multiply}
+.brand-icon{display:none;width:20px;height:20px;object-fit:contain;flex:none}
 .sb-nav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 8px;scrollbar-width:none}
 .sb-nav::-webkit-scrollbar{display:none}
 .sb-menu{display:flex;flex-direction:column;gap:1px;margin:0;padding:0;list-style:none}
@@ -233,11 +250,17 @@ dialog[open]{animation:in .16s ease-out}
 .plan b{display:block;font-size:12px;font-weight:500}
 .plan span{display:block;font-size:12px;color:var(--muted-foreground)}
 .app.collapsed .plan{display:none}
-.avatar{width:20px;height:20px;border-radius:999px;background:var(--sidebar-accent);color:var(--sidebar-accent-foreground);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex:none}
+.avatar{width:20px;height:20px;border-radius:999px;background:var(--avatar-default);color:var(--avatar-default-fg);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;letter-spacing:-.03em;flex:none}
+.avatar-sys{background:var(--muted);color:var(--muted-foreground)}
+.avatar-sys .ic{width:12px;height:12px}
+.person{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.person>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 收起态 */
 .app.collapsed .sb-btn{padding:0;justify-content:center}
 .app.collapsed .sb-btn .label,.app.collapsed .sb-btn .chev,.app.collapsed .sb-sub{display:none}
 .app.collapsed .brand{justify-content:center;padding:0}
+.app.collapsed .brand-logo{display:none}
+.app.collapsed .brand-icon{display:block}
 .app.collapsed .sb-nav{overflow:hidden}
 .sb-tip{position:fixed;z-index:50;display:none;align-items:center;height:26px;padding:0 8px;border-radius:var(--radius-sm);background:var(--primary);color:var(--primary-foreground);font-size:12px;font-weight:500;white-space:nowrap;pointer-events:none}
 .sb-tip.show{display:inline-flex}
@@ -306,14 +329,15 @@ dialog[open]{animation:in .16s ease-out}
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+  <symbol id="i-user-cog" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 11.4-5.5"/><circle cx="18" cy="16.5" r="3"/><path d="M18 11.5v2M18 19.5v2M13 16.5h2M21 16.5h2"/></symbol>
 </svg>
 
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
     <div class="sb-head">
       <div class="brand sb-btn" title="VendSolution">
-        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2434c8"/><path d="M14 20l18 26 18-26" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="label brand-name">VendSolution</span>
+        <img class="brand-logo" src="data:image/png;base64,' + logo_b64 + '" alt="VendSolution">
+        <img class="brand-icon" src="data:image/png;base64,' + icon_b64 + '" alt="VendSolution">
       </div>
     </div>
 
@@ -323,7 +347,7 @@ dialog[open]{animation:in .16s ease-out}
 
     <div class="sb-foot">
       <button class="sb-btn" id="userBtn" aria-haspopup="menu" aria-expanded="false" aria-label="打开账号菜单">
-        <span class="avatar">张</span>
+        <span class="avatar" id="meAvatar">张</span>
         <span class="label" style="font-weight:500">张子千</span>
         <svg class="ic chev" style="width:14px;height:14px;margin-left:auto"><use href="#i-down"/></svg>
       </button>
@@ -344,7 +368,6 @@ dialog[open]{animation:in .16s ease-out}
     </div>
     <div style="display:flex;align-items:center;gap:8px">
       <button class="btn btn-default" id="newBtn"><svg class="ic"><use href="#i-plus"/></svg>新建客户</button>
-      <button class="btn btn-outline" id="hostBtn">远程托管</button>
     </div>
   </header>
 
@@ -384,7 +407,6 @@ dialog[open]{animation:in .16s ease-out}
   </div>
 
   <div class="tfoot">
-    <span id="range"></span>
     <div class="pager" id="pager"></div>
   </div>
 </main>
@@ -446,14 +468,14 @@ dialog[open]{animation:in .16s ease-out}
 <dialog id="hostDlg" aria-labelledby="hostDlg-t">
   <div class="dlg-body">
     <div class="dlg-head">
-      <h2 class="dlg-t" id="hostDlg-t">远程托管</h2>
+      <h2 class="dlg-t" id="hostDlg-t"><svg class="ic"><use href="#i-user-cog"/></svg>远程托管</h2>
       <button class="btn btn-ghost btn-icon btn-sm" data-close aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="host-target">
-      <span class="host-logo">张</span>
+      <span class="host-logo" id="hostLogo">张</span>
       <div>
-        <div class="host-name">张冠_演示</div>
-        <div class="host-sub">2 · 工厂 · 中国内地</div>
+        <div class="host-name" id="hostName">张冠_演示</div>
+        <div class="host-sub" id="hostSub">2 · 工厂 · 中国内地</div>
       </div>
     </div>
     <div class="host-role">登录身份：管理员</div>
@@ -598,7 +620,7 @@ dialog[open]{animation:in .16s ease-out}
   var PLANS = { '工厂': ['工厂', '开门柜工厂'], '运营商': ['运营商', '运营商套餐1', '运营商套餐2'] };
   var STATUSES = ['启用', '停用', '待激活'];
   var STATUS_BADGE = { '启用': 'badge-default', '待激活': 'badge-secondary', '停用': 'badge-outline' };
-  var CREATORS = ['张子千', '赵佳怡', 'Platform', '李明', '陈曦', '王倩', '刘洋', '周婷'];
+  var CREATORS = ['张子千', '赵佳怡', 'Platform', '李明', '陈曦', '王倩', '刘洋', '周婷', 'Leo Messi', 'Wayne Rooney'];
   var COUNTRIES = ['中国内地', '中国香港', '马来西亚', '缅甸', '美国', '新加坡', '日本', '泰国', '越南', '阿联酋', '英国', '印度尼西亚'];
   var CURRENCIES = ['CNY', 'USD', 'HKD', 'MYR', 'SGD', 'JPY'];
   var MADE = ['星辰科技', 'Mocha Retail', '恒达制造', '云帆运营商', 'NorthVend', '金桥工厂', 'Aster Vending', 'Sunrise Operator', '蓝湾科技', 'PeakStore', '天悦零售', 'Lucky Mart', '宏远工厂', 'Coral Retail', '绿洲便利', 'Nova Vending', 'Aurora Mart', '中信工厂', 'Harbor Retail', '捷诚制造', 'Maple Operator', '环球便利', 'Prime Factory', '银湾科技', 'EverVend', '瑞丰工厂', 'Pacific Retail', '鼎盛制造', 'Bright Mart', '启明运营商', 'Crystal Vending', '华信工厂', 'Urban Store', '腾达制造', 'Ivy Retail', '蓝天运营商', 'Summit Mart', '嘉禾工厂', 'Orchid Retail', '恒信制造', 'Lemon Store', '先锋运营商', 'Mint Vending', '中盛工厂', 'Delta Retail', '凯旋制造', 'Jade Store', '迅达运营商', 'Lotus Mart', '安泰工厂', 'Echo Retail', '卓越制造', 'Tiger Vending', '众合运营商', 'Ocean Store', '德昌工厂', 'Pine Retail', '金海运营商', 'Fusion Mart'];
@@ -639,7 +661,34 @@ dialog[open]{animation:in .16s ease-out}
   function $(id) { return document.getElementById(id); }
   function findRow(id) { return data.find(function (x) { return x.id === +id; }); }
   function logoText(name) { var ch = name.trim().charAt(0); return /[a-z]/.test(ch) ? ch.toUpperCase() : ch; }
-  function logoHTML(c, lg) { return '<span class="logo' + (lg ? ' lg' : '') + '" aria-hidden="true">' + esc(logoText(c.name)) + '</span>'; }
+  /* 组织=冷色板，人=暖色板，两组不重叠；新建时按名称稳定分配 */
+  var ORG_COLORS = ['var(--org-1)', 'var(--org-2)', 'var(--org-3)', 'var(--org-4)', 'var(--org-5)'];
+  var PERSON_COLORS = ['var(--person-1)', 'var(--person-2)', 'var(--person-3)', 'var(--person-4)', 'var(--person-5)'];
+  function tintOf(name, palette) {
+    var s = String(name || ''), h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return palette[h % palette.length];
+  }
+  function tintStyle(name, palette) { return ' style="background:' + tintOf(name, palette) + '"'; }
+  function logoHTML(c, lg) {
+    var n = String(c && c.name || '').trim();
+    if (!n) return '<span class="logo' + (lg ? ' lg' : '') + ' def" aria-hidden="true">?</span>';
+    return '<span class="logo' + (lg ? ' lg' : '') + ' tinted"' + tintStyle(n, ORG_COLORS) + ' aria-hidden="true">' + esc(logoText(n)) + '</span>';
+  }
+  function initials(name) {
+    var s = String(name || '').trim();
+    if (/[\u3400-\u9fff]/.test(s)) return s.charAt(0);
+    var parts = s.split(/[\s._-]+/).filter(Boolean);
+    if (!parts.length) return '?';
+    return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+  }
+  function personHTML(name) {
+    var s = String(name || '').trim();
+    var av = !s ? '<span class="avatar def" aria-hidden="true">?</span>'
+      : s === 'Platform' ? '<span class="avatar avatar-sys" aria-hidden="true"><svg class="ic"><use href="#i-cpu"/></svg></span>'
+      : '<span class="avatar tinted"' + tintStyle(s, PERSON_COLORS) + ' aria-hidden="true">' + esc(initials(s)) + '</span>';
+    return '<span class="person">' + av + '<span>' + esc(s) + '</span></span>';
+  }
 
   /* ---------- 列 ---------- */
   var COLS = [
@@ -655,11 +704,13 @@ dialog[open]{animation:in .16s ease-out}
     { k: 'currency', t: '交易货币', hidden: true }
   ];
   var DEFAULT_HIDDEN = COLS.filter(function (c) { return c.hidden; }).map(function (c) { return c.k; });
+  var COL_W = { sel: 4, name: 17, creator: 13, type: 8, plan: 12, country: 11, devices: 8, users: 8, status: 15, createdBy: 13, currency: 9, setcol: 4 };
 
   /* ---------- 状态 ---------- */
   var FILTERS = { '类型': ['工厂', '运营商'], '状态': STATUSES };
   var state = { q: '', page: 1, pageSize: 20, filters: [] };
-  var thead = $('thead'), tbody = $('tbody'), rangeEl = $('range'), pagerEl = $('pager');
+  var hostedId = null;
+  var thead = $('thead'), tbody = $('tbody'), pagerEl = $('pager');
   var tableEl = document.querySelector('table'), tableWrap = $('tableWrap');
 
   function filtered() {
@@ -672,7 +723,13 @@ dialog[open]{animation:in .16s ease-out}
 
   function cell(c, k) {
     if (k === 'name') return '<span class="cust">' + logoHTML(c) + '<button class="cust-name" data-name="' + c.id + '">' + esc(c.name) + '</button></span>';
-    if (k === 'status') return '<span class="badge ' + STATUS_BADGE[c.status] + '">' + c.status + '</span>';
+    if (k === 'creator') return personHTML(c.creator);
+    if (k === 'status') {
+      var exiting = hostedId === c.id;
+      return '<span class="status-cell"><span class="badge ' + STATUS_BADGE[c.status] + '">' + c.status + '</span>' +
+        '<button class="row-host' + (exiting ? ' exit' : '') + '" data-host="' + c.id + '" title="' + (exiting ? '退出托管模式' : '进入') + '">' +
+        '<svg class="ic"><use href="#' + (exiting ? 'i-logout' : 'i-user-cog') + '"/></svg>' + (exiting ? '退出托管' : '进入') + '</button></span>';
+    }
     return esc(c[k]);
   }
 
@@ -694,9 +751,11 @@ dialog[open]{animation:in .16s ease-out}
     var rows = list.slice(start, start + state.pageSize);
     var cols = COLS.filter(function (c) { return !c.hidden; });
 
-    thead.innerHTML = '<tr><th class="sel"><input class="check" type="checkbox" id="selAll" aria-label="选择本页全部客户"></th>' + cols.map(function (c) {
-      return '<th class="' + (c.num ? 'num' : '') + (c.k === 'name' ? ' name-col' : '') + (c.cls ? ' ' + c.cls : '') + '">' + c.t + '</th>';
-    }).join('') + '<th class="setcol"><button class="col-hbtn" id="colSetBtn" aria-label="列设置" title="列设置"><svg class="ic"><use href="#i-sliders"/></svg></button></th></tr>';
+    var wTotal = COL_W.sel + COL_W.setcol + cols.reduce(function (s, c) { return s + (COL_W[c.k] || 10); }, 0);
+    function wPct(w) { return (w / wTotal * 100).toFixed(2) + '%'; }
+    thead.innerHTML = '<tr><th class="sel" style="width:' + wPct(COL_W.sel) + '"><input class="check" type="checkbox" id="selAll" aria-label="选择本页全部客户"></th>' + cols.map(function (c) {
+      return '<th class="' + (c.num ? 'num' : '') + (c.k === 'name' ? ' name-col' : '') + (c.cls ? ' ' + c.cls : '') + '" style="width:' + wPct(COL_W[c.k] || 10) + '">' + c.t + '</th>';
+    }).join('') + '<th class="setcol" style="width:' + wPct(COL_W.setcol) + '"><button class="col-hbtn" id="colSetBtn" aria-label="列设置" title="列设置"><svg class="ic"><use href="#i-sliders"/></svg></button></th></tr>';
 
     pageIds = rows.map(function (c) { return c.id; });
     tbody.innerHTML = rows.map(function (c) {
@@ -706,7 +765,6 @@ dialog[open]{animation:in .16s ease-out}
     }).join('');
     syncSel();
 
-    rangeEl.textContent = list.length ? '显示 ' + (start + 1) + '–' + (start + rows.length) + ' / ' + list.length + ' 个客户' : '共 0 个客户';
     pagerEl.innerHTML = list.length ? '<button data-page="' + (state.page - 1) + '" aria-label="上一页"' + (state.page === 1 ? ' disabled' : '') + '><svg class="ic"><use href="#i-left"/></svg></button>' +
       pageList(state.page, pages).map(function (p) {
         return p === '…' ? '<span class="dots">…</span>' : '<button data-page="' + p + '"' + (p === state.page ? ' aria-current="page"' : '') + '>' + p + '</button>';
@@ -943,6 +1001,8 @@ dialog[open]{animation:in .16s ease-out}
     b.closest('tr').classList.toggle('on', b.checked);
   });
   tbody.addEventListener('click', function (e) {
+    var h = e.target.closest('[data-host]');
+    if (h) { onHostAction(+h.dataset.host); return; }
     var n = e.target.closest('[data-name]');
     if (n) openView(findRow(n.dataset.name));
   });
@@ -984,27 +1044,36 @@ dialog[open]{animation:in .16s ease-out}
 
   $('newBtn').addEventListener('click', function () { openForm(null); });
 
-  /* 远程托管 */
-  var hostBtn = $('hostBtn'), hostDlg = $('hostDlg'), hosted = false;
-  hostBtn.addEventListener('click', function () {
-    if (hosted) {
-      hosted = false;
-      hostBtn.textContent = '远程托管';
-      hostBtn.classList.remove('btn-destructive');
-      hostBtn.classList.add('btn-outline');
+  /* 远程托管：状态列右侧行内动作 */
+  var hostDlg = $('hostDlg'), pendingHostId = null;
+  function openHostDlg(c) {
+    pendingHostId = c.id;
+    $('hostLogo').textContent = logoText(c.name);
+    $('hostLogo').classList.add('tinted');
+    $('hostLogo').style.background = tintOf(c.name, ORG_COLORS);
+    $('hostName').textContent = c.name;
+    $('hostSub').textContent = c.id + ' · ' + c.type + ' · ' + c.country;
+    hostDlg.showModal();
+  }
+  function onHostAction(id) {
+    if (hostedId === id) {
+      hostedId = null;
+      render();
       toast('已退出远程托管', '已回到你自己的登录身份');
     } else {
-      hostDlg.showModal();
+      openHostDlg(findRow(id));
     }
-  });
+  }
   $('hostConfirm').addEventListener('click', function () {
-    hosted = true;
+    var c = findRow(pendingHostId);
+    hostedId = c.id;
     hostDlg.close();
-    hostBtn.textContent = '退出托管模式';
-    hostBtn.classList.remove('btn-outline');
-    hostBtn.classList.add('btn-destructive');
-    toast('已进入远程托管', '张冠_演示 · 管理员身份');
+    render();
+    toast('已进入远程托管', c.name + ' · 管理员身份');
   });
+
+  $('meAvatar').classList.add('tinted');
+  $('meAvatar').style.background = tintOf('张子千', PERSON_COLORS);
 
   syncSearch();
   render();
