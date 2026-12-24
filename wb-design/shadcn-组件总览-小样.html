@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shadcn/ui 组件总览 · 小样</title>
+<style>
+:root{
+  --background:oklch(1 0 0);--foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0);--card-foreground:oklch(0.145 0 0);
+  --popover:oklch(1 0 0);--popover-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375);--secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0);--muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0);--accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --border:oklch(0.922 0 0);--input:oklch(0.922 0 0);--ring:oklch(0.708 0 0);
+  --chart-1:oklch(0.809 0.105 251.813);--chart-2:oklch(0.623 0.214 259.815);--chart-3:oklch(0.546 0.245 262.881);
+  --radius:0.875rem;--radius-sm:calc(var(--radius)*0.6);--radius-md:calc(var(--radius)*0.8);--radius-lg:var(--radius);--radius-xl:calc(var(--radius)*1.4);
+}
+.dark{
+  --background:oklch(0.145 0 0);--foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0);--card-foreground:oklch(0.985 0 0);
+  --popover:oklch(0.205 0 0);--popover-foreground:oklch(0.985 0 0);
+  --primary:oklch(0.424 0.199 265.638);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.274 0.006 286.033);--secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0);--muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.269 0 0);--accent-foreground:oklch(0.985 0 0);
+  --destructive:oklch(0.704 0.191 22.216);
+  --border:oklch(1 0 0 / 10%);--input:oklch(1 0 0 / 15%);--ring:oklch(0.556 0 0);
+}
+*{box-sizing:border-box}
+html{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;color-scheme:light}
+html.dark{color-scheme:dark}
+body{margin:0;background:var(--background);color:var(--foreground);font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .2s}
+a{color:inherit}
+.ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 72px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.page-head h1{font-size:18px;font-weight:600;margin:0;letter-spacing:-.01em}
+.page-head p{margin:2px 0 0;font-size:12px;color:var(--muted-foreground)}
+.page-head .actions{display:flex;gap:8px}
+
+h2.sec{font-size:13px;font-weight:600;margin:26px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:14px}
+.span2{grid-column:1/-1}
+.card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px}
+.card>h3{font-size:12.5px;font-weight:600;margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card>h3 code{font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted-foreground);font-weight:400}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.row+.row{margin-top:11px}
+.row>.lbl{width:58px;flex:none;font-size:11px;color:var(--muted-foreground)}
+.col{display:flex;flex-direction:column;gap:11px;flex:1;min-width:0}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+/* Button */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 8px;border:1px solid transparent;border-radius:var(--radius-md);background:none;color:inherit;font:inherit;font-size:12px;line-height:1.6;font-weight:500;white-space:nowrap;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,color .15s,transform .1s,opacity .15s}
+.btn:hover{color:inherit}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.btn:disabled{pointer-events:none;opacity:.5}
+.btn-default{background:var(--primary);color:var(--primary-foreground)}
+.btn-default:hover{background:color-mix(in oklch,var(--primary) 80%,transparent)}
+.btn-outline{border-color:var(--border)}
+.btn-outline:hover{background:color-mix(in oklch,var(--input) 50%,transparent)}
+.btn-secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.btn-secondary:hover{background:color-mix(in oklch,var(--secondary),var(--foreground) 5%)}
+.btn-ghost:hover{background:var(--muted)}
+.btn-destructive{background:color-mix(in oklch,var(--destructive) 10%,transparent);color:var(--destructive)}
+.btn-destructive:hover{background:color-mix(in oklch,var(--destructive) 20%,transparent)}
+.btn-link{color:var(--primary);height:auto;padding:0;text-underline-offset:4px}
+.btn-link:hover{text-decoration:underline;color:var(--primary)}
+.btn-xs{height:20px;padding:0 8px;font-size:10px;border-radius:var(--radius-sm)}
+.btn-sm{height:24px}
+.btn-lg{height:32px;padding:0 10px}
+.btn-icon{width:28px;padding:0}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border:1px solid transparent;border-radius:999px;font-size:11px;line-height:1;font-weight:500;white-space:nowrap}
+.badge-default{background:var(--primary);color:var(--primary-foreground)}
+.badge-secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.badge-outline{border-color:var(--border);color:var(--foreground)}
+.badge-destructive{background:color-mix(in oklch,var(--destructive) 10%,transparent);color:var(--destructive)}
+
+/* Field + Input */
+.field{display:flex;flex-direction:column;gap:5px}
+.field-label{font-size:12px;font-weight:500;line-height:1.3}
+.field-desc{font-size:11px;line-height:1.45;color:var(--muted-foreground)}
+.field[data-invalid] .field-desc{color:var(--destructive)}
+.input{width:100%;height:28px;padding:0 9px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);color:var(--foreground);font:inherit;font-size:12px;outline:none;transition:border-color .15s,box-shadow .15s,opacity .15s}
+.input::placeholder{color:var(--muted-foreground)}
+.input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.input:disabled{opacity:.5}
+.input[aria-invalid="true"]{border-color:var(--destructive);box-shadow:0 0 0 3px color-mix(in oklch,var(--destructive) 20%,transparent)}
+textarea.input{height:auto;min-height:64px;padding:6px 9px;resize:vertical;line-height:1.5}
+select.input{appearance:none;padding-right:28px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:14px}
+.input-group{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);transition:border-color .15s,box-shadow .15s}
+.input-group:focus-within{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.input-group .ic{color:var(--muted-foreground)}
+.input-group .input{height:auto;padding:0;border:none;box-shadow:none;background:none}
+.input-group .btn{height:22px}
+
+/* Checkbox / Radio / Switch */
+.opt{display:inline-flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;user-select:none}
+.opt input:disabled~*{opacity:.5}
+.check,.radio{appearance:none;width:14px;height:14px;margin:0;border:1px solid var(--input);background:var(--background);display:inline-grid;place-content:center;cursor:pointer;flex:none;transition:background .12s,border-color .12s}
+.check{border-radius:4px}
+.check::before{content:"";width:9px;height:9px;background:#fff;clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%);transform:scale(0);transition:transform .1s}
+.check:checked{background:var(--primary);border-color:var(--primary)}
+.check:checked::before{transform:scale(1)}
+.radio{border-radius:50%}
+.radio::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--primary);transform:scale(0);transition:transform .1s}
+.radio:checked{border-color:var(--primary)}
+.radio:checked::before{transform:scale(1)}
+.check:focus-visible,.radio:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.switch{appearance:none;width:28px;height:16px;margin:0;border:none;border-radius:999px;background:var(--input);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.switch::before{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.switch:checked{background:var(--primary)}
+.switch:checked::before{transform:translateX(12px)}
+.switch:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.switch:disabled{opacity:.5;cursor:not-allowed}
+
+/* Slider */
+.slider{appearance:none;width:100%;height:14px;margin:0;background:none;cursor:pointer;--p:50%}
+.slider::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:linear-gradient(to right,var(--primary) var(--p),var(--input) var(--p))}
+.slider::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.slider::-moz-range-track{height:4px;border-radius:999px;background:var(--input)}
+.slider::-moz-range-progress{height:4px;border-radius:999px;background:var(--primary)}
+.slider::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+
+/* Toggle Group / Tabs / Breadcrumb / Pagination */
+.tgroup{display:inline-flex;align-items:center;gap:1px;padding:2px;border-radius:var(--radius-md);background:var(--muted)}
+.tgroup button{height:24px;padding:0 10px;border:none;border-radius:calc(var(--radius-md) - 3px);background:none;color:var(--muted-foreground);font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:background .12s,color .12s}
+.tgroup button[aria-pressed="true"]{background:var(--background);color:var(--foreground);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.tgroup button .ic{width:13px;height:13px;margin:0 -2px;display:block}
+.tgroup button span{display:none}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border)}
+.tabs button{height:30px;margin-bottom:-1px;padding:0 9px;border:none;border-bottom:1.5px solid transparent;background:none;color:var(--muted-foreground);font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:color .12s,border-color .12s}
+.tabs button:hover{color:var(--foreground)}
+.tabs button[aria-selected="true"]{color:var(--foreground);border-color:var(--foreground)}
+.tab-panel{display:none;padding-top:10px;font-size:12px;color:var(--muted-foreground)}
+.tab-panel.active{display:block}
+.crumbs{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted-foreground)}
+.crumbs a{text-decoration:none}
+.crumbs a:hover{color:var(--foreground)}
+.crumbs .ic{width:12px;height:12px;opacity:.6}
+.crumbs .cur{color:var(--foreground);font-weight:500}
+.pager{display:flex;align-items:center;gap:3px}
+.pager button{min-width:26px;height:26px;padding:0 7px;border:1px solid transparent;border-radius:var(--radius-sm);background:none;color:var(--foreground);font:inherit;font-size:12px;cursor:pointer}
+.pager button:hover{background:var(--muted)}
+.pager button[aria-current="page"]{background:var(--muted);border-color:var(--border);font-weight:500}
+.pager .dots{min-width:26px;text-align:center;color:var(--muted-foreground)}
+
+/* Demo Card / Alert / Empty */
+.dcard{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.dcard-h{display:flex;flex-direction:column;gap:2px;padding:13px 15px 0}
+.dcard-t{font-size:13px;font-weight:600}
+.dcard-d{font-size:11.5px;color:var(--muted-foreground)}
+.dcard-c{padding:12px 15px;font-size:12px}
+.dcard-f{display:flex;justify-content:flex-end;gap:8px;padding:0 15px 13px}
+.alert{display:grid;grid-template-columns:14px 1fr;gap:8px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);font-size:12px}
+.alert .ic{margin-top:2px}
+.alert-t{font-weight:500;line-height:1.45}
+.alert-d{color:var(--muted-foreground);line-height:1.5}
+.alert-destructive{border-color:color-mix(in oklch,var(--destructive) 30%,transparent);color:var(--destructive);background:color-mix(in oklch,var(--destructive) 6%,transparent)}
+.alert-destructive .alert-d{color:color-mix(in oklch,var(--destructive) 85%,var(--foreground))}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:18px 12px;border:1px dashed var(--border);border-radius:var(--radius-lg)}
+.empty-ic{width:30px;height:30px;border-radius:999px;background:var(--muted);display:grid;place-items:center;margin-bottom:2px}
+.empty-t{font-size:12.5px;font-weight:500}
+.empty-d{font-size:11.5px;color:var(--muted-foreground)}
+.empty .btn{margin-top:6px}
+
+/* Feedback */
+.progress{height:6px;width:100%;border-radius:999px;background:var(--input);overflow:hidden}
+.progress i{display:block;height:100%;width:var(--v,40%);border-radius:inherit;background:var(--primary)}
+.sk{border-radius:var(--radius-md);background:var(--muted);animation:pulse 1.6s ease-in-out infinite}
+.sk-line{height:11px;width:60%}
+.sk-circle{width:28px;height:28px;border-radius:999px}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+.spin-lg{width:20px;height:20px}
+@keyframes pulse{50%{opacity:.5}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.av{width:28px;height:28px;border-radius:999px;background:var(--muted);color:var(--foreground);display:inline-grid;place-items:center;font-size:10px;font-weight:500;flex:none;overflow:hidden}
+.av-sm{width:22px;height:22px;font-size:9px}
+.av-lg{width:38px;height:38px;font-size:13px}
+.av-group{display:inline-flex}
+.av-group .av+.av{margin-left:-7px;box-shadow:0 0 0 2px var(--card)}
+.av-img{object-fit:cover;width:100%;height:100%}
+.sep{height:1px;width:100%;background:var(--border);border:none;margin:0}
+.sep-v{width:1px;height:16px;background:var(--border);border:none;margin:0}
+
+/* Table */
+.table-wrap{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+th{height:32px;padding:0 13px;text-align:left;font-weight:500;color:var(--muted-foreground);background:color-mix(in oklch,var(--muted) 50%,transparent);border-bottom:1px solid var(--border)}
+td{height:36px;padding:0 13px;border-bottom:1px solid var(--border)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:color-mix(in oklch,var(--muted) 40%,transparent)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* Overlay */
+dialog{width:min(92vw,400px);padding:0;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--popover);color:var(--popover-foreground);box-shadow:0 12px 36px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog[open]{animation:in .16s ease-out}
+.dlg-body{padding:18px 18px 0}
+.dlg-t{margin:0 0 4px;font-size:14px;font-weight:600}
+.dlg-d{margin:0;font-size:12px;color:var(--muted-foreground)}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:16px 18px}
+.dd{position:relative;display:inline-block}
+.menu{position:absolute;top:calc(100% + 5px);left:0;z-index:20;min-width:168px;padding:4px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);color:var(--popover-foreground);box-shadow:0 6px 22px rgba(0,0,0,.14);display:none}
+.menu.open{display:block;animation:in .12s ease-out}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;height:27px;padding:0 8px;border:none;border-radius:calc(var(--radius-sm) - 2px);background:none;color:inherit;font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.menu button:hover{background:var(--accent)}
+.menu .ic{color:var(--muted-foreground)}
+.menu-label{padding:5px 8px 3px;font-size:10.5px;font-weight:500;color:var(--muted-foreground)}
+.menu .danger,.menu .danger .ic{color:var(--destructive)}
+.menu .sep{margin:4px 0}
+.tip{position:relative;display:inline-flex}
+.tip::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%) translateY(2px);padding:4px 8px;border-radius:6px;background:var(--foreground);color:var(--background);font-size:11px;line-height:1.3;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s,transform .12s}
+.tip:hover::after,.tip:focus-within::after{opacity:1;transform:translateX(-50%)}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.toast{display:grid;grid-template-columns:14px 1fr;gap:8px;width:min(88vw,320px);padding:11px 13px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--popover);color:var(--popover-foreground);box-shadow:0 6px 22px rgba(0,0,0,.14);font-size:12px;animation:in .2s ease-out}
+.toast .ic{color:var(--primary);margin-top:2px}
+.toast-t{font-weight:500;line-height:1.4}
+.toast-d{color:var(--muted-foreground);line-height:1.45}
+.toast.out{opacity:0;transform:translateY(6px);transition:.2s}
+@keyframes in{from{opacity:0;transform:translateY(4px) scale(.98)}}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+</svg>
+
+<main class="wrap">
+
+  <div class="page-head">
+    <div>
+      <h1>shadcn/ui 组件总览 · 小样</h1>
+      <p>预设 b1ZzrZbu5（mira · neutral · blue · Inter · 大圆角）· 单文件静态 HTML，可直接交互</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-outline" id="themeBtn">切换深色</button>
+      <button class="btn btn-default" id="toastBtn"><svg class="ic"><use href="#i-circle"/></svg>Toast 测试</button>
+    </div>
+  </div>
+
+  <!-- 1 按钮 -->
+  <h2 class="sec">1. 操作与标识</h2>
+  <div class="grid">
+    <section class="card">
+      <h3>Button <code>variant · size</code></h3>
+      <div class="row"><span class="lbl">variant</span>
+        <button class="btn btn-default">保存</button>
+        <button class="btn btn-outline">取消</button>
+        <button class="btn btn-secondary">次要</button>
+        <button class="btn btn-ghost">更多</button>
+        <button class="btn btn-destructive">删除</button>
+        <button class="btn btn-link">查看详情</button>
+      </div>
+      <div class="row"><span class="lbl">size</span>
+        <button class="btn btn-default btn-xs">超小</button>
+        <button class="btn btn-default btn-sm">小</button>
+        <button class="btn btn-default">默认</button>
+        <button class="btn btn-default btn-lg">大</button>
+        <button class="btn btn-outline btn-icon" aria-label="新增"><svg class="ic"><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="row"><span class="lbl">图标</span>
+        <button class="btn btn-default"><svg class="ic"><use href="#i-plus"/></svg>新建商品</button>
+        <button class="btn btn-outline"><svg class="ic"><use href="#i-download"/></svg>导出</button>
+        <button class="btn btn-outline btn-icon" aria-label="删除"><svg class="ic"><use href="#i-trash"/></svg></button>
+      </div>
+      <div class="row"><span class="lbl">状态</span>
+        <button class="btn btn-default" disabled><span class="spin"></span>保存中</button>
+        <button class="btn btn-default" disabled>已禁用</button>
+        <button class="btn btn-default" aria-invalid="true" style="border-color:var(--destructive)">校验失败</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Badge <code>variant</code></h3>
+      <div class="row"><span class="lbl">variant</span>
+        <span class="badge badge-default">在线</span>
+        <span class="badge badge-secondary">待补货</span>
+        <span class="badge badge-outline">停用</span>
+        <span class="badge badge-destructive">故障</span>
+      </div>
+      <div class="row"><span class="lbl">带图标</span>
+        <span class="badge badge-default"><svg class="ic" style="width:11px;height:11px"><use href="#i-check"/></svg>已支付</span>
+        <span class="badge badge-destructive"><svg class="ic" style="width:11px;height:11px"><use href="#i-warn"/></svg>离线</span>
+      </div>
+      <div class="row"><span class="lbl">数量</span>
+        <button class="btn btn-ghost" style="padding:0 6px">全部 <span class="badge badge-secondary">24</span></button>
+        <button class="btn btn-ghost" style="padding:0 6px">启用中 <span class="badge badge-default">18</span></button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 2 表单 -->
+  <h2 class="sec">2. 表单与输入</h2>
+  <div class="grid">
+    <section class="card">
+      <h3>Input · Textarea · Select <code>Field</code></h3>
+      <div class="stack">
+        <div class="field">
+          <label class="field-label" for="f-name">商品名称</label>
+          <input class="input" id="f-name" placeholder="例如：美式咖啡">
+        </div>
+        <div class="field">
+          <label class="field-label" for="f-mail">通知邮箱</label>
+          <input class="input" id="f-mail" type="email" placeholder="name@company.com">
+          <span class="field-desc">用于接收库存预警与故障通知。</span>
+        </div>
+        <div class="field" data-invalid>
+          <label class="field-label" for="f-price">售价</label>
+          <input class="input" id="f-price" aria-invalid="true" value="-5">
+          <span class="field-desc">售价必须大于 0。</span>
+        </div>
+        <div class="field" data-disabled>
+          <label class="field-label" for="f-sn">设备编号</label>
+          <input class="input" id="f-sn" value="SN0010150" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label" for="f-note">备注</label>
+          <textarea class="input" id="f-note" placeholder="可选"></textarea>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1;min-width:130px">
+            <label class="field-label" for="f-cat">分类</label>
+            <select class="input" id="f-cat"><option>现磨咖啡</option><option>乳品</option><option>零食</option></select>
+          </div>
+          <div class="field" style="flex:1;min-width:130px">
+            <label class="field-label" for="f-search">搜索</label>
+            <div class="input-group"><svg class="ic"><use href="#i-search"/></svg><input class="input" id="f-search" placeholder="搜索设备"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>选择控件 <code>Checkbox · Radio · Switch · Slider · ToggleGroup</code></h3>
+      <div class="stack">
+        <div class="row">
+          <label class="opt"><input class="check" checked><span>全选</span></label>
+          <label class="opt"><input class="check"><span>周末营业</span></label>
+          <label class="opt"><input class="check" checked disabled><span>已锁定</span></label>
+        </div>
+        <div class="row" role="radiogroup" aria-label="默认杯型">
+          <span class="lbl">默认杯型</span>
+          <label class="opt"><input class="radio" name="cup"><span>大杯</span></label>
+          <label class="opt"><input class="radio" name="cup" checked><span>中杯</span></label>
+          <label class="opt"><input class="radio" name="cup"><span>小杯</span></label>
+        </div>
+        <div class="row">
+          <span class="lbl">开关</span>
+          <label class="opt"><input class="switch" checked><span>启用</span></label>
+          <label class="opt"><input class="switch"><span>已停用</span></label>
+          <label class="opt"><input class="switch" disabled><span>不可用</span></label>
+        </div>
+        <div class="row">
+          <span class="lbl">滑块</span>
+          <input class="slider" type="range" min="0" max="100" value="45" id="slider1" aria-label="糖度">
+          <span style="font-size:12px;font-variant-numeric:tabular-nums;width:30px" id="sliderVal">45%</span>
+        </div>
+        <div class="row">
+          <span class="lbl">分段</span>
+          <div class="tgroup" role="group" aria-label="视图">
+            <button type="button" aria-pressed="true" data-name="列表"><svg class="ic"><use href="#i-list"/></svg><span>列表</span></button>
+            <button type="button" aria-pressed="false" data-name="网格"><svg class="ic"><use href="#i-grid"/></svg><span>网格</span></button>
+            <button type="button" aria-pressed="false" data-name="图表"><svg class="ic"><use href="#i-chart"/></svg><span>图表</span></button>
+          </div>
+          <span style="font-size:12px;color:var(--muted-foreground)">当前：<b id="tgVal" style="color:var(--foreground);font-weight:500">列表</b></span>
+          <div class="tgroup" role="group" aria-label="周期" style="margin-left:auto">
+            <button type="button" aria-pressed="false">日</button>
+            <button type="button" aria-pressed="true">周</button>
+            <button type="button" aria-pressed="false">月</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 3 导航 -->
+  <h2 class="sec">3. 导航</h2>
+  <div class="grid">
+    <section class="card">
+      <h3>Tabs <code>TabsList · TabsTrigger</code></h3>
+      <div class="tabs" role="tablist" data-tabs>
+        <button role="tab" aria-selected="true">基本信息</button>
+        <button role="tab" aria-selected="false">规格与价格</button>
+        <button role="tab" aria-selected="false">配方</button>
+        <button role="tab" aria-selected="false">销售数据</button>
+      </div>
+      <div class="tab-panel active">设备名称、编号、所属租户与固件版本。</div>
+      <div class="tab-panel">大杯 ¥18 · 中杯 ¥15 · 小杯 ¥12，默认规格为中杯。</div>
+      <div class="tab-panel">糖度 5 档、咖啡浓度 3 档，消费者可在小程序中自定义。</div>
+      <div class="tab-panel">近 7 天售出 46 杯，环比上升 12.4%。</div>
+    </section>
+
+    <section class="card">
+      <h3>Breadcrumb · Pagination <code>Sidebar 稍后补充</code></h3>
+      <div class="stack">
+        <div>
+          <div style="font-size:11px;color:var(--muted-foreground);margin-bottom:7px">Breadcrumb</div>
+          <nav class="crumbs" aria-label="面包屑">
+            <a href="#">设备管理</a><svg class="ic"><use href="#i-right"/></svg>
+            <a href="#">模拟器-运维测试-1008I</a><svg class="ic"><use href="#i-right"/></svg>
+            <span class="cur">料仓&商品</span>
+          </nav>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted-foreground);margin-bottom:7px">Pagination</div>
+          <div class="pager">
+            <button aria-label="上一页"><svg class="ic"><use href="#i-left"/></svg></button>
+            <button aria-current="page">1</button><button>2</button><button>3</button><span class="dots">…</span><button>12</button>
+            <button aria-label="下一页"><svg class="ic"><use href="#i-right"/></svg></button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted-foreground);margin-bottom:7px">Separator</div>
+          <div class="row" style="gap:10px">
+            <span style="font-size:12px">设备详情</span><hr class="sep-v"><span style="font-size:12px;color:var(--muted-foreground)">操作日志</span><hr class="sep-v"><span style="font-size:12px;color:var(--muted-foreground)">告警记录</span>
+          </div>
+          <hr class="sep" style="margin-top:12px">
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 4 数据展示 -->
+  <h2 class="sec">4. 数据展示与反馈</h2>
+  <div class="grid">
+    <section class="card">
+      <h3>Card <code>Header · Title · Content · Footer</code></h3>
+      <div class="row" style="align-items:stretch;gap:14px">
+        <div class="dcard" style="flex:1;min-width:170px">
+          <div class="dcard-h"><div class="dcard-t">今日销售额</div><div class="dcard-d">2026-12-24 · 全部设备</div></div>
+          <div class="dcard-c" style="font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2">¥1,284.50 <span class="badge badge-default" style="vertical-align:middle;margin-left:4px">+12.4%</span></div>
+          <div class="dcard-f"><button class="btn btn-outline btn-sm">查看明细</button></div>
+        </div>
+        <div class="dcard" style="flex:1;min-width:170px">
+          <div class="dcard-h"><div class="dcard-t">设备利用率</div><div class="dcard-d">在线 18 / 共 24 台</div></div>
+          <div class="dcard-c">
+            <div class="progress" style="--v:75%"></div>
+            <div style="margin-top:7px;font-size:11.5px;color:var(--muted-foreground)">75% · 较昨日 +3 台</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Alert · Empty <code>Empty</code></h3>
+      <div class="stack">
+        <div class="alert"><svg class="ic"><use href="#i-circle"/></svg><div><div class="alert-t">配置已保存</div><div class="alert-d">新的价格将在设备下次心跳同步后生效。</div></div></div>
+        <div class="alert alert-destructive"><svg class="ic"><use href="#i-warn"/></svg><div><div class="alert-t">料仓 3 缺料</div><div class="alert-d">该料位对应的 4 个商品已自动下架。</div></div></div>
+        <div class="empty">
+          <div class="empty-ic"><svg class="ic"><use href="#i-inbox"/></svg></div>
+          <div class="empty-t">暂无商品</div>
+          <div class="empty-d">该分组下还没有商品，先新建一个吧。</div>
+          <button class="btn btn-default btn-sm"><svg class="ic"><use href="#i-plus"/></svg>新建商品</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>加载状态 <code>Skeleton · Spinner · Progress</code></h3>
+      <div class="row" style="align-items:center;gap:12px">
+        <div class="sk sk-circle"></div>
+        <div style="flex:1"><div class="sk sk-line" style="margin-bottom:6px"></div><div class="sk" style="height:9px;width:85%"></div></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <span class="lbl">Spinner</span><span class="spin"></span><span class="spin" style="color:var(--muted-foreground)"></span><span class="spin spin-lg"></span>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <span class="lbl">Progress</span>
+        <div class="progress" style="flex:1;--v:25%"></div>
+        <div class="progress" style="flex:1;--v:60%"></div>
+        <div class="progress" style="flex:1;--v:92%"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Avatar <code>AvatarFallback</code></h3>
+      <div class="row">
+        <span class="lbl">尺寸</span>
+        <span class="av av-sm">祥</span><span class="av">祥</span><span class="av av-lg">祥</span>
+        <span class="av av-lg" style="background:var(--secondary)">V</span>
+      </div>
+      <div class="row"><span class="lbl">图片</span>
+        <span class="av av-lg" style="background:linear-gradient(135deg,var(--chart-1),var(--chart-5))"></span>
+        <span class="av" style="background:linear-gradient(135deg,#f5b78a,#d94f4f)"></span>
+        <span style="font-size:11.5px;color:var(--muted-foreground)">无真实图片时显示渐变或文字兜底</span>
+      </div>
+      <div class="row"><span class="lbl">头像组</span>
+        <span class="av-group"><span class="av">祥</span><span class="av" style="background:var(--secondary)">V</span><span class="av" style="background:var(--secondary)">A</span><span class="av" style="background:var(--muted);color:var(--muted-foreground)">+5</span></span>
+      </div>
+    </section>
+
+    <section class="card span2">
+      <h3>Table <code>TableRow · TableCell</code></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:36px"><input class="check" aria-label="全选"></th><th>设备名称</th><th>状态</th><th>所属租户</th><th class="num">今日销售额</th><th class="num">订单数</th><th>最近心跳</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><input class="check" aria-label="选择"></td><td>咖啡机-1008I · 运维测试</td><td><span class="badge badge-default">在线</span></td><td>VendSolution</td><td class="num">¥128.40</td><td class="num">46</td><td>1 分钟前</td>
+              <td class="num"><button class="btn btn-ghost btn-icon btn-sm" aria-label="更多"><svg class="ic"><use href="#i-more"/></svg></button></td></tr>
+            <tr><td><input class="check" checked aria-label="选择"></td><td>模拟器-中杯柜 A3</td><td><span class="badge badge-outline">离线</span></td><td>VendSolution</td><td class="num">—</td><td class="num">0</td><td>2 小时前</td>
+              <td class="num"><button class="btn btn-ghost btn-icon btn-sm" aria-label="更多"><svg class="ic"><use href="#i-more"/></svg></button></td></tr>
+            <tr><td><input class="check" aria-label="选择"></td><td>Office AI Store · 门禁柜 B1</td><td><span class="badge badge-default">在线</span></td><td>Office AI Store</td><td class="num">¥326.10</td><td class="num">92</td><td>刚刚</td>
+              <td class="num"><button class="btn btn-ghost btn-icon btn-sm" aria-label="更多"><svg class="ic"><use href="#i-more"/></svg></button></td></tr>
+            <tr><td><input class="check" aria-label="选择"></td><td>写字楼-冷藏柜 C2</td><td><span class="badge badge-destructive">故障</span></td><td>Office AI Store</td><td class="num">¥54.00</td><td class="num">11</td><td>35 分钟前</td>
+              <td class="num"><button class="btn btn-ghost btn-icon btn-sm" aria-label="更多"><svg class="ic"><use href="#i-more"/></svg></button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- 5 覆盖层 -->
+  <h2 class="sec">5. 覆盖层与反馈</h2>
+  <div class="grid">
+    <section class="card">
+      <h3>Dialog · Tooltip <code>Dialog · AlertDialog · Sheet 稍后补充</code></h3>
+      <div class="row">
+        <button class="btn btn-default" id="dlgBtn">打开弹窗</button>
+        <span class="tip" data-tip="设备同步状态正常"><button class="btn btn-outline btn-icon" aria-label="状态"><svg class="ic"><use href="#i-circle"/></svg></button></span>
+        <span class="tip" data-tip="复制设备编号"><button class="btn btn-ghost btn-icon" aria-label="复制"><svg class="ic"><use href="#i-copy"/></svg></button></span>
+      </div>
+      <dialog id="dlg1" aria-labelledby="dlg1-t" aria-describedby="dlg1-d">
+        <div class="dlg-body">
+          <h2 class="dlg-t" id="dlg1-t">确认下架该商品？</h2>
+          <p class="dlg-d" id="dlg1-d">下架后消费者将无法在设备端看到「美式咖啡」，已设置的规格与价格会保留，可随时重新上架。</p>
+          <div class="field" style="margin-top:14px"><label class="field-label" for="dlg1-in">操作备注</label><input class="input" id="dlg1-in" placeholder="可选"></div>
+        </div>
+        <div class="dlg-f">
+          <button class="btn btn-outline" data-close>取消</button>
+          <button class="btn btn-default" data-close id="dlg1-ok">确认下架</button>
+        </div>
+      </dialog>
+    </section>
+
+    <section class="card">
+      <h3>DropdownMenu <code>DropdownMenuGroup</code></h3>
+      <div class="row">
+        <div class="dd">
+          <button class="btn btn-outline" aria-haspopup="menu" aria-expanded="false">更多操作<svg class="ic"><use href="#i-down"/></svg></button>
+          <div class="menu" role="menu">
+            <div class="menu-label">商品</div>
+            <button role="menuitem"><svg class="ic"><use href="#i-copy"/></svg>复制商品</button>
+            <button role="menuitem"><svg class="ic"><use href="#i-download"/></svg>导出配置</button>
+            <hr class="sep">
+            <button role="menuitem"><svg class="ic"><use href="#i-user"/></svg>分配给租户</button>
+            <button role="menuitem" class="danger"><svg class="ic"><use href="#i-trash"/></svg>删除商品</button>
+          </div>
+        </div>
+        <div class="dd">
+          <button class="btn btn-ghost btn-icon" aria-label="更多" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#i-more"/></svg></button>
+          <div class="menu" role="menu">
+            <button role="menuitem"><svg class="ic"><use href="#i-user"/></svg>查看负责人</button>
+            <button role="menuitem" class="danger"><svg class="ic"><use href="#i-trash"/></svg>移除</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(function () {
+  // 主题
+  var themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    themeBtn.textContent = dark ? '切换浅色' : '切换深色';
+  });
+
+  // Tabs
+  document.querySelectorAll('[data-tabs]').forEach(function (t) {
+    var tabs = t.querySelectorAll('[role="tab"]');
+    var panels = t.parentElement.querySelectorAll('.tab-panel');
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (x) { x.setAttribute('aria-selected', 'false'); });
+        panels.forEach(function (p) { p.classList.remove('active'); });
+        tab.setAttribute('aria-selected', 'true');
+        if (panels[i]) panels[i].classList.add('active');
+      });
+    });
+  });
+
+  // Toggle Group
+  document.querySelectorAll('.tgroup').forEach(function (g) {
+    g.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        var out = document.getElementById('tgVal');
+        if (out && b.dataset.name) out.textContent = b.dataset.name;
+      });
+    });
+  });
+
+  // Slider
+  var slider = document.getElementById('slider1'), sliderVal = document.getElementById('sliderVal');
+  function fill() {
+    var p = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+    slider.style.setProperty('--p', p + '%');
+    sliderVal.textContent = Math.round(p) + '%';
+  }
+  slider.addEventListener('input', fill);
+  fill();
+
+  // Dialog
+  var dlg = document.getElementById('dlg1');
+  document.getElementById('dlgBtn').addEventListener('click', function () { dlg.showModal(); });
+  dlg.addEventListener('close', function () {
+    if (dlg.returnValue === 'ok') toast('商品已下架', '「美式咖啡」已从设备端移除。');
+  });
+  dlg.querySelectorAll('[data-close]').forEach(function (b) {
+    b.addEventListener('click', function () { dlg.returnValue = b.id === 'dlg1-ok' ? 'ok' : ''; dlg.close(); });
+  });
+
+  // Dropdown Menu
+  function closeMenus(except) {
+    document.querySelectorAll('.menu.open').forEach(function (m) {
+      if (m !== except) { m.classList.remove('open'); m.previousElementSibling.setAttribute('aria-expanded', 'false'); }
+    });
+  }
+  document.querySelectorAll('.dd').forEach(function (dd) {
+    var trigger = dd.firstElementChild, menu = dd.querySelector('.menu');
+    trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = menu.classList.toggle('open');
+      trigger.setAttribute('aria-expanded', String(open));
+      closeMenus(menu);
+    });
+    menu.querySelectorAll('button').forEach(function (item) {
+      item.addEventListener('click', function () { closeMenus(); toast('已执行', '「' + item.textContent.trim() + '」操作已完成。'); });
+    });
+  });
+  document.addEventListener('click', function () { closeMenus(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(); });
+
+  // Toast
+  function toast(title, desc) {
+    var box = document.getElementById('toasts');
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = '<svg class="ic"><use href="#i-circle"/></svg><div><div class="toast-t"></div><div class="toast-d"></div></div>';
+    el.querySelector('.toast-t').textContent = title;
+    el.querySelector('.toast-d').textContent = desc;
+    box.appendChild(el);
+    setTimeout(function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 220); }, 3000);
+  }
+  document.getElementById('toastBtn').addEventListener('click', function () {
+    toast('配置已保存', '改动已同步到 24 台设备中的 23 台。');
+  });
+})();
+</script>
+</body>
+</html>
