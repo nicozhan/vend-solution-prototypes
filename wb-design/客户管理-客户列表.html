@@ -64,6 +64,10 @@ body{margin:0;background:var(--background);color:var(--foreground);font-size:13p
 .row-host .ic{width:12px;height:12px}
 .row-host.exit{color:var(--destructive)}
 .row-host.exit:hover{background:color-mix(in oklch,var(--destructive) 10%,transparent)}
+.country{display:inline-flex;align-items:center;gap:7px;max-width:100%;vertical-align:middle}
+.country-txt{overflow:hidden;text-overflow:ellipsis}
+.flag-svg{width:20px;height:14px;flex:none;border:1px solid var(--border);border-radius:2px;overflow:hidden;display:block}
+.code-badge{width:24px;height:18px;flex:none;border:1px solid var(--border);border-radius:3px;background:var(--secondary);color:var(--secondary-foreground);display:inline-grid;place-content:center;font-size:10px;font-weight:500;letter-spacing:.02em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 
 /* Input */
 .input{width:100%;height:28px;padding:0 9px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);color:var(--foreground);font:inherit;font-size:12px;outline:none;transition:border-color .15s,box-shadow .15s,opacity .15s}
@@ -336,8 +340,8 @@ dialog[open]{animation:in .16s ease-out}
   <aside class="sidebar" id="sidebar">
     <div class="sb-head">
       <div class="brand sb-btn" title="VendSolution">
-        <img class="brand-logo" src="data:image/png;base64,' + logo_b64 + '" alt="VendSolution">
-        <img class="brand-icon" src="data:image/png;base64,' + icon_b64 + '" alt="VendSolution">
+        <img class="brand-logo" src="data:image/png;base64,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" alt="VendSolution">
+        <img class="brand-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEYAAABQCAYAAACkoQMCAAAD4UlEQVR42u2cPU4bQRiG30VpkXsUUZCIJq2ldUjviAsYDuDCKQJxDoIDKXCRC8QXQNDHYSW3ERJSKFBEb3GAoTBLsHd2d36+mfl22WmMbAnZj7/3mX9HQgg0LdvWGgQNmAYMRXv1oj7tTSJwfgRcT7Kvfb4EtuLICszl7F78nt0DAN631wEAnfZ6xB7M9478+d3jJSgAEJn0Svv9KzGdzaWv7bRbAID48ZENuNM9Ia0UABiJyHmUUmDp4+j/SyIYuIuTfCi7x9KnySvGtpGDuzgRODvMh9I9iCohX9KKu0nyoQDA27g+vVIeuOFgUwwHG5GSbHOEW7txzHCwiQyU071iR+REyEnFTH68e/o77c4BIJnN4cpJUihFsi0QrtMopVnvPGZ/0TaWxkBU4HbaLTmUIq8UCDeoYyjBfRm81pOtQoTYylcVnLQnKpKtYoQq2yvljmfKZKtRLcZg4nbraRyh9KZdtzLZalaL8ciXVSuTrYZw6wPmJhGlXsmZJKLWC1UqUDQjlO+YYaRfQgalSrKMoNIM39eadCVLt50dLsqak2wtqkUOZiuOsN3T/0/nR3xkS1DFcsd8/Kr/n64nizftWrYqUCwiVAxmK46MytB1pFRkK4nQaHwn6Hql7gGvSKnKdruXqZbR+JZ4X8k0UtRVoypbAHjzwbpaysGYili15CllKxHuaHwnTKpFbYBnUjXpB/IpW4lwE4vFsXIwIUWsU3kS4U6dggklYlXZ5oxZTCOkP1fyKWId2QKZbRBT4ZqB8SViHdlKtkFshGs+u3YtYl3ZEgvXHIxrEetWl8UkkX49xpWIdWTrYanDbKGKWsS6siWYJLoBQyliXdk6jpD90uann5G1iE1k66Fa7Nd8bUVsMqfyUC2A7YZb9yDC31/6fliImPXasv0ugamIdWF6ihAdGNOxDdMIWYHJzEV8fJOet2eMwCSz+dKpAwBm2y5Mq8UqSr3+H5qxDcfNPFvHZCJlOslkFCEiMLfLkaIWcYAIkfVK38b/3HzDkm2QSoGZzubZSFGIeGUbpJL3lTIrZrYiDiRcJ+dj9vtXdCIODIUUzHR1bGMq4oDC9XeiSne1j0GE/B0104lUwW2Q+oFRFXHJbZB63qJVqRomEfILpkzETIQb5jhrnogZCTfcOV9ZpBhC8Q9mVcQMIxTuZPjzqmFaLUCIazkLEZOf7ExH3VRXDMPcV7KolOc34JKVG7Uv4kcvfAFgCyY0gOBguALwBoYbgB3JFUXvYDJbKgEAxO0WyS+MVO4WLTWAyoHxBYAtmNAAgoPhCsAbmKoBIAdTFwCo7U395pcTGzANGM7tAXwwDUHiYbhkAAAAAElFTkSuQmCC" alt="VendSolution">
       </div>
     </div>
 
@@ -622,7 +626,39 @@ dialog[open]{animation:in .16s ease-out}
   var STATUS_BADGE = { '启用': 'badge-default', '待激活': 'badge-secondary', '停用': 'badge-outline' };
   var CREATORS = ['张子千', '赵佳怡', 'Platform', '李明', '陈曦', '王倩', '刘洋', '周婷', 'Leo Messi', 'Wayne Rooney'];
   var COUNTRIES = ['中国内地', '中国香港', '马来西亚', '缅甸', '美国', '新加坡', '日本', '泰国', '越南', '阿联酋', '英国', '印度尼西亚'];
+  var COUNTRY_CODES = { '中国内地': 'CN', '中国香港': 'CN', '中国澳门': 'CN', '中国台湾': 'CN', '马来西亚': 'MY', '缅甸': 'MM', '美国': 'US', '新加坡': 'SG', '日本': 'JP', '泰国': 'TH', '越南': 'VN', '阿联酋': 'AE', '英国': 'GB', '印度尼西亚': 'ID' };
   var CURRENCIES = ['CNY', 'USD', 'HKD', 'MYR', 'SGD', 'JPY'];
+
+  function starPts(cx, cy, r) {
+    var pts = [];
+    for (var i = 0; i < 10; i++) {
+      var rad = i % 2 === 0 ? r : r * 0.382;
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      pts.push((cx + rad * Math.cos(a)).toFixed(2) + ',' + (cy + rad * Math.sin(a)).toFixed(2));
+    }
+    return pts.join(' ');
+  }
+  function star(cx, cy, r, fill) { return '<polygon points="' + starPts(cx, cy, r) + '" fill="' + fill + '"/>'; }
+  function crescent(cx, cy, r, dx, bg) {
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFDE00"/><circle cx="' + (cx + dx) + '" cy="' + cy + '" r="' + (r * 0.8) + '" fill="' + bg + '"/>';
+  }
+  var FLAGS = {
+    CN: function () { return '<rect width="60" height="40" fill="#DE2910"/>' + star(10, 10, 6, '#FFDE00') + star(20, 4, 2, '#FFDE00') + star(24, 9, 2, '#FFDE00') + star(24, 16, 2, '#FFDE00') + star(20, 21, 2, '#FFDE00'); },
+    MY: function () { var s = '', h = 40 / 14; for (var i = 0; i < 14; i++) s += '<rect y="' + (i * h).toFixed(2) + '" width="60" height="' + (h + 0.2).toFixed(2) + '" fill="' + (i % 2 ? '#FFFFFF' : '#CC0001') + '"/>'; return s + '<rect width="26" height="22" fill="#010066"/>' + crescent(11, 11, 8, 3.5, '#010066') + star(19, 11, 4, '#FFDE00'); },
+    US: function () { var s = '', h = 40 / 13; for (var i = 0; i < 13; i++) s += '<rect y="' + (i * h).toFixed(2) + '" width="60" height="' + (h + 0.2).toFixed(2) + '" fill="' + (i % 2 ? '#FFFFFF' : '#B31942') + '"/>'; s += '<rect width="26" height="21.5" fill="#0A3161"/>'; for (var r = 0; r < 4; r++) for (var c = 0; c < 5; c++) s += '<circle cx="' + (3 + c * 5) + '" cy="' + (3 + r * 5) + '" r="1" fill="#FFFFFF"/>'; return s; },
+    SG: function () { return '<rect width="60" height="20" fill="#ED2939"/><rect y="20" width="60" height="20" fill="#FFFFFF"/><circle cx="12" cy="12" r="8" fill="#FFFFFF"/><circle cx="15.5" cy="12" r="6.4" fill="#ED2939"/>' + star(24, 7, 2, '#FFFFFF') + star(27, 11, 2, '#FFFFFF') + star(27, 16, 2, '#FFFFFF') + star(24, 20, 2, '#FFFFFF') + star(21, 16, 2, '#FFFFFF'); },
+    JP: function () { return '<rect width="60" height="40" fill="#FFFFFF"/><circle cx="30" cy="20" r="12" fill="#BC002D"/>'; },
+    GB: function () { return '<rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#FFFFFF" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#FFFFFF" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="6"/>'; },
+    AE: function () { return '<rect width="15" height="40" fill="#FF0000"/><rect x="15" width="45" height="13.4" fill="#00843D"/><rect x="15" y="13.3" width="45" height="13.4" fill="#FFFFFF"/><rect x="15" y="26.6" width="45" height="13.4" fill="#000000"/>'; },
+    TH: function () { return '<rect width="60" height="6" fill="#A51931"/><rect y="6" width="60" height="6" fill="#F4F5F8"/><rect y="12" width="60" height="16" fill="#2D2A4A"/><rect y="28" width="60" height="6" fill="#F4F5F8"/><rect y="34" width="60" height="6" fill="#A51931"/>'; }
+  };
+  function countryHTML(name) {
+    var code = COUNTRY_CODES[name] || '';
+    var mark = FLAGS[code]
+      ? '<svg class="flag-svg" viewBox="0 0 60 40" aria-hidden="true">' + FLAGS[code]() + '</svg>'
+      : '<span class="code-badge" aria-hidden="true">' + esc(code || '--') + '</span>';
+    return '<span class="country">' + mark + '<span class="country-txt">' + esc(name) + '</span></span>';
+  }
   var MADE = ['星辰科技', 'Mocha Retail', '恒达制造', '云帆运营商', 'NorthVend', '金桥工厂', 'Aster Vending', 'Sunrise Operator', '蓝湾科技', 'PeakStore', '天悦零售', 'Lucky Mart', '宏远工厂', 'Coral Retail', '绿洲便利', 'Nova Vending', 'Aurora Mart', '中信工厂', 'Harbor Retail', '捷诚制造', 'Maple Operator', '环球便利', 'Prime Factory', '银湾科技', 'EverVend', '瑞丰工厂', 'Pacific Retail', '鼎盛制造', 'Bright Mart', '启明运营商', 'Crystal Vending', '华信工厂', 'Urban Store', '腾达制造', 'Ivy Retail', '蓝天运营商', 'Summit Mart', '嘉禾工厂', 'Orchid Retail', '恒信制造', 'Lemon Store', '先锋运营商', 'Mint Vending', '中盛工厂', 'Delta Retail', '凯旋制造', 'Jade Store', '迅达运营商', 'Lotus Mart', '安泰工厂', 'Echo Retail', '卓越制造', 'Tiger Vending', '众合运营商', 'Ocean Store', '德昌工厂', 'Pine Retail', '金海运营商', 'Fusion Mart'];
   var PRE = ['Alpha', 'Blue', 'Cedar', 'Delta', 'Echo', 'Green', 'Halo', 'Iris', 'Jade', 'Kilo'];
   var SUF = ['工厂', 'Retail', '运营商', 'Store', 'Vending', 'Mart'];
@@ -724,6 +760,7 @@ dialog[open]{animation:in .16s ease-out}
   function cell(c, k) {
     if (k === 'name') return '<span class="cust">' + logoHTML(c) + '<button class="cust-name" data-name="' + c.id + '">' + esc(c.name) + '</button></span>';
     if (k === 'creator') return personHTML(c.creator);
+    if (k === 'country') return countryHTML(c.country);
     if (k === 'status') {
       var exiting = hostedId === c.id;
       return '<span class="status-cell"><span class="badge ' + STATUS_BADGE[c.status] + '">' + c.status + '</span>' +
@@ -969,7 +1006,7 @@ dialog[open]{animation:in .16s ease-out}
   function openView(c) {
     viewingId = c.id;
     $('viewDlg-t').innerHTML = logoHTML(c, true) + '<span>' + esc(c.name) + '</span>';
-    viewKv.innerHTML = [['状态', '<span class="badge ' + STATUS_BADGE[c.status] + '">' + c.status + '</span>'], ['邮箱', esc(c.email)], ['类型', c.type], ['权限套餐', c.plan], ['国家/地区', c.country], ['设备', c.devices], ['用户', c.users], ['创建人', c.creator], ['创建方', c.createdBy], ['交易货币', c.currency]]
+    viewKv.innerHTML = [['状态', '<span class="badge ' + STATUS_BADGE[c.status] + '">' + c.status + '</span>'], ['邮箱', esc(c.email)], ['类型', c.type], ['权限套餐', c.plan], ['国家/地区', countryHTML(c.country)], ['设备', c.devices], ['用户', c.users], ['创建人', c.creator], ['创建方', c.createdBy], ['交易货币', c.currency]]
       .map(function (p) { return '<dt>' + p[0] + '</dt><dd>' + p[1] + '</dd>'; }).join('');
     viewDlg.showModal();
   }
