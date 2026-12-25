@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品全页 · 方案C Shopify 双栏流</title>
+<style>
+
+
+
+:root{
+  --background:oklch(1 0 0);--foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0);--card-foreground:oklch(0.145 0 0);
+  --popover:oklch(1 0 0);--popover-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375);--secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0);--muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0);--accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --border:oklch(0.922 0 0);--input:oklch(0.922 0 0);--ring:oklch(0.708 0 0);
+  --sidebar:oklch(0.985 0 0);--sidebar-foreground:oklch(0.145 0 0);--sidebar-primary:oklch(0.546 0.245 262.881);--sidebar-primary-foreground:oklch(0.97 0.014 254.604);--sidebar-accent:oklch(0.97 0 0);--sidebar-accent-foreground:oklch(0.205 0 0);--sidebar-border:oklch(0.922 0 0);--sidebar-ring:oklch(0.708 0 0);
+  --sidebar-width:16rem;--sidebar-width-icon:3rem;--radius:0.875rem;--radius-sm:calc(var(--radius)*0.6);--radius-md:calc(var(--radius)*0.8);--radius-lg:var(--radius);--radius-xl:calc(var(--radius)*1.4);
+  /* 浅色头像色板：组织=冷色，人=暖色，沿用 name / name-foreground 约定 */
+  --org-1:oklch(.925 .055 258);--org-2:oklch(.935 .045 228);--org-3:oklch(.925 .05 282);--org-4:oklch(.93 .045 200);--org-5:oklch(.94 .022 260);
+  --org-fg:oklch(.43 .16 262);
+  --person-1:oklch(.935 .06 82);--person-2:oklch(.925 .065 55);--person-3:oklch(.925 .055 18);--person-4:oklch(.935 .055 35);--person-5:oklch(.94 .022 60);
+  --person-fg:oklch(.45 .12 45);
+  /* 默认头像色号：未分配 / 占位，沿用预设原生中性 token */
+  --avatar-default:var(--secondary);--avatar-default-fg:var(--secondary-foreground);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;color-scheme:light}
+body{margin:0;background:var(--background);color:var(--foreground);font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sp{flex:1}
+
+/* Button */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 8px;border:1px solid transparent;border-radius:var(--radius-md);background:none;color:inherit;font:inherit;font-size:12px;line-height:1.6;font-weight:500;white-space:nowrap;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,color .15s,transform .1s,opacity .15s}
+.btn:hover{color:inherit}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.btn:disabled{pointer-events:none;opacity:.5}
+.btn-default{background:var(--primary);color:var(--primary-foreground)}
+.btn-default:hover{background:color-mix(in oklch,var(--primary) 80%,transparent)}
+.btn-outline{border-color:var(--border)}
+.btn-outline:hover{background:color-mix(in oklch,var(--input) 50%,transparent)}
+.btn-ghost:hover{background:var(--muted)}
+.btn-destructive{background:color-mix(in oklch,var(--destructive) 10%,transparent);color:var(--destructive)}
+.btn-destructive:hover{background:color-mix(in oklch,var(--destructive) 20%,transparent)}
+.btn-sm{height:24px}
+.btn-xs{height:22px;padding:0 6px}
+.btn-icon{width:28px;padding:0}
+.btn-muted{color:var(--muted-foreground)}
+.btn-muted:hover{color:var(--foreground)}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border:1px solid transparent;border-radius:999px;font-size:11px;line-height:1;font-weight:500;white-space:nowrap}
+.badge-default{background:var(--primary);color:var(--primary-foreground)}
+.badge-secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.badge-outline{border-color:var(--border);color:var(--foreground)}
+.status-cell{display:inline-flex;align-items:center;gap:10px;max-width:100%}
+.row-host{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 6px;border:none;border-radius:calc(var(--radius-sm) - 3px);background:none;color:var(--primary);font:inherit;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer}
+.row-host:hover{background:color-mix(in oklch,var(--primary) 8%,transparent)}
+.row-host:focus-visible{outline:none;box-shadow:0 0 0 2px var(--ring)}
+.row-host .ic{width:12px;height:12px}
+.row-host.exit{color:var(--destructive)}
+.row-host.exit:hover{background:color-mix(in oklch,var(--destructive) 10%,transparent)}
+.country{display:inline-flex;align-items:center;gap:7px;max-width:100%;vertical-align:middle}
+.country-txt{overflow:hidden;text-overflow:ellipsis}
+.flag-svg{width:20px;height:14px;flex:none;border:1px solid var(--border);border-radius:2px;overflow:hidden;display:block}
+.code-badge{width:24px;height:18px;flex:none;border:1px solid var(--border);border-radius:3px;background:var(--secondary);color:var(--secondary-foreground);display:inline-grid;place-content:center;font-size:10px;font-weight:500;letter-spacing:.02em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+/* Input */
+.input{width:100%;height:28px;padding:0 9px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);color:var(--foreground);font:inherit;font-size:12px;outline:none;transition:border-color .15s,box-shadow .15s,opacity .15s}
+.input::placeholder{color:var(--muted-foreground)}
+.input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.input[aria-invalid="true"]{border-color:var(--destructive);box-shadow:0 0 0 3px color-mix(in oklch,var(--destructive) 20%,transparent)}
+select.input{appearance:none;padding-right:28px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field-label{font-size:12px;font-weight:500;line-height:1.3}
+.field-desc{font-size:11px;line-height:1.45;color:var(--muted-foreground)}
+.field[data-invalid] .field-desc{color:var(--destructive)}
+
+/* Checkbox */
+.check{appearance:none;width:16px;height:16px;margin:0;border:1px solid var(--input);border-radius:4px;background:var(--background);display:inline-grid;place-content:center;cursor:pointer;flex:none;transition:background .12s,border-color .12s}
+.check::before{content:"";width:10px;height:10px;background:#fff;clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%);transform:scale(0);transition:transform .1s}
+.check:checked{background:var(--primary);border-color:var(--primary)}
+.check:checked::before{transform:scale(1)}
+.check:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.check:disabled{cursor:not-allowed}
+
+
+.sep{height:1px;width:100%;background:var(--border);border:none;margin:0}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.toast{display:grid;grid-template-columns:14px 1fr;gap:8px;width:min(88vw,320px);padding:11px 13px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--popover);color:var(--popover-foreground);box-shadow:0 6px 22px rgba(0,0,0,.14);font-size:12px;animation:in .2s ease-out}
+.toast .ic{color:var(--primary);margin-top:2px}.toast-t{font-weight:500;line-height:1.4}.toast-d{color:var(--muted-foreground);line-height:1.45}
+@keyframes in{from{opacity:0;transform:translateY(4px) scale(.98)}}
+
+
+[hidden]{display:none!important}
+/* ---------- 全页详情/新建：基于 preset b1ZzrZbu5 的官方组件扩展 ---------- */
+.demo-bar{display:flex;align-items:center;gap:8px;height:34px;padding:0 24px;background:var(--muted);border-bottom:1px solid var(--border);font-size:11.5px;color:var(--muted-foreground)}
+.demo-bar .sp{flex:1}
+.demo-bar .btn{height:22px;font-size:11px}
+.demo-bar .btn.on{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+.pf-shell{min-height:calc(100vh - 34px);display:flex;flex-direction:column;background:var(--background)}
+.pf-crumb{display:flex;align-items:center;gap:6px;height:38px;padding:0 24px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted-foreground);background:var(--background)}
+.pf-crumb a{color:inherit;text-decoration:none;cursor:pointer}
+.pf-crumb a:hover{color:var(--foreground)}
+.pf-crumb .cur{color:var(--foreground);font-weight:500}
+.pf-crumb .ic{width:12px;height:12px}
+.pf-head{display:flex;align-items:center;gap:12px;padding:16px 24px 0;background:var(--background)}
+.pf-head h1{margin:0;font-size:20px;font-weight:600;letter-spacing:-.015em;line-height:1.35}
+.pf-head .sub{font-size:12px;color:var(--muted-foreground);margin-top:2px;display:flex;align-items:center;gap:8px}
+.pf-head .acts{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pf-tabs{display:flex;align-items:center;gap:2px;padding:0 24px;border-bottom:1px solid var(--border);margin-top:14px;background:var(--background)}
+.pf-tab{position:relative;height:38px;padding:0 14px;border:none;background:none;color:var(--muted-foreground);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pf-tab:hover{color:var(--foreground)}
+.pf-tab.on{color:var(--primary)}
+.pf-tab.on::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;border-radius:2px;background:var(--primary)}
+.pf-body{flex:1;min-height:0;padding:20px 24px 84px}
+.pf-wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.pf-wrap.split{max-width:none}
+.pf-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:16px;align-items:start}
+.pf-main,.pf-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pf-side{position:sticky;top:16px}
+.card{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);color:var(--card-foreground)}
+.card-head{padding:15px 18px 12px;border-bottom:1px solid var(--border)}
+.card-t{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;line-height:1.4}
+.card-n{width:22px;height:22px;border-radius:var(--radius-sm);background:var(--secondary);color:var(--secondary-foreground);display:inline-grid;place-content:center;font-size:11px;font-weight:600;flex:none}
+.card-d{margin:5px 0 0 31px;font-size:11.5px;color:var(--muted-foreground);line-height:1.5}
+.card-body{padding:16px 18px}
+.fg{display:flex;flex-direction:column;gap:14px}
+.fg-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.fg-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f .fl{font-size:12px;font-weight:500;line-height:1.3;display:flex;align-items:center;gap:3px}
+.f .req{color:var(--destructive)}
+.f .fd{font-size:11px;line-height:1.5;color:var(--muted-foreground)}
+.f .fr{display:flex;gap:8px;align-items:center}
+.f .fr .input{flex:1;min-width:0}
+.f .unit{height:28px;padding:0 9px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--muted);color:var(--muted-foreground);font-size:12px;display:inline-flex;align-items:center;white-space:nowrap}
+.f input[disabled],.f select[disabled],.f textarea[disabled]{background:var(--muted);color:var(--muted-foreground);cursor:not-allowed}
+textarea.input{height:auto;min-height:64px;padding:7px 9px;resize:vertical;line-height:1.55}
+.igo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.igo .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--muted);font-size:11.5px;color:var(--muted-foreground)}
+.igo .chip b{color:var(--foreground);font-weight:500}
+.tg{display:inline-flex;align-items:center;align-self:flex-start;gap:2px;padding:2px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--muted)}
+.tg button{height:24px;padding:0 12px;border:none;border-radius:calc(var(--radius-sm) - 1px);background:none;color:var(--muted-foreground);font:inherit;font-size:12px;font-weight:500;cursor:pointer}
+.tg button.on{background:var(--background);color:var(--foreground);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sw{position:relative;width:34px;height:20px;border-radius:999px;border:1px solid var(--input);background:var(--secondary);cursor:pointer;flex:none;transition:background .15s,border-color .15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--background);box-shadow:0 1px 2px rgba(0,0,0,.15);transition:transform .15s}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw.on::after{transform:translateX(14px)}
+.sw.locked{opacity:.6;cursor:not-allowed}
+.sline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted)}
+.sline .st{font-size:12px;font-weight:500}.sline .sd{font-size:11px;color:var(--muted-foreground);margin-top:1px}
+.alert{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted);font-size:11.5px;line-height:1.55;color:var(--muted-foreground)}
+.alert .ic{color:var(--primary);margin-top:2px}
+.up{height:118px;border:1px dashed var(--input);border-radius:var(--radius-md);background:color-mix(in oklch,var(--muted) 45%,var(--background));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--muted-foreground);font-size:11.5px;cursor:pointer;overflow:hidden;position:relative}
+.up:hover{border-color:var(--ring);background:var(--muted)}
+.up .ic{width:18px;height:18px;color:var(--primary)}
+.up img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.up-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.up-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.up-item{display:flex;flex-direction:column;gap:6px;min-width:0}
+.up-item .fl{font-size:11.5px;font-weight:500}
+.up-item .req{color:var(--destructive)}
+.up-sm{height:92px}
+.hintline{font-size:11px;color:var(--muted-foreground);margin-top:8px}
+.profit{display:flex;align-items:center;gap:18px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted);font-size:11.5px;color:var(--muted-foreground)}
+.profit b{color:var(--foreground);font-weight:600;font-size:13px}
+.kv2{display:grid;grid-template-columns:84px 1fr;row-gap:9px;column-gap:10px;font-size:12px}
+.kv2 dt{color:var(--muted-foreground)}.kv2 dd{margin:0;font-weight:500}
+.pf-foot{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;height:54px;padding:0 24px;border-top:1px solid var(--border);background:var(--background)}
+.pf-foot .note{font-size:11.5px;color:var(--muted-foreground)}
+.pf-foot .acts{margin-left:auto;display:flex;align-items:center;gap:8px}
+.attr-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 28px;gap:8px;align-items:center}
+.attr-row .btn-icon{border:1px solid transparent}
+[data-tab]{display:none}[data-tab].on{display:block}
+.readonly [data-edit-only]{display:none!important}
+.viewonly [data-view-only]{display:none!important}
+@media(max-width:960px){.pf-grid{grid-template-columns:1fr}.pf-side{position:static}.fg-row,.fg-row.three{grid-template-columns:1fr}.up-grid,.up-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.f .desc-only .fl{display:none}
+
+
+/* ---------- 方案 C：Shopify 形态 · 主编辑流 + 右侧设置栏 ---------- */
+body{background:var(--muted)}
+.pf-shell{min-height:calc(100vh - 34px);background:var(--muted)}
+.sh-top{display:flex;align-items:center;gap:10px;height:46px;padding:0 20px;background:var(--background);border-bottom:1px solid var(--border)}
+.sh-top h1{margin:0;font-size:14px;font-weight:600;letter-spacing:-.01em}
+.sh-top .crumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted-foreground)}
+.sh-top .crumb a{color:inherit;text-decoration:none;cursor:pointer}.sh-top .crumb a:hover{color:var(--foreground)}
+.sh-top .ic{width:13px;height:13px}
+.sh-top .acts{margin-left:auto;display:flex;align-items:center;gap:7px}
+.sh-layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:22px;align-items:start;max-width:1120px;margin:0 auto;padding:20px 24px 48px}
+.sh-main,.sh-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sh-side{position:sticky;top:16px}
+.sh-card{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);color:var(--card-foreground)}
+.sh-card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid var(--border)}
+.sh-card-h:last-child{border-bottom:none}
+.sh-card-t{font-size:13.5px;font-weight:600;line-height:1.4}
+.sh-card-d{font-size:11.5px;color:var(--muted-foreground);margin-top:2px}
+.sh-card-b{padding:14px 16px}
+.sh-title{padding:14px 16px}
+.sh-title .fl{font-size:12px;font-weight:600;margin-bottom:6px;display:flex;gap:3px}
+.sh-title input{width:100%;border:none;background:none;color:var(--foreground);font:inherit;font-size:20px;font-weight:600;letter-spacing:-.015em;outline:none;padding:0}
+.sh-title input:focus-visible{box-shadow:0 1px 0 var(--ring)}
+.sh-title input::placeholder{color:var(--muted-foreground)}
+.sh-editor{border-bottom:1px solid var(--border)}
+.sh-tools{display:flex;align-items:center;gap:2px;padding:7px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.sh-tools button{height:24px;min-width:24px;padding:0 5px;border:none;border-radius:calc(var(--radius-sm) - 2px);background:none;color:var(--muted-foreground);font:inherit;font-size:11.5px;cursor:pointer}
+.sh-tools button:hover{background:var(--muted);color:var(--foreground)}
+.sh-tools .sep-v{width:1px;height:14px;background:var(--border);margin:0 4px}
+.sh-tools select{border:none;background:none;color:var(--muted-foreground);font:inherit;font-size:11.5px;cursor:pointer}
+.sh-edit-area{min-height:78px;padding:12px 16px;font-size:12.5px;color:var(--muted-foreground);outline:none}
+.sh-edit-area:empty::before{content:attr(data-ph);color:var(--muted-foreground)}
+.sh-strip{display:flex;align-items:center;gap:7px;padding:11px 16px;border-radius:var(--radius-lg);border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:12.5px;font-weight:500;cursor:pointer}
+.sh-strip:hover{background:var(--muted)}
+.sh-strip .ic{width:14px;height:14px;color:var(--primary)}
+.sh-media{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.sh-thumb{width:66px;height:66px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;flex:none;cursor:pointer}
+.sh-thumb span{font-size:10.5px;color:var(--muted-foreground)}
+.sh-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sh-thumb.add{border-style:dashed;background:var(--background);color:var(--primary)}
+.sh-thumb.add .ic{width:17px;height:17px}
+.sh-media-cap{font-size:11px;color:var(--muted-foreground);padding:0 16px 12px}
+.sh-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sh-chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--background);color:var(--foreground);font:inherit;font-size:11.5px;font-weight:500;cursor:pointer}
+.sh-chip:hover{background:var(--muted)}
+.sh-chip .ic{width:12px;height:12px;color:var(--muted-foreground)}
+.sh-chip.on{border-color:var(--primary);color:var(--primary);background:color-mix(in oklch,var(--primary) 6%,var(--background))}
+.sh-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sh-inline .fr{gap:6px}
+.sh-inline .input{width:120px}
+.sh-inline .unit{height:28px}
+.sh-note{font-size:11px;color:var(--muted-foreground);margin-top:8px}
+.sh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.sh-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sh-sline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
+.sh-sline:first-child{border-top:none;padding-top:0}
+.sh-status{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--primary)}
+.sh-side-card{padding:13px 15px}
+.sh-side-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--border);font-size:12px}
+.sh-side-row:first-child{border-top:none;padding-top:0}
+.sh-side-row .k{color:var(--muted-foreground);white-space:nowrap}
+.sh-side-row .v{display:inline-flex;align-items:center;gap:5px;font-weight:500;min-width:0;text-align:right}
+.sh-side-row .v .ic{width:12px;height:12px;color:var(--muted-foreground)}
+.sh-side-row .v input,.sh-side-row .v select{height:24px;max-width:148px;border:1px solid transparent;background:transparent;text-align:right;padding:0 4px}
+.sh-side-row .v input:hover,.sh-side-row .v select:hover{border-color:var(--border)}
+.sh-side-row .v input:focus-visible,.sh-side-row .v select:focus-visible{border-color:var(--ring);box-shadow:0 0 0 2px color-mix(in oklch,var(--ring) 25%,transparent)}
+.sh-side-row .v input[disabled]{color:var(--muted-foreground);padding:0}
+.sh-ai-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border);font-size:12px}
+.sh-ai-row:first-child{border-top:none;padding-top:0}
+.sh-ai-row .k{color:var(--muted-foreground)}
+.sh-ai-row .v{font-weight:500}
+.sh-pill{display:flex;align-items:center;justify-content:center;gap:7px;height:34px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--foreground);font-size:11.5px;font-weight:500;cursor:pointer}
+.sh-pill:hover{background:var(--muted)}
+.sh-pill .ic{width:14px;height:14px;color:var(--primary)}
+.sh-footnote{font-size:11px;color:var(--muted-foreground);text-align:center;padding-bottom:8px}
+.sh-addrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--border);font-size:12px}
+.sh-addrow:first-child{border-top:none}
+.sh-addrow .btn{font-size:11.5px;color:var(--primary)}
+.sh-media-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sh-media-thumbs .up{height:96px}
+.collapse-body[hidden]{display:none!important}
+@media(max-width:900px){.sh-layout{grid-template-columns:1fr}.sh-side{position:static}.sh-grid,.sh-grid.three{grid-template-columns:1fr}.sh-media-thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></symbol>
+</svg>
+<div class="demo-bar">
+  <span>设计稿预览 · --preset b1ZzrZbu5 · 全页方案 C（Shopify 双栏流）</span>
+  <span class="sp"></span>
+  <span>状态：</span>
+  <button class="btn btn-outline on" data-mode="view">查看</button>
+  <button class="btn btn-outline" data-mode="create">新建</button>
+  <button class="btn btn-outline" data-mode="edit">编辑</button>
+  <span style="margin-left:8px">直达：</span>
+  <button class="btn btn-ghost btn-xs" data-goai>#AI识别</button>
+</div>
+<div class="pf-shell" id="pfShell">
+  <header class="sh-top">
+    <a data-back title="返回"><svg class="ic"><use href="#i-left"/></svg></a>
+    <div class="crumb"><a data-back>商品</a><svg class="ic"><use href="#i-chev"/></svg><a data-back>预包装产品 2</a></div>
+    <h1 id="sideTitle">百事可乐</h1>
+    <div class="acts">
+      <button class="btn btn-outline btn-sm" id="topCancel" hidden>取消</button>
+      <button class="btn btn-default btn-sm" id="topPrimary" hidden>创建</button>
+      <button class="btn btn-default btn-sm" id="topEdit">编辑</button>
+      <button class="btn btn-outline btn-icon btn-sm" data-back title="更多">···</button>
+    </div>
+  </header>
+  <div class="sh-layout">
+    <main class="sh-main">
+      <!-- 媒体条：合并方案 A 的 04 商品主图 + 04 图片展示 -->
+      <section class="sh-card">
+        <div class="sh-media">
+          <label class="sh-thumb add" data-up="m1"><svg class="ic"><use href="#i-up"/></svg><input type="file" accept="image/*" hidden data-upfile="m1"></label>
+          <div class="sh-thumb" data-up="m2" title="图片2"><span>图片2</span><input type="file" accept="image/*" hidden data-upfile="m2"></div>
+          <div class="sh-thumb" data-up="m3" title="图片3"><span>图片3</span><input type="file" accept="image/*" hidden data-upfile="m3"></div>
+          <div class="sh-thumb" data-up="m4" title="图片4"><span>图片4</span><input type="file" accept="image/*" hidden data-upfile="m4"></div>
+        </div>
+        <div class="sh-media-cap">主图将用于列表与机器端展示 · 主图会用机器屏幕</div>
+      </section>
+
+      <!-- 商品名称：裸大标题输入 -->
+      <section class="sh-card sh-title">
+        <label class="fl">商品名称 <span class="req">*</span></label>
+        <input id="fName" value="百事可乐" placeholder="输入商品名称">
+      </section>
+
+      <!-- 商品描述：富文本卡片 -->
+      <section class="sh-card sh-editor">
+        <div class="sh-tools">
+          <select><option>Paragraph</option><option>Heading</option></select><span class="sep-v"></span>
+          <button>B</button><button><i>I</i></button><button><u>U</u></button><button>A</button>
+          <button><svg class="ic"><use href="#i-plus"/></svg></button><span class="sep-v"></span>
+          <button>≡</button><button>☰</button><button>◫</button>
+        </div>
+        <div class="sh-edit-area" contenteditable="false" data-ph="简要说明商品卖点，将同步至商品详情页。">—</div>
+      </section>
+
+      <!-- 规格扩展条：对应自定义属性SKU -->
+      <div class="sh-strip" data-open="attrs"><svg class="ic"><use href="#i-plus"/></svg>添加规格选项，如容量、包装或自定义 SKU</div>
+
+      <!-- 价格与利润 -->
+      <section class="sh-card">
+        <div class="sh-card-h"><div><div class="sh-card-t">价格与利润</div>
+          <div class="sh-card-d">利润仅供内部管理，顾客及机器端不会展示成本信息。</div></div></div>
+        <div class="sh-card-b">
+          <div class="fg f"><label class="fl">销售价 (¥) <span class="req">*</span></label>
+            <div class="fr" style="max-width:280px"><span class="unit">¥</span><input class="input" id="fPrice" type="number" value="1"></div></div>
+          <div class="sh-chips" style="margin-top:10px">
+            <button type="button" class="sh-chip" data-open="compare"><svg class="ic"><use href="#i-plus"/></svg>划线价</button><button type="button" class="sh-chip" data-open="cost"><svg class="ic"><use href="#i-plus"/></svg>成本价 (内部)</button>
+          </div>
+          <div id="box-compare" hidden style="margin-top:10px"><div class="f"><label class="fl">划线价</label><input class="input" style="max-width:280px" placeholder="—"></div></div>
+          <div id="box-cost" hidden style="margin-top:10px"><div class="f"><label class="fl">成本价 (内部)</label><input class="input" id="fCost" style="max-width:280px" type="number" placeholder="—"></div></div>
+          <div class="sh-note">顾客仅会看到销售价和划线价</div>
+          <div class="sh-sline"><span class="sh-card-d" style="margin:0">毛利润 <b id="fProfit" style="color:var(--foreground)">—</b> · 毛利率 <b id="fRate" style="color:var(--foreground)">—</b></span>
+            <button type="button" class="sw" data-sw="tax" aria-label="Charge tax"></button></div>
+        </div>
+      </section>
+
+      <!-- 库存与保存：合并商品条码、库存与保存 -->
+      <section class="sh-card">
+        <div class="sh-card-h"><div><div class="sh-card-t">库存与保存</div>
+          <div class="sh-card-d">支持机器端按温区管理与临期提醒。</div></div>
+          <button type="button" class="sw on" data-sw="inventory" aria-label="库存与保存"></button></div>
+        <div class="sh-card-b">
+          <div class="fg f"><label class="fl">可售数量</label>
+            <div class="fr" style="max-width:280px"><input class="input" type="number" value="0"><span class="unit">Available</span></div></div>
+          <div class="sh-chips" style="margin-top:10px">
+            <button type="button" class="sh-chip on"><svg class="ic"><use href="#i-check"/></svg>SKU内部编码 6933266607185</button>
+            <button type="button" class="sh-chip" data-open="gtin"><svg class="ic"><use href="#i-plus"/></svg>GTIN</button><button type="button" class="sh-chip" data-open="viewhist"><svg class="ic"><use href="#i-plus"/></svg>查看历史</button>
+          </div>
+          <div id="box-gtin" hidden style="margin-top:10px">
+            <div class="f"><label class="fl">标准商品条码（GTIN）</label>
+              <div class="sh-inline"><input class="input" style="width:220px" placeholder="输入第一条 GTIN"><button type="button" class="btn btn-outline btn-sm" data-add-gtin><svg class="ic"><use href="#i-plus"/></svg>添加 GTIN</button></div>
+              <div id="gtinRows"></div>
+              <div class="fd">SKU内部编码只能填一条，对所有设备通用。标准商品条码（GTIN）可添加多条；从标准库同步 AI 识别时，默认只用第一条 GTIN。</div>
+            </div>
+          </div>
+          <div class="sh-sline"><div><div class="st">温区</div><div class="sd">用于机器端按温区管理</div></div>
+            <div class="tg" data-tg="temp"><button type="button" class="on">常温</button><button type="button">冷藏</button><button type="button">冷冻</button></div></div>
+          <div class="sh-sline"><div><div class="st">保质期管理</div><div class="sd">开启后可配置临期提醒</div></div>
+            <button type="button" class="sw on" data-sw="shelf" aria-label="保质期管理"></button></div>
+          <div class="sh-grid" style="margin-top:12px">
+            <div class="f"><label class="fl">保质期</label><div class="fr"><input class="input" value="365" type="number"><span class="unit">天</span></div></div>
+            <div class="f"><label class="fl">临期提醒</label><div class="fr"><input class="input" value="30" type="number"><span class="unit">天前</span></div></div>
+          </div>
+          <div class="sh-sline"><span class="sh-card-d" style="margin:0">允许超卖</span><button type="button" class="sw" data-sw="oversell" aria-label="允许超卖"></button></div>
+        </div>
+      </section>
+
+      <!-- 包装规格 -->
+      <section class="sh-card">
+        <div class="sh-card-h"><div><div class="sh-card-t">包装规格</div>
+          <div class="sh-card-d">用于库存单位和商品详情展示。</div></div></div>
+        <div class="sh-card-b"><div class="fg">
+          <div class="sh-grid">
+            <div class="f"><label class="fl">商品重量</label><div class="fr"><input class="input" placeholder="0.0"><span class="unit">g</span></div></div>
+            <div class="f"><label class="fl">包装类型</label><select class="input"><option>罐装</option><option>瓶装</option><option>袋装</option><option>盒装</option></select></div>
+          </div>
+          <div class="f"><label class="fl">商品尺寸</label>
+            <div class="sh-grid three">
+              <div class="fr"><input class="input" placeholder="长 (cm)"><span class="unit">cm</span></div>
+              <div class="fr"><input class="input" placeholder="宽 (cm)"><span class="unit">cm</span></div>
+              <div class="fr"><input class="input" placeholder="高 (cm)"><span class="unit">cm</span></div>
+            </div></div>
+          <div class="sh-grid">
+            <div class="f"><label class="fl">净含量</label><input class="input" placeholder="例如：500 ml"></div>
+            <div class="f"><label class="fl">包装数量</label><input class="input" placeholder="例如：1 瓶"></div>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- 图片展示 / 自定义属性SKU 的元数据式扩展区 -->
+      <section class="sh-card">
+        <div class="sh-card-h"><div class="sh-card-t">商品属性与图片展示</div>
+          <button type="button" class="btn btn-ghost btn-xs" data-collapse>收起</button></div>
+        <div class="card-body collapse-body" id="box-attrs">
+          <div id="attrRows">
+            <div class="sh-addrow"><span>自定义属性 SKU</span><button type="button" class="btn btn-ghost btn-xs" data-add-attr><svg class="ic"><use href="#i-plus"/></svg>增加 SKU</button></div>
+            <div class="sh-addrow"><span>包装与规格属性</span><button type="button" class="btn btn-ghost btn-xs" data-add-attr><svg class="ic"><use href="#i-plus"/></svg>添加</button></div>
+          </div>
+          <div class="sh-media-thumbs" style="margin-top:14px">
+            <label class="up-item"><div class="fl">主图</div><div class="up up-sm" data-up="p1"><svg class="ic"><use href="#i-up"/></svg><span>点击上传</span><input type="file" accept="image/*" hidden data-upfile="p1"></div></label><label class="up-item"><div class="fl">图片2</div><div class="up up-sm" data-up="p2"><svg class="ic"><use href="#i-up"/></svg><span>点击上传</span><input type="file" accept="image/*" hidden data-upfile="p2"></div></label><label class="up-item"><div class="fl">图片3</div><div class="up up-sm" data-up="p3"><svg class="ic"><use href="#i-up"/></svg><span>点击上传</span><input type="file" accept="image/*" hidden data-upfile="p3"></div></label><label class="up-item"><div class="fl">图片4</div><div class="up up-sm" data-up="p4"><svg class="ic"><use href="#i-up"/></svg><span>点击上传</span><input type="file" accept="image/*" hidden data-upfile="p4"></div></label>
+          </div>
+          <div class="sh-note">修改会在保存后生效</div>
+        </div>
+      </section>
+
+      <!-- AI 商品识别：完整保留方案 A 第三页签内容 -->
+      <section class="sh-card" id="cardAI">
+        <div class="sh-card-h"><div><div class="sh-card-t">AI 商品识别</div>
+          <div class="sh-card-d">旷视 · 启用后可使用标准库同步与训练素材学习</div></div>
+          <button type="button" class="sw" data-sw="ai" aria-label="启用 AI 商品识别"></button></div>
+        <div class="sh-card-b collapse-body">
+          <div class="sh-sline" style="padding-top:0"><span class="sh-card-d" style="margin:0">识别服务商</span>
+            <div class="tg" data-tg="vendor"><button type="button" class="on">旷视</button><button type="button">拓元</button></div></div>
+          <dl class="kv2" style="margin-top:14px">
+            <dt>申请人</dt><dd>Nico Demo</dd><dt>所属租户</dt><dd>平台</dd>
+            <dt>提交时间</dt><dd>—</dd><dt>批准时间</dt><dd>—</dd>
+            <dt>审批状态</dt><dd><span class="badge badge-secondary">未提交</span></dd>
+          </dl>
+          <div class="sh-sline"><div><div class="st">标准库同步</div><div class="sd">有 GTIN 时可先从旷视标准库同步算法 SKU，默认使用第一条 GTIN；未命中再上传训练素材提交学习。</div></div>
+            <button type="button" class="btn btn-outline btn-sm" data-sync><svg class="ic"><use href="#i-sync"/></svg>从标准库同步</button></div>
+          <div class="sh-note">请先填写商品条码</div>
+          <div class="sh-card-t" style="margin:16px 0 10px">AI 训练素材</div>
+          <div class="sh-media-thumbs">
+            <label class="up-item"><div class="fl">前视图 *</div><div class="up up-sm" data-up="a1"><svg class="ic"><use href="#i-up"/></svg><span>点击上传</span><input type="file" accept="image/*" hidden data-upfile="a1"></div></label><label class="up-item"><div class="fl">后视图 *</div><div class="up up-sm" data-up="a2"><svg class="ic"><use href="#i-up"/></svg><span>点击上传</span><input type="file" accept="image/*" hidden data-upfile="a2"></div></label><label class="up-item"><div class="fl">左视图 *</div><div class="up up-sm" data-up="a3"><svg class="ic"><use href="#i-up"/></svg><span>点击上传</span><input type="file" accept="image/*" hidden data-upfile="a3"></div></label><label class="up-item"><div class="fl">右视图 *</div><div class="up up-sm" data-up="a4"><svg class="ic"><use href="#i-up"/></svg><span>点击上传</span><input type="file" accept="image/*" hidden data-upfile="a4"></div></label>
+          </div>
+          <div class="sh-media-thumbs" style="margin-top:10px">
+            <label class="up-item"><div class="fl">顶部视图 *</div><div class="up up-sm" data-up="a5"><svg class="ic"><use href="#i-up"/></svg><span>点击上传</span><input type="file" accept="image/*" hidden data-upfile="a5"></div></label><label class="up-item"><div class="fl">底部视图 *</div><div class="up up-sm" data-up="a6"><svg class="ic"><use href="#i-up"/></svg><span>点击上传</span><input type="file" accept="image/*" hidden data-upfile="a6"></div></label><label class="up-item"><div class="fl">条形码图片 *</div><div class="up up-sm" data-up="a7"><svg class="ic"><use href="#i-up"/></svg><span>点击上传</span><input type="file" accept="image/*" hidden data-upfile="a7"></div></label>
+            <div class="up-item"><div class="fl">补充图片（可选）</div><button type="button" class="btn btn-outline btn-sm" style="height:96px;width:100%" data-add-more><svg class="ic"><use href="#i-plus"/></svg>添加图片</button></div>
+          </div>
+          <dl class="kv2" style="margin-top:16px">
+            <dt>算法 SKU</dt><dd>提交学习后可见</dd><dt>学习状态</dt><dd><span class="badge badge-outline">未提交</span></dd>
+            <dt>模型版本</dt><dd>创建后可见</dd><dt>训练状态</dt><dd>待训练</dd><dt>最近训练时间</dt><dd>创建后可见</dd>
+          </dl>
+        </div>
+      </section>
+      <div class="sh-footnote" id="footNote">修改会在保存后生效</div>
+    </main>
+
+    <aside class="sh-side">
+      <section class="sh-card sh-side-card">
+        <div class="sh-status"><span class="dot"></span>启用中</div>
+        <div class="sh-note" style="margin-top:6px">全部渠道 · 无目录</div>
+        <div class="sh-side-row"><span class="k">审批状态</span><span class="v"><span class="badge badge-secondary">未提交</span></span></div>
+      </section>
+      <section class="sh-card sh-side-card">
+        <div class="sh-side-row"><span class="k">商品分类 <span class="req">*</span></span><span class="v"><select class="input"><option>饮料</option><option>零食</option><option>乳品</option><option>日化</option></select><svg class="ic"><use href="#i-chev"/></svg></span></div>
+        <div class="sh-side-row"><span class="k">租户</span><span class="v"><input value="MVP Default Operator" disabled></span></div>
+        <div class="sh-side-row"><span class="k">品牌</span><span class="v"><input value="—"></span></div>
+        <div class="sh-side-row"><span class="k">产地</span><span class="v"><input value="—"></span></div>
+        <div class="sh-side-row"><span class="k">计量单位</span><span class="v"><input value="罐"></span></div>
+        <div class="sh-side-row"><span class="k">销售价</span><span class="v">¥ <span id="sidePrice">1.00</span></span></div>
+      </section>
+      <section class="sh-card sh-side-card">
+        <div class="sh-side-row"><span class="k">商品标签</span><span class="v"><button type="button" class="btn btn-ghost btn-xs" data-open="tags"><svg class="ic"><use href="#i-plus"/></svg>添加</button></span></div>
+        <div class="sh-side-row"><span class="k">所属集合</span><span class="v"><button type="button" class="btn btn-ghost btn-xs" data-open="cols"><svg class="ic"><use href="#i-plus"/></svg>添加</button></span></div>
+        <div id="box-tags" hidden class="sh-note">暂无标签</div>
+        <div id="box-cols" hidden class="sh-note">暂无集合</div>
+      </section>
+      <section class="sh-card sh-side-card">
+        <div class="sh-card-t" style="margin-bottom:8px">AI 识别摘要</div>
+        <div class="sh-ai-row"><span class="k">服务商</span><span class="v">旷视</span></div>
+        <div class="sh-ai-row"><span class="k">学习状态</span><span class="v">未提交</span></div>
+        <div class="sh-ai-row"><span class="k">训练状态</span><span class="v">待训练</span></div>
+        <button type="button" class="sh-pill" style="margin-top:12px" data-sync><svg class="ic"><use href="#i-sync"/></svg>AI 识别 · 标准库同步</button>
+      </section>
+    </aside>
+  </div>
+</div>
+<div id="toasts"></div>
+<script>
+
+(function(){
+  var shell=document.getElementById('pfShell'), toasts=document.getElementById('toasts');
+  var state='view';
+  function toast(t,d){var e=document.createElement('div');e.className='toast';
+    e.innerHTML='<svg class="ic"><use href="#i-check"/></svg><div><div class="toast-t">'+t+'</div>'+(d?'<div class="toast-d">'+d+'</div>':'')+'</div>';
+    toasts.appendChild(e);setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove()},220)},2600)}
+  function setMode(m){
+    state=m;
+    shell.classList.toggle('readonly',m==='view');
+    shell.classList.toggle('viewonly',m!=='view');
+    document.querySelectorAll('[data-mode]').forEach(function(b){b.classList.toggle('on',b.dataset.mode===m)});
+    document.getElementById('sideTitle').textContent=m==='create'?'新建商品':(m==='edit'?'编辑商品':(document.getElementById('fName').value||'百事可乐'));
+    var e=document.getElementById('topEdit'), c=document.getElementById('topCancel'), p=document.getElementById('topPrimary');
+    e.hidden=m!=='view';c.hidden=m==='view';p.hidden=m==='view';p.textContent=m==='create'?'创建':'保存';
+    document.getElementById('footNote').hidden=(m!=='view');
+    document.querySelectorAll('input,select,textarea').forEach(function(el){if(el.dataset.upfile!==undefined)return;el.disabled=(m==='view')});
+    document.querySelector('.sh-edit-area').contentEditable=(m!=='view');
+  }
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-mode]');if(b){setMode(b.dataset.mode);return}
+    if(ev.target.closest('[data-back]')){toast('返回商品列表','设计稿演示态');return}
+    if(ev.target.closest('#topEdit')){setMode('edit');toast('已切换到编辑态');return}
+    if(ev.target.closest('#topCancel')){setMode('view');toast('已放弃修改');return}
+    if(ev.target.closest('#topPrimary')){var t=state==='create'?'商品已创建':'商品已保存';setMode('view');toast(t,'修改会在保存后生效');return}
+    var chip=ev.target.closest('[data-open]');if(chip){
+      var box=document.getElementById('box-'+chip.dataset.open);if(!box)return;
+      var on=box.hidden;box.hidden=!on;chip.classList.toggle('on',on);return;
+    }
+    var tg=ev.target.closest('[data-tg] button');if(tg){tg.parentNode.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});tg.classList.add('on');return}
+    var sw=ev.target.closest('[data-sw]');if(sw){sw.classList.toggle('on');return}
+    if(ev.target.closest('[data-add-gtin]')){
+      var row=document.createElement('div');row.className='sh-inline';row.style.marginTop='8px';
+      row.innerHTML='<input class="input" style="width:220px" placeholder="输入标准商品条码（GTIN）"><button type="button" class="btn btn-ghost btn-icon btn-sm"><svg class="ic"><use href="#i-trash"/></svg></button>';
+      row.querySelector('button').onclick=function(){row.remove()};
+      document.getElementById('gtinRows').appendChild(row);return;
+    }
+    if(ev.target.closest('[data-add-attr]')){
+      var host=document.getElementById('attrRows'), row=document.createElement('div');row.className='attr-row';row.style.marginTop='8px';
+      row.innerHTML='<input class="input" placeholder="属性名称"><input class="input" placeholder="属性值"><button type="button" class="btn btn-ghost btn-icon btn-sm"><svg class="ic"><use href="#i-trash"/></svg></button>';
+      row.querySelector('button').onclick=function(){row.remove()};host.appendChild(row);return;
+    }
+    if(ev.target.closest('[data-sync]')){
+      toast('已按第一条 GTIN 查询标准库','演示：未命中时可上传训练素材提交学习');return;
+    }
+    if(ev.target.closest('[data-add-more]')){toast('已添加补充图片位','演示态');return}
+    if(ev.target.closest('[data-collapse]')){
+      var body=ev.target.closest('.sh-card').querySelector('.collapse-body');
+      if(body){body.hidden=!body.hidden;ev.target.textContent=body.hidden?'展开':'收起'}return;
+    }
+    if(ev.target.closest('[data-goai]')){var el=document.getElementById('cardAI');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+  });
+  document.addEventListener('change',function(ev){
+    var f=ev.target.dataset.upfile;if(!f)return;
+    var file=ev.target.files&&ev.target.files[0];if(!file)return;
+    var box=document.querySelector('[data-up="'+f+'"]');if(!box)return;
+    var r=new FileReader();r.onload=function(e){
+      var img=document.createElement('img');img.src=e.target.result;
+      box.querySelectorAll('img').forEach(function(x){x.remove()});box.appendChild(img);
+      box.querySelectorAll('svg,span').forEach(function(x){x.style.display='none'});
+    };r.readAsDataURL(file);
+  });
+  function calc(){
+    var p=parseFloat(document.getElementById('fPrice').value), c=parseFloat(document.getElementById('fCost').value);
+    var profit=(!isNaN(p)&&!isNaN(c))?(p-c):null;
+    document.getElementById('fProfit').textContent=profit===null?'—':profit.toFixed(2);
+    document.getElementById('fRate').textContent=(profit===null||!p)?'—':(profit/p*100).toFixed(1)+'%';
+    document.getElementById('sidePrice').textContent=isNaN(p)?'—':p.toFixed(2);
+  }
+  document.getElementById('fPrice').addEventListener('input',calc);
+  document.getElementById('fCost').addEventListener('input',calc);
+  document.getElementById('fName').addEventListener('input',function(){if(state==='view')document.getElementById('sideTitle').textContent=this.value||'—'});
+  var h=location.hash.replace('#','');
+  if(h==='create')setMode('create');
+  if(h==='edit')setMode('edit');
+  if(h==='ai'){setMode('create');setTimeout(function(){var el=document.getElementById('cardAI');if(el)el.scrollIntoView()},80)}
+  setMode(state);
+})();
+
+</script>
+</body>
+</html>

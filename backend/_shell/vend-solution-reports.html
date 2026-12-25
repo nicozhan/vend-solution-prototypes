@@ -155,6 +155,14 @@
   /* 预包装 2.0：同目录 prepack2/index.html 整页嵌入，保留生产 UI */
   .content.pp2-mode{padding:0;max-width:none}
   .pp2-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
+  /* 预包装商品：同目录 prepack-catalog.html 整页嵌入（embed=1 隐藏导出页侧栏，列表与右侧抽屉完整保留） */
+  .content.prepack-catalog-mode{padding:0;max-width:none}
+  .prepack-catalog-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
+  /* 预包装产品 2：shadcn preset b1ZzrZbu5 列表页整页嵌入（embed=1 由宿主菜单接管导航） */
+  .content.prepack-v2-mode{padding:0;max-width:none}
+  .prepack-v2-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
+  body.pv2-fulltop .topbar{display:none}
+  body.pv2-fulltop .prepack-v2-frame{height:100vh;height:100dvh}
   /* 商品模板：同目录 product-template/index.html 整页嵌入（embed=1 隐藏原型外壳） */
   .content.tpl-mode{padding:0;max-width:none}
   .tpl-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
@@ -845,6 +853,11 @@
   .mx2-edit-act button{width:20px;height:20px;border:0;border-radius:var(--r-xs);background:var(--ds-brand-bg);color:var(--ds-brand);font-size:12px;line-height:16px;display:grid;place-items:center;cursor:pointer;padding:0}
   .mx2-edit-act button:last-child{background:var(--ds-surface-2);color:var(--ds-text-2)}
   .mx2-table tr.mx2-grp-row td{background:var(--ds-surface-2);font-weight:600;font-size:12.5px;line-height:18px;color:var(--ds-text-2);height:38px}
+  /* English-based Localization: compact badges and min-width keep CJK/Thai cells readable */
+  .mx2-page.el-matrix .mx2-table{min-width:720px}
+  .mx2-page.el-matrix .mx2-table th,.mx2-page.el-matrix .mx2-table td{padding:8px 6px}
+  .mx2-page.el-matrix .mx2-table td.mx2-ai .t,.mx2-page.el-matrix .mx2-table td.mx2-human .t,.mx2-page.el-matrix .mx2-table td.mx2-manual .t{padding-right:0;padding-top:20px;font-size:12px;line-height:16px}
+  .mx2-page.el-matrix .mx2-aib,.mx2-page.el-matrix .mx2-hum{height:17px;padding:0 4px;font-size:9px;top:3px;right:4px;border-radius:3px}
   .mx2-aichip{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 7px;border-radius:var(--r-pill);background:rgba(255,255,255,.22);font-size:12px;font-weight:600;line-height:16px}
   .mx2-aiwrap{position:relative}
   .mx2-pop{position:absolute;right:0;top:40px;width:220px;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--r-lg);box-shadow:var(--sh-pop);padding:8px;z-index:30}
@@ -960,7 +973,6 @@
   <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></symbol>
 <symbol id="i-param" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h8M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="14.5" cy="7" r="2.2"/><circle cx="8.5" cy="12" r="2.2"/><circle cx="14.5" cy="17" r="2.2"/></symbol>
 <symbol id="i-pay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 14.5h4"/></symbol>
-<symbol id="i-billing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
 <symbol id="i-notification" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
 <symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
@@ -976,6 +988,7 @@
     <button class="nav-item" data-mod="catalog" data-tip="商品"><svg class="ic"><use href="#i-catalog"/></svg><span class="nav-label">商品</span><span class="nav-caret">›</span></button>
     <div class="nav-children" id="catalogChildren">
       <button class="nav-child" data-catsub="prepack"><span class="nc-dot"></span><span>预包装商品</span></button>
+      <button class="nav-child" data-catsub="prepackv2"><span class="nc-dot"></span><span>预包装产品 2</span></button>
       <button class="nav-child" data-catsub="freshmadeui"><span class="nc-dot"></span><span>现制商品</span></button>
       <button class="nav-child" data-catsub="prepack2"><span class="nc-dot"></span><span>预包装 2.0</span></button>
       <button class="nav-child" data-catsub="template"><span class="nc-dot"></span><span>商品模板</span></button>
@@ -992,8 +1005,8 @@
     <div class="nav-sec">NEW</div>
     <button class="nav-item" data-mod="notification" data-tip="通知中心"><svg class="ic"><use href="#i-notification"/></svg><span class="nav-label">通知中心</span><span class="nav-badge" id="navUnread" hidden></span></button>
     <button class="nav-item" data-mod="alert" data-tip="告警"><svg class="ic"><use href="#i-alert"/></svg><span class="nav-label">告警</span></button>
-    <button class="nav-item" data-mod="billing" data-tip="订阅与计费"><svg class="ic"><use href="#i-billing"/></svg><span class="nav-label">订阅与计费</span></button>
     <button class="nav-item" data-mod="settings" data-tip="系统设置"><svg class="ic"><use href="#i-settings"/></svg><span class="nav-label">系统设置</span></button>
+    <button class="nav-item" data-mod="localization" data-tip="Localization"><svg class="ic"><use href="#i-globe"/></svg><span class="nav-label">Localization</span></button>
   </nav>
 
   <!-- 二级菜单 -->
@@ -1167,7 +1180,7 @@ const SECTIONS={
   analytics:{name:'报表与分析',sub:'7 个模块 · 按优先级开放',foot:'P0 基础统计 · P1 需数据前提<br />P2 自定义分析',
     subs:MODULES.map(m=>({id:m.id,name:m.name,pri:m.pri}))},
   catalog:{name:'商品',sub:'预包装商品 · 现制商品',foot:'商品库 · 配方',
-    subs:[{id:'prepack',name:'预包装商品'},{id:'freshmadeui',name:'现制商品'},{id:'prepack2',name:'预包装 2.0'},{id:'template',name:'商品模板'}]},
+    subs:[{id:'prepack',name:'预包装商品'},{id:'prepackv2',name:'预包装产品 2'},{id:'freshmadeui',name:'现制商品'},{id:'prepack2',name:'预包装 2.0'},{id:'template',name:'商品模板'}]},
   machine:{name:'机器',sub:'设备资产 · 机器模板',foot:'设备资产<br />模板配置',
     subs:[{id:'list',name:'机器列表'},{id:'template',name:'机器模板'}]},
   /* 订单：整页嵌入 orders/index.html（保留生产 UI，iframe 隔离样式） */
@@ -1195,9 +1208,9 @@ const SECTIONS={
     subs:[{id:'taggroup',name:'标签&分组管理'},{id:'lang',name:'本地化和语言'},{id:'alertsettings',name:'告警和通知'}]},
   brandcomp:{name:'品牌组件',sub:'品牌与型号 · 组件库',foot:'品牌组件原型<br />整页嵌入',
     subs:[{id:'models',name:'品牌 & 型号'},{id:'components',name:'组件库'}]},
-  /* 订阅与计费中心：租户端 5 页；起步包 ¥700、按当月自然日折算、1 积分=1 AI Point、积分 12 个月、本版仅 CNY */
-  billing:{name:'订阅与计费',sub:'套餐 · 用量 · 积分 · 账单',foot:'按合同计费模型展示<br />本版仅人民币结算',
-    subs:[{id:'plan',name:'套餐与账单'},{id:'usage',name:'用量与额度'},{id:'credits',name:'积分账户'},{id:'invoices',name:'账单与发票'},{id:'subtenant',name:'子租户计费'}]}
+  /* Localization: English source (en-US), standalone from Chinese settings */
+  localization:{name:'Localization',sub:'',foot:'',
+    subs:[{id:'lang',name:'Language'},{id:'matrix',name:'Content Matrix'}]}
 };
 
 /* ============================================================
@@ -2034,8 +2047,7 @@ const ROOT_FAULTS=[
    6. 渲染器
    ============================================================ */
 const state={role:'admin',sec:'analytics',mod:'overview',tab:'sales',trend:'paid',sort:null,rankBy:'point',subtab:'point',
-  rootRole:'global',rootTab:'country',rootCountry:0,rootPeriod:2,rootSort:'device',tagOpen:false,listType:'PACKAGED_PRODUCT',billModel:'subscription'};
-try{ if(localStorage.getItem('vendsolution_bill_model_demo')==='gmv') state.billModel='gmv'; }catch(err){}
+  rootRole:'global',rootTab:'country',rootCountry:0,rootPeriod:2,rootSort:'device',tagOpen:false,listType:'PACKAGED_PRODUCT'};
 
 function kpiHTML(k){
   const raw=String(k.d||'—'), flat=raw==='—'||raw==='-', down=raw.charAt(0)==='-'||raw.charAt(0)==='−';
@@ -3001,69 +3013,6 @@ function oldUIPage(){
     '<div class="tbl-wrap"><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'+
     '<div class="tbl-ft"><span>显示 1-20 / 71 个配方</span>'+pager+'</div></div>'+
     oldUIColCfgHTML()+oldUIConfirmHTML()+
-  '</div>';
-}
-function catalogPage(){
-  const type='PACKAGED_PRODUCT';
-  state.listType=type;
-  const title='预包装商品';
-  const newLabel='+新建';
-  const uniq=function(k){ return PREPACK_ROWS.map(r=>r[k]).filter((v,i,a)=>v&&v!=='—'&&a.indexOf(v)===i); };
-  const rows=PREPACK_ROWS.slice().filter(function(r){
-    const hay=(r.name+' '+(r.sku||'')).toLowerCase();
-    return (!PRE.q||hay.indexOf(PRE.q.toLowerCase())>=0) &&
-      (!PRE.cat||r.cat===PRE.cat) && (!PRE.tenant||r.tenant===PRE.tenant) &&
-      (!PRE.updater||r.creator===PRE.updater) &&
-      (!PRE.tag||objTagsOf(type,r.id).some(t=>t.id===PRE.tag)) &&
-      tagFilterPass(type,r.id) && groupFilterPass(type,r.id);
-  });
-  const dimSel=function(key,label,opts){
-    const items=opts.map(function(v){ return Array.isArray(v)?v:[v,v]; });
-    return '<label class="fitem"><select class="oldui-sel" data-predim="'+key+'" aria-label="'+label+'"><option value="">'+label+' ▾</option>'+
-      items.map(function(it){ return '<option value="'+esc(it[0])+'"'+(PRE[key]===it[0]?' selected':'')+'>'+esc(it[1])+'</option>'; }).join('')+'</select></label>'; };
-  const sv=function(d){ return '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'; };
-  const icoFilter=sv('<path d="M3 4.5h14l-5.4 6.3v4.6l-3.2 1.6v-6.2L3 4.5z"/>');
-  const icoRefresh=sv('<path d="M16.6 9.2a6.7 6.7 0 1 0 .8 4.3"/><path d="M17.3 4.3v5h-5"/>');
-  const icoClear=sv('<path d="M3 4.5h14l-5.4 6.3v4.6l-3.2 1.6v-6.2L3 4.5z"/><path d="M3.5 3.2l13.2 13.2"/>');
-  const icoCols=sv('<rect x="3" y="4.5" width="14" height="11" rx="1.5"/><path d="M8 4.5v11M13 4.5v11"/>');
-  const icoSearch=sv('<circle cx="8.5" cy="8.5" r="4.5"/><path d="M12 12l4 4"/>');
-  const search='<label class="fitem pre-search"><span class="ps-ico">'+icoSearch+'</span><input data-preq value="'+esc(PRE.q)+'" placeholder="搜索商品名称 / 条码..." aria-label="搜索商品名称 / 条码..."></label>';
-  const tagOpts=enabledOf('TAG',type).map(t=>[t.id,t.name]);
-  const filters=dimSel('cat','分组',uniq('cat'))+dimSel('tenant','租户',uniq('tenant'))+
-    dimSel('tag','标签',tagOpts)+dimSel('updater','更新者',uniq('creator'));
-  const ops='<span class="fbar-spacer"></span><span class="fbar-ops">'+
-    '<button class="btn ico" data-prefilter title="过滤" aria-label="过滤">'+icoFilter+'</button>'+
-    '<button class="btn ico" data-prerefresh title="刷新" aria-label="刷新">'+icoRefresh+'</button>'+
-    '<button class="btn ico" data-preclear title="清除过滤" aria-label="清除过滤">'+icoClear+'</button></span>';
-  const cols=PRE_COLS.filter(function(c){return PRE.cols[c[0]];});
-  const badgeDot=function(on,text){ return '<span class="badge '+(on?'ok':'muted')+'">'+(on?'● ':'○ ')+esc(text)+'</span>'; };
-  const cell=function(r,k){
-    if(k==='img') return '<td><img class="oldui-thumb" src="'+esc(r.img||OLDUI_IMG)+'" alt=""></td>';
-    if(k==='name') return '<td><span class="strong">'+esc(r.name)+'</span></td>';
-    if(k==='tag') return '<td>'+tagCellHTML(type,r.id)+'</td>';
-    if(k==='ai') return '<td>'+badgeDot(r.ai==='已启用',r.ai)+'</td>';
-    if(k==='status') return '<td>'+badgeDot(r.status==='启用',r.status)+'</td>';
-    return '<td class="muted">'+esc(r[k]||'')+'</td>';
-  };
-  const cbHead='<th style="width:34px"><input type="checkbox" data-preselall'+(rows.length&&rows.every(r=>SET.objSel[r.id])?' checked':'')+' aria-label="全选"></th>';
-  const cbCell=function(r){ return '<td><input type="checkbox" data-presel="'+r.id+'"'+(SET.objSel[r.id]?' checked':'')+' aria-label="选择"></td>'; };
-  const head='<tr>'+cbHead+cols.map(function(c){return '<th>'+esc(c[1])+'</th>';}).join('')+'<th>操作</th><th style="width:34px"><button class="btn ico" data-precolopen title="列设置" aria-label="列设置">'+icoCols+'</button></th></tr>';
-  const body=rows.map(function(r){
-    return '<tr'+(SET.objSel[r.id]?' style="background:var(--accent-weak)"':'')+'>'+cbCell(r)+cols.map(function(c){return cell(r,c[0]);}).join('')+
-      '<td><div class="row-actions"><span class="lnk" data-precopy="'+esc(r.id)+'">复制</span><span class="lnk" data-prestatus="'+esc(r.id)+'">'+(r.status==='启用'?'禁用':'启用')+'</span><span class="lnk danger" data-predel="'+esc(r.id)+'">删除</span></div></td><td></td></tr>';
-  }).join('');
-  const selKeys=rows.filter(r=>SET.objSel[r.id]).map(r=>r.id);
-  const bulk=selKeys.length? '<div class="set-bar bulk-inline"><span>已选择 <b>'+selKeys.length+'</b> 项</span><span class="sp"></span>'+
-    '<button class="btn" data-setbar="setBoth">分组&标签</button>'+(SET.popup?setPopupHTML():'')+'</div>' : '';
-  return '<div class="page pre-page">'+
-    '<div class="page-hd"><div><div class="ttl"><h2>'+esc(title)+'</h2></div></div>'+
-    '<div class="hd-act"><button class="btn" data-setopen="BOTH">分组&标签</button><button class="btn accent" data-act="new">'+esc(newLabel)+'</button></div></div>'+
-    '<div class="filterbar">'+search+filters+ops+'</div>'+
-    bulk+
-    '<div class="tbl-panel">'+
-    '<div class="tbl-wrap"><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'+
-    '</div>'+
-    preColCfgHTML()+
   '</div>';
 }
 
@@ -4147,6 +4096,268 @@ function locWriteProd(){
 }
 
 /* ============================================================
+   6.6 English-based Localization (standalone, source = en-US)
+   Independent of §6.5 so the Chinese "Localization & Language"
+   settings remain untouched.
+   ============================================================ */
+const EL_LANGS=[
+  {code:'en-US',name:'English',native:'English',flag:'🇺🇸',country:'United States',enabled:true,def:true},
+  {code:'zh-CN',name:'Simplified Chinese',native:'简体中文',flag:'🇨🇳',country:'China',enabled:true,def:false},
+  {code:'ja-JP',name:'Japanese',native:'日本語',flag:'🇯🇵',country:'Japan',enabled:true,def:false},
+  {code:'zh-TW',name:'Traditional Chinese',native:'繁體中文',flag:'🇨🇳',country:'Taiwan, China',enabled:true,def:false},
+  {code:'th-TH',name:'Thai',native:'ไทย',flag:'🇹🇭',country:'Thailand',enabled:true,def:false},
+  {code:'vi-VN',name:'Vietnamese',native:'Tiếng Việt',flag:'🇻🇳',country:'Vietnam',enabled:true,def:false}
+];
+const EL_CATALOG=[
+  {locale:'zh-TW',flag:'🇨🇳',country:'Taiwan, China',langEn:'Traditional Chinese',native:'繁體中文'},
+  {locale:'ja-JP',flag:'🇯🇵',country:'Japan',langEn:'Japanese',native:'日本語'},
+  {locale:'ko-KR',flag:'🇰🇷',country:'South Korea',langEn:'Korean',native:'한국어'},
+  {locale:'en-SG',flag:'🇸🇬',country:'Singapore',langEn:'English',native:'English'},
+  {locale:'ms-MY',flag:'🇲🇾',country:'Malaysia',langEn:'Malay',native:'Bahasa Melayu'},
+  {locale:'id-ID',flag:'🇮🇩',country:'Indonesia',langEn:'Indonesian',native:'Bahasa Indonesia'},
+  {locale:'fil-PH',flag:'🇵🇭',country:'Philippines',langEn:'Filipino (Tagalog)',native:'Filipino'},
+  {locale:'km-KH',flag:'🇰🇭',country:'Cambodia',langEn:'Khmer',native:'ខ្មែរ'},
+  {locale:'my-MM',flag:'🇲🇲',country:'Myanmar',langEn:'Burmese',native:'မြန်မာ'},
+  {locale:'lo-LA',flag:'🇱🇦',country:'Laos',langEn:'Lao',native:'ລາວ'},
+  {locale:'ms-BN',flag:'🇧🇳',country:'Brunei',langEn:'Malay',native:'Bahasa Melayu'},
+  {locale:'tet-TL',flag:'🇹🇱',country:'Timor-Leste',langEn:'Tetum',native:'Tetun'},
+  {locale:'zh-HK',flag:'🇭🇰',country:'Hong Kong, China',langEn:'Cantonese',native:'粵語'},
+  {locale:'fr-FR',flag:'🇫🇷',country:'France',langEn:'French',native:'Français'},
+  {locale:'de-DE',flag:'🇩🇪',country:'Germany',langEn:'German',native:'Deutsch'},
+  {locale:'es-ES',flag:'🇪🇸',country:'Spain',langEn:'Spanish',native:'Español'}
+];
+const elT=()=>EL_LANGS.slice(1).map(x=>x.code);
+const elLabel=s=>{
+  const m={'商品':'Products','现制类':'Fresh-made','预包装类':'Packaged','名字':'Name',
+    '原料':'Ingredients','分组':'Groups','标签':'Tags','二次配置':'Customization',
+    'SKU 名字':'SKU Name','介绍':'Description'};
+  let t=m[s]||String(s);
+  [['配置组','Option Group'],['杯型','Cup Size'],['糖度','Sweetness']].forEach(p=>{ t=t.split(p[0]).join(p[1]); });
+  return t;
+};
+const EL_FIELDS=(function(){
+  const row=r=>{
+    if(r.grp) return {grp:true,name:elLabel(r.name)};
+    const en=(MX_AI[r.src]&&MX_AI[r.src]['en-US'])||r.src;
+    const cells={'en-US':{t:en,by:'src'}};
+    elT().forEach(l=>{ if(r.cells[l]) cells[l]={t:r.cells[l].t,by:r.cells[l].by}; });
+    return {src:en,id:r.id,cells};
+  };
+  return MX_FIELDS.map(c=>({id:c.id,name:elLabel(c.name),children:c.children.map(g=>({
+    id:g.id,name:elLabel(g.name),leaves:g.leaves.map(f=>({id:f.id,name:elLabel(f.name),rows:f.rows.map(row)}))
+  }))}));
+})();
+/* English-source AI dictionary derived from MX_AI (Chinese source -> target locales) */
+const EL_AI=(function(){
+  const out={};
+  Object.keys(MX_AI).forEach(cn=>{
+    const m=MX_AI[cn], en=m['en-US'];
+    if(!en) return;
+    if(!out[en]) out[en]={};
+    elT().forEach(l=>{ if(m[l]) out[en][l]=m[l]; });
+  });
+  return out;
+})();
+const EL={field:'f-name',onlyMiss:false,filter:'c-goods',open:{'c-goods':true,'g-made':true},
+  edit:null,aiPop:false,busy:false,addOpen:false,addPick:null,langEdit:null};
+const elFind=id=>{ for(const c of EL_FIELDS) for(const g of c.children) for(const f of g.leaves) if(f.id===id) return f; };
+const elGroup=id=>{ for(const c of EL_FIELDS) for(const g of c.children) if(g.leaves.some(f=>f.id===id)) return g; };
+const elRows=()=>elFind(EL.field).rows.map((r,i)=>({r,i})).filter(x=>!x.r.grp);
+const elMiss=r=>elT().filter(l=>!r.cells[l]).length;
+function elTreeHTML(){
+  return '<div class="mx2-tree"><div class="mx2-tree-hd"><span>Field Navigation</span><span>'+EL_FIELDS.length+' categories</span></div>'+
+    EL_FIELDS.filter(c=>EL.filter==='all'||c.id===EL.filter).map(c=>{
+      const copen=EL.open[c.id];
+      return '<div class="mx2-cat" data-el-grp="'+c.id+'"><span class="arw">'+(copen?'▾':'▸')+'</span>'+esc(c.name)+'</div>'+
+        (copen?c.children.map(g=>{
+          const gopen=EL.open[g.id];
+          return '<div class="mx2-grp sub" data-el-grp="'+g.id+'"><span class="arw">'+(gopen?'▾':'▸')+'</span>'+esc(g.name)+'</div>'+
+            (gopen?g.leaves.map(f=>'<div class="mx2-leaf'+(f.id===EL.field?' on':'')+'" data-el-field="'+f.id+'">'+esc(f.name)+'<span class="ct">'+(f.rows.filter(r=>!r.grp).reduce((n,r)=>n+elMiss(r),0)||f.rows.filter(r=>!r.grp).length)+'</span></div>').join(''):'');
+        }).join(''):'');
+    }).join('')+'</div>';
+}
+function elCellHTML(ri,li){
+  const r=elFind(EL.field).rows[ri],loc=EL_LANGS[li],c=r.cells[loc.code],key=ri+':'+li;
+  if(li===0) return '<td class="mx2-src"><span class="t">'+esc(c?c.t:r.src)+'</span></td>';
+  if(EL.edit&&EL.edit.ri===ri&&EL.edit.li===li)
+    return '<td class="mx2-cell mx2-editing" data-el-cell="'+key+'"><input class="mx2-inp" data-el-input value="'+esc(EL.edit.val)+'"><span class="mx2-edit-act"><button data-el-ok title="Save">✓</button><button data-el-cancel title="Cancel">✕</button></span></td>';
+  if(!c) return '<td class="mx2-cell mx2-miss" data-el-cell="'+key+'"><span class="t">Missing</span></td>';
+  const isAI=c.by==='ai', isHuman=(c.by==='human'||c.by==='manual');
+  const b=isAI?'<i class="mx2-aib">AI</i>':(isHuman?'<i class="mx2-hum">Human</i>':'');
+  return '<td class="mx2-cell '+(isAI?'mx2-ai':(isHuman?'mx2-human':''))+'" data-el-cell="'+key+'">'+b+'<span class="t">'+esc(c.t)+'</span></td>';
+}
+function elMatrix(){
+  const f=elFind(EL.field),g=elGroup(f.id),rows=elRows();
+  const miss=rows.reduce((n,x)=>n+elMiss(x.r),0),ai=rows.reduce((n,x)=>n+elT().filter(l=>x.r.cells[l]&&x.r.cells[l].by==='ai').length,0);
+  const shown=EL.onlyMiss?f.rows.filter(x=>x.grp||elMiss(x.r)):f.rows;
+  const opts=[['c-goods','Products']].map(o=>'<option value="'+o[0]+'"'+(EL.filter===o[0]?' selected':'')+'>'+o[1]+'</option>').join('');
+  let body='<colgroup><col style="width:158px">'+EL_LANGS.map(()=>'<col>').join('')+'</colgroup><thead><tr><th>Field / ID</th>'+
+    EL_LANGS.map(l=>'<th class="lang'+(l.def?' src':'')+'">'+esc(l.name)+'<span class="code">'+l.code+(l.def?' · Source':'')+'</span></th>').join('')+'</tr></thead><tbody>';
+  f.rows.forEach((r,ri)=>{
+    if(shown.indexOf(r)<0)return;
+    if(r.grp){ body+='<tr class="mx2-grp-row"><td colspan="'+(EL_LANGS.length+1)+'">'+esc(r.name)+'</td></tr>'; return; }
+    body+='<tr><td class="key">'+esc(r.src)+'<small>'+esc(r.id)+'</small></td>'+EL_LANGS.map((_,li)=>elCellHTML(ri,li)).join('')+'</tr>';
+  });
+  body+='</tbody>';
+  const acts='<span class="fitem"><select data-el-resource style="max-width:160px">'+opts+'</select></span>'+
+    '<span class="mx2-aiwrap"><button class="btn accent" data-el-ai'+(EL.busy?' disabled':'')+'><span class="mx2-aichip">AI</span>'+(EL.busy?'Translating…':'Translate Missing')+'</button>'+
+    '<div class="mx2-pop" data-el-pop'+(EL.aiPop?'':' hidden')+'><div class="mx2-pop-t">Translation Scope</div>'+
+    '<button class="opt" data-el-scope="page">This page only</button><button class="opt" data-el-scope="all">All fields</button>'+
+    '<div class="f"><button data-el-popclose>Cancel</button></div></div></span>';
+  return '<div class="page mx2-page el-matrix"><div class="page-hd"><div><div class="ttl"><h2>Content Matrix</h2></div></div><div class="hd-act">'+acts+'</div></div>'+
+    '<div class="mx2-wrap">'+elTreeHTML()+
+    '<div class="tbl-panel mx2-panel"><div class="tbl-hd"><span class="t">'+esc(g.name)+' · '+esc(f.name)+'</span>'+
+    '<span class="a mx2-tbar"><span class="mx2-hint"><i>AI</i>AI translation</span><span>Click any cell to edit · Enter moves to next cell</span></span></div>'+
+    '<div class="tbl-wrap"><table class="mx2-table">'+body+'</table></div>'+
+    '<div class="tbl-ft"><span>'+rows.length+' fields · '+rows.length*elT().length+' translation units'+(ai?' · '+ai+' AI translations':'')+'</span>'+
+    '<span class="pager">Translated '+(rows.length*elT().length-miss)+' · Missing '+miss+'</span></div></div></div></div>';
+}
+function elRender(){
+  document.getElementById('content').innerHTML=elPage();
+  if(EL.edit){ const inp=document.querySelector('[data-el-input]'); if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);} }
+}
+function elStartEdit(ri,li){
+  const r=elFind(EL.field).rows[ri],loc=EL_LANGS[li];
+  if(li===0||r.grp)return;
+  const c=r.cells[loc.code]; EL.edit={ri,li,val:c?c.t:''}; elRender();
+}
+function elCellList(){ const a=[]; elRows().forEach(x=>elT().forEach((_,li)=>a.push({ri:x.i,li:li+1}))); return a; }
+function elCommit(advance){
+  if(!EL.edit)return;
+  const {ri,li,val}=EL.edit,r=elFind(EL.field).rows[ri],loc=EL_LANGS[li].code,v=val.trim();
+  if(v) r.cells[loc]={t:v,by:'manual'}; else delete r.cells[loc];
+  const a=elCellList(),i=a.findIndex(x=>x.ri===ri&&x.li===li),nx=advance&&i>=0&&i+1<a.length?a[i+1]:null;
+  EL.edit=null;
+  if(nx){ EL.edit={ri:nx.ri,li:nx.li,val:elFind(EL.field).rows[nx.ri].cells[EL_LANGS[nx.li].code]?elFind(EL.field).rows[nx.ri].cells[EL_LANGS[nx.li].code].t:''}; elRender(); }
+  else { elRender(); if(advance) toast('Saved'); }
+}
+function elRunAI(scope){
+  const fields=scope==='page'?[EL.field]:EL_FIELDS.flatMap(c=>c.children).flatMap(g=>g.leaves.map(f=>f.id));
+  let n=0;
+  fields.forEach(fid=>elFind(fid).rows.forEach(r=>{
+    if(r.grp)return;
+    elT().forEach(l=>{ if(!r.cells[l]&&EL_AI[r.src]&&EL_AI[r.src][l]){ r.cells[l]={t:EL_AI[r.src][l],by:'ai'}; n++; } });
+  }));
+  EL.aiPop=false; EL.busy=false; elRender();
+  toast('Translated '+n+' items'+(scope==='page'?' (this page)':' (all fields)'));
+}
+function elLangSetting(){
+  const def=EL_LANGS.find(l=>l.def);
+  const rows=EL_LANGS.map(l=>{
+    const isDef=l.def;
+    return '<tr><td><div class="strong">'+l.flag+' '+esc(l.name)+'</div><div class="sub muted" style="font-size:11px">'+esc(l.country?l.country+' · ':'')+esc(l.native)+'</div></td>'+
+      '<td><span class="locale-tag">'+esc(l.code)+'</span></td>'+
+      '<td><label class="switch"><input type="checkbox" data-el-lang-toggle="'+l.code+'"'+(l.enabled?' checked':'')+(isDef?' disabled':'')+'><i></i></label></td>'+
+      '<td style="text-align:center"><span class="radio-dot'+(isDef?' on':'')+(l.enabled?'':' dis')+'" data-el-lang-default="'+l.code+'"></span></td>'+
+      '<td><button class="btn" data-el-langedit="'+l.code+'">Edit</button></td></tr>';
+  }).join('');
+  const addBtn = EL.addOpen ? '' : '<button class="btn accent" data-el-add>+ Add Language</button>';
+  let html='<div class="page"><div class="page-hd"><div><div class="ttl"><h2>Language</h2></div></div></div>'+
+    '<div class="loc-default"><div><div class="lbl">Default Language</div><div class="val">'+esc(def.name)+'<small>'+esc(def.code)+'</small></div></div>'+
+    '<div class="lbl" style="text-align:right">Terminals display this language by default · Missing translations fall back field by field</div></div>'+
+    '<div class="tbl-panel"><div class="tbl-hd"><span class="t">Available Languages</span><span class="a">'+addBtn+'</span></div>'+
+    '<div class="tbl-wrap"><table><thead><tr><th>Language</th><th>Locale</th><th>Enabled</th><th style="text-align:center">Default</th><th>Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="tbl-ft"><span>'+EL_LANGS.length+' languages · Platform supports '+EL_CATALOG.length+' presets</span><span>Default language cannot be disabled</span></div></div>';
+  if(EL.addOpen) html+=elAddModal();
+  if(EL.langEdit) html+=elLangEditDrawer(EL.langEdit);
+  html+='</div>';
+  return html;
+}
+function elLangEditDrawer(code){
+  const l=EL_LANGS.find(x=>x.code===code);
+  if(!l) return '';
+  const isDef=l.def;
+  return '<div class="mask on" data-el-close></div><div class="drawer on" style="width:420px"><div class="drawer-hd"><h3>Edit Language</h3><button class="drawer-x" data-el-close>×</button></div>'+
+    '<div class="drawer-bd"><div class="kv-list"><div class="kv"><span class="k">Locale Code</span><span class="v"><span class="locale-tag">'+esc(l.code)+'</span></span></div>'+
+    '<div class="kv"><span class="k">Flag / Country / Region</span><span class="v">'+l.flag+' '+esc(l.country||'')+'</span></div>'+
+    '<div class="field"><label>Language Name</label><input data-el-name value="'+esc(l.name)+'"></div>'+
+    '<div class="field"><label>Native Name</label><input data-el-native value="'+esc(l.native)+'"></div>'+
+    (isDef?'<div class="src">The default language cannot be disabled or deleted.</div>':
+      '<div class="field"><label>Enabled</label><label class="switch"><input type="checkbox" data-el-enabled'+(l.enabled?' checked':'')+'><i></i></label><span class="muted" style="font-size:12px;margin-left:8px">Existing translations are kept</span></div>')+
+    '</div><div class="drawer-ft"><button class="btn" data-el-close>Cancel</button><button class="btn accent" data-el-langsave="'+esc(l.code)+'">Save</button></div></div>';
+}
+function elAddModal(){
+  const rows=EL_CATALOG.map(l=>{
+    const added=EL_LANGS.some(t=>t.code===l.locale);
+    return '<div class="loc-add-row'+(added?' added':'')+(EL.addPick===l.locale?' on':'')+'"'+(added?'':' data-el-addpick="'+l.locale+'"')+'>'+
+      '<span class="flag">'+l.flag+'</span><span class="country">'+esc(l.country)+'</span><span class="len">'+esc(l.langEn)+'</span><span class="native">'+esc(l.native)+'</span>'+
+      '<span class="state">'+(added?'Added':'')+'</span></div>';
+  }).join('');
+  return '<div class="mask on" data-el-close></div><div class="drawer on" style="width:620px"><div class="drawer-hd"><h3>Add Language</h3><button class="drawer-x" data-el-close>×</button></div>'+
+    '<div class="drawer-bd"><div class="loc-add-grid"><div class="hd"><span>Flag</span><span>Country / Region</span><span>Language (English)</span><span>Native Name</span><span></span></div>'+rows+'</div></div>'+
+    '<div class="drawer-ft"><button class="btn" data-el-close>Cancel</button><button class="btn accent" data-el-addconfirm'+(EL.addPick?'':' disabled')+'>Add</button></div></div>';
+}
+function elPage(){
+  const m=state.mod;
+  const tabs='<div class="tabs loc-hub-tabs">'+
+    '<div class="tab'+(m==='lang'?' active':'')+'" data-eltab="lang">Language</div>'+
+    '<div class="tab'+(m==='matrix'?' active':'')+'" data-eltab="matrix">Content Matrix</div>'+
+    '</div>';
+  return '<div class="loc-hub"><div class="loc-hub-hd">'+tabs+'</div>'+
+    (m==='matrix'?elMatrix():elLangSetting())+'</div>';
+}
+function elHandleClick(e){
+  const t=e.target;
+  const tab=t.closest('[data-eltab]');
+  if(tab){ state.mod=tab.dataset.eltab; EL.edit=null; EL.aiPop=false; render(); return true; }
+  const close=t.closest('[data-el-close]');
+  if(close){ EL.edit=null; EL.addOpen=false; EL.addPick=null; EL.langEdit=null; elRender(); return true; }
+  const add=t.closest('[data-el-add]');
+  if(add){ EL.addOpen=true; elRender(); return true; }
+  const pick=t.closest('[data-el-addpick]');
+  if(pick){ EL.addPick=pick.dataset.elAddpick; elRender(); return true; }
+  const addConfirm=t.closest('[data-el-addconfirm]');
+  if(addConfirm){
+    if(EL.addPick){
+      const pl=EL_CATALOG.find(l=>l.locale===EL.addPick);
+      if(pl&&!EL_LANGS.some(x=>x.code===pl.locale)){
+        EL_LANGS.push({code:pl.locale,name:pl.langEn+' ('+pl.country+')',native:pl.native,flag:pl.flag,country:pl.country,enabled:true,def:false});
+        toast('Added language: '+pl.langEn+' ('+pl.locale+')');
+      }
+    }
+    EL.addOpen=false; EL.addPick=null; elRender(); return true;
+  }
+  const langEdit=t.closest('[data-el-langedit]');
+  if(langEdit){ EL.langEdit=langEdit.dataset.elLangedit; elRender(); return true; }
+  const langSave=t.closest('[data-el-langsave]');
+  if(langSave){
+    const l=EL_LANGS.find(x=>x.code===langSave.dataset.elLangsave);
+    if(l){
+      const nm=document.querySelector('[data-el-name]'), nt=document.querySelector('[data-el-native]'), en=document.querySelector('[data-el-enabled]');
+      if(nm&&nm.value.trim()) l.name=nm.value.trim();
+      if(nt&&nt.value.trim()) l.native=nt.value.trim();
+      if(en&&!l.def) l.enabled=en.checked;
+    }
+    EL.langEdit=null; toast('Language settings saved'); elRender(); return true;
+  }
+  const langDefault=t.closest('[data-el-lang-default]');
+  if(langDefault){
+    const code=langDefault.dataset.elLangDefault, l=EL_LANGS.find(x=>x.code===code);
+    if(!l.enabled) toast('Enable this language before setting it as default');
+    else { EL_LANGS.forEach(x=>x.def=false); l.def=true; toast('Default language set to '+code); }
+    elRender(); return true;
+  }
+  if(EL.aiPop&&!t.closest('.mx2-aiwrap')){ EL.aiPop=false; elRender(); return true; }
+  const fieldEl=t.closest('[data-el-field]');
+  if(fieldEl){ EL.field=fieldEl.dataset.elField; EL.edit=null; elRender(); return true; }
+  const grpEl=t.closest('[data-el-grp]');
+  if(grpEl){ const k=grpEl.dataset.elGrp; EL.open[k]=!EL.open[k]; elRender(); return true; }
+  const aiBtn=t.closest('[data-el-ai]');
+  if(aiBtn){ EL.aiPop=!EL.aiPop; elRender(); return true; }
+  const popClose=t.closest('[data-el-popclose]');
+  if(popClose){ EL.aiPop=false; elRender(); return true; }
+  const scopeBtn=t.closest('[data-el-scope]');
+  if(scopeBtn){ EL.aiPop=false; EL.busy=true; elRender(); setTimeout(()=>elRunAI(scopeBtn.dataset.elScope),600); return true; }
+  const okBtn=t.closest('[data-el-ok]');
+  if(okBtn){ elCommit(false); return true; }
+  const cancelBtn=t.closest('[data-el-cancel]');
+  if(cancelBtn){ EL.edit=null; elRender(); return true; }
+  const cellEl=t.closest('td.mx2-cell[data-el-cell]');
+  if(cellEl&&!EL.edit){ const p=cellEl.dataset.elCell.split(':').map(Number); elStartEdit(p[0],p[1]); return true; }
+  return false;
+}
+
+/* ============================================================
    翻译与适配（Translate & Adapt）
    ============================================================ */
 const TR_LANG_CATALOG=[
@@ -4722,6 +4933,14 @@ function renderNav(){
 /* 品牌组件：同目录 COMPONENT-LIB-V2.html 整页嵌入（?embed=2 由本页侧栏接管导航） */
 const BC_PAGES={models:'品牌 & 型号',components:'组件库'};
 let BC_LAST='models';
+/* 预包装商品：导出源码 02-商品库（含列表 + 右侧新建/详情抽屉），embed=1 由宿主菜单接管导航 */
+function prepackCatalogPage(){
+  return '<iframe id="prepackCatalogFrame" class="prepack-catalog-frame" src="prepack-catalog.html?embed=1" title="预包装商品" loading="eager"></iframe>';
+}
+/* 预包装产品 2：shadcn preset b1ZzrZbu5 列表页，embed=1 隐藏自带侧栏 */
+function prepackV2Page(){
+  return '<iframe id="prepackV2Frame" class="prepack-v2-frame" src="prepack-v2.html?embed=1" title="预包装产品 2" loading="eager"></iframe>';
+}
 function pp2Page(){
   return '<iframe id="pp2Frame" class="pp2-frame" src="prepack2/index.html" title="预包装 2.0" loading="eager"></iframe>';
 }
@@ -4826,358 +5045,6 @@ function paySync(tab){
   location.hash='#/payment/'+tab;
 }
 
-/* ============================================================
-   订阅与计费中心 · 租户端 5 页
-   口径：起步包 ¥700 / 按当月自然日折算 / 1 积分 = 1 AI Point
-        / 积分有效期 12 个月 / 本版仅 CNY / 金额与积分分账
-   样式沿用本地 --ds-* token 与 .page/.kpi/.card/.tbl-panel 组件
-   ============================================================ */
-function billingPage(){
-  const GMV=state.billModel==='gmv';
-  const MODELBAR='<div class="card" style="margin-bottom:12px;padding:12px 14px;display:flex;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap">'+
-    '<span style="font-size:12.5px;font-weight:600">计费模型</span>'+
-    '<button class="btn'+(GMV?'':' accent')+'" data-billmodel="subscription">Subscription &amp; Usage</button>'+
-    '<button class="btn'+(GMV?' accent':'')+'" data-billmodel="gmv">GMV Revenue Share</button>'+
-    '<span style="margin-left:auto;font-size:11.5px;color:var(--text-3)">当前合同 · Billing Account BA-001 · 生效 2026-01-01</span>'+
-    '<div style="flex-basis:100%;font-size:11.5px;color:var(--text-3)">按合同计费模型预览页面，不改变合同数据。AI 使用费在两种模型下均独立计费。</div>'+
-    '</div>';
-  const K=(l,v,d)=>'<div class="kpi"><div class="kpi-l">'+l+'</div><div class="kpi-v">'+v+'</div>'+(d?'<div class="kpi-d">'+d+'</div>':'')+'</div>';
-  const KP=a=>'<div class="kpis">'+a.join('')+'</div>';
-  const CD=(t,s,b)=>'<div class="card" style="margin-bottom:12px"><div class="card-h"><h3>'+t+'</h3>'+(s?'<span class="sub">'+s+'</span>':'')+'</div>'+b+'</div>';
-  const TB=(t,acts,head,rows,ft)=>'<div class="tbl-panel" style="margin-bottom:12px"><div class="tbl-hd"><span class="t">'+t+'</span><span class="a">'+(acts||'')+'</span></div>'+
-    '<div class="tbl-wrap"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
-    (ft?'<div class="tbl-ft"><span>'+ft[0]+'</span><span>'+ft[1]+'</span></div>':'')+'</div>';
-  const PG=(t,d,acts,body)=>'<div class="page"><div class="page-hd"><div><div class="ttl"><h2>'+t+'</h2></div><p>'+d+'</p></div><div class="hd-act">'+acts+'</div></div>'+MODELBAR+body+'</div>';
-  const btn=(t,ac)=>'<button class="btn'+(ac?' accent':'')+'">'+t+'</button>';
-  const kv=(k,v,hl)=>'<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px"><span style="color:var(--text-2)">'+k+'</span><span style="font-weight:600'+(hl?';color:var(--accent)':'')+'">'+v+'</span></div>';
-  const note=t=>'<div style="font-size:11.5px;color:var(--text-3);margin:8px 0 0">'+t+'</div>';
-
-  /* ---------- 1. 套餐与账单 ---------- */
-  if(state.mod==='plan'){
-    if(GMV){
-      const gmvFee=[
-        ['<span class="strong">GMV Commission</span>','有效 GMV ¥123,000 × 5%','<span class="strong" style="color:var(--accent)">¥6,150.00</span>'],
-        ['Fixed Platform Fee','GMV Share · 固定平台费','¥0.00'],
-        ['Machine Subscription','GMV 模式下不收取','¥0.00'],
-        ['Add-on License','标准增值模块不收取','¥0.00'],
-        ['AI Usage Charges','3,250 积分核销 · 独立计费','—'],
-        ['<span class="strong">本月预计应付</span>','GMV Commission Only','<span class="strong" style="color:var(--accent)">¥6,150.00</span>']
-      ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="num">'+r[2]+'</td></tr>').join('');
-      const share=[
-        ['原参考费率','10% GMV'],['当前合作费率','5% GMV'],['分成比例降低','50%'],['固定 SaaS 平台费用','¥0']
-      ].map(p=>'<div class="kpi"><div class="kpi-l">'+p[0]+'</div><div class="kpi-v" style="font-size:18px">'+p[1]+'</div></div>').join('');
-      const oldPlans=[
-        ['Starter','1–50 台'],['Growth','51–500 台'],['Pro','500+ 台'],['Enterprise','自定义']
-      ].map(p=>'<div class="kpi"><div class="kpi-l" style="font-weight:600;color:var(--text)">'+p[0]+'</div><div class="kpi-d">'+p[1]+'</div>'+note('价格由后台配置')+'</div>').join('');
-      return PG('套餐与账单','GMV Share 模式下无固定平台费用，仅在机器产生有效销售后按 5% 支付 GMV 分成；AI 独立计费。',
-        btn('更改付款方式')+btn('查看合同',1),
-        KP([K('当前计费模型','GMV Share','Billing Account BA-001'),K('GMV 费率','5%','后台可配置 · GMV-RATE-V1'),
-            K('本月有效 GMV','¥123,000.00','Completed − Refunds − Taxes'),K('平台佣金','¥6,150.00','含第三方支付通道费')])+
-        CD('GMV 计算规则','Eligible GMV = Completed Sales − Refunds − Excluded Taxes',
-          kv('Completed Sales','¥128,000.00')+kv('Refunds','−¥3,000.00')+kv('Excluded Taxes','−¥2,000.00')+
-          kv('Eligible GMV','¥123,000.00',1)+kv('Commission Rate','5%')+kv('GMV Commission','¥6,150.00',1)+
-          note('支付失败、取消、测试订单、赠品、可退押金与代收税费不计入 GMV；折扣按折后金额计算，退款扣除对应金额。'))+
-        TB('本月费用明细',btn('查看历史账单'),'<th>费用分类</th><th>说明</th><th class="num">金额</th>',gmvFee,
-          ['Dec 2026 · 演示数据','金额单位 CNY'])+
-        '<div class="charts" style="margin-bottom:12px">'+
-          CD('第三方支付费用','已包含在 5% 综合费率内',
-            '<div style="font-size:12.5px;line-height:1.8">不再额外收取支付通道手续费；GMV 计算基数不扣减通道费；现金支付等无通道成本的交易按相同 5% 费率计算。支付机构实际费用由平台在 5% 内承担并在内部财务单独记录。</div>'+
-            note('这不包含 AI、云端 AI 推理或其他单独计价的 AI 服务。'))+
-          CD('付款方式','默认',
-            '<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><div style="width:34px;height:24px;border-radius:4px;background:var(--text);color:#fff;font-size:8px;font-weight:700;display:grid;place-items:center">VISA</div><div><div style="font-weight:600;font-size:12.5px">Visa ending in 4242</div><div style="font-size:11px;color:var(--text-3)">Exp 08/28 · 默认付款方式</div></div></div>'+
-            note('支持 Automatic Deduction / Monthly Invoice；下次出账日 2027-01-01。'))
-        +'</div>'+
-        CD('GMV Share 套餐','原参考费率 10% → 当前 5% · 降低 50%',
-          '<div class="kpis">'+share+'</div>'+
-          note('标准平台服务零固定费用，仅对符合条件的机器销售收取 5% 佣金；AI 使用费按 Credits 规则独立计量收费。'))+
-        CD('套餐结构 · 仅 Model A 适用','Starter / Growth / Pro / Enterprise · 价格由平台后台配置',
-          '<div class="kpis">'+oldPlans+'</div>'+
-          note('GMV Share 与 Subscription &amp; Usage 共用同一套 Billing Engine；同一计费账户、同一服务期间只能选择一种主计费模式。')));
-    }
-    const fee=[
-      ['Machine Subscription','32 台 · 完整月','¥480.00'],
-      ['Add-on Modules','Smart Replenishment','¥80.00'],
-      ['AI / Resource Usage','超额 48 分核销','¥48.00'],
-      ['Discounts','—','−¥0.00'],
-      ['<span class="muted">实际用量小计</span>','<span class="muted">—</span>','<span class="muted">¥608.00</span>'],
-      ['起步包补差 <span class="badge neutral">max(700, 608)</span>','—','+¥92.00'],
-      ['<span class="strong">本月预计应付</span>','—','<span class="strong" style="color:var(--accent)">¥700.00</span>']
-    ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="num">'+r[2]+'</td></tr>').join('');
-    const plans=[
-      ['Starter','1–50 台','—','基础设备管理 · 基础报表'],
-      ['Growth','51–500 台','—','高级设备 · 智能补货 · 多租户'],
-      ['Pro','500+ 台','—','AI 补货 · 高级分析 · 高级 API'],
-      ['Enterprise','自定义','Custom','定制功能 · 专属服务']
-    ].map(p=>'<div class="kpi"><div class="kpi-l" style="font-weight:600;color:var(--text)">'+p[0]+'</div>'+
-      '<div class="kpi-v" style="font-size:16px">'+p[2]+'</div><div class="kpi-d">'+p[1]+'</div>'+note(p[3])+'</div>').join('');
-    return PG('套餐与账单','查看当前套餐、本月费用构成与付款方式。金额以人民币结算，用量以积分计量。',
-      btn('更改付款方式')+btn('管理套餐',1),
-      KP([K('当前套餐','Growth','按月订阅 · <b class="good">Active</b>'),K('本月预计应付','¥700.00','起步包兜底'),
-          K('下次出账','Jan 01','自动续费开启'),K('可用积分','18,500','1 积分 = 1 AI Point')])+
-      CD('起步包规则','应付 = max(起步包, 实际用量)',
-        '<div style="font-size:12.5px;line-height:1.7">套餐起步包为 <b>¥700 / 月</b>。实际用量低于起步包时按起步包收取并补足差额，超出时按实际用量收取。起步包抵扣套餐与机器基础费用；AI 与资源超额单独累加，不参与 max，避免重复收费。</div>')+
-      TB('本月费用明细',btn('查看历史账单'),'<th>费用分类</th><th>说明</th><th class="num">金额</th>',fee,['Dec 2026 · 演示数据','金额单位 CNY'])+
-      '<div class="charts" style="margin-bottom:12px">'+
-        CD('机器计费方式','按当月实际自然日折算',
-          kv('月单价','¥15 / 台')+kv('当月自然日','31 天')+kv('日计量单价','¥15 ÷ 31 ≈ ¥0.4839')+kv('计费台数 / 天数','32 台 × 31 天')+kv('完整月封顶','¥480.00',1)+
-          note('中途新增或退场设备按 日单价 × 计费天数 折算；完整月份不超过月单价。离线、维修默认继续计费。'))+
-        CD('付款方式','默认',
-          '<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><div style="width:34px;height:24px;border-radius:4px;background:var(--text);color:#fff;font-size:8px;font-weight:700;display:grid;place-items:center">VISA</div><div><div style="font-weight:600;font-size:12.5px">Visa ending in 4242</div><div style="font-size:11px;color:var(--text-3)">Exp 08/28 · 默认付款方式</div></div></div>'+
-          note('自动续费已开启；下次出账日 2027-01-01。'))
-      +'</div>'+
-      CD('套餐结构','Starter / Growth / Pro / Enterprise · 价格由平台后台配置',
-        '<div class="kpis">'+plans+'</div>'+note('套餐月费、起步包与机器订阅费不重复收取；套餐内含 AI 额度作为预付抵扣，剩余额度按 12 个月有效期处理。')));
-  }
-
-  /* ---------- 2. 用量与额度 ---------- */
-  if(state.mod==='usage'){
-    if(GMV){
-      const ai=[
-        ['Smart Replenishment AI','计算任务 / 数据规模','1,500','−1,500','<span class="badge caution">Overage</span>'],
-        ['AI Business Advisor','模型 Token / 请求量','1,200','−1,200','<span class="badge caution">Overage</span>'],
-        ['Translation','文本量 / 请求量','350','−350','<span class="badge caution">Overage</span>'],
-        ['Image Generation','生成次数','200','−200','<span class="badge caution">Overage</span>'],
-        ['<span class="strong">合计</span>','—','<span class="strong">3,250</span>','<span class="strong">−3,250</span>','—']
-      ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="num">'+r[2]+'</td><td class="num">'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('');
-      const basis=[
-        ['Completed Sales','商品销售完成金额','¥128,000.00'],['Refunds','全额 / 部分退款','−¥3,000.00'],
-        ['Excluded Taxes','代收税费','−¥2,000.00'],['<span class="strong">Eligible GMV</span>','有效 GMV','<span class="strong">¥123,000.00</span>'],
-        ['Commission Rate','GMV-RATE-V1','5%'],['<span class="strong">Platform Commission</span>','含第三方支付通道费','<span class="strong" style="color:var(--accent)">¥6,150.00</span>']
-      ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="num">'+r[2]+'</td></tr>').join('');
-      const byPay=[
-        ['银行卡支付','¥48,000.00','¥2,400.00'],['QR Code 支付','¥36,000.00','¥1,800.00'],
-        ['第三方支付','¥24,000.00','¥1,200.00'],['现金支付','¥15,000.00','¥750.00'],
-        ['<span class="strong">合计</span>','<span class="strong">¥123,000.00</span>','<span class="strong">¥6,150.00</span>']
-      ].map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="num">'+r[2]+'</td></tr>').join('');
-      const byTenant=[
-        ['运营商 A','32,000','1,600'],['运营商 B','28,000','1,400'],['子运营商 C','24,000','1,200'],
-        ['子运营商 D','18,000','900'],['子运营商 E','21,000','1,050']
-      ].map(r=>'<tr><td>'+r[0]+'</td><td class="num">¥'+r[1]+'.00</td><td class="num">¥'+r[2]+'.00</td></tr>').join('');
-      const byMachine=[
-        ['VS-0103','¥32,000.00'],['VS-0205','¥30,000.00'],['VS-0311','¥33,000.00'],['其他设备','¥28,000.00']
-      ].map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td></tr>').join('');
-      const byProduct=[
-        ['美式','¥42,000.00'],['拿铁','¥38,000.00'],['卡布奇诺','¥25,000.00'],['摩卡','¥18,000.00']
-      ].map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td></tr>').join('');
-      return PG('用量与额度','AI 用量与 GMV 分成独立统计。GMV Share 不提供套餐内 AI 免费额度，全部消耗从 Credits 账户扣除。',
-        btn('按月筛选')+btn('导出用量',1),
-        KP([K('本月 AI 消耗','3,250','AI Points'),K('积分扣减','3,250','1 积分 = 1 AI Point'),
-            K('积分账户可用','6,500','GMV Share 无套餐额度池'),K('平台佣金','¥6,150.00','与 AI 消耗不合并')])+
-        CD('AI 计费规则','GMV Share 默认不提供套餐内 AI 免费额度',
-          '<div style="font-size:12.5px;line-height:1.8">AI 消耗沿用现有 AI Pricing Rules 与 1 积分 = 1 AI Point 口径，从所属付款主体的 Credits 账户扣除。Credits 不足时提示充值或按欠费规则处理。</div>'+
-          note('AI Usage 不与 GMV Commission 合并计算，也不计入 GMV 佣金。'))+
-        TB('按 AI 功能',btn('用量明细'),'<th>AI 服务</th><th>计量依据</th><th class="num">已用 Points</th><th class="num">积分消耗</th><th>额度</th>',ai,
-          ['Dec 2026','全部按实际消耗计费'])+
-        CD('计量规则','每条用量事件必记字段',
-          '<div style="font-size:12px;line-height:1.8;color:var(--text-2)">Tenant ID / Billing Owner ID / AI Service / Model / Points / Credits / Overage / Request ID / 使用时间 / 计价规则版本。GMV Share 下所有 AI 事件均按实际消耗计费，同一次请求按 Request ID 去重。</div>'+
-          note('积分最小单位为 1；小于 1 分的单次算法费用按计费项目汇总为整数后再扣。GMV 交易按 Transaction ID 去重。'))+
-        '<div style="margin:18px 0 10px;font-size:13px;font-weight:600;color:var(--text)">GMV 报表</div>'+
-        KP([K('Total GMV','¥128,000.00','Completed Sales'),K('Eligible GMV','¥123,000.00','扣除退款与税费'),
-            K('Total Refunds','¥3,000.00','全额 / 部分'),K('Platform Commission','¥6,150.00','5% · 含通道费')])+
-        TB('有效 GMV 构成','', '<th>项目</th><th>说明</th><th class="num">金额</th>',basis,['Dec 2026','费率版本 GMV-RATE-V1'])+
-        '<div class="charts" style="margin-bottom:12px">'+
-          TB('按支付方式', '', '<th>支付方式</th><th class="num">有效 GMV</th><th class="num">佣金 5%</th>',byPay,['同费率','通道费不重复收取'] )+
-          TB('按子租户', '', '<th>租户</th><th class="num">有效 GMV</th><th class="num">佣金 5%</th>',byTenant,['父租户付款仍保留明细',''])
-        +'</div>'+
-        '<div class="charts" style="margin-bottom:12px">'+
-          TB('按设备', '', '<th>设备</th><th class="num">有效 GMV</th>',byMachine,['演示数据',''])+
-          TB('按商品', '', '<th>商品</th><th class="num">有效 GMV</th>',byProduct,['演示数据',''])
-        +'</div>'+
-        CD('GMV 统计口径','Daily / Weekly / Monthly',
-          '<div style="font-size:12px;line-height:1.8;color:var(--text-2)">GMV 仅统计 VendSolution 平台管理设备产生的有效商品交易，无论资金是否进入平台账户。Machine Sales Records 为主源，Payment Transactions / Refund Records / Transaction Reconciliation 作核对；现金交易 Transaction ID 由设备 ID + 设备本地流水号生成。每日同步并累计，月末冻结本期数据，已生成账单不受后续费率变化影响；冻结后发生的退款作为下期冲减项。</div>'+
-          note('每笔交易保留唯一 Transaction ID；Sales Tenant / Billing Owner / Machine Owner 分别记录。')));
-    }
-    const rows=[
-      ['Smart Replenishment','计算任务 / 数据规模','1,500','−1,500','<span class="badge success">Included</span>'],
-      ['Business Advisor','模型 Token / 请求量','1,200','−1,200','<span class="badge success">Included</span>'],
-      ['Translation','文本量 / 请求量','350','−350','<span class="badge success">Included</span>'],
-      ['Image Generation','生成次数','200','−200','<span class="badge caution">额度内</span>'],
-      ['<span class="strong">合计</span>','—','<span class="strong">3,250</span>','<span class="strong">−3,250</span>','—']
-    ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="num">'+r[2]+'</td><td class="num">'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('');
-    return PG('用量与额度','按 AI 功能查看消耗。1 积分 = 1 AI Point，用量点数即积分消耗；套餐额度内不额外扣费。',
-      btn('按月筛选')+btn('导出用量',1),
-      KP([K('月度额度','10,000','AI Points'),K('已用','3,250','32.5%'),K('剩余额度','6,750','12 月 1 日重置'),K('超额积分','48','从积分池扣减')])+
-      CD('套餐月度额度 · Growth','1 积分 = 1 AI Point',
-        '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);margin-bottom:7px"><span>3,250 / 10,000 AI Points</span><span>32.5%</span></div>'+
-        '<div style="height:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;overflow:hidden"><div style="height:100%;width:32.5%;background:var(--accent)"></div></div>'+
-        note('已用 3,250 分全部在套餐额度内，未产生额外扣费。超额部分按 1 分 = 1 AI Point 从积分池扣减；额度在下个计费月首日重置。'))+
-      TB('按 AI 功能',btn('用量明细'),'<th>AI 服务</th><th>计量依据</th><th class="num">已用 Points</th><th class="num">积分消耗</th><th>额度</th>',rows,['Dec 2026','演示数据'])+
-      CD('计量规则','每条用量事件必记字段',
-        '<div style="font-size:12px;line-height:1.8;color:var(--text-2)">Tenant ID / Billing Owner ID / AI Service / Model / Points / Credits / Included|Overage / Request ID / 使用时间 / 计价规则版本。同一次请求按 Request ID 去重，不重复扣费。</div>'+
-        note('积分最小单位为 1。小于 1 分的单次算法费用按计费项目汇总为整数后再扣，不出现 0.x 分的流水；也可购买次数包覆盖小额高频场景。')));
-  }
-
-  /* ---------- 3. 积分账户 ---------- */
-  if(state.mod==='credits'){
-    if(GMV){
-      const gp=[
-        ['Bonus Credits','活动 / 培训赠送','500','<span class="badge neutral">12 个月</span>','① 优先'],
-        ['Purchased Credits','自主充值 / 合同预付','6,000','<span class="badge neutral">12 个月</span>','② 其次']
-      ].map(r=>'<tr><td><span class="strong">'+r[0]+'</span></td><td>'+r[1]+'</td><td class="num">'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('');
-      const gtx=[
-        ['<span class="badge caution">Usage</span>','AI 实际消耗核销','Image Generation','−200','Dec 21 14:02'],
-        ['<span class="badge caution">Usage</span>','AI 实际消耗核销','Smart Replenishment AI','−1,500','Dec 21 09:30'],
-        ['<span class="badge caution">Usage</span>','AI 实际消耗核销','Business Advisor','−1,200','Dec 20 16:45'],
-        ['<span class="badge success">Recharge</span>','自购积分充值','—','+2,000','Nov 18 11:20']
-      ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="num">'+r[3]+'</td><td class="muted">'+r[4]+'</td></tr>').join('');
-      return PG('积分账户','GMV Share 模式下积分账户仅用于 AI 用量核销，不参与 GMV 佣金结算。1 积分 = 1 AI Point，账户以人民币计价。',
-        btn('消费记录')+btn('充值积分',1),
-        KP([K('可用积分','6,500','余额 − 冻结额'),K('本月消耗','3,250','= 已用 AI Points'),
-            K('积分池','2','GMV Share 无套餐额度池'),K('有效期','12 个月','所有积分池统一')])+
-        CD('统一口径','各积分池独立记账',
-          '<div style="font-size:12.5px;line-height:1.7"><b>1 积分 = 1 AI Point</b>。AI 功能用掉多少 AI Points，即从积分扣减多少分。所有积分池有效期统一为 <b>12 个月</b>。扣减顺序：赠分 / 活动 → 自购积分，同一池内按最早到期先扣。</div>'+
-          note('GMV Share 默认不提供套餐内 AI 免费额度，因此不设 Plan Allowance 池；余额不可直接修改，所有变化必须生成积分流水。'))+
-        TB('积分池','', '<th>积分池</th><th>来源</th><th class="num">余额</th><th>有效期</th><th>扣减顺序</th>',gp,
-          ['500 + 6,000 = 6,500','GMV 佣金以金额结算，不用积分抵扣'])+
-        TB('最近流水',btn('查看全部'),'<th>类型</th><th>说明</th><th>关联 AI 服务</th><th class="num">积分</th><th>时间</th>',gtx,
-          ['演示数据','AI 消耗与 GMV Commission 独立记账']));
-    }
-    const pools=[
-      ['Bonus Credits','活动 / 培训赠送','500','<span class="badge neutral">12 个月</span>','① 优先'],
-      ['Plan Allowance','套餐每月赠送','12,000','<span class="badge neutral">12 个月</span> <span class="badge caution">2,000 即将到期</span>','② 其次'],
-      ['Purchased Credits','自主充值 / 合同预付','6,000','<span class="badge neutral">12 个月</span>','③ 最后']
-    ].map(r=>'<tr><td><span class="strong">'+r[0]+'</span></td><td>'+r[1]+'</td><td class="num">'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('');
-    const tx=[
-      ['<span class="badge caution">Usage</span>','超额用量核销','Image Generation','−48','Dec 21 14:02'],
-      ['<span class="badge info">Usage</span>','套餐额度内消耗','Smart Replenishment','−1,500','Dec 21 09:30'],
-      ['<span class="badge info">Usage</span>','套餐额度内消耗','Business Advisor','−1,200','Dec 20 16:45'],
-      ['<span class="badge success">Allowance</span>','套餐每月赠送','—','+10,000','Dec 01 00:00'],
-      ['<span class="badge success">Recharge</span>','自购积分充值','—','+2,000','Nov 18 11:20']
-    ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="num">'+r[3]+'</td><td class="muted">'+r[4]+'</td></tr>').join('');
-    return PG('积分账户','积分是统一用量账户，仅作计量与核销单位。1 积分 = 1 AI Point，账户以人民币计价。',
-      btn('消费记录')+btn('充值积分',1),
-      KP([K('可用积分','18,500','余额 − 冻结额'),K('本月消耗','3,250','= 已用 AI Points'),K('即将过期','2,000','30 天内'),K('冻结积分','200','不计入可用')])+
-      CD('统一口径','各积分池独立记账',
-        '<div style="font-size:12.5px;line-height:1.7"><b>1 积分 = 1 AI Point</b>。AI 功能用掉多少 AI Points，即从积分扣减多少分。所有积分池有效期统一为 <b>12 个月</b>。扣减顺序：赠分 / 活动 → 套餐额度 → 自购积分，同一池内按最早到期先扣。</div>'+
-        note('余额不可直接修改，所有余额变化必须生成积分流水。'))+
-      TB('积分池','', '<th>积分池</th><th>来源</th><th class="num">余额</th><th>有效期</th><th>扣减顺序</th>',pools,
-        ['Plan Allowance 12,000 = 本月赠送 10,000 + 上月结转 2,000','其中 2,000 于本月末到期'])+
-      TB('最近流水',btn('查看全部'),'<th>类型</th><th>说明</th><th>关联 AI 服务</th><th class="num">积分</th><th>时间</th>',tx,['演示数据','人民币结算']));
-  }
-
-  /* ---------- 4. 账单与发票 ---------- */
-  if(state.mod==='invoices'){
-    if(GMV){
-      const gl=[
-        ['INV-2026-0012','Dec 2026','GMV Commission','¥6,150.00','<span class="badge caution">待付款</span>','2027-01-01'],
-        ['INV-2026-0011','Nov 2026','GMV Commission','¥5,880.00','<span class="badge success">已付</span>','2026-12-01'],
-        ['INV-2026-0010','Oct 2026','GMV Commission','¥6,020.00','<span class="badge success">已付</span>','2026-11-01'],
-        ['INV-2026-0009','Sep 2026','GMV Commission','¥5,400.00','<span class="badge success">已付</span>','2026-10-01']
-      ].map(r=>'<tr><td><span class="strong">'+r[0]+'</span></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="num">'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td><span class="lnk">查看明细</span> <span class="lnk">下载</span></td></tr>').join('');
-      const gA=[
-        ['GMV Commission','有效 GMV ¥123,000 × 5%','¥6,150.00','—','¥6,150.00','GMV-RATE-V1'],
-        ['Fixed Platform Fee','GMV Share 固定平台费','¥0.00','—','¥0.00','—'],
-        ['Machine Subscription','GMV 模式下不收取','¥0.00','—','¥0.00','—'],
-        ['Add-on License','标准增值模块不收取','¥0.00','—','¥0.00','—'],
-        ['Discounts','—','−¥0.00','—','−¥0.00','—'],
-        ['<span class="strong">A 类合计</span>','含第三方支付通道费','—','—','<span class="strong" style="color:var(--accent)">¥6,150.00</span>','—']
-      ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="num">'+r[2]+'</td><td class="num">'+r[3]+'</td><td class="num">'+r[4]+'</td><td class="muted">'+r[5]+'</td></tr>').join('');
-      const gB=[
-        ['AI Business Advisor','1,200','−1,200','Dec 20 16:45'],['Smart Replenishment AI','1,500','−1,500','Dec 21 09:30'],
-        ['Translation','350','−350','Dec 20 10:12'],['Image Generation','200','−200','Dec 21 14:02'],
-        ['<span class="strong">B 类合计</span>','<span class="strong">3,250</span>','<span class="strong">−3,250</span>','积分核销 · 不产生现金应付']
-      ].map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="num">'+r[2]+'</td><td class="muted">'+r[3]+'</td></tr>').join('');
-      return PG('账单与发票','GMV 模式账单分为 GMV Commission 与 AI Usage Charges 两个独立费用类别；AI 用量不得计入 GMV 佣金。',
-        btn('账单设置')+btn('付款',1),
-        KP([K('本月应付','¥6,150.00','GMV Commission 待付款'),K('本年已付','¥17,300.00','3 张 GMV 账单'),
-            K('待付款账单','1','2027-01-01 到期'),K('结算币种','CNY','本版仅人民币')])+
-        TB('账单列表',btn('导出'),'<th>账单号</th><th>账期</th><th>类型</th><th class="num">金额</th><th>状态</th><th>出账日</th><th>操作</th>',gl,
-          ['共 4 张 · GMV Commission Invoice','人民币结算'])+
-        TB('A. GMV Commission · INV-2026-0012','', '<th>费用分类</th><th>说明</th><th class="num">原始金额</th><th class="num">积分抵扣</th><th class="num">应付金额</th><th>费率版本</th>',gA,
-          ['账单生成后冻结计费快照','后续费率变化不影响已出账单'])+
-        TB('B. AI Usage Charges','', '<th>AI 服务</th><th class="num">AI Points</th><th class="num">积分核销</th><th>时间 / 说明</th>',gB,
-          ['与 GMV Commission 独立','不允许再次计入佣金'])+ 
-        CD('账务规则','金额与积分不混记',
-          '<div style="font-size:12px;line-height:1.8;color:var(--text-2)">CNY / USD 各自独立价格规则与积分账户，不跨区转换（本版仅展示 CNY）。GMV Commission 按有效 GMV × 适用费率计算并写入费率版本；AI 使用费通过 Credits 核销，账单展示相应积分消耗与核销记录，避免重复收费。月末冻结本期 GMV 后生成 Invoice，跨期退款作为下期冲减项，不回改历史账单。</div>'+
-          note('第三方支付机构费用由平台在 5% 内承担并单独记录，不向客户重复收取。')));
-    }
-    const list=[
-      ['INV-2026-0012','Dec 2026','¥700.00','<span class="badge caution">待付款</span>','2027-01-01'],
-      ['INV-2026-0011','Nov 2026','¥700.00','<span class="badge success">已付</span>','2026-12-01'],
-      ['INV-2026-0010','Oct 2026','¥752.00','<span class="badge success">已付</span>','2026-11-01'],
-      ['INV-2026-0009','Sep 2026','¥700.00','<span class="badge success">已付</span>','2026-10-01']
-    ].map(r=>'<tr><td><span class="strong">'+r[0]+'</span></td><td>'+r[1]+'</td><td class="num">'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td><span class="lnk">查看明细</span> <span class="lnk">下载</span></td></tr>').join('');
-    const detail=[
-      ['Plan Subscription','Growth 起步包','¥480.00','—','¥480.00'],
-      ['Machine Subscription','32 台 · 部分计入','¥120.00','—','¥120.00'],
-      ['AI Usage','超额 48 分','¥48.00','48 分','¥0.00'],
-      ['Resource Usage','流量 / 存储','¥104.00','—','¥104.00'],
-      ['Discounts','—','−¥0.00','—','−¥0.00'],
-      ['<span class="strong">合计</span>','—','—','—','<span class="strong" style="color:var(--accent)">¥752.00</span>']
-    ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="num">'+r[2]+'</td><td class="num">'+r[3]+'</td><td class="num">'+r[4]+'</td></tr>').join('');
-    return PG('账单与发票','账单记金额，积分作核销单位。对积分抵扣的费用，同时显示原始金额、积分抵扣与应付金额。',
-      btn('账单设置')+btn('付款',1),
-      KP([K('本月应付','¥700.00','待付款'),K('本年已付','¥8,152.00','11 张账单'),K('待付款账单','1','2027-01-01 到期'),K('结算币种','CNY','本版仅人民币')])+
-      TB('账单列表',btn('导出'),'<th>账单号</th><th>账期</th><th class="num">金额</th><th>状态</th><th>出账日</th><th>操作</th>',list,['共 4 张','人民币结算'])+
-      TB('账单明细 · INV-2026-0010','', '<th>费用分类</th><th>说明</th><th class="num">原始金额</th><th class="num">积分抵扣</th><th class="num">应付金额</th>',detail,
-        ['金额与积分分账示例','账单生成后冻结计费快照'])+
-      CD('账务规则','金额与积分不混记',
-        '<div style="font-size:12px;line-height:1.8;color:var(--text-2)">CNY / USD 各自独立价格规则与积分账户，不跨区转换（本版仅展示 CNY）。账单生成后冻结计费快照，后续价格变动不影响已出账单；退款走原路退款或冲正积分流水，不直接修改账户余额。</div>'));
-  }
-
-  /* ---------- 5. 子租户计费 ---------- */
-  if(state.mod==='subtenant'){
-    if(GMV){
-      const gr=[
-        ['运营商 A','Parent Pays','ABC Group','¥32,000.00','¥1,600.00','<span class="badge success">正常</span>'],
-        ['运营商 B','Parent Pays','ABC Group','¥28,000.00','¥1,400.00','<span class="badge success">正常</span>'],
-        ['子运营商 C','Independent','子运营商 C','¥24,000.00','¥1,200.00','<span class="badge success">正常</span>'],
-        ['子运营商 D','Independent','子运营商 D','¥18,000.00','¥900.00','<span class="badge caution">待付款</span>'],
-        ['子运营商 E','Parent Pays','ABC Group','¥21,000.00','¥1,050.00','<span class="badge success">正常</span>'],
-        ['<span class="strong">合计</span>','—','—','<span class="strong">¥123,000.00</span>','<span class="strong">¥6,150.00</span>','—']
-      ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="num">'+r[3]+'</td><td class="num">'+r[4]+'</td><td>'+r[5]+'</td></tr>').join('');
-      const ga=[
-        ['运营商 A','ABC Group','ABC Group','¥32,000.00','5%','¥1,600.00'],
-        ['运营商 B','ABC Group','ABC Group','¥28,000.00','5%','¥1,400.00'],
-        ['子运营商 C','子运营商 C','子运营商 C','¥24,000.00','5%','¥1,200.00'],
-        ['子运营商 D','子运营商 D','子运营商 D','¥18,000.00','5%','¥900.00'],
-        ['子运营商 E','ABC Group','ABC Group','¥21,000.00','5%','¥1,050.00']
-      ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="num">'+r[3]+'</td><td>'+r[4]+'</td><td class="num">'+r[5]+'</td></tr>').join('');
-      return PG('子租户计费','GMV 模式沿用 Billing Relationship 体系。父租户统一付款时，每个子租户的 GMV 原始数据独立保留，不合并、不丢失。',
-        btn('付款关系设置')+btn('导出 GMV 明细',1),
-        KP([K('子租户','5','被授权管理'),K('父租户代付','3','Parent Pays'),K('独立付款','2','Independent'),K('本月归集佣金','¥6,150.00','CNY')])+
-        TB('子租户费用','', '<th>租户</th><th>Billing Mode</th><th>Billing Owner</th><th class="num">Eligible GMV</th><th class="num">Commission 5%</th><th>状态</th>',gr,
-          ['共 5 个子租户','GMV 按各租户独立统计'])+
-        TB('GMV 归属明细','', '<th>Sales Tenant</th><th>Billing Owner</th><th>Machine Owner</th><th class="num">Eligible GMV</th><th>Rate</th><th class="num">Commission</th>',ga,
-          ['每笔交易保留唯一 Transaction ID','父租户付款不合并子租户明细'])+
-        '<div class="charts">'+
-          CD('三种付款模式','租户类型不决定付款主体',
-            '<div style="font-size:12px;line-height:1.9;color:var(--text-2)"><b>Independent</b>：子租户独立统计 GMV 并各自付款。<br /><b>Parent Pays</b>：子租户独立统计 GMV，父租户汇总出账并付款，原始明细保留。<br /><b>Child Pays</b>：子租户独立统计与付款，父租户可查看被授权的用量数据但不承担费用。</div>'+
-            note('MVP 每笔计费项目只对应一个付款主体，暂不做比例分摊。'))+
-          CD('GMV 归属字段','每笔交易必记',
-            kv('实际销售租户','Sales Tenant ID')+kv('付款主体','Billing Owner ID')+kv('设备归属租户','Machine Owner ID')+
-            kv('交易标识','Transaction ID')+kv('有效 GMV','Eligible GMV')+kv('费率 / 佣金','Commission Rate / Amount')+
-            note('GMV Share 模式下，AI 积分消耗归属同样按付款主体记录，不与 GMV 佣金混记。'))
-        +'</div>'+
-        CD('异常规则','欠费与退场',
-          '<div style="font-size:12px;line-height:1.8;color:var(--text-2)">支付失败标记 Payment Failed 并通知 Billing Owner；积分不足优先限制高成本超额 AI 服务，按合同宽限期处理；设备退场按退场日期结算最后一期 GMV；子租户删除后保留历史 GMV 与计费记录并关闭后续计费；跨期退款冲减下期 GMV，不修改已冻结账单。</div>'));
-    }
-    const rows=[
-      ['运营商 A','Parent Pays','ABC Group','CNY','¥700.00','<span class="badge success">正常</span>'],
-      ['运营商 B','Parent Pays','ABC Group','CNY','¥700.00','<span class="badge success">正常</span>'],
-      ['子运营商 C','Independent','子运营商 C','CNY','¥752.00','<span class="badge success">正常</span>'],
-      ['子运营商 D','Independent','子运营商 D','CNY','¥700.00','<span class="badge caution">待付款</span>'],
-      ['子运营商 E','Parent Pays','ABC Group','CNY','¥628.00','<span class="badge success">正常</span>']
-    ].map(r=>'<tr><td><span class="strong">'+r[0]+'</span></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td class="num">'+r[4]+'</td><td>'+r[5]+'</td></tr>').join('');
-    return PG('子租户计费','查看被授权下级租户的费用与付款责任。父租户付款时，子租户的用量与费用明细仍独立保留。',
-      btn('付款关系设置')+btn('导出分摊明细',1),
-      KP([K('子租户','5','被授权管理'),K('父租户代付','3','Parent Pays'),K('独立付款','2','Independent'),K('本月归集费用','¥3,480.00','CNY')])+
-      TB('子租户费用','', '<th>租户</th><th>Billing Mode</th><th>Billing Owner</th><th>币种</th><th class="num">本月费用</th><th>状态</th>',rows,
-        ['共 5 个子租户','演示数据'])+
-      '<div class="charts">'+
-        CD('三种付款模式','租户类型不决定付款主体',
-          '<div style="font-size:12px;line-height:1.9;color:var(--text-2)"><b>Independent</b>：租户自付机器订阅、模块授权与 AI 用量费用。<br /><b>Parent Pays</b>：父租户统一出账，子租户保留独立用量明细，账单归集到父租户。<br /><b>父租户仅管理</b>：子租户独立付款，父租户可查看用量但不承担费用。</div>'+
-          note('MVP 每笔计费项目只对应一个付款主体，暂不做比例分摊。'))+
-        CD('付款责任字段','每笔费用必记',
-          kv('实际消费租户','Tenant ID')+kv('设备归属租户','Machine Owner')+kv('付款主体','Billing Owner')+kv('结算币种','CNY（本版）')+
-          note('子租户独立付款时不能自动使用父租户的积分余额；父租户付款时需记录每个子租户的积分消耗归属。'))
-      +'</div>'+
-      CD('异常规则','欠费与退场',
-        '<div style="font-size:12px;line-height:1.8;color:var(--text-2)">支付失败标记 Payment Failed 并通知 Billing Owner；积分不足优先限制高成本超额 AI 服务，机器订阅按合同宽限期处理；设备退场按退场日期结算最后一期费用；子租户删除后保留历史计费记录并关闭后续计费。</div>'));
-  }
-  return '';
-}
-
 function contentHTML(){
   if(state.tagOpen) return tagsPage();
   if(SET.open) return settingsPage();
@@ -5187,10 +5054,10 @@ function contentHTML(){
   if(state.sec==='brandcomp') return bcPage();
   if(state.sec==='payment') return payPage();
   if(state.sec==='settings') return state.mod==='alertsettings'?alertSettingsPage():((state.mod==='lang'||state.mod==='matrix')?localizationPage():tagGroupAdminPage());
-  if(state.sec==='billing') return billingPage();
+  if(state.sec==='localization') return elPage();
   if(state.role==='root') return pageHTML();
   if(state.sec==='analytics') return pageHTML();
-  if(state.sec==='catalog') return state.mod==='prepack2'?pp2Page():(state.mod==='template'?tplPage():(state.mod==='freshmadeui'?oldUIPage():catalogPage()));
+  if(state.sec==='catalog') return state.mod==='prepack'?prepackCatalogPage():(state.mod==='prepackv2'?prepackV2Page():(state.mod==='prepack2'?pp2Page():(state.mod==='template'?tplPage():oldUIPage())));
   if(state.sec==='machine') return state.mod==='template'?machineTemplatePage():machinePage();
   return '';
 }
@@ -5222,7 +5089,7 @@ function render(){
   const sec=currentSec();
   let crumb,title;
   const isAlertSettings=state.sec==='settings'&&state.mod==='alertsettings';
-  if(state.role==='root' && state.sec!=='billing' && state.sec!=='alert' && state.sec!=='notification' && !isAlertSettings){
+  if(state.role==='root' && state.sec!=='alert' && state.sec!=='notification' && !isAlertSettings){
     crumb='报表与分析 / <b>平台总览</b>'; title='VendSolution · 平台总览';
   }else if(state.sec==='analytics'){
     const m=MODULES.find(x=>x.id===state.mod);
@@ -5243,12 +5110,15 @@ function render(){
   document.getElementById('content').classList.toggle('ord-mode',state.sec==='orders');
   document.getElementById('content').classList.toggle('alert-mode',state.sec==='alert');
   document.getElementById('content').classList.toggle('nc-mode',state.sec==='notification');
+  document.getElementById('content').classList.toggle('prepack-catalog-mode',state.sec==='catalog'&&state.mod==='prepack');
+  document.getElementById('content').classList.toggle('prepack-v2-mode',state.sec==='catalog'&&state.mod==='prepackv2');
+  document.body.classList.toggle('pv2-fulltop',state.sec==='catalog'&&state.mod==='prepackv2');
   document.getElementById('content').classList.toggle('pp2-mode',state.sec==='catalog'&&state.mod==='prepack2');
   document.getElementById('content').classList.toggle('tpl-mode',state.sec==='catalog'&&state.mod==='template');
   document.getElementById('content').classList.toggle('pay-mode',state.sec==='payment');
   document.getElementById('content').innerHTML=contentHTML();
   if(state.role==='admin' && state.sec==='analytics' && state.mod==='custom') updateBuilder();
-  location.hash=state.role==='root'&&state.sec!=='billing'&&state.sec!=='alert'&&state.sec!=='notification'&&!isAlertSettings?'#/analytics/platform/'+state.rootRole+'/'+state.rootTab
+  location.hash=state.role==='root'&&state.sec!=='alert'&&state.sec!=='notification'&&!isAlertSettings?'#/analytics/platform/'+state.rootRole+'/'+state.rootTab
     :'#/'+state.sec+'/'+state.mod+(state.sec==='analytics'&&state.tab?'/'+state.tab:'');
   if(isAlertSettings) openAlertSettingsModal();
   window.scrollTo(0,0);
@@ -5269,6 +5139,9 @@ function showTab(mod,tab,role){
 function gotoSub(mod){
   state.tagOpen=false; SET.open=false;
   if(state.sec==='settings'&&mod==='alertsettings'&&state.mod===mod) return;
+  /* 已在预包装商品库内重复点击二级：不重载 iframe，保留抽屉与表单状态 */
+  if(state.sec==='catalog'&&state.mod==='prepack'&&mod==='prepack'&&document.getElementById('prepackCatalogFrame')) return;
+  if(state.sec==='catalog'&&state.mod==='prepackv2'&&mod==='prepackv2'&&document.getElementById('prepackV2Frame')) return;
   if(state.sec==='settings'&&mod==='alertsettings') saveAsReturn();
   /* 通知中心内切换二级：通知 iframe 由 postMessage 切换视图，避免重载丢失筛选与表单状态 */
   if(state.sec==='notification'&&document.getElementById('ncFrame')){
@@ -5326,8 +5199,6 @@ document.addEventListener('click',e=>{
       rerender(); return;
     }
   }
-  const bm=e.target.closest('[data-billmodel]');
-  if(bm){ state.billModel=bm.dataset.billmodel; try{ localStorage.setItem('vendsolution_bill_model_demo',state.billModel); }catch(err){} render(); return; }
   /* PRD 9.1：顶栏铃铛 Popover 小窗口（数据与已读状态由通知中心 iframe 同步） */
   if(e.target.closest('#hostBell')){
     /* 首次打开时挂载通知中心 iframe，Popover 与列表共用同一数据源 */
@@ -5399,6 +5270,8 @@ document.addEventListener('click',e=>{
       nav.classList.toggle('catalog-open',document.body.classList.contains('catalog-inline'));
       return;
     }
+    /* 已在预包装商品库内：避免 iframe 重载丢失抽屉与表单状态 */
+    if(id==='catalog'&&state.sec==='catalog'&&(document.getElementById('prepackCatalogFrame')||document.getElementById('prepackV2Frame'))) return;
     /* 已在品牌组件内：不再整页重绘，避免 iframe 重载丢失页面内编辑 */
     if(id==='brandcomp'&&state.sec==='brandcomp') return;
     /* 已在订单内：避免 iframe 重载丢失已打开的抽屉 */
@@ -5415,6 +5288,8 @@ document.addEventListener('click',e=>{
   }
   const sub=e.target.closest('.sub-item');
   if(sub){ gotoSub(sub.dataset.mod); return; }
+  /* English-based Localization: standalone handlers */
+  if(state.sec==='localization'&&elHandleClick(e)) return;
   /* 本地化和语言：顶部 tab 切换 */
   if(state.sec==='settings'){
     const lochTab=e.target.closest('[data-lochtab]');
@@ -5869,23 +5744,6 @@ document.addEventListener('click',e=>{
   if(adminNew){ SET.edit={kind:SET.kind,id:'NEW'}; rerender(); return; }
   const adminBulk=e.target.closest('[data-adminbulk]');
   if(adminBulk){ adminBulkFn(adminBulk.dataset.adminbulk); return; }
-  /* 预包装商品库：列设置 / 过滤栏 / 多选批量 */
-  if(state.sec==='catalog'&&state.mod==='prepack'){
-    if(e.target.closest('[data-precolopen]')){ PRE.colOpen=true; rerender(); return; }
-    if(e.target.closest('[data-precolclose]')){ PRE.colOpen=false; rerender(); return; }
-    const pm=e.target.closest('[data-precolmask]');
-    if(pm&&e.target===pm){ PRE.colOpen=false; rerender(); return; }
-    if(e.target.closest('[data-precolreset]')){ PRE_COLS.forEach(function(c){PRE.cols[c[0]]=true;}); rerender(); return; }
-    if(e.target.closest('[data-preclear]')){ PRE.q='';PRE.cat='';PRE.tenant='';PRE.tag='';PRE.updater=''; rerender(); toast('已清除过滤条件'); return; }
-    if(e.target.closest('[data-prefilter]')){ toast('已应用筛选条件'); return; }
-    if(e.target.closest('[data-prerefresh]')){ PRE.q='';PRE.cat='';PRE.tenant='';PRE.tag='';PRE.updater='';SET.objSel={};SET.popup=null; rerender(); toast('已刷新'); return; }
-    const pc=e.target.closest('[data-precopy]');
-    if(pc){ const r=PREPACK_ROWS.find(x=>x.id===pc.dataset.precopy); if(r){ PREPACK_ROWS.push({id:'PK-'+Date.now(),name:r.name+'（副本）',sku:r.sku+'-COPY',tenant:r.tenant,cat:r.cat,brand:r.brand,ai:r.ai,status:'启用',date:todayStr(),creator:r.creator||'admin'}); toast('已复制 '+r.name); rerender(); } return; }
-    const ps=e.target.closest('[data-prestatus]');
-    if(ps){ const r=PREPACK_ROWS.find(x=>x.id===ps.dataset.prestatus); if(r){ r.status=r.status==='启用'?'停用':'启用'; toast(r.name+' 已'+(r.status==='启用'?'启用':'禁用')); rerender(); } return; }
-    const pd=e.target.closest('[data-predel]');
-    if(pd){ const i=PREPACK_ROWS.findIndex(x=>x.id===pd.dataset.predel); if(i>=0){ const n=PREPACK_ROWS[i].name; PREPACK_ROWS.splice(i,1); delete SET.objSel[pd.dataset.predel]; toast('已删除 '+n); rerender(); } return; }
-  }
   /* 现制商品：列设置 / 过滤栏 / 多选批量 / 复制删除 */
   if(state.sec==='catalog'&&state.mod==='freshmadeui'){
     if(e.target.closest('[data-olduicolopen]')){ OLDUI.colOpen=true; rerender(); return; }
@@ -5928,6 +5786,11 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.body.classList.contains('mdr-open')){ closeMdr(); return; }
+  if(state.sec==='localization'&&EL.edit&&e.target.dataset&&e.target.dataset.elInput!==undefined){
+    if(e.key==='Enter'){ e.preventDefault(); elCommit(true); }
+    else if(e.key==='Escape'){ e.preventDefault(); EL.edit=null; elRender(); }
+    return;
+  }
   if(state.sec==='settings'&&state.mod==='matrix'&&MX.edit&&e.target.dataset&&e.target.dataset.mx2Input!==undefined){
     if(e.key==='Enter'){ e.preventDefault(); mxCommit(true); }
     else if(e.key==='Escape'){ e.preventDefault(); MX.edit=null; mxRender(); }
@@ -5977,6 +5840,12 @@ document.addEventListener('change',e=>{
   if(e.target.dataset.locStatus!==undefined){ LOC.status=e.target.value; document.getElementById('content').innerHTML=localizationPage(); return; }
   if(e.target.dataset.locSearch!==undefined){ LOC.q=e.target.value; document.getElementById('content').innerHTML=localizationPage(); return; }
   if(e.target.dataset.prodLang!==undefined){ LOC.prodLang=e.target.value; document.getElementById('content').innerHTML=localizationPage(); return; }
+  if(e.target.dataset.elLangToggle!==undefined){
+    const l=EL_LANGS.find(x=>x.code===e.target.dataset.elLangToggle);
+    if(l){ if(l.def){ toast('Default language cannot be disabled'); e.target.checked=true; }
+      else { l.enabled=e.target.checked; toast((l.enabled?'Enabled ':'Disabled ')+l.code+' (existing translations kept)'); } }
+    document.getElementById('content').innerHTML=elPage(); return;
+  }
   if(e.target.dataset.langToggle!==undefined){
     const loc=e.target.dataset.langToggle, l=TENANT_LANGS.find(x=>x.locale===loc);
     if(l.def){ toast('默认语言不可关闭'); e.target.checked=true; }
@@ -6084,6 +5953,10 @@ document.addEventListener('input',e=>{
     rerender();
     const el=document.querySelector('[data-olduiq]');
     if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); }
+    return;
+  }
+  if(state.sec==='localization'&&e.target.dataset&&e.target.dataset.elInput!==undefined){
+    if(EL.edit) EL.edit.val=e.target.value;
     return;
   }
   if(state.sec==='settings'&&state.mod==='matrix'&&e.target.dataset.mx2Input!==undefined){
@@ -7850,7 +7723,6 @@ document.addEventListener('keydown',function(e){
 (function(){
   const h=location.hash.match(/#\/([a-z0-9]+)\/([a-z0-9]+)(?:\/([a-z0-9]+))?(?:\/([a-z0-9]+))?/);
   /* 兼容旧路由：本地化中心已并入系统设置；系统消息已并入通知中心 */
-  if(h && h[1]==='localization'){ h[1]='settings'; }
   if(h && h[1]==='systemmessages'){ h[1]='notification'; h[2]='messages'; }
   if(h && SECTIONS[h[1]]){
     const secId=h[1];

@@ -222,7 +222,10 @@ const ALIASES = {
   "/alert-web.html": "/backend/_shell/alert-web.html",
   "/alert-settings.html": "/backend/_shell/alert-settings.html",
   "/notification-center/dist/index.html": "/backend/_shell/notification-center/dist/index.html",
-  "/orders/assets/styles.css": "/backend/orders/assets/styles.css"
+  "/orders/assets/styles.css": "/backend/orders/assets/styles.css",
+  "/prepack-catalog.html": "/backend/_shell/prepack-catalog.html",
+  "/prepack-v2.html": "/backend/_shell/prepack-v2.html",
+  "/prepack-detail-d.html": "/backend/_shell/prepack-detail-d.html",
 };
 
 const stat = promisify(fs.stat);

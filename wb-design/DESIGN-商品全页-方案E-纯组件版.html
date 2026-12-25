@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品全页 · 组件化对照版（preset b1ZzrZbu5）</title>
+<style>
+:root{
+  --background:oklch(1 0 0);--foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0);--card-foreground:oklch(0.145 0 0);
+  --popover:oklch(1 0 0);--popover-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375);--secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0);--muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0);--accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --border:oklch(0.922 0 0);--input:oklch(0.922 0 0);--ring:oklch(0.708 0 0);
+  --chart-1:oklch(0.809 0.105 251.813);--chart-2:oklch(0.623 0.214 259.815);--chart-3:oklch(0.546 0.245 262.881);
+  --radius:0.875rem;--radius-sm:calc(var(--radius)*0.6);--radius-md:calc(var(--radius)*0.8);--radius-lg:var(--radius);--radius-xl:calc(var(--radius)*1.4);
+}
+.dark{
+  --background:oklch(0.145 0 0);--foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0);--card-foreground:oklch(0.985 0 0);
+  --popover:oklch(0.205 0 0);--popover-foreground:oklch(0.985 0 0);
+  --primary:oklch(0.424 0.199 265.638);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.274 0.006 286.033);--secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0);--muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.269 0 0);--accent-foreground:oklch(0.985 0 0);
+  --destructive:oklch(0.704 0.191 22.216);
+  --border:oklch(1 0 0 / 10%);--input:oklch(1 0 0 / 15%);--ring:oklch(0.556 0 0);
+}
+*{box-sizing:border-box}
+html{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;color-scheme:light}
+html.dark{color-scheme:dark}
+body{margin:0;background:var(--background);color:var(--foreground);font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .2s}
+a{color:inherit}
+.ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 72px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.page-head h1{font-size:18px;font-weight:600;margin:0;letter-spacing:-.01em}
+.page-head p{margin:2px 0 0;font-size:12px;color:var(--muted-foreground)}
+.page-head .actions{display:flex;gap:8px}
+
+h2.sec{font-size:13px;font-weight:600;margin:26px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:14px}
+.span2{grid-column:1/-1}
+.card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px}
+.card>h3{font-size:12.5px;font-weight:600;margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card>h3 code{font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted-foreground);font-weight:400}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.row+.row{margin-top:11px}
+.row>.lbl{width:58px;flex:none;font-size:11px;color:var(--muted-foreground)}
+.col{display:flex;flex-direction:column;gap:11px;flex:1;min-width:0}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+/* Button */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 8px;border:1px solid transparent;border-radius:var(--radius-md);background:none;color:inherit;font:inherit;font-size:12px;line-height:1.6;font-weight:500;white-space:nowrap;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,color .15s,transform .1s,opacity .15s}
+.btn:hover{color:inherit}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.btn:disabled{pointer-events:none;opacity:.5}
+.btn-default{background:var(--primary);color:var(--primary-foreground)}
+.btn-default:hover{background:color-mix(in oklch,var(--primary) 80%,transparent)}
+.btn-outline{border-color:var(--border)}
+.btn-outline:hover{background:color-mix(in oklch,var(--input) 50%,transparent)}
+.btn-secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.btn-secondary:hover{background:color-mix(in oklch,var(--secondary),var(--foreground) 5%)}
+.btn-ghost:hover{background:var(--muted)}
+.btn-destructive{background:color-mix(in oklch,var(--destructive) 10%,transparent);color:var(--destructive)}
+.btn-destructive:hover{background:color-mix(in oklch,var(--destructive) 20%,transparent)}
+.btn-link{color:var(--primary);height:auto;padding:0;text-underline-offset:4px}
+.btn-link:hover{text-decoration:underline;color:var(--primary)}
+.btn-xs{height:20px;padding:0 8px;font-size:10px;border-radius:var(--radius-sm)}
+.btn-sm{height:24px}
+.btn-lg{height:32px;padding:0 10px}
+.btn-icon{width:28px;padding:0}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border:1px solid transparent;border-radius:999px;font-size:11px;line-height:1;font-weight:500;white-space:nowrap}
+.badge-default{background:var(--primary);color:var(--primary-foreground)}
+.badge-secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.badge-outline{border-color:var(--border);color:var(--foreground)}
+.badge-destructive{background:color-mix(in oklch,var(--destructive) 10%,transparent);color:var(--destructive)}
+
+/* Field + Input */
+.field{display:flex;flex-direction:column;gap:5px}
+.field-label{font-size:12px;font-weight:500;line-height:1.3}
+.field-desc{font-size:11px;line-height:1.45;color:var(--muted-foreground)}
+.field[data-invalid] .field-desc{color:var(--destructive)}
+.input{width:100%;height:28px;padding:0 9px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);color:var(--foreground);font:inherit;font-size:12px;outline:none;transition:border-color .15s,box-shadow .15s,opacity .15s}
+.input::placeholder{color:var(--muted-foreground)}
+.input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.input:disabled{opacity:.5}
+.input[aria-invalid="true"]{border-color:var(--destructive);box-shadow:0 0 0 3px color-mix(in oklch,var(--destructive) 20%,transparent)}
+textarea.input{height:auto;min-height:64px;padding:6px 9px;resize:vertical;line-height:1.5}
+select.input{appearance:none;padding-right:28px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:14px}
+.input-group{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);transition:border-color .15s,box-shadow .15s}
+.input-group:focus-within{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.input-group .ic{color:var(--muted-foreground)}
+.input-group .input{height:auto;padding:0;border:none;box-shadow:none;background:none}
+.input-group .btn{height:22px}
+
+/* Checkbox / Radio / Switch */
+.opt{display:inline-flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;user-select:none}
+.opt input:disabled~*{opacity:.5}
+.check,.radio{appearance:none;width:14px;height:14px;margin:0;border:1px solid var(--input);background:var(--background);display:inline-grid;place-content:center;cursor:pointer;flex:none;transition:background .12s,border-color .12s}
+.check{border-radius:4px}
+.check::before{content:"";width:9px;height:9px;background:#fff;clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%);transform:scale(0);transition:transform .1s}
+.check:checked{background:var(--primary);border-color:var(--primary)}
+.check:checked::before{transform:scale(1)}
+.radio{border-radius:50%}
+.radio::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--primary);transform:scale(0);transition:transform .1s}
+.radio:checked{border-color:var(--primary)}
+.radio:checked::before{transform:scale(1)}
+.check:focus-visible,.radio:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.switch{appearance:none;width:28px;height:16px;margin:0;border:none;border-radius:999px;background:var(--input);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.switch::before{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.switch:checked{background:var(--primary)}
+.switch:checked::before{transform:translateX(12px)}
+.switch:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.switch:disabled{opacity:.5;cursor:not-allowed}
+
+/* Slider */
+.slider{appearance:none;width:100%;height:14px;margin:0;background:none;cursor:pointer;--p:50%}
+.slider::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:linear-gradient(to right,var(--primary) var(--p),var(--input) var(--p))}
+.slider::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.slider::-moz-range-track{height:4px;border-radius:999px;background:var(--input)}
+.slider::-moz-range-progress{height:4px;border-radius:999px;background:var(--primary)}
+.slider::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+
+/* Toggle Group / Tabs / Breadcrumb / Pagination */
+.tgroup{display:inline-flex;align-items:center;gap:1px;padding:2px;border-radius:var(--radius-md);background:var(--muted)}
+.tgroup button{height:24px;padding:0 10px;border:none;border-radius:calc(var(--radius-md) - 3px);background:none;color:var(--muted-foreground);font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:background .12s,color .12s}
+.tgroup button[aria-pressed="true"]{background:var(--background);color:var(--foreground);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.tgroup button .ic{width:13px;height:13px;margin:0 -2px;display:block}
+.tgroup button span{display:none}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border)}
+.tabs button{height:30px;margin-bottom:-1px;padding:0 9px;border:none;border-bottom:1.5px solid transparent;background:none;color:var(--muted-foreground);font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:color .12s,border-color .12s}
+.tabs button:hover{color:var(--foreground)}
+.tabs button[aria-selected="true"]{color:var(--foreground);border-color:var(--foreground)}
+.tab-panel{display:none;padding-top:10px;font-size:12px;color:var(--muted-foreground)}
+.tab-panel.active{display:block}
+.crumbs{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted-foreground)}
+.crumbs a{text-decoration:none}
+.crumbs a:hover{color:var(--foreground)}
+.crumbs .ic{width:12px;height:12px;opacity:.6}
+.crumbs .cur{color:var(--foreground);font-weight:500}
+.pager{display:flex;align-items:center;gap:3px}
+.pager button{min-width:26px;height:26px;padding:0 7px;border:1px solid transparent;border-radius:var(--radius-sm);background:none;color:var(--foreground);font:inherit;font-size:12px;cursor:pointer}
+.pager button:hover{background:var(--muted)}
+.pager button[aria-current="page"]{background:var(--muted);border-color:var(--border);font-weight:500}
+.pager .dots{min-width:26px;text-align:center;color:var(--muted-foreground)}
+
+/* Demo Card / Alert / Empty */
+.dcard{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.dcard-h{display:flex;flex-direction:column;gap:2px;padding:13px 15px 0}
+.dcard-t{font-size:13px;font-weight:600}
+.dcard-d{font-size:11.5px;color:var(--muted-foreground)}
+.dcard-c{padding:12px 15px;font-size:12px}
+.dcard-f{display:flex;justify-content:flex-end;gap:8px;padding:0 15px 13px}
+.alert{display:grid;grid-template-columns:14px 1fr;gap:8px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);font-size:12px}
+.alert .ic{margin-top:2px}
+.alert-t{font-weight:500;line-height:1.45}
+.alert-d{color:var(--muted-foreground);line-height:1.5}
+.alert-destructive{border-color:color-mix(in oklch,var(--destructive) 30%,transparent);color:var(--destructive);background:color-mix(in oklch,var(--destructive) 6%,transparent)}
+.alert-destructive .alert-d{color:color-mix(in oklch,var(--destructive) 85%,var(--foreground))}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:18px 12px;border:1px dashed var(--border);border-radius:var(--radius-lg)}
+.empty-ic{width:30px;height:30px;border-radius:999px;background:var(--muted);display:grid;place-items:center;margin-bottom:2px}
+.empty-t{font-size:12.5px;font-weight:500}
+.empty-d{font-size:11.5px;color:var(--muted-foreground)}
+.empty .btn{margin-top:6px}
+
+/* Feedback */
+.progress{height:6px;width:100%;border-radius:999px;background:var(--input);overflow:hidden}
+.progress i{display:block;height:100%;width:var(--v,40%);border-radius:inherit;background:var(--primary)}
+.sk{border-radius:var(--radius-md);background:var(--muted);animation:pulse 1.6s ease-in-out infinite}
+.sk-line{height:11px;width:60%}
+.sk-circle{width:28px;height:28px;border-radius:999px}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+.spin-lg{width:20px;height:20px}
+@keyframes pulse{50%{opacity:.5}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.av{width:28px;height:28px;border-radius:999px;background:var(--muted);color:var(--foreground);display:inline-grid;place-items:center;font-size:10px;font-weight:500;flex:none;overflow:hidden}
+.av-sm{width:22px;height:22px;font-size:9px}
+.av-lg{width:38px;height:38px;font-size:13px}
+.av-group{display:inline-flex}
+.av-group .av+.av{margin-left:-7px;box-shadow:0 0 0 2px var(--card)}
+.av-img{object-fit:cover;width:100%;height:100%}
+.sep{height:1px;width:100%;background:var(--border);border:none;margin:0}
+.sep-v{width:1px;height:16px;background:var(--border);border:none;margin:0}
+
+/* Table */
+.table-wrap{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+th{height:32px;padding:0 13px;text-align:left;font-weight:500;color:var(--muted-foreground);background:color-mix(in oklch,var(--muted) 50%,transparent);border-bottom:1px solid var(--border)}
+td{height:36px;padding:0 13px;border-bottom:1px solid var(--border)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:color-mix(in oklch,var(--muted) 40%,transparent)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* Overlay */
+dialog{width:min(92vw,400px);padding:0;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--popover);color:var(--popover-foreground);box-shadow:0 12px 36px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog[open]{animation:in .16s ease-out}
+.dlg-body{padding:18px 18px 0}
+.dlg-t{margin:0 0 4px;font-size:14px;font-weight:600}
+.dlg-d{margin:0;font-size:12px;color:var(--muted-foreground)}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:16px 18px}
+.dd{position:relative;display:inline-block}
+.menu{position:absolute;top:calc(100% + 5px);left:0;z-index:20;min-width:168px;padding:4px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);color:var(--popover-foreground);box-shadow:0 6px 22px rgba(0,0,0,.14);display:none}
+.menu.open{display:block;animation:in .12s ease-out}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;height:27px;padding:0 8px;border:none;border-radius:calc(var(--radius-sm) - 2px);background:none;color:inherit;font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.menu button:hover{background:var(--accent)}
+.menu .ic{color:var(--muted-foreground)}
+.menu-label{padding:5px 8px 3px;font-size:10.5px;font-weight:500;color:var(--muted-foreground)}
+.menu .danger,.menu .danger .ic{color:var(--destructive)}
+.menu .sep{margin:4px 0}
+.tip{position:relative;display:inline-flex}
+.tip::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%) translateY(2px);padding:4px 8px;border-radius:6px;background:var(--foreground);color:var(--background);font-size:11px;line-height:1.3;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s,transform .12s}
+.tip:hover::after,.tip:focus-within::after{opacity:1;transform:translateX(-50%)}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.toast{display:grid;grid-template-columns:14px 1fr;gap:8px;width:min(88vw,320px);padding:11px 13px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--popover);color:var(--popover-foreground);box-shadow:0 6px 22px rgba(0,0,0,.14);font-size:12px;animation:in .2s ease-out}
+.toast .ic{color:var(--primary);margin-top:2px}
+.toast-t{font-weight:500;line-height:1.4}
+.toast-d{color:var(--muted-foreground);line-height:1.45}
+.toast.out{opacity:0;transform:translateY(6px);transition:.2s}
+@keyframes in{from{opacity:0;transform:translateY(4px) scale(.98)}}
+
+
+/* ============================================================
+   组件化对照版：仅补充布局尺寸与业务语义色扩展
+   下方所有控件均使用组件总览小样中的官方类：
+   .dcard / .btn / .badge / .input / .input-group / .field /
+   .tgroup / .switch / .menu / .dialog / .tip / .alert / .empty /
+   .crumbs / .sep / .toast / .field-desc
+   ============================================================ */
+:root{--success:oklch(.52 .14 152);--warning:oklch(.62 .13 75)}
+.dark{--success:oklch(.72 .15 152);--warning:oklch(.78 .14 78)}
+.req{color:var(--destructive)}
+/* 兼容修正：避免 button 默认 appearance:auto 在暗色下回落系统按钮色 */
+button{appearance:none}
+.demo-bar{display:flex;align-items:center;gap:8px;height:34px;padding:0 20px;background:var(--muted);border-bottom:1px solid var(--border);font-size:11.5px;color:var(--muted-foreground)}
+.demo-bar .sp{flex:1}
+.pf-shell{min-height:calc(100vh - 34px);background:var(--muted)}
+.d-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;height:46px;padding:0 20px;background:var(--background);border-bottom:1px solid var(--border)}
+.d-top .crumbs{flex:1;min-width:0}
+.d-top .crumbs .cur{font-size:13px}
+.btn-round{border-radius:999px}
+.dirty{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;align-items:center;gap:6px;height:32px;padding:3px 4px 3px 13px;border-radius:999px;background:var(--foreground);color:var(--background);font-size:11.5px;font-weight:500;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.dirty.show{display:inline-flex}
+.dirty .btn{height:26px;border-radius:999px;font-size:11.5px;font-weight:600}
+.dirty .btn-dc{background:color-mix(in oklch,var(--foreground) 82%,var(--background));color:var(--background)}
+.dirty .btn-ds{background:var(--background);color:var(--foreground)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:14px;align-items:start;max-width:1280px;margin:0 auto;padding:18px 24px 56px}
+.col-main,.col-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.col-side{position:sticky;top:16px}
+.dcard-h.row-head{flex-direction:row;align-items:center;justify-content:space-between;padding:13px 15px 10px}
+.dcard-h.row-head .dcard-t{margin:0}
+.dcard-c.tight{padding:12px 15px}
+.title-input{height:36px;font-size:18px;font-weight:600;letter-spacing:-.015em}
+.input-group .field-desc{white-space:nowrap}
+.up-tile{height:82px;padding:6px;cursor:pointer;position:relative;overflow:hidden}
+.up-tile:hover{border-color:var(--ring);background:var(--muted)}
+.up-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+.sku-item{display:flex;align-items:center;gap:10px;padding:9px 11px}
+.sku-item .mini{width:34px;height:34px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--muted);display:flex;align-items:center;justify-content:center;color:var(--muted-foreground);flex:none;overflow:hidden}
+.sku-item .mini img{width:100%;height:100%;object-fit:cover}
+.sku-item .meta{flex:1;min-width:0}
+.sku-item .meta b{display:block;font-size:12.5px;font-weight:600}
+.sku-item .meta small{display:block;font-size:11px;color:var(--muted-foreground);margin-top:1px}
+.profit-alert{display:flex;align-items:flex-start;gap:8px}
+.profit-alert .alert-t{font-size:11.5px}
+.profit-nums{display:flex;gap:16px;margin-top:4px;font-size:11px;color:var(--muted-foreground)}
+.profit-nums b{color:var(--success);font-weight:600;font-size:12.5px}
+.d-tg-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px}
+.d-tg-line .field-desc{font-size:12px}
+.vendor-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vendor{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:9px 11px;text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+.vendor:hover{background:var(--muted)}
+.vendor[aria-pressed="true"]{border-color:var(--primary)}
+.vendor[aria-pressed="true"] .badge{color:var(--success);background:color-mix(in oklch,var(--success) 10%,var(--background))}
+.d-kv{display:grid;grid-template-columns:74px 1fr;row-gap:8px;column-gap:8px;margin:0;font-size:12px}
+.d-kv dt{color:var(--muted-foreground)}
+.d-kv dd{margin:0}
+.d-help-tip{width:17px;height:17px;border:1px solid var(--border);border-radius:999px;display:inline-grid;place-items:center;font-size:10px;font-weight:600;color:var(--muted-foreground);text-decoration:none;flex:none}
+.d-help-tip:hover{color:var(--foreground)}
+.train-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.train-row{display:flex;align-items:center;gap:9px}
+.train-row .lb{flex:1;min-width:0;font-size:11.5px;font-weight:500;display:flex;align-items:center;gap:7px}
+.sample{width:34px;height:34px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--muted);display:flex;align-items:center;justify-content:center;color:var(--muted-foreground);flex:none;overflow:hidden;position:relative;cursor:zoom-in;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.sample:hover{transform:scale(3.2);z-index:40;box-shadow:0 10px 26px rgba(15,23,42,.22);border-color:var(--primary)}
+.sample svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sample img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+.dlg-wide{width:min(540px,92vw)}
+.dlg-f{margin-top:12px}
+.dlg-sec{font-size:12.5px;font-weight:600;margin:0 0 12px}
+.dlg-grid{display:grid;gap:11px}
+.pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.pick-grid .empty{height:74px;padding:6px;cursor:pointer;position:relative;overflow:hidden}
+.pick-grid .empty img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.attr-line{display:grid;grid-template-columns:1fr 1fr 30px;gap:8px;align-items:center}
+.footnote{font-size:11px;color:var(--muted-foreground);text-align:center;padding-bottom:8px}
+/* 状态语义色扩展：preset 无 success/warning token，以语义变量承接 */
+.tgroup button[data-st="on"][aria-pressed="true"]{background:color-mix(in oklch,var(--success) 12%,var(--background));color:var(--success);box-shadow:none}
+.tgroup button[data-st="pause"][aria-pressed="true"]{background:color-mix(in oklch,var(--warning) 14%,var(--background));color:var(--warning);box-shadow:none}
+.tgroup button[data-st="archive"][aria-pressed="true"]{background:var(--muted);color:var(--muted-foreground);box-shadow:none}
+.tgroup button[data-as="none"][aria-pressed="true"]{background:var(--muted);color:var(--muted-foreground);box-shadow:none}
+.tgroup button[data-as="review"][aria-pressed="true"]{background:color-mix(in oklch,var(--warning) 14%,var(--background));color:var(--warning);box-shadow:none}
+.tgroup button[data-as="fail"][aria-pressed="true"]{background:color-mix(in oklch,var(--destructive) 10%,var(--background));color:var(--destructive);box-shadow:none}
+.tgroup button[data-as="pass"][aria-pressed="true"]{background:color-mix(in oklch,var(--success) 12%,var(--background));color:var(--success);box-shadow:none}
+@media(max-width:960px){.layout{grid-template-columns:1fr}.col-side{position:static}}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+</svg>
+
+<div class="demo-bar">
+  <b>组件化对照版</b><span>preset b1ZzrZbu5 · 尽量使用组件总览小样元素</span>
+  <span class="sp"></span>
+  <button type="button" class="btn btn-outline btn-xs" id="btnEditDemo">编辑态示例</button>
+  <button type="button" class="btn btn-outline btn-xs" id="btnCreateDemo">新建态（数字全 0）</button>
+  <button type="button" class="btn btn-outline btn-xs" id="themeBtn">切换深色</button>
+</div>
+
+<div class="pf-shell" id="pfShell">
+  <header class="d-top">
+    <button type="button" class="btn btn-outline btn-icon btn-round" data-back aria-label="返回商品列表"><svg class="ic"><use href="#i-left"/></svg></button>
+    <svg class="ic" style="color:var(--muted-foreground)"><use href="#i-tag"/></svg>
+    <nav class="crumbs" aria-label="面包屑"><a data-back>预包装产品 2</a><svg class="ic"><use href="#i-right"/></svg><span class="cur" id="sideTitle">百事可乐</span></nav>
+    <div class="dirty" id="dirtyPill"><span>未保存的更改</span>
+      <button type="button" class="btn btn-dc" id="dirtyCancel">取消</button>
+      <button type="button" class="btn btn-ds" id="dirtySave">保存</button>
+    </div>
+    <div class="dd">
+      <button type="button" class="btn btn-outline btn-icon btn-sm" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-label="更多"><svg class="ic"><use href="#i-more"/></svg></button>
+      <div class="menu" id="moreMenu" role="menu" style="right:0;left:auto">
+        <button type="button" class="danger" id="btnDeleteProduct" role="menuitem"><svg class="ic"><use href="#i-trash"/></svg>彻底删除此商品</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main class="col-main">
+      <!-- A1 图片：Empty 作为上传占位 -->
+      <section class="dcard">
+        <div class="dcard-c tight">
+          <div class="row" style="gap:10px;flex-wrap:nowrap">
+            <label class="empty up-tile" style="flex:1"><svg class="ic" style="width:18px;height:18px;color:var(--primary)"><use href="#i-up"/></svg><span class="field-desc">主图</span><input type="file" accept="image/*" hidden data-upfile="m1"></label>
+            <label class="empty up-tile" style="flex:1" data-up="m2"><span class="field-desc">图片2</span><input type="file" accept="image/*" hidden data-upfile="m2"></label>
+            <label class="empty up-tile" style="flex:1" data-up="m3"><span class="field-desc">图片3</span><input type="file" accept="image/*" hidden data-upfile="m3"></label>
+            <label class="empty up-tile" style="flex:1" data-up="m4"><span class="field-desc">图片4</span><input type="file" accept="image/*" hidden data-upfile="m4"></label>
+          </div>
+          <div class="field-desc" style="margin-top:8px">主图将用于列表与机器端展示 · 主图会用机器屏幕</div>
+        </div>
+      </section>
+
+      <!-- A2 商品名称：Field + Input -->
+      <section class="dcard">
+        <div class="dcard-c">
+          <div class="field"><label class="field-label" for="fName">商品名称 <span class="req">*</span></label>
+            <input class="input title-input" id="fName" value="百事可乐" placeholder="输入商品名称"></div>
+        </div>
+      </section>
+
+      <!-- 商品编码 -->
+      <section class="dcard">
+        <div class="dcard-h"><h3 class="dcard-t">商品编码</h3></div>
+        <div class="dcard-c">
+          <div class="d-tg-line" style="margin-top:0"><span class="field-label">是否标准商品</span>
+            <div class="tgroup" data-tg="std"><button type="button" aria-pressed="true">是</button><button type="button" aria-pressed="false">否</button></div></div>
+          <div class="field" style="margin-top:14px">
+            <label class="field-label" for="gtinFirst">商品条码 GTIN</label>
+            <div class="row" style="gap:8px;flex-wrap:nowrap;max-width:460px">
+              <input class="input" id="gtinFirst" value="G-SKU-BAISHI-211" placeholder="输入标准商品条码（GTIN）">
+              <button type="button" class="btn btn-outline btn-sm" data-add-gtin><svg class="ic"><use href="#i-plus"/></svg>添加</button>
+            </div>
+            <div id="gtinRows"></div>
+            <span class="field-desc">SKU内部编码只能填一条，对所有设备通用。标准商品条码（GTIN）可添加多条；从标准库同步 AI 识别时，默认只用第一条 GTIN。</span>
+          </div>
+          <div class="field" style="margin-top:14px">
+            <label class="field-label" for="skuCode">SKU 内部编码 <span class="badge badge-secondary" id="skuAuto" style="margin-left:4px;font-weight:500">已自动复制商品条码</span></label>
+            <input class="input" id="skuCode" value="G-SKU-BAISHI-211" placeholder="自动复制商品条码">
+          </div>
+        </div>
+      </section>
+
+      <!-- A8 自定义属性 SKU -->
+      <section class="dcard">
+        <div class="dcard-h row-head">
+          <h3 class="dcard-t">自定义属性 SKU <span class="badge badge-secondary" id="skuCount" style="margin-left:5px">0</span></h3>
+          <button type="button" class="btn btn-outline btn-sm" id="openSkuDlg"><svg class="ic"><use href="#i-plus"/></svg>增加 SKU</button>
+        </div>
+        <div class="dcard-c">
+          <div class="stack" id="skuList" style="gap:8px;margin-bottom:10px">
+            <div class="dcard sku-item"><div class="mini">主图</div><div class="meta"><b>百事可乐 330ml</b><small>编码 6933266607185 · 相同价格</small></div><button type="button" class="btn btn-ghost btn-xs">删除</button></div>
+          </div>
+          <span class="field-desc">点击「增加 SKU」打开居中弹窗配置 SKU 名称、编码、售价、属性与图片。</span>
+        </div>
+      </section>
+
+      <!-- B2 分类 / 标签 / 价格 -->
+      <section class="dcard">
+        <div class="dcard-h"><h3 class="dcard-t">分类、标签与价格</h3></div>
+        <div class="dcard-c">
+          <div class="row" style="gap:16px;align-items:flex-start">
+            <div class="field" style="flex:1;min-width:180px"><label class="field-label" for="fCategory">商品分类</label>
+              <select class="input" id="fCategory"><option value="" selected>—</option><option>饮料</option><option>零食</option><option>乳品</option><option>日化</option></select></div>
+            <div class="field" style="flex:1;min-width:180px"><label class="field-label">商品标签</label>
+              <div class="tgroup" data-tg="tags" data-multi="1"><button type="button" aria-pressed="true">热销</button><button type="button" aria-pressed="false">新品</button><button type="button" aria-pressed="false">常备</button></div></div>
+          </div>
+          <div class="row" style="gap:14px;align-items:flex-start;margin-top:14px">
+            <div class="field" style="flex:1;min-width:130px"><label class="field-label" for="fRetail">零售价 (¥) <span class="req">*</span></label><input class="input" id="fRetail" type="number" value="3"></div>
+            <div class="field" style="flex:1;min-width:130px"><label class="field-label" for="fCompare">划线价 (¥)</label><input class="input" id="fCompare" type="number" value="0"></div>
+            <div class="field" style="flex:1;min-width:130px"><label class="field-label" for="fCost">成本价 (¥) <span class="field-desc" style="font-weight:400">(内部)</span></label><input class="input" id="fCost" type="number" value="6"></div>
+          </div>
+          <div class="alert profit-alert" style="margin-top:12px">
+            <svg class="ic"><use href="#i-info"/></svg>
+            <div><div class="alert-t">* 顾客仅会看到销售价和划线价</div>
+              <div class="profit-nums"><span>毛利润 <b id="fProfit">¥-3.00</b></span><span>毛利率 <b id="fRate">-100.0%</b></span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A7 规格 + A6 保质期 -->
+      <section class="dcard">
+        <div class="dcard-h"><h3 class="dcard-t">规格与保质期</h3></div>
+        <div class="dcard-c">
+          <div class="row" style="gap:16px;align-items:flex-start">
+            <div class="field" style="flex:1;min-width:140px"><label class="field-label">商品重量</label>
+              <div class="input-group"><input class="input" id="fWeight" type="number" value="0" aria-label="商品重量"><span class="field-desc">g</span></div></div>
+            <div class="field" style="flex:1.4;min-width:220px"><label class="field-label">规格参数</label>
+              <div class="input-group"><input class="input" id="fSpec" type="number" value="330" aria-label="规格参数"><span class="field-desc">规格单位</span>
+                <select class="input" id="fSpecUnit" style="width:68px" aria-label="规格单位"><option>ml</option><option>L</option><option>g</option><option>kg</option></select></div></div>
+            <div class="field" style="flex:1;min-width:120px"><label class="field-label" for="fUnit">单位</label>
+              <select class="input" id="fUnit"><option>罐</option><option>瓶</option><option>袋</option><option>盒</option></select></div>
+          </div>
+          <hr class="sep" style="margin:14px 0">
+          <div class="d-tg-line" style="margin-top:0"><span class="field-desc">保质期管理 · 开启后可配置临期提醒</span>
+            <input type="checkbox" class="switch" id="swShelf" checked aria-label="保质期管理"></div>
+          <div class="d-tg-line"><span class="field-label">保质期</span>
+            <div class="input-group" style="width:180px"><input class="input" id="fShelf" type="number" value="365" aria-label="保质期数值">
+              <div class="tgroup" data-tg="unit"><button type="button" aria-pressed="true">天</button><button type="button" aria-pressed="false">小时</button></div></div></div>
+        </div>
+      </section>
+      <div class="footnote" id="footNote" hidden>修改会在保存后生效</div>
+    </main>
+
+    <aside class="col-side">
+      <section class="dcard">
+        <div class="dcard-c tight"><h3 class="dcard-t" style="margin:0 0 10px">商品状态</h3>
+          <div class="tgroup" data-tg="status" style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:100%">
+            <button type="button" data-st="on" aria-pressed="true">上架</button><button type="button" data-st="pause" aria-pressed="false">暂停售卖</button><button type="button" data-st="archive" aria-pressed="false">归档</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="dcard">
+        <div class="dcard-c tight">
+          <h3 class="dcard-t" style="margin:0 0 10px">AI 识别</h3>
+          <div class="vendor-wrap" data-tg="vendor">
+            <button type="button" class="dcard vendor" data-vendor="pass" aria-pressed="true"><span class="dcard-t" style="font-size:12px">拓元</span><span class="badge badge-secondary">通过</span></button>
+            <button type="button" class="dcard vendor" data-vendor="none" aria-pressed="false"><span class="dcard-t" style="font-size:12px">旷视</span><span class="badge badge-secondary">未上传</span></button>
+          </div>
+          <div class="d-tg-line"><span class="field-desc">状态</span>
+            <div class="tgroup" data-tg="aistate"><button type="button" data-as="none" aria-pressed="true">未学习</button><button type="button" data-as="review" aria-pressed="false">审核中</button><button type="button" data-as="fail" aria-pressed="false">未通过</button><button type="button" data-as="pass" aria-pressed="false">已通过</button></div></div>
+          <div class="d-tg-line"><span class="field-desc">标准库同步</span>
+            <div class="tgroup" data-tg="lib"><button type="button" aria-pressed="true">已在库</button><button type="button" aria-pressed="false">未在库</button></div></div>
+          <hr class="sep" style="margin:12px 0">
+          <h3 class="dcard-t" style="font-size:12.5px;margin:0 0 8px">申请信息</h3>
+          <dl class="d-kv"><dt>提交时间</dt><dd>—</dd><dt>批准时间</dt><dd>—</dd><dt>审批状态</dt><dd><span class="badge badge-secondary">未提交</span></dd></dl>
+          <hr class="sep" style="margin:12px 0">
+          <h3 class="dcard-t" style="font-size:12.5px;display:flex;align-items:center;gap:7px">AI 训练素材
+            <a class="tip d-help-tip" data-tip="查看 AI 训练素材说明" href="https://example.com/ai-training-guide" target="_blank" rel="noopener noreferrer" aria-label="查看 AI 训练素材说明">?</a></h3>
+          <div class="train-list" id="trainList"></div>
+          <button type="button" class="btn btn-default btn-sm" id="btnSubmitAi" style="width:100%;margin-top:14px">提交</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<dialog id="dlgDel" aria-labelledby="dlgDel-t">
+  <div class="dlg-body">
+    <h2 class="dlg-t" id="dlgDel-t">彻底删除此商品？</h2>
+    <p class="dlg-d" style="margin:6px 0 14px">删除后不可恢复。<b id="delName" style="color:var(--foreground)"></b> 及其全部 SKU 将从商品库、AI 识别库与设备端一并移除。</p>
+    <div class="field"><label class="field-label" for="delConfirmName">请输入商品名称「<span id="delNameHint"></span>」以确认</label>
+      <input class="input" id="delConfirmName" placeholder="输入商品名称" autocomplete="off"></div>
+    <div class="dlg-f"><button type="button" class="btn btn-outline btn-sm" data-close="dlgDel">取消</button>
+      <button type="button" class="btn btn-destructive btn-sm" id="delConfirm" disabled>彻底删除</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgSku" class="dlg-wide" aria-labelledby="dlgSku-t">
+  <div class="dlg-body">
+    <h2 class="dlg-t" id="dlgSku-t">增加 SKU</h2>
+    <p class="dlg-d">基本信息</p>
+    <div class="dlg-grid" style="margin-top:14px">
+      <div class="field"><label class="field-label" for="dlgName">SKU 名称 <span class="req">*</span></label><input class="input" id="dlgName" placeholder="例如：百事可乐 330ml"></div>
+      <div class="field"><label class="field-label" for="dlgCode">SKU 编码 <span class="req">*</span></label><input class="input" id="dlgCode" placeholder="例如：6933266607185"></div>
+      <div class="row" style="gap:12px;align-items:flex-start">
+        <div class="field" style="flex:1"><label class="field-label">条码</label><input class="input" placeholder="输入条码"></div>
+        <div class="field" style="flex:1"><label class="field-label">产品型号</label><input class="input" placeholder="输入产品型号"></div>
+      </div>
+      <div class="field"><label class="field-label">售价</label>
+        <div class="tgroup" data-tg="price"><button type="button" aria-pressed="true">相同价格</button><button type="button" aria-pressed="false">新价格</button></div>
+        <div class="input-group" id="dlgNewPriceWrap" hidden style="margin-top:8px;width:200px"><span class="field-desc">¥</span><input class="input" id="dlgNewPrice" type="number" placeholder="新价格"></div></div>
+      <div class="field"><div class="d-tg-line" style="margin:0;padding:0;border:none"><span class="field-label">SKU 属性</span>
+          <button type="button" class="btn btn-ghost btn-xs" id="dlgAddAttr"><svg class="ic"><use href="#i-plus"/></svg>添加属性</button></div>
+        <div id="dlgAttrs" class="stack" style="gap:8px;margin-top:6px"></div></div>
+      <div class="field"><label class="field-label">SKU 图片</label>
+        <div class="pick-grid" id="dlgPics">
+          <label class="empty"><svg class="ic" style="color:var(--primary)"><use href="#i-up"/></svg><span class="field-desc">选择</span><input type="file" accept="image/*" hidden data-upfile="s1"></label>
+          <label class="empty"><svg class="ic" style="color:var(--primary)"><use href="#i-up"/></svg><span class="field-desc">选择</span><input type="file" accept="image/*" hidden data-upfile="s2"></label>
+          <label class="empty"><svg class="ic" style="color:var(--primary)"><use href="#i-up"/></svg><span class="field-desc">选择</span><input type="file" accept="image/*" hidden data-upfile="s3"></label>
+        </div></div>
+    </div>
+    <div class="dlg-f"><button type="button" class="btn btn-outline btn-sm" data-close="dlgSku" id="dlgCancel">取消</button>
+      <button type="button" class="btn btn-default btn-sm" id="dlgConfirm">确定</button></div>
+  </div>
+</dialog>
+
+<div id="toasts"></div>
+
+<script>
+(function(){
+  var sampleSvg = [
+    '<rect x="11" y="5" width="18" height="30" rx="3" fill="#e11d48"/><rect x="11" y="5" width="18" height="3" fill="#cbd5e1"/><rect x="11" y="32" width="18" height="3" fill="#cbd5e1"/><path d="M11 20q9 5 18 0v6q-9 5-18 0z" fill="#fff"/><circle cx="20" cy="17" r="4" fill="#fff"/>',
+    '<rect x="11" y="5" width="18" height="30" rx="3" fill="#d92d42"/><rect x="14" y="12" width="12" height="10" rx="1" fill="#fff"/><path d="M16 14h8M16 16h8M16 18h5" stroke="#64748b" stroke-width="1"/>',
+    '<rect x="12" y="5" width="16" height="30" rx="3" fill="#c81e35"/><rect x="14" y="8" width="3" height="24" rx="1.5" fill="#ef6b7c" opacity=".7"/>',
+    '<rect x="12" y="5" width="16" height="30" rx="3" fill="#c81e35"/><rect x="23" y="14" width="2" height="12" fill="#fff" opacity=".85"/>',
+    '<circle cx="20" cy="20" r="14" fill="#d6dce5" stroke="#94a3b8"/><circle cx="20" cy="20" r="10" fill="#eef2f7" stroke="#94a3b8"/>',
+    '<circle cx="20" cy="20" r="14" fill="#cbd5e1" stroke="#94a3b8"/><circle cx="20" cy="20" r="9" fill="none" stroke="#94a3b8"/>'
+  ];
+  var trainNames = ['正面（主图）','背面视图','左侧视图','右侧视图','顶面视图','底面视图'];
+  var trainHost = document.getElementById('trainList');
+  trainNames.forEach(function(n,i){
+    var row = document.createElement('div');row.className='train-row';
+    row.innerHTML = '<div class="lb"><div class="sample" data-up="t'+i+'" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">'+sampleSvg[i]+'</svg><input type="file" accept="image/*" hidden data-upfile="t'+i+'"></div><span></span></div><button type="button" class="btn btn-outline btn-xs" data-train-up>上传</button>';
+    row.querySelector('span').textContent = n;
+    trainHost.appendChild(row);
+  });
+
+  var shell = document.getElementById('pfShell');
+  var state = 'edit', dirtyFlag = false, demoSnapshot = null, preEdit = null;
+  function toast(title, desc){
+    var el = document.createElement('div');el.className='toast';
+    el.innerHTML='<svg class="ic"><use href="#i-circle"/></svg><div><div class="toast-t"></div><div class="toast-d"></div></div>';
+    el.querySelector('.toast-t').textContent=title;el.querySelector('.toast-d').textContent=desc||'';
+    document.getElementById('toasts').appendChild(el);
+    setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},220)},2600);
+  }
+  function inputs(){return Array.prototype.slice.call(document.querySelectorAll('input:not([type=file]):not([type=checkbox]),select'))}
+  function switches(){return Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox]'))}
+  function toggles(){return Array.prototype.slice.call(document.querySelectorAll('[data-tg] button,.vendor'))}
+  function capture(){return {v:inputs().map(function(e){return e.value}),c:switches().map(function(e){return e.checked}),p:toggles().map(function(e){return e.getAttribute('aria-pressed')}),sku:document.getElementById('skuList').innerHTML,gtin:document.getElementById('gtinRows').innerHTML,priceWrap:document.getElementById('dlgNewPriceWrap').hidden}}
+  function restore(s){
+    if(!s)return;
+    inputs().forEach(function(e,i){if(s.v[i]!==undefined)e.value=s.v[i]});
+    switches().forEach(function(e,i){e.checked=!!s.c[i]});
+    toggles().forEach(function(e,i){e.setAttribute('aria-pressed',s.p[i]||'false')});
+    document.getElementById('skuList').innerHTML=s.sku;
+    document.getElementById('gtinRows').innerHTML=s.gtin;
+    document.getElementById('dlgNewPriceWrap').hidden=s.priceWrap;
+    bindSkus();bindGtins();updCount();calc();
+  }
+  function syncTop(){
+    document.getElementById('dirtyPill').classList.toggle('show',dirtyFlag);
+    document.getElementById('btnDeleteProduct').hidden=(state==='create');
+  }
+  function markDirty(){if(state!=='create'){dirtyFlag=true;syncTop()}}
+  function bindSkus(){document.querySelectorAll('#skuList .sku-item > button').forEach(function(b){b.onclick=function(){b.closest('.sku-item').remove();updCount();markDirty()}})}
+  function bindGtins(){document.querySelectorAll('#gtinRows .gtin-in').forEach(function(i){i.addEventListener('input',function(){syncSku();markDirty()});var b=i.parentNode.querySelector('button');if(b)b.onclick=function(){i.parentNode.remove();syncSku();markDirty()}})}
+  function updCount(){document.getElementById('skuCount').textContent=document.querySelectorAll('#skuList .sku-item').length}
+  function syncSku(){
+    var first=document.getElementById('gtinFirst').value.trim();
+    if(!first){var arr=document.querySelectorAll('.gtin-in');for(var i=0;i<arr.length;i++){if(arr[i].value.trim()){first=arr[i].value.trim();break}}}
+    document.getElementById('skuCode').value=first;
+    document.getElementById('skuAuto').textContent=first?'已自动复制商品条码':'自动复制商品条码';
+  }
+  function calc(){
+    var p=parseFloat(document.getElementById('fRetail').value),c=parseFloat(document.getElementById('fCost').value);
+    p=isNaN(p)?0:p;c=isNaN(c)?0:c;
+    var profit=p-c,rate=p?profit/p*100:(c?-100:0);
+    document.getElementById('fProfit').textContent='¥'+profit.toFixed(2);
+    document.getElementById('fRate').textContent=rate.toFixed(1)+'%';
+  }
+  function resetCreate(){
+    document.getElementById('fName').value='';
+    document.getElementById('gtinFirst').value='';
+    document.getElementById('skuCode').value='';
+    document.getElementById('skuAuto').textContent='自动复制商品条码';
+    document.getElementById('gtinRows').innerHTML='';
+    document.getElementById('skuList').innerHTML='';
+    document.querySelectorAll('.col-main input[type=number]').forEach(function(e){e.value='0'});
+    document.getElementById('fCategory').value='';
+    toggles().forEach(function(e){e.setAttribute('aria-pressed', e.dataset.st==='on'||e.dataset.as==='none'||e.dataset.vendor==='pass'||e.textContent.trim()==='是'||e.textContent.trim()==='天'||e.textContent.trim()==='已在库'||e.textContent.trim()==='相同价格'?'true':'false')});
+    switches().forEach(function(e){e.checked=true});
+    updCount();calc();
+  }
+  function setMode(m){
+    if(state==='create'&&m!=='create')restore(demoSnapshot);
+    state=(m==='create')?'create':'edit';
+    if(state==='create')resetCreate();
+    if(state!=='create'&&!dirtyFlag)preEdit=capture();
+    dirtyFlag=false;
+    document.getElementById('sideTitle').textContent=(state==='create'?'新建商品':(document.getElementById('fName').value||'百事可乐'));
+    syncTop();
+  }
+  function imgPreview(box,file){
+    if(!file)return;
+    var r=new FileReader();r.onload=function(e){
+      var img=document.createElement('img');img.src=e.target.result;
+      box.querySelectorAll('img').forEach(function(x){x.remove()});
+      box.appendChild(img);
+      box.querySelectorAll('svg,span').forEach(function(x){x.style.display='none'});
+      markDirty();
+    };r.readAsDataURL(file);
+  }
+
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-back]');if(b){toast('返回商品列表','对照 Demo 演示态');return}
+    if(ev.target.closest('#themeBtn')){document.documentElement.classList.toggle('dark');return}
+    if(ev.target.closest('#btnEditDemo')){setMode('edit');if(document.getElementById('fName').value==='')restore(demoSnapshot);return}
+    if(ev.target.closest('#btnCreateDemo')){preEdit=capture();setMode('create');return}
+
+    var dd=ev.target.closest('.dd');
+    if(ev.target.closest('#moreBtn')){
+      var menu=document.getElementById('moreMenu'),open=menu.classList.toggle('open');
+      document.getElementById('moreBtn').setAttribute('aria-expanded',String(open));return;
+    }
+    if(!dd)document.getElementById('moreMenu').classList.remove('open');
+    if(ev.target.closest('#btnDeleteProduct')){
+      document.getElementById('moreMenu').classList.remove('open');
+      document.getElementById('moreBtn').setAttribute('aria-expanded','false');
+      var nm=document.getElementById('fName').value||'此商品';
+      document.getElementById('delName').textContent=nm;
+      document.getElementById('delNameHint').textContent=nm;
+      document.getElementById('delConfirmName').value='';
+      document.getElementById('delConfirm').disabled=true;
+      document.getElementById('dlgDel').showModal();return;
+    }
+    var closeBtn=ev.target.closest('[data-close]');if(closeBtn){document.getElementById(closeBtn.dataset.close).close();return}
+    if(ev.target.closest('#delConfirm')){document.getElementById('dlgDel').close();toast('商品已彻底删除','演示态，不修改本地数据');return}
+
+    if(ev.target.closest('#dirtyCancel')){restore(state==='create'?demoSnapshot:preEdit);dirtyFlag=false;syncTop();toast('已放弃修改');return}
+    if(ev.target.closest('#dirtySave')){dirtyFlag=false;syncTop();toast(state==='create'?'商品已创建':'商品已保存','修改会在保存后生效');return}
+
+    var tg=ev.target.closest('[data-tg] button');
+    if(tg){
+      var group=tg.closest('[data-tg]');
+      if(group.dataset.multi){
+        tg.setAttribute('aria-pressed',String(tg.getAttribute('aria-pressed')!=='true'));
+      }else{
+        group.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false')});
+        tg.setAttribute('aria-pressed','true');
+      }
+      if(group.dataset.tg==='price')document.getElementById('dlgNewPriceWrap').hidden=(tg.textContent.trim()!=='新价格');
+      markDirty();return;
+    }
+    var vendor=ev.target.closest('.vendor');
+    if(vendor){vendor.parentNode.querySelectorAll('.vendor').forEach(function(x){x.setAttribute('aria-pressed','false')});vendor.setAttribute('aria-pressed','true');markDirty();return}
+    if(ev.target.closest('[data-add-gtin]')){
+      var host=document.getElementById('gtinRows'),row=document.createElement('div');
+      row.className='row';row.style.cssText='gap:8px;flex-wrap:nowrap;margin-top:8px;max-width:460px';
+      row.innerHTML='<input class="input gtin-in" placeholder="输入标准商品条码（GTIN）"><button type="button" class="btn btn-ghost btn-icon btn-sm"><svg class="ic"><use href="#i-trash"/></svg></button>';
+      row.querySelector('button').onclick=function(){row.remove();syncSku();markDirty()};
+      row.querySelector('input').addEventListener('input',function(){syncSku();markDirty()});
+      host.appendChild(row);row.querySelector('input').focus();markDirty();return;
+    }
+    if(ev.target.closest('#openSkuDlg')){document.getElementById('dlgSku').showModal();document.getElementById('dlgName').focus();return}
+    if(ev.target.closest('#dlgAddAttr')){
+      var ah=document.getElementById('dlgAttrs'),ar=document.createElement('div');ar.className='attr-line';
+      ar.innerHTML='<input class="input" placeholder="属性名称"><input class="input" placeholder="属性值"><button type="button" class="btn btn-ghost btn-icon btn-sm"><svg class="ic"><use href="#i-trash"/></svg></button>';
+      ar.querySelector('button').onclick=function(){ar.remove()};ah.appendChild(ar);return;
+    }
+    if(ev.target.closest('#dlgConfirm')){
+      var n=document.getElementById('dlgName').value.trim()||'未命名 SKU';
+      var code=document.getElementById('dlgCode').value.trim()||'—';
+      var price=document.getElementById('dlgNewPrice').value.trim();
+      var item=document.createElement('div');item.className='dcard sku-item';
+      item.innerHTML='<div class="mini"><svg class="ic"><use href="#i-up"/></svg></div><div class="meta"><b></b><small></small></div><button type="button" class="btn btn-ghost btn-xs">删除</button>';
+      item.querySelector('b').textContent=n;
+      item.querySelector('small').textContent='编码 '+code+' · '+(price?('¥'+price):'相同价格');
+      var first=document.querySelector('#dlgPics img');
+      if(first){var mi=item.querySelector('.mini');mi.innerHTML='';mi.appendChild(first.cloneNode())}
+      item.querySelector('button').onclick=function(){item.remove();updCount();markDirty()};
+      document.getElementById('skuList').appendChild(item);updCount();markDirty();
+      document.getElementById('dlgSku').close();toast('已添加 SKU「'+n+'」');return;
+    }
+    if(ev.target.closest('#btnSubmitAi')){toast('AI 识别申请已提交','演示态');return}
+    if(ev.target.closest('[data-train-up]')){var f=ev.target.closest('.train-row').querySelector('input[type=file]');if(f)f.click();return}
+  });
+  document.getElementById('delConfirmName').addEventListener('input',function(){
+    document.getElementById('delConfirm').disabled=(this.value.trim()!==document.getElementById('delNameHint').textContent.trim());
+  });
+  document.addEventListener('input',function(ev){
+    if(ev.target.id==='fRetail'||ev.target.id==='fCost')calc();
+    if(ev.target.id==='fName'&&state!=='create')document.getElementById('sideTitle').textContent=ev.target.value||'—';
+    markDirty();
+  });
+  document.addEventListener('change',function(ev){
+    var f=ev.target.dataset.upfile;if(!f)return;
+    var box=document.querySelector('[data-up="'+f+'"]')||document.querySelector('[data-upfile="'+f+'"]').parentNode;
+    if(box)imgPreview(box,ev.target.files&&ev.target.files[0]);
+    markDirty();
+  });
+  document.getElementById('gtinFirst').addEventListener('input',syncSku);
+  bindSkus();bindGtins();updCount();calc();syncSku();
+  demoSnapshot=capture();preEdit=capture();
+  setMode('edit');
+})();
+</script>
+</body>
+</html>
