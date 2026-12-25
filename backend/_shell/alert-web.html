@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>告警中心 · VendSolution</title>
+<style>
+:root{
+  --ds-bg:#F1F1F1; --ds-surface:#FFFFFF; --ds-surface-2:#F7F7F7; --ds-surface-sel:#EEF2FF;
+  --ds-border:#E3E3E3; --ds-border-input:#8A8A8A;
+  --ds-text:#303030; --ds-text-2:#616161; --ds-text-3:#8A8A8A; --ds-text-disabled:#B5B5B5;
+  --ds-brand:#3b5bdb; --ds-brand-hover:#2f4ab8; --ds-brand-bg:#EEF2FF; --ds-brand-border:#C7D2FE;
+  --ds-success-bg:#E8F5F0; --ds-success-text:#014B40; --ds-success:#047B5D;
+  --ds-info-bg:#EEF2FF; --ds-info-text:#3b5bdb; --ds-info:#3b5bdb;
+  --ds-caution-bg:#FFF4D6; --ds-caution-text:#B87700;
+  --ds-warning-bg:#FFEDD5; --ds-warning-text:#9A5B00;
+  --ds-critical-bg:#FEE8EB; --ds-critical-text:#8E0B21; --ds-critical:#C70A24;
+  --ds-neutral-bg:#F1F1F1; --ds-neutral-text:#616161;
+  --r-xs:4px; --r-sm:8px; --r-lg:12px; --r-pill:999px;
+  --sh-card:0 1px 0 rgba(26,26,26,.05); --sh-pop:0 4px 16px rgba(26,26,26,.14);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--ds-bg);color:var(--ds-text);font-size:13px;line-height:20px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(59,91,219,.4)}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 28px 64px}
+
+/* 页头 */
+.pg-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.pg-hd h1{font-size:20px;font-weight:600;line-height:28px;letter-spacing:-.01em}
+.pg-hd .sub{color:var(--ds-text-2);font-size:12.5px;margin-top:2px}
+.pg-act{display:flex;gap:8px;flex-wrap:wrap}
+
+/* 按钮 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 13px;border:1px solid var(--ds-border-input);border-radius:var(--r-sm);background:var(--ds-surface);color:var(--ds-text);font-size:12.5px;cursor:pointer;white-space:nowrap;transition:background .12s}
+.btn:hover{background:var(--ds-surface-2)}
+.btn-pri{background:var(--ds-brand);border-color:var(--ds-brand);color:#fff}
+.btn-pri:hover{background:var(--ds-brand-hover)}
+.btn-dgr{color:var(--ds-critical);border-color:#f0c4cc}
+.btn-dgr:hover{background:var(--ds-critical-bg)}
+.btn-sm{height:28px;padding:0 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* 卡片 */
+.card{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--r-lg);box-shadow:var(--sh-card);margin-bottom:16px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--ds-border)}
+.card-hd h2{font-size:14px;font-weight:600}
+.card-hd .desc{font-size:12px;color:var(--ds-text-3);font-weight:400;margin-left:8px}
+.card-bd{padding:18px}
+
+/* 徽标 */
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:var(--r-pill);font-size:11.5px;white-space:nowrap}
+.tag .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.t-critical{background:var(--ds-critical-bg);color:var(--ds-critical-text)}
+.t-warning{background:var(--ds-warning-bg);color:var(--ds-warning-text)}
+.t-caution{background:var(--ds-caution-bg);color:var(--ds-caution-text)}
+.t-info{background:var(--ds-info-bg);color:var(--ds-info-text)}
+.t-success{background:var(--ds-success-bg);color:var(--ds-success-text)}
+.t-neutral{background:var(--ds-neutral-bg);color:var(--ds-neutral-text)}
+
+/* 表格 */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;font-weight:500;color:var(--ds-text-2);background:var(--ds-surface-2);padding:10px 14px;border-bottom:1px solid var(--ds-border);white-space:nowrap}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--ds-border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover{background:#fafbff}
+.tbl .num{font-variant-numeric:tabular-nums;color:var(--ds-text-2)}
+.tbl .lnk{color:var(--ds-brand);cursor:pointer}
+.tbl .lnk:hover{text-decoration:underline}
+.tbl .muted{color:var(--ds-text-3)}
+.tbl-wrap{overflow-x:auto}
+.empty{padding:44px 20px;text-align:center;color:var(--ds-text-3);font-size:13px}
+
+/* 筛选栏 */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.filters select,.filters input{height:32px;border:1px solid var(--ds-border-input);border-radius:var(--r-sm);padding:0 9px;font-size:12.5px;background:var(--ds-surface);color:var(--ds-text)}
+.filters input{min-width:200px}
+.filters .spacer{flex:1}
+.filters .cnt{font-size:12px;color:var(--ds-text-3)}
+
+/* 表单 */
+.frm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.frm .full{grid-column:1/-1}
+.fld label{display:block;font-size:12px;color:var(--ds-text-2);margin-bottom:5px}
+.fld label .req{color:var(--ds-critical)}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--ds-border-input);border-radius:var(--r-sm);padding:7px 9px;font-size:12.5px;background:var(--ds-surface);color:var(--ds-text)}
+.fld textarea{min-height:64px;resize:vertical;line-height:1.6}
+.fld .hint{font-size:11.5px;color:var(--ds-text-3);margin-top:4px;line-height:1.5}
+.fld .err{font-size:11.5px;color:var(--ds-critical);margin-top:4px}
+.fld input.bad,.fld select.bad{border-color:var(--ds-critical)}
+.fset{border:1px solid var(--ds-border);border-radius:var(--r-sm);padding:14px 16px;margin-bottom:14px}
+.fset .lg{font-size:12px;font-weight:600;color:var(--ds-brand);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--ds-border)}
+.seg{display:inline-flex;border:1px solid var(--ds-border-input);border-radius:var(--r-sm);overflow:hidden}
+.seg button{height:30px;padding:0 14px;border:0;background:var(--ds-surface);color:var(--ds-text-2);font-size:12.5px;cursor:pointer;border-right:1px solid var(--ds-border)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ds-brand-bg);color:var(--ds-brand);font-weight:500}
+
+/* 开关 */
+.sw{position:relative;width:34px;height:19px;border-radius:var(--r-pill);background:#c4c4c4;cursor:pointer;display:inline-block;flex:0 0 auto;transition:background .15s}
+.sw.on{background:var(--ds-brand)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw.on::after{transform:translateX(15px)}
+.sw.dis{opacity:.5;cursor:not-allowed}
+
+/* 提示条 */
+.note{display:flex;gap:10px;padding:12px 14px;border-radius:var(--r-sm);font-size:12.5px;line-height:1.6;margin-bottom:16px}
+.note.info{background:var(--ds-info-bg);color:var(--ds-info-text)}
+.note.warn{background:var(--ds-warning-bg);color:var(--ds-warning-text)}
+.note .ic{font-weight:600;flex:0 0 auto}
+
+/* 来源标记 */
+.src{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:1px 7px;border-radius:var(--r-pill)}
+.src-cust{background:var(--ds-brand-bg);color:var(--ds-brand)}
+.src-plat{background:var(--ds-neutral-bg);color:var(--ds-neutral-text)}
+.src-invalid{background:var(--ds-critical-bg);color:var(--ds-critical-text)}
+
+/* 条件组 */
+.condgrp{border:1px solid var(--ds-border);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:10px;background:var(--ds-surface-2)}
+.condrow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.condrow:last-child{margin-bottom:0}
+.condrow select,.condrow input{height:30px;border:1px solid var(--ds-border-input);border-radius:var(--r-sm);padding:0 8px;font-size:12px;background:var(--ds-surface)}
+.condrow .x{cursor:pointer;color:var(--ds-text-3);padding:0 4px;font-size:16px}
+.condrow .x:hover{color:var(--ds-critical)}
+.logic-pill{font-size:11px;color:var(--ds-brand);background:var(--ds-brand-bg);border-radius:var(--r-pill);padding:2px 8px}
+.summary{padding:12px 14px;background:var(--ds-brand-bg);border:1px solid var(--ds-brand-border);border-radius:var(--r-sm);font-size:12.5px;line-height:1.7;color:var(--ds-brand)}
+
+/* 抽屉 */
+.mask{position:fixed;inset:0;background:rgba(26,26,26,.38);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,92vw);background:var(--ds-surface);z-index:41;box-shadow:-8px 0 32px rgba(0,0,0,.16);display:flex;flex-direction:column;animation:din .16s ease-out}
+@keyframes din{from{transform:translateX(20px);opacity:.5}to{transform:translateX(0);opacity:1}}
+.drawer-hd{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--ds-border)}
+.drawer-hd h2{font-size:16px;font-weight:600}
+.drawer-hd .x{cursor:pointer;color:var(--ds-text-2);font-size:22px;line-height:1}
+.drawer-bd{flex:1;overflow:auto;padding:20px 22px}
+.drawer-ft{padding:14px 22px;border-top:1px solid var(--ds-border);display:flex;justify-content:flex-end;gap:8px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:11px 14px;font-size:12.5px}
+.kv .k{color:var(--ds-text-3)}
+.kv .v{color:var(--ds-text)}
+.hsec{font-size:12px;font-weight:600;color:var(--ds-text-2);margin:22px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--ds-border)}
+.hsec:first-child{margin-top:0}
+
+/* 弹窗 */
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:88vh;background:var(--ds-surface);border-radius:var(--r-lg);box-shadow:0 20px 60px rgba(0,0,0,.28);z-index:41;display:flex;flex-direction:column}
+.modal-hd{padding:18px 22px;border-bottom:1px solid var(--ds-border);display:flex;align-items:center;justify-content:space-between}
+.modal-hd h2{font-size:16px;font-weight:600}
+.modal-hd .x{cursor:pointer;color:var(--ds-text-2);font-size:22px;line-height:1}
+.modal-bd{padding:20px 22px;overflow:auto;flex:1}
+.modal-ft{padding:14px 22px;border-top:1px solid var(--ds-border);display:flex;justify-content:flex-end;gap:8px}
+.modal-sm{width:min(460px,94vw)}
+
+/* 右侧说明 */
+.help{font-size:11.5px;color:var(--ds-text-3);line-height:1.6}
+
+/* 版本/记录列表 */
+.timeline{list-style:none}
+.timeline li{padding:10px 0;border-bottom:1px solid var(--ds-border);font-size:12.5px}
+.timeline li:last-child{border-bottom:0}
+.timeline .tl-t{color:var(--ds-text-3);font-variant-numeric:tabular-nums;margin-right:10px}
+.timeline .tl-a{color:var(--ds-brand)}
+
+/* 消息 */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#303030;color:#fff;padding:10px 18px;border-radius:var(--r-sm);font-size:12.5px;z-index:60;box-shadow:var(--sh-pop)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<script>
+/* ============================================================
+   告警中心 · Web 后台
+   数据层 + 字段级继承引擎 + 6 类视图
+   ============================================================ */
+var KEY='vendsolution_alert_v1';
+var TENANTS=[
+  {id:'TN-001',name:'Aurora Vending HK',country:'中国香港'},
+  {id:'TN-002',name:'Aurora Vending SG',country:'新加坡'},
+  {id:'TN-003',name:'佳存',country:'中国大陆'},
+  {id:'TN-004',name:'BINH TAY',country:'越南'},
+  {id:'TN-005',name:'GreenMart',country:'马来西亚'}
+];
+
+function seed(){
+  return {
+    types:[
+      {id:'AT-001',name:'设备离线',cat:'machine',code:'MACHINE_OFFLINE',abn:'设备状态',level:'高',desc:'设备连续离线超过设定时长',status:'on',updated:'2026-12-01 10:20',
+       machineCfg:{loc:'exception_1',reportCheck:true,faultCode:'E_OFFLINE',autoRecover:true}},
+      {id:'AT-002',name:'电机卡死',cat:'machine',code:'MOTOR_JAM',abn:'硬件故障',level:'严重',desc:'出货电机连续堵转',status:'on',updated:'2026-12-03 09:10',
+       machineCfg:{loc:'exception_2',reportCheck:true,faultCode:'E_MOTOR',autoRecover:false}},
+      {id:'AT-003',name:'库存不足',cat:'ops',code:'STOCK_LOW',abn:'库存异常',level:'高',desc:'货道/SKU 库存低于安全水位',status:'on',updated:'2026-12-18 14:32',
+       opsCfg:{entry:'ops-inventory'}},
+      {id:'AT-004',name:'滞销超时',cat:'ops',code:'SLOW_MOVE',abn:'销售异常',level:'中',desc:'商品连续无销售超过阈值',status:'on',updated:'2026-12-18 14:40',
+       opsCfg:{entry:'ops-sales'}},
+      {id:'AT-005',name:'补货逾期',cat:'ops',code:'RESTOCK_LATE',abn:'运营异常',level:'中',desc:'补货任务超过约定时间未完成',status:'on',updated:'2026-12-19 11:05',
+       opsCfg:{entry:'ops-task'}}
+    ],
+    rules:{
+      'AT-003':{typeId:'AT-003',name:'库存不足',enabled:true,level:'高',scope:'货道 / SKU',autoRecover:true,note:'满足任一低库存条件即告警，库存恢复后自动完成',
+        params:[
+          {code:'stock_pct',name:'库存比例',type:'percent',def:20,min:1,max:50,unit:'%',desc:'当前库存占安全库存的百分比'},
+          {code:'remain_qty',name:'剩余数量',type:'int',def:3,min:0,max:20,unit:'个',desc:'货道剩余可售数量'}
+        ],
+        logic:'OR',groups:[{id:'g1',logic:'OR',conds:[{param:'stock_pct',op:'<=',val:20},{param:'remain_qty',op:'<=',val:3}]}],
+        recover:'库存恢复到安全水位后自动完成告警'},
+      'AT-004':{typeId:'AT-004',name:'滞销超时',enabled:true,level:'中',scope:'SKU',autoRecover:true,note:'连续无销售达到阈值',
+        params:[{code:'no_sale_h',name:'连续无销售',type:'int',def:48,min:12,max:168,unit:'小时',desc:'连续无销售时长'}],
+        logic:'AND',groups:[{id:'g1',logic:'AND',conds:[{param:'no_sale_h',op:'>=',val:48}]}],
+        recover:'产生销售后自动完成告警'},
+      'AT-005':{typeId:'AT-005',name:'补货逾期',enabled:true,level:'中',scope:'业务任务',autoRecover:false,note:'按平台规则计算逾期',
+        params:[{code:'overdue_h',name:'逾期时间',type:'int',def:2,min:1,max:72,unit:'小时',desc:'超过约定补货时间的时长'}],
+        logic:'AND',groups:[{id:'g1',logic:'AND',conds:[{param:'overdue_h',op:'>=',val:2}]}],
+        recover:'补货完成后由人工确认完成告警'}
+    },
+    defaultProfile:{version:'v3',status:'published',effective:'2026-12-20 09:00',editor:'平台管理员',
+      items:{
+        'AT-003':{enabled:true,values:{stock_pct:20,remain_qty:3},notify:{useTenantDefault:true,receivers:[],channels:['站内信','邮件'],start:'09:00',end:'21:00',repeat:true,interval:60,unhandled:true}},
+        'AT-004':{enabled:true,values:{no_sale_h:48},notify:{useTenantDefault:true,receivers:[],channels:['站内信'],start:'09:00',end:'18:00',repeat:false,interval:120,unhandled:false}},
+        'AT-005':{enabled:true,values:{overdue_h:2},notify:{useTenantDefault:true,receivers:[],channels:['站内信'],start:'08:00',end:'20:00',repeat:true,interval:120,unhandled:true}}
+      }},
+    testProfile:{version:'t5',status:'published',effective:'2026-12-21 16:00',editor:'平台 ROOT',receivers:['测试账号 QA','测试告警群'],
+      items:{
+        'AT-003':{enabled:true,values:{stock_pct:30,remain_qty:5},notify:{receivers:['测试告警群'],channels:['站内信'],start:'00:00',end:'23:59',repeat:true,interval:15,unhandled:true}},
+        'AT-004':{enabled:true,values:{no_sale_h:12},notify:{receivers:['测试账号 QA'],channels:['站内信'],start:'00:00',end:'23:59',repeat:false,interval:30,unhandled:false}},
+        'AT-005':{enabled:true,values:{overdue_h:1},notify:{receivers:['测试告警群'],channels:['站内信'],start:'00:00',end:'23:59',repeat:true,interval:30,unhandled:true}}
+      }},
+    overrides:{
+      'TN-001':{'AT-003':{values:{stock_pct:15},notify:{useTenantDefault:false,receivers:['张经理'],channels:['站内信','短信'],start:'09:00',end:'18:00',repeat:true,interval:30,unhandled:true},enabled:true,updated:'2026-12-21 10:12'}},
+      'TN-003':{'AT-003':{values:{remain_qty:2},enabled:true,updated:'2026-12-20 15:40'}}
+    },
+    permissions:{
+      'AT-003':{threshold:true,notify:true,switch:true},
+      'AT-004':{threshold:true,notify:false,switch:true},
+      'AT-005':{threshold:false,notify:false,switch:false}
+    },
+    events:[
+      {id:'EV-9001',typeId:'AT-001',cat:'machine',level:'高',obj:'VS-0142',objName:'VS-0142 · SN0010150',tenant:'TN-001',time:'2026-12-22 21:46',metrics:[{k:'离线时长',v:'42 分钟'}],cond:'设备连续离线 > 30 分钟',status:'进行中',version:'—',recoverTime:'',wo:null},
+      {id:'EV-9002',typeId:'AT-002',cat:'machine',level:'严重',obj:'VS-0088',objName:'VS-0088 · SN0010001',tenant:'TN-003',time:'2026-12-22 20:18',metrics:[{k:'堵转次数',v:'5 次 / 10 分钟'}],cond:'出货电机连续堵转 ≥ 5 次',status:'进行中',version:'—',wo:'WO2114242490149998594'},
+      {id:'EV-9003',typeId:'AT-003',cat:'ops',level:'高',obj:'SKU-10086',objName:'冰美式 · 上海A店',tenant:'TN-001',time:'2026-12-22 19:05',metrics:[{k:'库存比例',v:'14%'},{k:'剩余数量',v:'2 个'}],cond:'库存比例 ≤ 15% 或 剩余数量 ≤ 2',status:'进行中',version:'v3',recoverTime:'',wo:null},
+      {id:'EV-9004',typeId:'AT-004',cat:'ops',level:'中',obj:'SKU-20031',objName:'柠檬茶 · 深圳科技园',tenant:'TN-003',time:'2026-12-22 11:30',metrics:[{k:'连续无销售',v:'52 小时'}],cond:'连续无销售 ≥ 48 小时',status:'已完成',version:'v3',recoverTime:'2026-12-22 13:12',wo:null},
+      {id:'EV-9005',typeId:'AT-005',cat:'ops',level:'中',obj:'TASK-7781',objName:'补货任务 · 北京B店',tenant:'TN-002',time:'2026-12-21 18:00',metrics:[{k:'逾期时间',v:'3 小时'}],cond:'逾期时间 ≥ 2 小时',status:'进行中',version:'v3',recoverTime:'',wo:null}
+    ],
+    versions:[
+      {no:'v3',kind:'default',time:'2026-12-20 09:00',editor:'平台管理员',status:'已发布',changes:['库存不足：库存比例 25% → 20%','滞销超时：阈值 36 → 48 小时','新增 补货逾期 告警']},
+      {no:'v2',kind:'default',time:'2026-12-10 14:22',editor:'平台管理员',status:'历史',changes:['库存不足：启用告警','新增 滞销超时 告警']},
+      {no:'t5',kind:'test',time:'2026-12-21 16:00',editor:'平台 ROOT',status:'已发布',changes:['测试阈值全量更新','测试接收人调整']}
+    ],
+    opLog:[
+      {time:'2026-12-21 16:00',actor:'平台 ROOT',action:'修改测试配置',detail:'发布 t5，更新全部运营告警测试阈值'},
+      {time:'2026-12-21 10:12',actor:'张经理（TN-001）',action:'修改客户个性化配置',detail:'库存不足：库存比例 20% → 15%'},
+      {time:'2026-12-20 09:00',actor:'平台管理员',action:'发布默认配置',detail:'发布 v3，影响 5 个租户'},
+      {time:'2026-12-18 14:32',actor:'平台管理员',action:'新增告警类型',detail:'运营告警「库存不足」'}
+    ]
+  };
+}
+function load(){
+  try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(o&&o.types)return o;}}catch(e){}
+  var d=seed();try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}return d;
+}
+var DB=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){} }
+function log(action,detail){DB.opLog.unshift({time:now(),actor:'平台管理员',action:action,detail:detail});}
+function now(){var d=new Date();function p(n){return n<10?'0'+n:''+n}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function typeById(id){for(var i=0;i<DB.types.length;i++)if(DB.types[i].id===id)return DB.types[i];return null;}
+function tenantName(id){for(var i=0;i<TENANTS.length;i++)if(TENANTS[i].id===id)return TENANTS[i].name;return id;}
+function lvlTag(l){var m={'严重':'t-critical','高':'t-warning','中':'t-caution','低':'t-info'};return '<span class="tag '+(m[l]||'t-neutral')+'"><span class="dot"></span>'+esc(l)+'</span>';}
+function catTag(c){return c==='machine'?'<span class="tag t-info">机器告警</span>':'<span class="tag t-success">运营告警</span>';}
+function stTag(s){var m={'进行中':'t-critical','已完成':'t-success'};return '<span class="tag '+(m[s]||'t-neutral')+'"><span class="dot"></span>'+esc(s)+'</span>';}
+
+/* ---------- 字段级继承引擎（核心） ----------
+   优先级：客户覆盖 > 平台默认 > 规则定义（逐字段计算）
+   边界1 参数范围收窄：客户值超出规则当前 min/max → 标记 invalid，暂停使用，回退平台默认
+   边界2 权限关闭：客户修改权限关闭 → 合法覆盖值继续生效，但转只读，不自动关告警 */
+function effectiveConfig(tenant, typeId){
+  var rule=DB.rules[typeId];
+  if(!rule) return null;
+  var dflt=(DB.defaultProfile.items[typeId]||{});
+  var ov=((DB.overrides[tenant]||{})[typeId]||{});
+  var perms=DB.permissions[typeId]||{threshold:true,notify:true,switch:true};
+  var values={}, summaryParts=[];
+  rule.params.forEach(function(p){
+    var base=dflt.values&&dflt.values[p.code]!=null?dflt.values[p.code]:p.def;
+    var hasOv=ov.values&&ov.values[p.code]!=null;
+    var val=hasOv?ov.values[p.code]:base;
+    var invalid=hasOv&&(val<p.min||val>p.max);
+    if(invalid) val=base;
+    values[p.code]={val:val,src:hasOv?(invalid?'invalid':'cust'):'plat',readonly:hasOv&&!perms.threshold,invalid:invalid,base:base,min:p.min,max:p.max,unit:p.unit,name:p.name};
+  });
+  var enabled=ov.enabled!=null?ov.enabled:(dflt.enabled!=null?dflt.enabled:rule.enabled);
+  var notify=Object.assign({},dflt.notify||{},ov.notify||{});
+  var notifySrc=(ov.notify&&Object.keys(ov.notify).length)?'cust':'plat';
+  return {rule:rule,values:values,enabled:enabled,notify:notify,notifySrc:notifySrc,perms:perms,ov:ov,
+    conditionSummary:buildSummary(rule,function(code){return values[code]?values[code].val:null;})};
+}
+function buildSummary(rule,valFn){
+  function condStr(c){
+    var p=rule.params.filter(function(x){return x.code===c.param;})[0];
+    var v=valFn?valFn(c.param):c.val;
+    var opmap={'<=':'低于或等于','>=':'高于或等于','=':'等于'};
+    return (p?p.name:c.param)+' '+(opmap[c.op]||c.op)+' '+v+(p&&p.unit?p.unit:'');
+  }
+  function grpStr(g){return g.conds.map(condStr).join(g.logic==='AND'?'，且':'，或');}
+  var body=rule.groups.map(function(g,i){
+    return (i>0?(rule.logic==='AND'?'，且 ':'，或 '):'')+grpStr(g);
+  }).join('');
+  return '当'+body+'时，产生「'+rule.name+'」告警。';
+}
+
+/* ---------- 路由 ---------- */
+function q(name){return new URLSearchParams(location.search).get(name);}
+var VIEW=q('view')||'list';
+function go(view,extra){
+  var p='view='+view;
+  if(extra)for(var k in extra)p+='&'+k+'='+encodeURIComponent(extra[k]);
+  location.href='alert-web.html?'+p;
+}
+
+/* ---------- 通用 UI ---------- */
+var APP=document.getElementById('app'),LAYER=document.getElementById('layer');
+function render(html){APP.innerHTML='<div class="wrap">'+html+'</div>';}
+function pgHd(title,sub,acts){return '<div class="pg-hd"><div><h1>'+esc(title)+'</h1><div class="sub">'+esc(sub)+'</div></div><div class="pg-act">'+(acts||'')+'</div></div>';}
+function toast(msg){var t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},1800);}
+function closeLayer(){LAYER.innerHTML='';}
+function openModal(title,body,footer,small){LAYER.innerHTML='<div class="mask" onclick="closeLayer()"></div><div class="modal'+(small?' modal-sm':'')+'"><div class="modal-hd"><h2>'+esc(title)+'</h2><span class="x" onclick="closeLayer()">×</span></div><div class="modal-bd">'+body+'</div><div class="modal-ft">'+(footer||'<button class="btn" onclick="closeLayer()">关闭</button>')+'</div></div>';}
+function openDrawer(title,body,footer){LAYER.innerHTML='<div class="mask" onclick="closeLayer()"></div><div class="drawer"><div class="drawer-hd"><h2>'+esc(title)+'</h2><span class="x" onclick="closeLayer()">×</span></div><div class="drawer-bd">'+body+'</div><div class="drawer-ft">'+(footer||'<button class="btn" onclick="closeLayer()">关闭</button>')+'</div></div>';}
+function sw(on,dis,fn){return '<span class="sw'+(on?' on':'')+(dis?' dis':'')+'"'+(fn?' onclick="'+fn+'"':'')+'></span>';}
+
+/* ============================================================
+   视图 1：告警列表（全部 / 机器 / 运营 三视图）
+   ============================================================ */
+var LF={cat:q('cat')||'all',level:'all',tenant:'all',status:'all',time:'all',kw:''};
+function renderListView(){
+  var seg='<div class="seg">'
+    +'<button class="'+(LF.cat==='all'?'on':'')+'" onclick="setLF(\'cat\',\'all\')">全部告警</button>'
+    +'<button class="'+(LF.cat==='machine'?'on':'')+'" onclick="setLF(\'cat\',\'machine\')">机器告警</button>'
+    +'<button class="'+(LF.cat==='ops'?'on':'')+'" onclick="setLF(\'cat\',\'ops\')">运营告警</button>'
+    +'</div>';
+  var acts=seg+'<button class="btn btn-pri" onclick="openAlertSettings()">运营配置</button>'
+    +'<button class="btn" onclick="toast(\'已刷新告警列表\')">刷新</button>';
+  var filters='<div class="filters">'
+    +'<select onchange="setLF(\'level\',this.value)"><option value="all">全部等级</option>'+opt(['严重','高','中','低'],LF.level)+'</select>'
+    +'<select onchange="setLF(\'tenant\',this.value)"><option value="all">全部租户</option>'+TENANTS.map(function(t){return '<option value="'+t.id+'"'+(LF.tenant===t.id?' selected':'')+'>'+esc(t.name)+'</option>';}).join('')+'</select>'
+    +'<select onchange="setLF(\'status\',this.value)"><option value="all">全部状态</option>'+opt(['进行中','已完成'],LF.status)+'</select>'
+    +'<select onchange="setLF(\'time\',this.value)"><option value="all">全部时间</option><option value="today"'+(LF.time==='today'?' selected':'')+'>今天</option><option value="7d"'+(LF.time==='7d'?' selected':'')+'>近 7 天</option></select>'
+    +'<input placeholder="搜索告警名称 / 关联对象 / SN" value="'+esc(LF.kw)+'" oninput="setLF(\'kw\',this.value)" />'
+    +'<span class="spacer"></span><span class="cnt" id="listCnt"></span></div>';
+  var html=pgHd('告警列表','机器告警与运营告警统一查看与处理',acts)+filters
+    +'<div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr>'
+    +'<th>告警名称</th><th>分类</th><th>等级</th><th>关联对象</th><th>租户</th><th>触发时间</th><th>当前指标</th><th>触发条件</th><th>状态</th><th>操作</th>'
+    +'</tr></thead><tbody id="listBody"></tbody></table></div></div>';
+  render(html);
+  drawList();
+}
+function opt(arr,cur){return arr.map(function(x){return '<option value="'+esc(x)+'"'+(cur===x?' selected':'')+'>'+esc(x)+'</option>';}).join('');}
+function setLF(k,v){LF[k]=v;if(k==='cat'){renderListView();}else{drawList();}}
+function openAlertSettings(){
+  if(window.parent&&window.parent!==window){
+    /* file:// 下 iframe 为不透明源，无法直接访问 parent，统一用 postMessage */
+    try{ window.parent.postMessage({type:'vendsolution:open-alert-settings'},'*'); }catch(e){}
+    try{ if(typeof window.parent.openAlertSettingsPage==='function'){ window.parent.openAlertSettingsPage(); } }catch(e){}
+    return;
+  }
+  location.href='alert-settings.html';
+}
+function drawList(){
+  var rows=DB.events.filter(function(e){
+    if(LF.cat!=='all'&&e.cat!==LF.cat)return false;
+    if(LF.level!=='all'&&e.level!==LF.level)return false;
+    if(LF.tenant!=='all'&&e.tenant!==LF.tenant)return false;
+    if(LF.status!=='all'&&e.status!==LF.status)return false;
+    if(LF.time==='today'&&e.time.indexOf('2026-12-22')<0)return false;
+    if(LF.time==='7d'&&e.time.indexOf('2026-12-2')<0)return false;
+    if(LF.kw){var s=(e.objName+' '+e.obj+' '+e.cond).toLowerCase();if(s.indexOf(LF.kw.toLowerCase())<0)return false;}
+    return true;
+  });
+  var b=document.getElementById('listBody'),c=document.getElementById('listCnt');
+  if(!b)return;
+  c.textContent='共 '+rows.length+' 条';
+  if(!rows.length){b.innerHTML='<tr><td colspan="10"><div class="empty">没有符合条件的告警</div></td></tr>';return;}
+  b.innerHTML=rows.map(function(e){
+    var t=typeById(e.typeId);
+    var metrics=e.metrics.map(function(m){return esc(m.k)+' '+esc(m.v);}).join(' · ');
+    return '<tr>'
+      +'<td><span class="lnk" onclick="openEvent(\''+e.id+'\')">'+esc(t?t.name:e.typeId)+'</span></td>'
+      +'<td>'+catTag(e.cat)+'</td>'
+      +'<td>'+lvlTag(e.level)+'</td>'
+      +'<td>'+esc(e.objName)+'</td>'
+      +'<td>'+esc(tenantName(e.tenant))+'</td>'
+      +'<td class="num">'+esc(e.time)+'</td>'
+      +'<td>'+esc(metrics)+'</td>'
+      +'<td class="muted">'+esc(e.cond)+'</td>'
+      +'<td>'+stTag(e.status)+'</td>'
+      +'<td><span class="lnk" onclick="openEvent(\''+e.id+'\')">详情</span></td>'
+      +'</tr>';
+  }).join('');
+}
+function openEvent(id){
+  var e=null;DB.events.forEach(function(x){if(x.id===id)e=x;});
+  if(!e)return;
+  var t=typeById(e.typeId);
+  var body='<div class="kv">'
+    +'<div class="k">告警名称</div><div class="v">'+esc(t?t.name:e.typeId)+'</div>'
+    +'<div class="k">告警分类</div><div class="v">'+catTag(e.cat)+'</div>'
+    +'<div class="k">告警等级</div><div class="v">'+lvlTag(e.level)+'</div>'
+    +'<div class="k">关联对象</div><div class="v">'+esc(e.objName)+'</div>'
+    +'<div class="k">所属租户</div><div class="v">'+esc(tenantName(e.tenant))+'</div>'
+    +'<div class="k">触发时间</div><div class="v">'+esc(e.time)+'</div>'
+    +'<div class="k">当前指标</div><div class="v">'+esc(e.metrics.map(function(m){return m.k+' '+m.v;}).join(' · '))+'</div>'
+    +'<div class="k">触发条件</div><div class="v">'+esc(e.cond)+'</div>'
+    +'<div class="k">当前状态</div><div class="v">'+stTag(e.status)+'</div>'
+    +'<div class="k">配置版本</div><div class="v">'+(e.version&&e.version!=='—'?'<span class="tag t-info">'+esc(e.version)+'</span>':'<span class="muted">沿用现有规则</span>')+'</div>'
+    +'<div class="k">恢复时间</div><div class="v">'+(e.recoverTime?esc(e.recoverTime):'<span class="muted">—</span>')+'</div>'
+    +'</div>'
+    +'<div class="hsec">通知记录</div><div class="help">告警已按生效通知策略发送给 '+esc(tenantName(e.tenant))+' 的接收人。通知渠道与重复提醒以触发时的配置版本为准。</div>'
+    +'<div class="hsec">关联工单</div>'+(e.wo?'<div class="help">工单 '+esc(e.wo)+' · 沿用现有工单流程，点击查看</div>':'<div class="help">暂无关联工单</div>');
+  var ft='<button class="btn" onclick="closeLayer()">关闭</button>'
+    +(e.status==='进行中'?'<button class="btn btn-pri" onclick="toast(\'已标记完成（演示）\');closeLayer()">标记完成</button>':'');
+  openDrawer('告警详情 · '+e.id,body,ft);
+}
+
+/* ============================================================
+   视图 2：告警类型管理
+   ============================================================ */
+function renderTypeView(){
+  var acts='<button class="btn btn-pri" onclick="editType(\'new\')">+ 新增告警类型</button>';
+  var rows=DB.types.map(function(t){
+    return '<tr>'
+      +'<td><span class="lnk" onclick="editType(\''+t.id+'\')">'+esc(t.name)+'</span></td>'
+      +'<td>'+catTag(t.cat)+'</td>'
+      +'<td class="num">'+esc(t.code)+'</td>'
+      +'<td>'+lvlTag(t.level)+'</td>'
+      +'<td>'+(t.status==='on'?'<span class="tag t-success"><span class="dot"></span>启用</span>':'<span class="tag t-neutral">停用</span>')+'</td>'
+      +'<td class="num">'+esc(t.updated)+'</td>'
+      +'<td><span class="lnk" onclick="editType(\''+t.id+'\')">编辑</span> · <span class="lnk" onclick="toggleType(\''+t.id+'\')">'+(t.status==='on'?'停用':'启用')+'</span></td>'
+      +'</tr>';
+  }).join('');
+  var html=pgHd('告警类型','定义系统支持哪些告警，区分机器告警与运营告警',acts)
+    +'<div class="note info"><span class="ic">说明</span><div>机器告警沿用现有规则（异常位置、上报位置校验、工厂故障码对应）；运营告警用于库存、销售、补货等业务异常，不参与故障码对应。切换分类时两类配置数据都保留，切回即可恢复。</div></div>'
+    +'<div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr>'
+    +'<th>告警名称</th><th>告警分类</th><th>告警编码</th><th>告警等级</th><th>状态</th><th>更新时间</th><th>操作</th>'
+    +'</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+  render(html);
+}
+function toggleType(id){
+  var t=typeById(id);if(!t)return;
+  t.status=t.status==='on'?'off':'on';t.updated=now();
+  log(t.status==='on'?'启用告警类型':'停用告警类型',t.name);
+  save();renderTypeView();toast(t.status==='on'?'已启用，相关规则恢复运行':'已停用，不再产生新告警，历史记录保留');
+}
+var EDIT_TYPE=null;
+function editType(id){
+  EDIT_TYPE=id;
+  var t=id==='new'?{id:'',name:'',cat:'machine',code:'',abn:'',level:'中',desc:'',status:'on',
+    machineCfg:{loc:'exception_1',reportCheck:true,faultCode:'',autoRecover:true},opsCfg:{entry:'ops-inventory'}}:JSON.parse(JSON.stringify(typeById(id)));
+  EDIT_TYPE_DATA=t;
+  drawTypeModal();
+}
+var EDIT_TYPE_DATA=null;
+function drawTypeModal(){
+  var t=EDIT_TYPE_DATA,isOps=t.cat==='ops';
+  var machineBlock='<div class="fset"><div class="lg">机器告警配置</div><div class="frm">'
+    +'<div class="fld"><label>异常位置</label><select id="t_loc" onchange="syncTypeData()">'
+      +selOpt(['exception_1·主控','exception_2·货道','exception_3·支付','exception_4·制冷'],t.machineCfg.loc)+'</select></div>'
+    +'<div class="fld"><label>上报位置校验</label><div style="padding-top:6px">'+sw(t.machineCfg.reportCheck,false,'toggleTC(\'reportCheck\')')+' <span class="help">按上报位置校验告警来源</span></div></div>'
+    +'<div class="fld"><label>工厂故障码对应</label><input id="t_fault" value="'+esc(t.machineCfg.faultCode)+'" placeholder="如 E_OFFLINE" oninput="syncTypeData()" /></div>'
+    +'<div class="fld"><label>可自恢复</label><div style="padding-top:6px">'+sw(t.machineCfg.autoRecover,false,'toggleTC(\'autoRecover\')')+' <span class="help">异常消失后自动完成告警</span></div></div>'
+    +'</div></div>';
+  var opsBlock='<div class="fset"><div class="lg">运营告警配置</div><div class="frm">'
+    +'<div class="fld full"><label>运营配置入口</label><select id="t_entry" onchange="syncTypeData()">'
+      +selOpt(['ops-inventory·库存','ops-sales·销售','ops-task·业务任务'],t.opsCfg.entry)+'</select>'
+      +'<div class="hint">运营告警不参与设备故障码对应，不出现在故障码对应告警类型下拉框中。</div></div>'
+    +'<div class="fld full"><label>可自恢复</label><div class="help">指标恢复后自动完成告警（运营告警固定文案）。</div></div>'
+    +'</div></div>';
+  var body='<div class="frm">'
+    +'<div class="fld"><label>告警分类 <span class="req">*</span></label><div class="seg">'
+      +'<button class="'+(!isOps?'on':'')+'" onclick="switchCat(\'machine\')">机器告警</button>'
+      +'<button class="'+(isOps?'on':'')+'" onclick="switchCat(\'ops\')">运营告警</button></div></div>'
+    +'<div class="fld"><label>告警等级 <span class="req">*</span></label><select id="t_level" onchange="syncTypeData()">'+selOpt(['严重','高','中','低'],t.level)+'</select></div>'
+    +'<div class="fld"><label>告警名称 <span class="req">*</span></label><input id="t_name" value="'+esc(t.name)+'" placeholder="支持多语言" oninput="syncTypeData()" /></div>'
+    +'<div class="fld"><label>告警编码 <span class="req">*</span></label><input id="t_code" value="'+esc(t.code)+'" placeholder="系统唯一编码" oninput="syncTypeData()" /></div>'
+    +'<div class="fld"><label>异常类型 <span class="req">*</span></label><input id="t_abn" value="'+esc(t.abn)+'" placeholder="业务异常分类" oninput="syncTypeData()" /></div>'
+    +'<div class="fld"><label>告警状态</label><select id="t_status" onchange="syncTypeData()">'
+      +'<option value="on"'+(t.status==='on'?' selected':'')+'>启用</option><option value="off"'+(t.status==='off'?' selected':'')+'>停用</option></select></div>'
+    +'<div class="fld full"><label>告警描述</label><textarea id="t_desc" placeholder="多语言说明" oninput="syncTypeData()">'+esc(t.desc)+'</textarea></div>'
+    +'</div>'+(isOps?opsBlock:machineBlock);
+  var canDel=EDIT_TYPE!=='new'&&!isReferenced(EDIT_TYPE);
+  var ft='<button class="btn" onclick="closeLayer()">取消</button>'
+    +(canDel?'<button class="btn btn-dgr" onclick="delType(\''+EDIT_TYPE+'\')">删除</button>':'')
+    +'<button class="btn btn-pri" onclick="saveType()">保存</button>';
+  openModal(EDIT_TYPE==='new'?'新增告警类型':'编辑告警类型',body,ft);
+}
+function selOpt(arr,cur){return arr.map(function(x){var v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return '<option value="'+esc(v)+'"'+(cur===v?' selected':'')+'>'+esc(l)+'</option>';}).join('');}
+function toggleTC(k){EDIT_TYPE_DATA.machineCfg[k]=!EDIT_TYPE_DATA.machineCfg[k];drawTypeModal();}
+function switchCat(c){
+  syncTypeData();
+  EDIT_TYPE_DATA.cat=c;
+  drawTypeModal();
+}
+function syncTypeData(){
+  var t=EDIT_TYPE_DATA,g=function(id){var e=document.getElementById(id);return e?e.value:null;};
+  if(g('t_name')!=null)t.name=g('t_name');
+  if(g('t_code')!=null)t.code=g('t_code');
+  if(g('t_abn')!=null)t.abn=g('t_abn');
+  if(g('t_desc')!=null)t.desc=g('t_desc');
+  if(g('t_level')!=null)t.level=g('t_level');
+  if(g('t_status')!=null)t.status=g('t_status');
+  if(g('t_loc')!=null)t.machineCfg.loc=g('t_loc');
+  if(g('t_fault')!=null)t.machineCfg.faultCode=g('t_fault');
+  if(g('t_entry')!=null)t.opsCfg.entry=g('t_entry');
+}
+function isReferenced(id){return !!DB.rules[id]||DB.events.some(function(e){return e.typeId===id;});}
+function saveType(){
+  syncTypeData();var t=EDIT_TYPE_DATA;
+  if(!t.name.trim()){toast('请填写告警名称');return;}
+  if(!t.code.trim()){toast('请填写告警编码');return;}
+  var dup=DB.types.some(function(x){return x.code===t.code&&x.id!==t.id;});
+  if(dup){toast('告警编码已存在，不允许重复');return;}
+  t.updated=now();
+  if(EDIT_TYPE==='new'){
+    t.id='AT-'+(String(Date.now()).slice(-4));
+    DB.types.push(t);
+    if(t.cat==='ops'){
+      DB.rules[t.id]={typeId:t.id,name:t.name,enabled:true,level:t.level,scope:'业务对象',autoRecover:true,note:'',
+        params:[{code:'threshold',name:'阈值',type:'int',def:1,min:0,max:999,unit:'',desc:'触发阈值'}],
+        logic:'AND',groups:[{id:'g1',logic:'AND',conds:[{param:'threshold',op:'>=',val:1}]}],recover:'指标恢复后自动完成告警'};
+      DB.defaultProfile.items[t.id]={enabled:true,values:{threshold:1},notify:{useTenantDefault:true,receivers:[],channels:['站内信'],start:'09:00',end:'18:00',repeat:false,interval:60,unhandled:false}};
+    }
+    log('新增告警类型',t.name);
+  }else{
+    for(var i=0;i<DB.types.length;i++)if(DB.types[i].id===t.id)DB.types[i]=t;
+    log('编辑告警类型',t.name);
+  }
+  save();closeLayer();renderTypeView();toast('已保存');
+}
+function delType(id){
+  if(isReferenced(id)){toast('该类型已被规则或历史告警引用，不允许物理删除');return;}
+  DB.types=DB.types.filter(function(x){return x.id!==id;});
+  log('删除告警类型',id);save();closeLayer();renderTypeView();toast('已删除');
+}
+
+/* ============================================================
+   视图 3：运营告警规则
+   ============================================================ */
+var RULE_CUR='AT-003';
+function renderRuleView(){
+  var opsTypes=DB.types.filter(function(t){return t.cat==='ops';});
+  if(!opsTypes.some(function(t){return t.id===RULE_CUR;}))RULE_CUR=opsTypes[0]?opsTypes[0].id:null;
+  var left=opsTypes.map(function(t){
+    return '<div class="nav-child" style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:var(--r-sm);cursor:pointer;'+(RULE_CUR===t.id?'background:var(--ds-brand-bg);color:var(--ds-brand);font-weight:500':'')+'" onclick="switchRule(\''+t.id+'\')">'
+      +'<span>'+esc(t.name)+'</span><span style="font-size:11px;color:var(--ds-text-3)">'+(DB.rules[t.id]&&DB.rules[t.id].enabled?'启用':'停用')+'</span></div>';
+  }).join('');
+  var html=pgHd('运营告警规则','为每种运营告警定义参数、条件组合与触发恢复规则（客户不可修改规则定义）')
+    +'<div style="display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;align-items:start">'
+    +'<div class="card" style="padding:12px 8px"><div style="font-size:11px;color:var(--ds-text-3);padding:4px 12px 10px">运营告警类型</div>'+left+'</div>'
+    +'<div id="ruleMain"></div></div>';
+  render(html);
+  drawRuleMain();
+}
+function switchRule(id){RULE_CUR=id;renderRuleView();}
+function drawRuleMain(){
+  var box=document.getElementById('ruleMain');if(!box)return;
+  var r=DB.rules[RULE_CUR];if(!r){box.innerHTML='<div class="card"><div class="empty">暂无运营告警规则</div></div>';return;}
+  var paramsHtml=r.params.map(function(p,i){
+    return '<tr><td class="num">'+esc(p.code)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.type)+'</td>'
+      +'<td class="num">'+esc(p.def)+' '+esc(p.unit)+'</td><td class="num">'+esc(p.min)+' – '+esc(p.max)+'</td>'
+      +'<td class="muted">'+esc(p.desc)+'</td>'
+      +'<td><span class="lnk" onclick="editParam('+i+')">编辑</span> · <span class="lnk" onclick="delParam('+i+')">删除</span></td></tr>';
+  }).join('');
+  var groupsHtml=r.groups.map(function(g,gi){
+    var conds=g.conds.map(function(c,ci){
+      return '<div class="condrow">'
+        +'<select onchange="setCond('+gi+','+ci+',\'param\',this.value)">'+r.params.map(function(p){return '<option value="'+p.code+'"'+(c.param===p.code?' selected':'')+'>'+esc(p.name)+'</option>';}).join('')+'</select>'
+        +'<select onchange="setCond('+gi+','+ci+',\'op\',this.value)"><option value="<="'+(c.op==='<='?' selected':'')+'>低于或等于</option><option value=">="'+(c.op==='>='?' selected':'')+'>高于或等于</option><option value="="'+(c.op==='='?' selected':'')+'>等于</option></select>'
+        +'<input style="width:90px" type="number" value="'+esc(c.val)+'" onchange="setCond('+gi+','+ci+',\'val\',this.value)" />'
+        +'<span class="help">'+esc(unitOf(r,c.param))+'</span>'
+        +'<span class="x" onclick="delCond('+gi+','+ci+')">×</span></div>';
+    }).join('');
+    return '<div class="condgrp"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
+      +'<div><span class="logic-pill">条件组 '+(gi+1)+'</span> <span class="help">组内关系</span> '
+      +'<span class="seg" style="vertical-align:middle;margin-left:6px"><button class="'+(g.logic==='OR'?'on':'')+'" onclick="setGroupLogic('+gi+',\'OR\')">任一满足</button><button class="'+(g.logic==='AND'?'on':'')+'" onclick="setGroupLogic('+gi+',\'AND\')">全部满足</button></span></div>'
+      +'<span class="lnk" onclick="delGroup('+gi+')">删除组</span></div>'+conds
+      +'<button class="btn btn-sm" style="margin-top:6px" onclick="addCond('+gi+')">+ 添加条件</button></div>';
+  }).join('');
+  var ref=effectiveConfig(TENANTS[0].id,RULE_CUR);
+  var body=''
+    +'<div class="card"><div class="card-hd"><h2>基础信息</h2><span class="help">'+esc(r.typeId)+'</span></div><div class="card-bd"><div class="frm">'
+      +'<div class="fld"><label>规则名称</label><input value="'+esc(r.name)+'" onchange="setRule(\'name\',this.value)" /></div>'
+      +'<div class="fld"><label>告警等级（继承类型）</label><input value="'+esc(r.level)+'" disabled style="background:var(--ds-surface-2)" /></div>'
+      +'<div class="fld"><label>适用对象</label><select onchange="setRule(\'scope\',this.value)">'+selOpt(['机器','货道','SKU','业务任务','货道 / SKU'],r.scope)+'</select></div>'
+      +'<div class="fld"><label>是否启用</label><div style="padding-top:6px">'+sw(r.enabled,false,'toggleRule()')+'</div></div>'
+      +'<div class="fld"><label>自动恢复</label><div style="padding-top:6px">'+sw(r.autoRecover,false,'toggleAutoRecover()')+'</div></div>'
+      +'<div class="fld"><label>规则说明</label><input value="'+esc(r.note)+'" onchange="setRule(\'note\',this.value)" /></div>'
+    +'</div></div></div>'
+    +'<div class="card"><div class="card-hd"><h2>告警阈值参数 <span class="desc">至少 1 个，默认值必须在允许范围内</span></h2><button class="btn btn-sm" onclick="editParam(-1)">+ 添加参数</button></div>'
+      +'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>参数编码</th><th>参数名称</th><th>类型</th><th>默认值</th><th>允许范围</th><th>说明</th><th>操作</th></tr></thead><tbody>'+paramsHtml+'</tbody></table></div></div>'
+    +'<div class="card"><div class="card-hd"><h2>多条件组合</h2><span class="seg"><button class="'+(r.logic==='OR'?'on':'')+'" onclick="setRuleLogic(\'OR\')">组间任一满足</button><button class="'+(r.logic==='AND'?'on':'')+'" onclick="setRuleLogic(\'AND\')">组间全部满足</button></span></div>'
+      +'<div class="card-bd">'+groupsHtml+'<button class="btn btn-sm" onclick="addGroup()">+ 添加条件组</button>'
+      +'<div class="hsec">自动生成的规则摘要</div><div class="summary" id="ruleSummary">'+esc(buildSummary(r))+'</div>'
+      +'<div class="help" style="margin-top:8px">客户只允许修改参数值，不允许修改比较方式和条件组合关系。</div></div></div>'
+    +'<div class="card"><div class="card-hd"><h2>触发与恢复</h2></div><div class="card-bd"><div class="frm">'
+      +'<div class="fld full"><label>触发规则</label><div class="help">满足上述条件即为对应业务对象生成告警；持续异常保持原有进行中告警，不重复创建；重复提醒由通知策略控制。</div></div>'
+      +'<div class="fld full"><label>恢复条件</label><input value="'+esc(r.recover)+'" onchange="setRule(\'recover\',this.value)" /><div class="hint">每种运营告警必须明确恢复条件，由平台定义，不由客户修改。</div></div>'
+    +'</div></div></div>';
+  box.innerHTML=body;
+}
+function unitOf(r,code){var p=r.params.filter(function(x){return x.code===code;})[0];return p?p.unit:'';}
+function setRule(k,v){DB.rules[RULE_CUR][k]=v;save();}
+function toggleRule(){var r=DB.rules[RULE_CUR];r.enabled=!r.enabled;save();drawRuleMain();toast(r.enabled?'规则已启用':'规则已停用，不再产生新告警');}
+function toggleAutoRecover(){var r=DB.rules[RULE_CUR];r.autoRecover=!r.autoRecover;save();drawRuleMain();}
+function setRuleLogic(v){DB.rules[RULE_CUR].logic=v;save();refreshSummary();drawRuleMain();}
+function setGroupLogic(gi,v){DB.rules[RULE_CUR].groups[gi].logic=v;save();refreshSummary();drawRuleMain();}
+function setCond(gi,ci,k,v){var c=DB.rules[RULE_CUR].groups[gi].conds[ci];c[k]=(k==='val'?Number(v):v);save();refreshSummary();}
+function refreshSummary(){var el=document.getElementById('ruleSummary');if(el)el.textContent=buildSummary(DB.rules[RULE_CUR]);}
+function delCond(gi,ci){var g=DB.rules[RULE_CUR].groups[gi];g.conds.splice(ci,1);save();drawRuleMain();}
+function addCond(gi){var r=DB.rules[RULE_CUR];DB.rules[RULE_CUR].groups[gi].conds.push({param:r.params[0].code,op:'<=',val:r.params[0].def});save();drawRuleMain();}
+function delGroup(gi){var r=DB.rules[RULE_CUR];if(r.groups.length<=1){toast('至少保留一个条件组');return;}r.groups.splice(gi,1);save();drawRuleMain();}
+function addGroup(){var r=DB.rules[RULE_CUR];r.groups.push({id:'g'+Date.now(),logic:'OR',conds:[{param:r.params[0].code,op:'<=',val:r.params[0].def}]});save();drawRuleMain();}
+var PARAM_EDIT=null;
+function editParam(i){
+  PARAM_EDIT=i;var r=DB.rules[RULE_CUR];
+  var p=i<0?{code:'',name:'',type:'int',def:0,min:0,max:100,unit:'',desc:''}:JSON.parse(JSON.stringify(r.params[i]));
+  var refs=r.groups.reduce(function(n,g){return n+g.conds.filter(function(c){return c.param===p.code;}).length;},0);
+  var body='<div class="frm">'
+    +'<div class="fld"><label>参数编码 <span class="req">*</span></label><input id="p_code" value="'+esc(p.code)+'"'+(i>=0?' disabled':'')+' /></div>'
+    +'<div class="fld"><label>参数名称 <span class="req">*</span></label><input id="p_name" value="'+esc(p.name)+'" /></div>'
+    +'<div class="fld"><label>参数类型</label><select id="p_type">'+selOpt(['百分比','整数','小数'],p.type==='percent'?'百分比':(p.type==='int'?'整数':p.type))+'</select></div>'
+    +'<div class="fld"><label>单位</label><input id="p_unit" value="'+esc(p.unit)+'" placeholder="% / 个 / 小时 / 元" /></div>'
+    +'<div class="fld"><label>默认值 <span class="req">*</span></label><input id="p_def" type="number" value="'+esc(p.def)+'" /></div>'
+    +'<div class="fld"><label>最小值</label><input id="p_min" type="number" value="'+esc(p.min)+'" /></div>'
+    +'<div class="fld"><label>最大值</label><input id="p_max" type="number" value="'+esc(p.max)+'" /></div>'
+    +'<div class="fld"><label>单位说明</label><input id="p_desc" value="'+esc(p.desc)+'" /></div>'
+    +'<div class="fld full"><div class="help">该参数被 '+refs+' 个条件引用。'+(i>=0?'客户已配置的合法值在范围收窄时会执行兼容性检查。':'')+'</div></div></div>';
+  var ft='<button class="btn" onclick="closeLayer()">取消</button><button class="btn btn-pri" onclick="saveParam()">保存</button>';
+  openModal(i<0?'添加参数':'编辑参数',body,ft);
+}
+function saveParam(){
+  var r=DB.rules[RULE_CUR],g=function(id){return document.getElementById(id).value;};
+  var code=g('p_code'),name=g('p_name'),def=Number(g('p_def')),min=Number(g('p_min')),max=Number(g('p_max'));
+  var typeMap={'百分比':'percent','整数':'int','小数':'decimal'};
+  var p={code:code,name:name,type:typeMap[g('p_type')]||g('p_type'),def:def,min:min,max:max,unit:g('p_unit'),desc:g('p_desc')};
+  if(!code||!name){toast('请填写参数编码和名称');return;}
+  if(def<min||def>max){toast('默认值必须在 '+min+' 到 '+max+' 之间');return;}
+  if(PARAM_EDIT<0){
+    if(r.params.some(function(x){return x.code===code;})){toast('参数编码已存在');return;}
+    r.params.push(p);log('编辑运营规则','新增参数 '+name);
+  }else{
+    r.params[PARAM_EDIT]=p;log('编辑运营规则','修改参数 '+name);
+  }
+  save();closeLayer();drawRuleMain();toast('参数已保存');
+}
+function delParam(i){
+  var r=DB.rules[RULE_CUR],p=r.params[i];
+  var refs=r.groups.reduce(function(n,g){return n+g.conds.filter(function(c){return c.param===p.code;}).length;},0);
+  var usedBy=Object.keys(DB.defaultProfile.items).some(function(k){var v=DB.defaultProfile.items[k].values;return v&&v[p.code]!=null;});
+  var body='<div class="help" style="font-size:13px;line-height:1.8">确定删除参数「'+esc(p.name)+'」吗？<br>'
+    +'· 引用该参数的 '+refs+' 个条件将同步删除。<br>'
+    +'· '+(usedBy?'该参数已被平台默认配置引用，需执行兼容性检查。':'该参数未被默认配置引用。')+'</div>';
+  var ft='<button class="btn" onclick="closeLayer()">取消</button><button class="btn btn-dgr" onclick="doDelParam('+i+')">确认删除</button>';
+  openModal('删除参数',body,ft,true);
+}
+function doDelParam(i){
+  var r=DB.rules[RULE_CUR],p=r.params[i];
+  r.params.splice(i,1);
+  r.groups.forEach(function(g){g.conds=g.conds.filter(function(c){return c.param!==p.code;});});
+  r.groups=r.groups.filter(function(g){return g.conds.length>0;});
+  log('编辑运营规则','删除参数 '+p.name);save();closeLayer();drawRuleMain();toast('参数及关联条件已删除');
+}
+
+/* ============================================================
+   视图 4：默认配置（正式生产）
+   ============================================================ */
+var DEFAULT_DRAFT=null;
+function renderDefaultView(){
+  DEFAULT_DRAFT=JSON.parse(JSON.stringify(DB.defaultProfile));
+  var p=DEFAULT_DRAFT;
+  var opsTypes=DB.types.filter(function(t){return t.cat==='ops'&&t.status==='on'&&DB.rules[t.id];});
+  var rows=opsTypes.map(function(t){
+    var r=DB.rules[t.id],it=p.items[t.id]||{};
+    var vals=r.params.map(function(x){return x.name+' '+(it.values&&it.values[x.code]!=null?it.values[x.code]:x.def)+x.unit;}).join(' · ');
+    return '<tr><td><span class="lnk" onclick="editDefaultItem(\''+t.id+'\')">'+esc(t.name)+'</span></td>'
+      +'<td>'+lvlTag(t.level)+'</td>'
+      +'<td>'+(it.enabled!==false?'<span class="tag t-success"><span class="dot"></span>开启</span>':'<span class="tag t-neutral">关闭</span>')+'</td>'
+      +'<td>'+esc(vals)+'</td>'
+      +'<td>'+(it.notify&&it.notify.useTenantDefault?'租户默认接收人':esc(it.notify&&it.notify.receivers&&it.notify.receivers.join('、')||'指定接收人'))+'</td>'
+      +'<td>'+(it.notify&&it.notify.repeat?'每 '+esc(it.notify.interval)+' 分钟':'不重复')+'</td>'
+      +'<td><span class="lnk" onclick="editDefaultItem(\''+t.id+'\')">编辑</span></td></tr>';
+  }).join('');
+  var vers=DB.versions.filter(function(v){return v.kind==='default';}).map(function(v){
+    return '<li><span class="tl-t">'+esc(v.time)+'</span><span class="tl-a">'+esc(v.no)+'</span> · '+esc(v.editor)+' · <span class="tag '+(v.status==='已发布'?'t-success':'t-neutral')+'">'+esc(v.status)+'</span><div class="help" style="margin-top:4px">'+esc(v.changes.join('；'))+'</div></li>';
+  }).join('');
+  var html=pgHd('默认配置','正式生产环境的标准配置，发布后影响未个性化修改的客户',
+      '<button class="btn" onclick="viewVersions()">版本记录</button><button class="btn btn-pri" onclick="publishDefault()">发布配置</button>')
+    +'<div class="note info"><span class="ic">当前版本</span><div>'+esc(p.version)+' · 发布于 '+esc(p.effective)+' · 修改人 '+esc(p.editor)+'。发布前显示配置变更内容、受影响客户数量及个性化配置是否受影响。</div></div>'
+    +'<div class="card"><div class="card-hd"><h2>运营告警默认配置</h2><span class="desc">客户未修改的字段将跟随这些默认值</span></div>'
+      +'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>告警名称</th><th>等级</th><th>状态</th><th>默认阈值</th><th>接收人</th><th>重复提醒</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'
+    +'<div class="card"><div class="card-hd"><h2>版本管理</h2><span class="desc">发布后的版本不可直接覆盖修改</span></div><div class="card-bd"><ul class="timeline">'+vers+'</ul></div></div>'
+    +'<div class="card"><div class="card-hd"><h2>操作记录</h2></div><div class="card-bd"><ul class="timeline">'+DB.opLog.slice(0,8).map(function(o){return '<li><span class="tl-t">'+esc(o.time)+'</span><span class="tl-a">'+esc(o.action)+'</span> · '+esc(o.actor)+' · '+esc(o.detail)+'</li>';}).join('')+'</ul></div></div>';
+  render(html);
+}
+function editDefaultItem(id){
+  var r=DB.rules[id],it=DEFAULT_DRAFT.items[id]||{enabled:true,values:{},notify:{}};
+  var valRows=r.params.map(function(p){
+    return '<div class="fld"><label>'+esc(p.name)+'（'+esc(p.min)+'–'+esc(p.max)+esc(p.unit)+'）</label><input type="number" id="dv_'+p.code+'" value="'+esc(it.values&&it.values[p.code]!=null?it.values[p.code]:p.def)+'" />'
+      +'<div class="hint">'+esc(p.desc)+'</div></div>';
+  }).join('');
+  var nt=it.notify||{};
+  DEFAULT_DRAFT._tmp={id:id,useTenantDefault:nt.useTenantDefault!==false,repeat:!!nt.repeat,unhandled:!!nt.unhandled};
+  var body='<div class="fset"><div class="lg">告警状态与阈值</div><div class="frm">'
+    +'<div class="fld"><label>告警状态</label><select id="d_enabled"><option value="1"'+(it.enabled!==false?' selected':'')+'>开启</option><option value="0"'+(it.enabled===false?' selected':'')+'>关闭</option></select></div>'
+    +'<div class="fld"><label>条件关系（继承规则）</label><input value="'+esc(r.logic==='OR'?'任一满足（OR）':'全部满足（AND）')+'" disabled style="background:var(--ds-surface-2)" /></div>'
+    +valRows+'</div></div>'
+    +'<div class="fset"><div class="lg">告警通知</div><div class="frm">'
+    +'<div class="fld full"><label>接收人</label><div style="padding-top:4px"><span class="sw'+(nt.useTenantDefault!==false?' on':'')+'" id="d_recv_sw" onclick="toggleDRecv(this)"></span> <span class="help">使用租户默认告警接收人</span></div><div id="d_recv_box" style="margin-top:8px;'+(nt.useTenantDefault!==false?'display:none':'')+'"><input id="d_recv" value="'+esc(nt.receivers&&nt.receivers.join('、')||'')+'" placeholder="多个接收人用顿号分隔" /></div></div>'
+    +'<div class="fld"><label>通知渠道</label><input id="d_ch" value="'+esc(nt.channels&&nt.channels.join('、')||'')+'" placeholder="站内信、邮件、短信" /></div>'
+    +'<div class="fld"><label>通知时段</label><div style="display:flex;gap:6px"><input id="d_start" value="'+esc(nt.start||'09:00')+'" style="width:90px" /><input id="d_end" value="'+esc(nt.end||'18:00')+'" style="width:90px" /></div></div>'
+    +'<div class="fld"><label>重复提醒</label><div style="padding-top:4px"><span class="sw'+(nt.repeat?' on':'')+'" id="d_repeat" onclick="toggleTmp(\'repeat\',this)"></span> <span class="help">间隔 <input id="d_interval" type="number" value="'+esc(nt.interval||60)+'" style="width:64px;display:inline-block;padding:3px 6px" /> 分钟</span></div></div>'
+    +'<div class="fld"><label>无人处理提醒</label><div style="padding-top:4px"><span class="sw'+(nt.unhandled?' on':'')+'" id="d_unhandled" onclick="toggleTmp(\'unhandled\',this)"></span> <span class="help">持续提醒直至有人接手</span></div></div>'
+    +'</div></div>';
+  var ft='<button class="btn" onclick="closeLayer()">取消</button><button class="btn btn-pri" onclick="saveDefaultItem(\''+id+'\')">保存草稿</button>';
+  openModal('编辑默认配置 · '+r.name,body,ft);
+}
+function toggleTmp(k,el){el.classList.toggle('on');DEFAULT_DRAFT._tmp[k]=el.classList.contains('on');}
+function toggleDRecv(el){
+  el.classList.toggle('on');DEFAULT_DRAFT._tmp.useTenantDefault=el.classList.contains('on');
+  var box=document.getElementById('d_recv_box');if(box)box.style.display=el.classList.contains('on')?'none':'block';
+}
+function saveDefaultItem(id){
+  var r=DB.rules[id],it=DEFAULT_DRAFT.items[id]||{notify:{}},g=function(x){var e=document.getElementById(x);return e?e.value:null;};
+  var values={};var bad=false;
+  r.params.forEach(function(p){
+    var v=Number(g('dv_'+p.code));
+    if(v<p.min||v>p.max){bad=true;}
+    values[p.code]=v;
+  });
+  if(bad){toast('阈值超出允许范围，请修正');return;}
+  it.enabled=g('d_enabled')==='1';
+  it.values=values;
+  var tmp=DEFAULT_DRAFT._tmp||{};
+  it.notify={useTenantDefault:tmp.useTenantDefault!==false,receivers:(g('d_recv')||'').split('、').filter(Boolean),channels:(g('d_ch')||'').split('、').filter(Boolean),start:g('d_start'),end:g('d_end'),repeat:!!tmp.repeat,interval:Number(g('d_interval')),unhandled:!!tmp.unhandled};
+  delete DEFAULT_DRAFT._tmp;
+  DEFAULT_DRAFT.items[id]=it;
+  save();closeLayer();toast('已保存到草稿，点击「发布配置」生效');
+}
+function viewVersions(){
+  var vers=DB.versions.map(function(v){return '<li><span class="tl-t">'+esc(v.time)+'</span><span class="tl-a">'+esc(v.no)+' · '+(v.kind==='default'?'默认配置':'测试配置')+'</span> · '+esc(v.editor)+' · <span class="tag '+(v.status==='已发布'?'t-success':'t-neutral')+'">'+esc(v.status)+'</span><div class="help" style="margin-top:4px">'+esc(v.changes.join('；'))+'</div></li>';}).join('');
+  openModal('版本记录','<ul class="timeline">'+vers+'</ul>');
+}
+function publishDefault(){
+  var affected=TENANTS.filter(function(t){return !DB.overrides[t.id]||Object.keys(DB.overrides[t.id]).length===0;}).length;
+  var personalized=TENANTS.filter(function(t){return DB.overrides[t.id]&&Object.keys(DB.overrides[t.id]).length>0;}).length;
+  var changes=['库存不足：默认阈值更新','所有运营告警：通知策略同步'];
+  var body='<div class="note warn"><span class="ic">发布前校验</span><div>参数与规则校验通过。发布后生成新版本并更新正式生效配置。</div></div>'
+    +'<div class="fset"><div class="lg">配置变更内容</div><div class="help" style="font-size:12.5px;line-height:2">'
+    +changes.map(function(c){return '· '+esc(c);}).join('<br>')+'</div></div>'
+    +'<div class="fset"><div class="lg">影响范围</div><div class="kv">'
+    +'<div class="k">受影响租户</div><div class="v">'+affected+' 个（未修改的字段自动采用最新默认值）</div>'
+    +'<div class="k">个性化客户</div><div class="v">'+personalized+' 个（已修改的字段继续保留）</div>'
+    +'<div class="k">新客户</div><div class="v">采用最新默认配置</div>'
+    +'</div></div>';
+  var ft='<button class="btn" onclick="closeLayer()">取消</button><button class="btn btn-pri" onclick="doPublishDefault()">确认发布</button>';
+  openModal('发布默认配置',body,ft);
+}
+function doPublishDefault(){
+  var no='v'+(Number((DB.defaultProfile.version||'v0').slice(1))+1);
+  DB.defaultProfile=JSON.parse(JSON.stringify(DEFAULT_DRAFT));
+  DB.defaultProfile.version=no;DB.defaultProfile.effective=now();DB.defaultProfile.editor='平台管理员';DB.defaultProfile.status='published';
+  DB.versions.unshift({no:no,kind:'default',time:now(),editor:'平台管理员',status:'已发布',changes:['阈值与通知策略更新']});
+  log('发布默认配置',no+'，影响 '+TENANTS.length+' 个租户');
+  save();closeLayer();renderDefaultView();toast('已发布 '+no+'，未修改客户自动采用新默认值');
+}
+
+/* ============================================================
+   视图 5：全量测试配置（内部测试，完全隔离）
+   ============================================================ */
+function renderTestView(){
+  var p=DB.testProfile;
+  var opsTypes=DB.types.filter(function(t){return t.cat==='ops'&&DB.rules[t.id];});
+  var rows=opsTypes.map(function(t){
+    var r=DB.rules[t.id],it=p.items[t.id]||{};
+    var vals=r.params.map(function(x){return x.name+' '+(it.values&&it.values[x.code]!=null?it.values[x.code]:x.def)+x.unit;}).join(' · ');
+    return '<tr><td><span class="tag t-warning">测试</span> '+esc(t.name)+'</td>'
+      +'<td>'+(it.enabled!==false?'<span class="tag t-success"><span class="dot"></span>开启</span>':'<span class="tag t-neutral">关闭</span>')+'</td>'
+      +'<td>'+esc(vals)+'</td>'
+      +'<td>'+esc(p.receivers.join('、'))+'</td>'
+      +'<td class="num">'+(it.notify&&it.notify.interval||'—')+' 分钟</td>'
+      +'<td><span class="lnk" onclick="editTestItem(\''+t.id+'\')">编辑</span></td></tr>';
+  }).join('');
+  var checks=[
+    ['告警生成','是否按阈值触发'],['AND 条件','是否全部条件满足才触发'],['OR 条件','是否任一条件满足即触发'],
+    ['自动恢复','指标恢复后是否完成告警'],['重复提醒','是否按配置间隔发送'],['告警合并','持续异常是否不重复创建记录'],
+    ['通知接收','接收人和渠道是否正确'],['参数修改','新阈值是否生效']
+  ];
+  var verify=checks.map(function(c,i){return '<label style="display:flex;gap:8px;align-items:flex-start;padding:7px 0;font-size:12.5px;cursor:pointer"><input type="checkbox" id="tc_'+i+'" style="margin-top:3px" /> <span><b style="font-weight:500">'+c[0]+'</b> · '+c[1]+'</span></label>';}).join('');
+  var html=pgHd('全量测试配置','内部产品测试、研发测试与告警功能验收，独立于正式默认配置',
+      '<button class="btn" onclick="toast(\'已同步全部有效运营告警\')">同步全部告警</button><button class="btn btn-pri" onclick="publishTest()">发布测试配置</button>')
+    +'<div class="note warn"><span class="ic">测试隔离</span><div>测试配置不应用于正式客户 · 测试告警不进入正式统计 · 测试通知不发正式客户 · 告警带测试标识 · 测试数据与正式数据可区分 · 不影响默认配置及其版本。测试环境使用独立测试租户与接收人。</div></div>'
+    +'<div class="card"><div class="card-hd"><h2>测试配置 <span class="desc">当前版本 '+esc(p.version)+' · '+esc(p.effective)+'</span></h2></div>'
+      +'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>告警名称</th><th>状态</th><th>测试阈值</th><th>测试接收人</th><th>提醒间隔</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'
+    +'<div class="card"><div class="card-hd"><h2>测试验证范围</h2><span class="desc">逐项验收后勾选</span></div><div class="card-bd"><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px">'+verify+'</div></div></div>'
+    +'<div class="card"><div class="card-hd"><h2>测试接收人（全局）</h2><button class="btn btn-sm" onclick="toast(\'已保存测试接收人\')">保存</button></div><div class="card-bd"><div class="frm">'
+      +'<div class="fld full"><label>测试账号 / 测试群</label><input id="testRecv" value="'+esc(p.receivers.join('、'))+'" onchange="DB.testProfile.receivers=this.value.split(\'、\').filter(Boolean);save()" /></div>'
+    +'</div></div></div>';
+  render(html);
+}
+function editTestItem(id){
+  var r=DB.rules[id],it=DB.testProfile.items[id]||{enabled:true,values:{},notify:{}};
+  var valRows=r.params.map(function(p){
+    return '<div class="fld"><label>'+esc(p.name)+'（'+esc(p.min)+'–'+esc(p.max)+esc(p.unit)+'）</label><input type="number" id="tv_'+p.code+'" value="'+esc(it.values&&it.values[p.code]!=null?it.values[p.code]:p.def)+'" /></div>';
+  }).join('');
+  var body='<div class="fset"><div class="lg">测试阈值</div><div class="frm">'
+    +'<div class="fld"><label>告警状态</label><select id="t_enabled"><option value="1"'+(it.enabled!==false?' selected':'')+'>开启</option><option value="0"'+(it.enabled===false?' selected':'')+'>关闭</option></select></div>'
+    +valRows+'</div></div>'
+    +'<div class="fset"><div class="lg">测试通知</div><div class="frm">'
+    +'<div class="fld full"><label>接收人（测试）</label><input id="t_recv" value="'+esc(it.notify&&it.notify.receivers&&it.notify.receivers.join('、')||'')+'" placeholder="测试账号或测试群" /></div>'
+    +'<div class="fld"><label>提醒间隔（分钟）</label><input id="t_interval" type="number" value="'+esc(it.notify&&it.notify.interval||15)+'" /></div>'
+    +'<div class="fld"><label>通知时段</label><div style="display:flex;gap:6px"><input id="t_start" value="'+esc(it.notify&&it.notify.start||'00:00')+'" style="width:90px" /><input id="t_end" value="'+esc(it.notify&&it.notify.end||'23:59')+'" style="width:90px" /></div></div>'
+    +'</div></div>';
+  var ft='<button class="btn" onclick="closeLayer()">取消</button><button class="btn btn-pri" onclick="saveTestItem(\''+id+'\')">保存</button>';
+  openModal('编辑测试配置 · '+r.name,body,ft);
+}
+function saveTestItem(id){
+  var r=DB.rules[id],g=function(x){var e=document.getElementById(x);return e?e.value:null;};
+  var values={},bad=false;
+  r.params.forEach(function(p){var v=Number(g('tv_'+p.code));if(v<p.min||v>p.max)bad=true;values[p.code]=v;});
+  if(bad){toast('测试阈值超出范围');return;}
+  DB.testProfile.items[id]={enabled:g('t_enabled')==='1',values:values,
+    notify:{receivers:(g('t_recv')||'').split('、').filter(Boolean),interval:Number(g('t_interval')),start:g('t_start'),end:g('t_end')}};
+  log('修改测试配置',r.name);save();closeLayer();renderTestView();toast('测试配置已保存');
+}
+function publishTest(){
+  var no='t'+(Number((DB.testProfile.version||'t0').slice(1))+1);
+  DB.testProfile.version=no;DB.testProfile.effective=now();
+  DB.versions.unshift({no:no,kind:'test',time:now(),editor:'平台 ROOT',status:'已发布',changes:['测试阈值与接收人全量更新']});
+  log('发布测试配置',no);save();renderTestView();toast('已发布测试配置 '+no);
+}
+
+/* ============================================================
+   视图 6：客户告警设置（字段级继承 · 个性化覆盖 · 恢复默认）
+   ============================================================ */
+var CUST_TENANT='TN-001';
+function renderCustomerView(){
+  var tenantSel='<select onchange="CUST_TENANT=this.value;renderCustomerView()" style="height:34px;border:1px solid var(--ds-border-input);border-radius:var(--r-sm);padding:0 10px;font-size:12.5px">'
+    +TENANTS.map(function(t){return '<option value="'+t.id+'"'+(CUST_TENANT===t.id?' selected':'')+'>'+esc(t.name)+' · '+esc(t.country)+'</option>';}).join('')+'</select>';
+  var acts=tenantSel+'<button class="btn" onclick="toast(\'操作记录已刷新\')">操作记录</button>';
+  var opsTypes=DB.types.filter(function(t){return t.cat==='ops'&&t.status==='on'&&DB.rules[t.id]&&DB.defaultProfile.items[t.id];});
+  var rows=opsTypes.map(function(t){
+    var eff=effectiveConfig(CUST_TENANT,t.id);
+    var personalized=!!((DB.overrides[CUST_TENANT]||{})[t.id]);
+    var cond=eff.conditionSummary.replace(/^当/,'').replace(/告警。$/,'');
+    return '<tr><td><span class="lnk" onclick="editCustomer(\''+t.id+'\')">'+esc(t.name)+'</span></td>'
+      +'<td class="muted" style="max-width:320px">'+esc(cond)+'</td>'
+      +'<td>'+sw(eff.enabled,!eff.perms.switch,'toggleCustSwitch(\''+t.id+'\')')+'</td>'
+      +'<td>'+(personalized?'<span class="tag t-info"><span class="dot"></span>已个性化</span>':'<span class="tag t-neutral">平台默认</span>')+'</td>'
+      +'<td>'+(eff.notifySrc==='cust'?'<span class="tag t-info">自定义通知</span>':'<span class="tag t-neutral">默认通知</span>')+'</td>'
+      +'<td><span class="lnk" onclick="editCustomer(\''+t.id+'\')">编辑</span>'+(personalized?' · <span class="lnk" onclick="restoreDefault(\''+t.id+'\')">恢复默认</span>':'')+'</td></tr>';
+  }).join('');
+  var html=pgHd('客户告警设置','查看当前生效条件、修改授权范围内的参数，或恢复平台最新默认配置',acts)
+    +'<div class="note info"><span class="ic">继承机制</span><div>生效值按字段级计算：客户个性化 &gt; 平台默认 &gt; 规则定义。未修改的字段自动跟随平台默认；平台更新默认值不会覆盖客户已修改的字段。只显示平台启用且授权给当前租户的运营告警。</div></div>'
+    +'<div class="card"><div class="card-hd"><h2>'+esc(tenantName(CUST_TENANT))+' · 运营告警</h2><span class="desc">三项权限相互独立，未开放的项为只读</span></div>'
+      +'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>告警名称</th><th>当前生效条件</th><th>告警开关</th><th>配置状态</th><th>通知设置</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+  render(html);
+}
+function toggleCustSwitch(id){
+  var perms=DB.permissions[id]||{};
+  if(!perms.switch){toast('平台未授权该租户修改告警开关');return;}
+  var ov=DB.overrides[CUST_TENANT]=DB.overrides[CUST_TENANT]||{};
+  var cur=effectiveConfig(CUST_TENANT,id);
+  ov[id]=ov[id]||{};ov[id].enabled=!cur.enabled;ov[id].updated=now();
+  log('修改客户配置',tenantName(CUST_TENANT)+' · '+(ov[id].enabled?'开启':'关闭')+'告警');
+  save();renderCustomerView();toast('告警开关已更新');
+}
+function editCustomer(id){
+  var eff=effectiveConfig(CUST_TENANT,id),r=eff.rule,perms=eff.perms;
+  var valRows=r.params.map(function(p){
+    var e=eff.values[p.code];
+    var srcTag=e.src==='invalid'?'<span class="src src-invalid">超出新范围 · 已回退</span>':(e.src==='cust'?'<span class="src src-cust">客户</span>':'<span class="src src-plat">平台默认</span>');
+    var dis=(!perms.threshold||e.readonly)?' disabled style="background:var(--ds-surface-2)"':'';
+    var err=e.src==='invalid'?'<div class="err">原设置超出新范围 '+e.min+'–'+e.max+'，已暂停使用并采用平台默认值，请重新设置。</div>':'';
+    return '<div class="fld"><label>'+esc(p.name)+'（'+esc(e.min)+'–'+esc(e.max)+esc(e.unit)+'） '+srcTag+'</label>'
+      +'<input type="number" id="cv_'+p.code+'" value="'+esc(e.val)+'"'+dis+' oninput="checkCustRange(\''+p.code+'\','+e.min+','+e.max+')" />'
+      +'<div class="hint">平台默认值：'+esc(e.base)+esc(e.unit)+(!perms.threshold?' · 平台未授权修改阈值':'')+'</div>'+err+'</div>';
+  }).join('');
+  var notice=!perms.threshold&&!perms.notify?'<div class="note warn"><span class="ic">只读</span><div>平台未授权该告警的阈值与通知修改权限。已有合法配置继续生效，无需操作。</div></div>':'';
+  var body=notice+'<div class="fset"><div class="lg">阈值参数（仅在授权范围内可改）</div><div class="frm">'+valRows+'</div></div>'
+    +'<div class="fset"><div class="lg">当前生效条件</div><div class="summary">'+esc(eff.conditionSummary)+'</div><div class="help" style="margin-top:6px">条件关系与比较方式由平台定义，客户不可修改。</div></div>'
+    +'<div class="fset"><div class="lg">通知设置'+(perms.notify?'':'（平台未授权，只读）')+'</div><div class="frm">'
+      +'<div class="fld full"><label>接收人</label><input value="'+esc(eff.notify.receivers&&eff.notify.receivers.join('、')||(eff.notify.useTenantDefault?'租户默认接收人':'—'))+'"'+(perms.notify?'':' disabled')+' /></div>'
+      +'<div class="fld"><label>重复提醒</label><div style="padding-top:4px">'+sw(!!eff.notify.repeat,!perms.notify,'')+' <span class="help">间隔 '+esc(eff.notify.interval||60)+' 分钟</span></div></div>'
+      +'<div class="fld"><label>通知时段</label><input value="'+esc(eff.notify.start||'09:00')+' – '+esc(eff.notify.end||'18:00')+'" disabled style="background:var(--ds-surface-2)" /></div>'
+    +'</div></div>';
+  var ft='<button class="btn" onclick="closeLayer()">取消</button>';
+  if(perms.threshold)ft+='<button class="btn btn-pri" onclick="saveCustomer(\''+id+'\')">保存</button>';
+  openModal('客户告警设置 · '+r.name,body,ft);
+}
+function checkCustRange(code,min,max){
+  var e=document.getElementById('cv_'+code);if(!e)return;
+  var v=Number(e.value);
+  if(isNaN(v)||v<min||v>max){e.classList.add('bad');}
+  else{e.classList.remove('bad');}
+}
+function saveCustomer(id){
+  var r=DB.rules[id],g=function(x){var e=document.getElementById(x);return e?e.value:null;};
+  var values={};
+  for(var i=0;i<r.params.length;i++){
+    var p=r.params[i],v=Number(g('cv_'+p.code));
+    if(isNaN(v)||v<p.min||v>p.max){toast('请填写 '+p.min+' 到 '+p.max+' 之间的数');return;}
+    values[p.code]=v;
+  }
+  var ov=DB.overrides[CUST_TENANT]=DB.overrides[CUST_TENANT]||{};
+  ov[id]=ov[id]||{};ov[id].values=values;ov[id].updated=now();
+  log('修改客户个性化配置',tenantName(CUST_TENANT)+' · '+r.name+' 阈值更新');
+  save();closeLayer();renderCustomerView();toast('已保存，当前租户使用个性化参数');
+}
+function restoreDefault(id){
+  var r=DB.rules[id];
+  var body='<div class="help" style="font-size:13px;line-height:1.8">恢复后，该告警的个性化配置将被清除，并使用平台最新默认配置。<br><br>'
+    +'· 清除个性化阈值与通知<br>· 重新采用平台当前默认值（'+esc(DB.defaultProfile.version)+'）<br>· 状态改为「平台默认」<br>· 保留历史修改记录</div>';
+  var ft='<button class="btn" onclick="closeLayer()">取消</button><button class="btn btn-pri" onclick="doRestore(\''+id+'\')">确认恢复</button>';
+  openModal('恢复平台默认 · '+r.name,body,ft,true);
+}
+function doRestore(id){
+  var r=DB.rules[id];
+  if(DB.overrides[CUST_TENANT])delete DB.overrides[CUST_TENANT][id];
+  log('恢复平台默认',tenantName(CUST_TENANT)+' · '+r.name);
+  save();closeLayer();renderCustomerView();toast('已恢复平台最新默认配置');
+}
+
+/* __VIEWS__ */
+
+/* ---------- 分发 ---------- */
+function dispatch(){
+  var v=VIEW;
+  if(v==='list') renderListView();
+  else if(v==='type') renderTypeView();
+  else if(v==='rule') renderRuleView();
+  else if(v==='default') renderDefaultView();
+  else if(v==='test') renderTestView();
+  else if(v==='customer') renderCustomerView();
+  else renderListView();
+}
+dispatch();
+</script>
+</body>
+</html>

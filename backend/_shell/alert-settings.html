@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>告警与通知设置 · VendSolution · VendSolution</title>
+<style>
+
+:root{
+  --ds-bg:#F1F1F1; --ds-surface:#FFFFFF; --ds-surface-2:#F7F7F7; --ds-surface-sel:#EEF2FF;
+  --ds-border:#E3E3E3; --ds-border-input:#8A8A8A;
+  --ds-text:#303030; --ds-text-2:#616161; --ds-text-3:#8A8A8A; --ds-text-disabled:#B5B5B5;
+  --ds-brand:#3b5bdb; --ds-brand-hover:#2f4ab8; --ds-brand-bg:#EEF2FF; --ds-brand-border:#C7D2FE;
+  --ds-success-bg:#E8F5F0; --ds-success-text:#014B40; --ds-success:#047B5D;
+  --ds-caution-bg:#FFF4D6; --ds-caution-text:#B87700;
+  --ds-warning-bg:#FFEDD5; --ds-warning-text:#9A5B00;
+  --ds-critical-bg:#FEE8EB; --ds-critical-text:#8E0B21; --ds-critical:#C70A24;
+  --r-xs:4px; --r-sm:8px; --r-lg:12px; --r-pill:999px;
+  --sh-card:0 1px 0 rgba(26,26,26,.05); --sh-pop:0 4px 16px rgba(26,26,26,.14);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--ds-bg);color:var(--ds-text);font-size:13px;line-height:20px;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(59,91,219,.4)}
+.wrap{max-width:1360px;margin:0 auto;padding:22px 26px 40px}
+.pg-hd{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.pg-hd h1{font-size:20px;font-weight:600;line-height:28px;letter-spacing:-.01em}
+.hd-actions{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 13px;border-radius:var(--r-sm);border:1px solid var(--ds-border-input);background:var(--ds-surface);color:var(--ds-text);font-size:12.5px;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--ds-surface-2)}
+.btn.primary{background:var(--ds-brand);border-color:var(--ds-brand);color:#fff}
+.btn.primary:hover{background:var(--ds-brand-hover)}
+.btn.ghost{border-color:var(--ds-border);color:var(--ds-text-2)}
+.btn.sm{height:28px;padding:0 10px;font-size:11.5px}
+.ctl{height:30px;padding:0 9px;border:1px solid var(--ds-border-input);border-radius:var(--r-xs);background:var(--ds-surface);color:var(--ds-text);font-size:12px}
+.ctl:disabled{background:var(--ds-surface-2);color:var(--ds-text-disabled)}
+.invalid{border-color:var(--ds-critical) !important}
+.switch{position:relative;width:34px;height:19px;border-radius:var(--r-pill);background:#C4C4C4;border:0;transition:background .15s;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--ds-brand)}
+.switch.on::after{left:17px}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.dot.严重{background:var(--ds-critical)}
+.dot.高{background:var(--ds-warning-text)}
+.dot.中{background:var(--ds-caution-text)}
+.dot.低{background:var(--ds-brand)}
+.dot.提示{background:var(--ds-success)}
+.lv{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:var(--r-pill);font-size:10.5px;font-weight:500}
+.lv.严重{background:var(--ds-critical-bg);color:var(--ds-critical-text)}
+.lv.高{background:var(--ds-warning-bg);color:var(--ds-warning-text)}
+.lv.中{background:var(--ds-caution-bg);color:var(--ds-caution-text)}
+.lv.低{background:var(--ds-brand-bg);color:var(--ds-brand)}
+.lv.提示{background:var(--ds-success-bg);color:var(--ds-success-text)}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;user-select:none}
+.chk input{width:14px;height:14px;accent-color:var(--ds-brand)}
+.tabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tab{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--r-pill);border:1px solid var(--ds-border);background:var(--ds-surface);color:var(--ds-text-2);font-size:12px}
+.tab:hover{border-color:var(--ds-brand-border)}
+.tab.active{border-color:var(--ds-brand);background:var(--ds-brand-bg);color:var(--ds-brand);font-weight:500}
+.tab .cnt{font-size:10.5px;color:var(--ds-text-3);font-variant-numeric:tabular-nums}
+.tab.active .cnt{color:var(--ds-brand)}
+.surface{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--r-lg);box-shadow:var(--sh-card)}
+.mask{position:fixed;inset:0;background:rgba(20,20,20,.35);display:none;align-items:center;justify-content:center;z-index:80}
+.mask.show{display:flex}
+.modal{width:430px;max-width:calc(100vw - 32px);background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--r-lg);box-shadow:var(--sh-pop);padding:18px 20px}
+.modal h2{font-size:15px;font-weight:600;margin-bottom:16px}
+.modal .mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.mfield{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.mfield label{font-size:11.5px;color:var(--ds-text-2)}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mchks{display:flex;gap:14px;height:30px;align-items:center}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--ds-text);color:#fff;padding:9px 15px;border-radius:var(--r-sm);font-size:12px;box-shadow:var(--sh-pop);opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s;z-index:99}
+.toast.show{opacity:1;transform:translateY(0)}
+.pfield{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative}
+.pfield .pl{font-size:11.5px;color:var(--ds-text-2);min-width:86px}
+.num{display:inline-flex;align-items:center;gap:5px}
+.num input{width:66px;height:28px;padding:0 7px;border:1px solid var(--ds-border-input);border-radius:var(--r-xs);font-size:12px;background:var(--ds-surface);color:var(--ds-text)}
+.num .unit{font-size:11.5px;color:var(--ds-text-2)}
+.defhint{font-size:10.5px;color:var(--ds-brand);display:none}
+.pfield:focus-within .defhint{display:inline}
+.subbox{padding:9px 11px;border:1px solid var(--ds-border);border-radius:var(--r-xs);background:var(--ds-surface-2)}
+.subbox .st{font-size:11px;font-weight:500;color:var(--ds-text-2);margin-bottom:7px}
+.chk-wrap{display:flex;flex-wrap:wrap;gap:8px 15px}
+.seg{display:inline-flex;border:1px solid var(--ds-border);border-radius:var(--r-sm);overflow:hidden}
+.seg button{height:28px;padding:0 11px;border:0;background:var(--ds-surface);color:var(--ds-text-2);font-size:11.5px}
+.seg button.active{background:var(--ds-brand-bg);color:var(--ds-brand);font-weight:500}
+.ovbox{margin-top:10px;padding:12px;border:1px solid var(--ds-brand-border);border-radius:var(--r-sm);background:var(--ds-brand-bg);display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ovbox label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--ds-text-2)}
+.ovbox .ctl{height:28px;font-size:11.5px}
+.empty{color:var(--ds-text-3);font-size:12px}
+
+
+.stage{min-height:100vh;background:var(--ds-bg)}
+.mock-hd{height:52px;background:var(--ds-surface);border-bottom:1px solid var(--ds-border);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.mock-hd b{font-size:14px;font-weight:600}
+.mock-body{display:grid;grid-template-columns:180px 1fr;min-height:calc(100vh - 52px)}
+.mock-nav{background:var(--ds-surface);border-right:1px solid var(--ds-border);padding:16px 12px}
+.mock-nav div{height:28px;border-radius:6px;margin-bottom:6px;background:var(--ds-surface-2)}
+.mock-nav div:first-child{background:var(--ds-brand-bg)}
+.mock-main{padding:24px}
+.mock-line{height:12px;border-radius:4px;background:var(--ds-surface-2);margin-bottom:12px}
+.modal-mask{position:fixed;inset:0;background:rgba(24,24,24,.38);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal-mask.hide{display:none}
+.dialog{width:1060px;max-width:calc(100vw - 48px);height:650px;max-height:calc(100vh - 48px);background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--r-lg);box-shadow:0 18px 48px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden}
+.dlg-hd{height:54px;padding:0 20px;border-bottom:1px solid var(--ds-border);display:flex;align-items:center;justify-content:space-between;flex:none}
+.dlg-hd .lt{display:flex;align-items:center;gap:10px}
+.dlg-hd h1{font-size:15px;font-weight:600}
+#hdMod{display:none}
+.close{width:28px;height:28px;border:1px solid var(--ds-border);border-radius:var(--r-xs);background:var(--ds-surface);color:var(--ds-text-2);font-size:15px;line-height:1}
+.dlg-body{flex:1;min-height:0;display:grid}
+.dlg-ft{height:52px;padding:0 20px;border-top:1px solid var(--ds-border);display:flex;align-items:center;justify-content:space-between;flex:none;background:var(--ds-surface)}
+.dlg-ft .info{font-size:11px;color:var(--ds-text-3)}
+.dlg-ft .acts{display:flex;gap:8px}
+.nav{padding:12px 10px;border-right:1px solid var(--ds-border);background:var(--ds-surface-2);display:flex;flex-direction:column;gap:3px;overflow:auto}
+.nav-item{display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;text-align:left;width:100%}
+.nav-item:hover{background:var(--ds-surface)}
+.nav-item.active{background:var(--ds-surface);border-color:var(--ds-brand-border);box-shadow:var(--sh-card)}
+.nav-item .ic{color:var(--ds-text-3);flex:none;margin-top:1px}
+.nav-item.active .ic{color:var(--ds-brand)}
+.nav-item .tx{min-width:0;flex:1}
+.nav-item .nm{font-size:12.5px;font-weight:500;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.nav-item.active .nm{color:var(--ds-brand)}
+.nav-item .ds{font-size:10.5px;color:var(--ds-text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-item .cnt{font-size:10.5px;color:var(--ds-text-3);font-variant-numeric:tabular-nums}
+.content{min-width:0;overflow:auto;padding:18px 20px;background:var(--ds-surface)}
+.mod-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.mod-hd h2{font-size:14px;font-weight:600}
+.mod-hd .r{display:flex;align-items:center;gap:7px}
+.mini-tile{border:1px solid var(--ds-border);border-radius:var(--r-sm);padding:11px 12px;background:var(--ds-surface)}
+.mini-tile.on{border-color:var(--ds-brand-border);background:#FCFDFF}
+.mini-tile .top{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.mini-tile .top .nm{flex:1;font-size:12.5px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid1{display:grid;grid-template-columns:1fr;gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ev-row,.p-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--ds-border);border-radius:var(--r-sm);margin-bottom:8px}
+.ev-row.on,.p-row.on{border-color:var(--ds-brand-border);background:#FCFDFF}
+.ev-row .nm,.p-row .nm{flex:1;font-size:12.5px;font-weight:500}
+.full-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--ds-border);border-radius:var(--r-sm);margin-bottom:8px}
+.full-row.on{border-color:var(--ds-brand-border);background:#FCFDFF}
+.full-row .hd{display:flex;align-items:center;gap:8px}
+.full-row .hd .nm{font-size:12.5px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chip{padding:4px 9px;border:1px solid var(--ds-border);border-radius:var(--r-pill);font-size:11px;background:var(--ds-surface);color:var(--ds-text-2)}
+.chip.sel{border-color:var(--ds-brand-border);background:var(--ds-brand-bg);color:var(--ds-brand)}
+.meter{height:4px;border-radius:2px;background:var(--ds-border);margin-top:9px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ds-brand)}
+.ntag{font-size:11px;padding:3px 8px;border-radius:var(--r-pill);border:1px solid var(--ds-border);color:var(--ds-text-2);background:var(--ds-surface);white-space:nowrap}
+.ntag.ov{border-color:var(--ds-brand-border);background:var(--ds-brand-bg);color:var(--ds-brand)}
+
+html,body{height:100%}
+.dlg-full{width:100%;height:100vh;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;background:var(--ds-surface)}
+.dlg-full .dlg-body{flex:1;min-height:0}
+.dlg-full .content{max-width:1060px;width:100%}
+.dlg-full .dlg-hd{height:56px}
+
+</style>
+</head>
+<body>
+
+<div class="dlg-full dialog">
+  <div class="dlg-hd">
+    <div class="lt"><h1>告警与通知设置</h1><span class="lv 中" id="hdMod"></span></div>
+  </div>
+  <div class="dlg-body" style="grid-template-columns:224px 1fr">
+    <div class="nav" id="nav"></div>
+    <div class="content" id="content"></div>
+  </div>
+  <div class="dlg-ft">
+    <span class="info">修改后需保存生效</span>
+    <div class="acts"><button class="btn ghost" onclick="resetAll()">恢复默认</button><button class="btn primary" onclick="saveAll()">保存配置</button></div>
+  </div>
+</div>
+
+
+<div class="mask" id="globalMask">
+  <div class="modal">
+    <h2>全局通知设置</h2>
+    <div class="mfield"><label>默认接收人</label><select class="ctl" id="gReceiver"><option>租户默认接收人</option></select></div>
+    <div class="mfield"><label>通知渠道</label><div class="mchks">
+      <label class="chk"><input type="checkbox" class="g-channel" value="站内信" checked>站内信</label>
+      <label class="chk"><input type="checkbox" class="g-channel" value="邮件" checked>邮件</label>
+      <label class="chk"><input type="checkbox" class="g-channel" value="短信" checked>短信</label>
+    </div></div>
+    <div class="mrow">
+      <div class="mfield"><label>开始时间</label><input class="ctl" type="time" id="gStart" value="09:00"></div>
+      <div class="mfield"><label>结束时间</label><input class="ctl" type="time" id="gEnd" value="18:00"></div>
+    </div>
+    <div class="mrow">
+      <div class="mfield"><label>重复提醒</label><select class="ctl" id="gRepeat"><option value="0">关闭</option><option value="1">开启</option></select></div>
+      <div class="mfield"><label>提醒间隔（分钟）</label><input class="ctl" type="number" min="1" id="gInterval" value="60"></div>
+    </div>
+    <div class="mfoot"><button class="btn ghost" data-act="close-global">取消</button><button class="btn primary" id="globalSave">保存</button></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+"Cuse strict";
+
+const STORE_KEY = "vendsolution_alert_settings_final_v1";
+const GLOBAL_DEFAULT = {
+  receiver:"租户默认接收人", channels:["站内信","邮件","短信"],
+  start:"09:00", end:"18:00", repeat:true, interval:60
+};
+const CATS = [
+  {
+    id:"c1", name:"库存与商品告警", range:"A01–A06", desc:"PRD 第 3.1 节 · 6 项",
+    items:[
+      {id:"A01",name:"货道库存不足",lv:"中",type:"threshold",on:false,defTip:"截图值 · 沿用 18 SaaS 截图原始数值",
+        fields:[{k:"stock",label:"库存预警值",val:30,unit:"%",def:30,min:0,max:100}],
+        note:"范围：0–100%。触发：库存比例低于或等于阈值。",ev:""},
+      {id:"A02",name:"整机库存不足",lv:"中",type:"threshold",on:false,defTip:"截图值 · 沿用 18 SaaS 截图原始数值",
+        fields:[{k:"totalStock",label:"整机库存预警值",val:30,unit:"%",def:30,min:0,max:100}],
+        note:"范围：0–100%。触发：整机库存比例低于或等于阈值。",ev:""},
+      {id:"A03",name:"商品断货",lv:"高",type:"dual",on:false,defTip:"建议值 · 缺货比例与商品数量是两个不同参数",
+        fields:[{k:"shortPct",label:"缺货报警值",val:10,unit:"%",def:10},{k:"shortSku",label:"断货商品报警值",val:1,unit:"款",def:1}],
+        note:"条件关系：任一满足（OR）。",ev:""},
+      {id:"A04",name:"货道断货",lv:"高",type:"threshold",on:false,defTip:"建议值",
+        fields:[{k:"shortLane",label:"断货货道报警值",val:1,unit:"条",def:1}],
+        note:"配置字段：断货货道数量。",ev:""},
+      {id:"A05",name:"商品保质期预警",lv:"中 / 严重",type:"expiry",on:false,defTip:"建议值 · 截图原始数值为 0% / 0%，已调整为 20% / 10%",
+        fields:[{k:"yellow",label:"二级黄色预警",val:20,unit:"%",def:20},{k:"red",label:"一级红色预警",val:10,unit:"%",def:10}],
+        note:"二级黄色预警：剩余保质期比例 ≤ 20%（中）；一级红色预警：剩余保质期比例 ≤ 10%（严重）。百分比按剩余保质期计算，不能直接与原系统定义混用；黄色预警早于红色预警。",ev:""},
+      {id:"A06",name:"商品滞销",lv:"低",type:"threshold",on:false,defTip:"现有 PRD · 沿用现有 VendSolution 原型值",
+        fields:[{k:"noSale",label:"连续无销售时间",val:48,unit:"小时",def:48,min:12,max:168}],
+        note:"允许范围：12–168 小时。",ev:""}
+    ]
+  },
+  {
+    id:"c2", name:"补货与任务告警", range:"A07–A09", desc:"PRD 第 3.2 节 · 3 项",
+    items:[
+      {id:"A07",name:"补货计划提醒",lv:"提示",type:"event",on:false,defTip:"事件型 · 不需要数字阈值",
+        fields:[],note:"创建补货计划时通知；只需要开关、接收人和通知渠道。",ev:"创建补货计划时通知",oneShot:true},
+      {id:"A08",name:"补货计划完成",lv:"提示",type:"event",on:false,defTip:"事件型 · 不需要数字阈值",
+        fields:[],note:"补货计划完成时通知；只需要开关、接收人和通知渠道。",ev:"补货计划完成时通知",oneShot:true},
+      {id:"A09",name:"补货逾期",lv:"高",type:"threshold",on:false,defTip:"建议值",
+        fields:[{k:"overdue",label:"逾期时间",val:30,unit:"分钟",def:30}],
+        note:"触发条件：当前时间超过补货任务计划完成时间，并且超过 30 分钟。重复提醒：开启，提醒间隔 60 分钟。",ev:"",repeatFixed:"开启 · 60 分钟"}
+    ]
+  },
+  {
+    id:"c3", name:"设备状态告警", range:"A10–A18", desc:"PRD 第 3.3 节 · 9 项",
+    items:[
+      {id:"A10",name:"设备故障",lv:"高",type:"event",on:false,defTip:"独立开关 · 由平台定义告警等级",
+        fields:[],note:"使用现有设备故障事件；无须客户填写额外数字。",ev:"收到设备故障事件"},
+      {id:"A11",name:"设备离线",lv:"高",type:"threshold",on:false,defTip:"有朋截图",
+        fields:[{k:"offline",label:"连续离线时间",val:1,unit:"分钟",def:1}],
+        note:"连续离线超过 1 分钟。",ev:""},
+      {id:"A12",name:"电机卡死",lv:"严重",type:"event",on:false,defTip:"独立开关 · 不再额外设置重复检测次数",
+        fields:[],note:"检测到设备明确上报电机卡死事件时触发；不再额外设置重复检测次数。",ev:"检测确认 1 次"},
+      {id:"A13",name:"红外检测故障",lv:"中",type:"threshold",on:false,defTip:"有朋截图",
+        fields:[{k:"irFail",label:"连续检测失败次数",val:1,unit:"次",def:1}],
+        note:"沿用有朋截图。",ev:""},
+      {id:"A14",name:"温度异常",lv:"高",type:"temp",on:false,defTip:"建议值 · 冷藏柜初始参数，需按设备模板调整",
+        fields:[{k:"tHigh",label:"温度高于",val:8,unit:"℃",def:8},{k:"tLow",label:"温度低于",val:2,unit:"℃",def:2},{k:"tDur",label:"异常持续时间",val:5,unit:"分钟",def:5}],
+        note:"采用冷藏柜的建议初始参数。TCN 截图支持温度上限、下限和持续时间三个字段；有朋截图示例为高于 1℃、持续 1 分钟。不同设备应允许根据设备模板调整，不能把同一温度范围强制用于所有设备。",ev:""},
+      {id:"A15",name:"温度传感器故障",lv:"高",type:"threshold",on:false,defTip:"有朋截图",
+        fields:[{k:"sensorFail",label:"连续读取失败次数",val:1,unit:"次",def:1}],
+        note:"连续无法读取温度 1 次即触发；沿用有朋截图中的示例。",ev:""},
+      {id:"A16",name:"锁机报警",lv:"高",type:"multi",on:false,defTip:"6 种锁机原因 · 默认全勾选",
+        fields:[{k:"reasons",label:"锁机原因",val:["超温锁机","流量卡未续费","超流量锁机","换卡锁机","设备服务费未续费","连续出货失败锁机"]}],
+        note:"启用开关后显示六个原因复选框；六种原因全部保留有朋截图中的原始名称。",ev:""},
+      {id:"A17",name:"屏幕故障",lv:"中",type:"threshold",on:false,defTip:"有朋截图",
+        fields:[{k:"screenIdle",label:"无屏幕交互时间",val:1,unit:"小时",def:1}],
+        note:"售货状态下，连续 1 小时没有屏幕点击交互，触发告警。",ev:""},
+      {id:"A18",name:"网络不稳定",lv:"中",type:"threshold",on:false,defTip:"有朋截图",
+        fields:[{k:"dailyTimeout",label:"每日订单超时数量",val:1,unit:"笔/天",def:1}],
+        note:"每日订单超时数量超过 1 笔；沿用有朋截图中的示例值。采用订单超时作为网络异常的判断依据，与 A24 的单笔订单超时定义分开。",ev:""}
+    ]
+  },
+  {
+    id:"c4", name:"连接与服务告警", range:"A19–A20", desc:"PRD 第 3.4 节 · 2 项",
+    items:[
+      {id:"A19",name:"流量使用预警",lv:"中",type:"threshold",on:false,defTip:"建议值",
+        fields:[{k:"dataPct",label:"流量使用率",val:80,unit:"%",def:80}],
+        note:"监测周期：当前计费周期。使用流量达到套餐额度 80% 时触发。",ev:""},
+      {id:"A20",name:"到期时间预警",lv:"中",type:"threshold",on:false,defTip:"建议值",
+        fields:[{k:"expireDays",label:"到期提前提醒天数",val:7,unit:"天",def:7}],
+        note:"默认提前 7 天提醒；到期对象按平台业务定义，可以包括 SIM 服务、设备服务等；到期后是否再次提醒由通知策略控制。",ev:""}
+    ]
+  },
+  {
+    id:"c5", name:"现金与钱箱告警", range:"A21–A22", desc:"PRD 第 3.5 节 · 2 项",
+    items:[
+      {id:"A21",name:"现金库存预警",lv:"中",type:"money",on:false,defTip:"截图值 · 最大值需按具体硬币器设定",
+        fields:[{k:"cashMin",label:"最低金额",val:30,unit:"元",def:30},{k:"cashMax",label:"最高金额",val:200,unit:"元",def:200}],
+        note:"触发条件：现金余额低于 30 元，或现金余额超过 200 元。截图注明最大值需要根据具体硬币器设定，正式系统需要允许使用租户货币和设备对应货币单位。",ev:""},
+      {id:"A22",name:"钱箱预警",lv:"中",type:"cashbox",on:false,defTip:"建议值 · 硬币和纸币分别计算，不共用一个容量数值",
+        fields:[{k:"coinLow",label:"硬币不足阈值",val:20,unit:"%",def:20},{k:"coinFull",label:"硬币将满阈值",val:80,unit:"%",def:80},
+                {k:"billLow",label:"纸币不足阈值",val:20,unit:"%",def:20},{k:"billFull",label:"纸币将满阈值",val:80,unit:"%",def:80}],
+        note:"分为硬币配置和纸币配置，两组字段结构相同。不足阈值：容量的 20%；将满阈值：容量的 80%；已满容量：读取钱箱设备上报的最大容量。20% / 80% 为建议初值，最终转换为设备支持的货币金额或数量。",ev:""}
+    ]
+  },
+  {
+    id:"c6", name:"交易与订单通知", range:"A23–A26", desc:"PRD 第 3.6 节 · 4 项",
+    items:[
+      {id:"A23",name:"订单异常",lv:"高",type:"event",on:false,defTip:"事件型 · 不需要额外阈值",
+        fields:[],note:"后端产生异常订单时通知。",ev:"异常事件通知"},
+      {id:"A24",name:"订单超时",lv:"中",type:"threshold",on:false,defTip:"建议值 · 与 A18 定义分开",
+        fields:[{k:"orderTimeout",label:"单笔订单超时时间",val:5,unit:"分钟",def:5}],
+        note:"A18：当天累计订单超时数量，用于发现网络不稳定。A24：单笔订单处理超过 5 分钟，用于发现具体订单异常。",ev:""},
+      {id:"A25",name:"退款失败",lv:"高",type:"event",on:false,defTip:"事件型 · 不需要额外阈值",
+        fields:[],note:"退款失败立即通知；一次性事件默认不重复提醒。",ev:"退款失败立即通知",oneShot:true},
+      {id:"A26",name:"设备发起退款",lv:"提示",type:"event",on:false,defTip:"事件型 · 不需要额外阈值",
+        fields:[],note:"设备发起退款时通知。",ev:"设备发起退款时通知",oneShot:true}
+    ]
+  }
+];
+const ALL_ITEMS = CATS.flatMap(c => c.items);
+const ITEM_BY_ID = Object.fromEntries(ALL_ITEMS.map(i => [i.id, i]));
+const CHINESE_REASONS = ["超温锁机","流量卡未续费","超流量锁机","换卡锁机","设备服务费未续费","连续出货失败锁机"];
+function defaultState(){
+  const st = { global:JSON.parse(JSON.stringify(GLOBAL_DEFAULT)), items:{}, savedAt:null, savedByCat:{} };
+  for (const it of ALL_ITEMS){
+    const fields = {};
+    for (const f of it.fields) fields[f.k] = Array.isArray(f.val) ? f.val.slice() : f.val;
+    st.items[it.id] = { on:false, fields, notify:"global", override:{receiver:"租户默认接收人",channels:["站内信"],start:"09:00",end:"18:00",repeat:false,interval:60} };
+  }
+  return st;
+}
+let state = loadState();
+let dirty = false;
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultState();
+    const saved = JSON.parse(raw), base = defaultState();
+    if (saved.global) base.global = Object.assign(base.global, saved.global);
+    if (saved.items) for (const id of Object.keys(base.items)){
+      if (!saved.items[id]) continue;
+      const s = saved.items[id], b = base.items[id];
+      b.on = !!s.on;
+      if (s.notify) b.notify = s.notify;
+      if (s.override) b.override = Object.assign({}, b.override, s.override);
+      if (s.fields) for (const k of Object.keys(b.fields)) if (s.fields[k] !== undefined) b.fields[k] = s.fields[k];
+    }
+    base.savedAt = saved.savedAt || null;
+    base.savedByCat = saved.savedByCat || {};
+    return base;
+  }catch(e){ return defaultState(); }
+}
+function persist(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); state.savedAt = new Date().toLocaleString("zh-CN",{hour12:false}); }
+function markDirty(){ dirty = true; }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.timer); toast.timer = setTimeout(()=>t.classList.remove("show"),2200);
+}
+function swHtml(on, act, id){ return `<button type="button" class="switch ${on?"on":""}" data-act="${act}" data-id="${id}" aria-label="开关"></button>`; }
+function lvOf(it){ return it.lv.includes("/") ? "中" : it.lv; }
+function fieldsOf(it){ return it.type === "event" ? [] : it.fields; }
+function valueSummary(it, st){
+  if (it.type === "event") return "事件触发";
+  if (it.type === "multi") return (st.fields.reasons||[]).length + " 种原因";
+  const fs = it.fields;
+  if (it.type === "cashbox") return `${st.fields.coinLow}% / ${st.fields.coinFull}%`;
+  return fs.map(f=>esc(st.fields[f.k]) + (f.unit||"")).join(" · ");
+}
+function fieldHtml(it, f, st){
+  const val = st.fields[f.k], def = f.def !== undefined ? `默认 ${f.def}${f.unit||""}` : "";
+  const invalid = (f.min !== undefined && Number(val) < f.min) || (f.max !== undefined && Number(val) > f.max);
+  return `<div class="pfield"><span class="pl">${f.label}</span>
+    <span class="num"><input type="number" data-act="field" data-id="${it.id}" data-k="${f.k}" value="${esc(val)}" class="${invalid?"invalid":""}"><span class="unit">${f.unit||""}</span></span>
+    ${def?`<span class="defhint">${def}</span>`:""}</div>`;
+}
+function paramsHtml(it, st){
+  if (it.type === "event") return `<div class="empty">事件触发</div>`;
+  if (it.type === "multi"){
+    const checked = st.fields.reasons || [];
+    return `<div class="subbox"><div class="st">锁机原因</div><div class="chk-wrap">
+      ${CHINESE_REASONS.map(r=>`<label class="chk"><input type="checkbox" data-act="reason" data-id="${it.id}" value="${r}" ${checked.includes(r)?"checked":""}>${r}</label>`).join("")}
+    </div></div>`;
+  }
+  if (it.type === "cashbox"){
+    const fs = it.fields;
+    return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="subbox"><div class="st">硬币</div>${fieldHtml(it,fs[0],st)}${fieldHtml(it,fs[1],st)}</div>
+      <div class="subbox"><div class="st">纸币</div>${fieldHtml(it,fs[2],st)}${fieldHtml(it,fs[3],st)}</div></div>`;
+  }
+  return `<div style="display:flex;flex-direction:column;gap:8px">${it.fields.map(f=>fieldHtml(it,f,st)).join("")}</div>`;
+}
+function overrideHtml(it, st){
+  if (st.notify === "global") return "";
+  const o = st.override;
+  return `<div class="ovbox">
+    <label>接收人<select class="ctl" data-act="ov" data-id="${it.id}" data-k="receiver"><option ${o.receiver==="租户默认接收人"?"selected":""}>租户默认接收人</option></select></label>
+    <label>通知渠道<div class="mchks">${["站内信","邮件","短信"].map(c=>`<label class="chk"><input type="checkbox" data-act="ovch" data-id="${it.id}" value="${c}" ${o.channels.includes(c)?"checked":""}>${c}</label>`).join("")}</div></label>
+    <label>开始时间<input class="ctl" type="time" data-act="ov" data-id="${it.id}" data-k="start" value="${o.start}"></label>
+    <label>结束时间<input class="ctl" type="time" data-act="ov" data-id="${it.id}" data-k="end" value="${o.end}"></label>
+    <label>重复提醒<select class="ctl" data-act="ovrep" data-id="${it.id}"><option value="0" ${!o.repeat?"selected":""}>关闭</option><option value="1" ${o.repeat?"selected":""}>开启</option></select></label>
+    <label>提醒间隔（分钟）<input class="ctl" type="number" min="1" data-act="ov" data-id="${it.id}" data-k="interval" value="${o.interval}" ${!o.repeat?"disabled":""}></label>
+  </div>`;
+}
+function validateItems(items){
+  const bad = [];
+  for (const it of items){
+    const st = state.items[it.id];
+    for (const f of it.fields){
+      if (Array.isArray(f.val)) continue;
+      const v = st.fields[f.k];
+      if (v === "" || isNaN(Number(v)) || (f.min!==undefined && Number(v)<f.min) || (f.max!==undefined && Number(v)>f.max)) bad.push(it.id+" "+f.label);
+    }
+  }
+  return bad;
+}
+function saveAll(){
+  const bad = validateItems(ALL_ITEMS);
+  if (bad.length){ toast("阈值不合法：" + bad.join("、")); return false; }
+  persist(); for (const c of CATS) state.savedByCat[c.id] = state.savedAt;
+  persist(); dirty = false; toast("已保存全部配置"); return true;
+}
+function resetAll(){
+  if (!confirm("恢复平台默认配置？当前草稿中的自定义设置将被清空。")) return;
+  state = defaultState(); localStorage.removeItem(STORE_KEY); dirty = false; renderAll(); toast("已恢复平台默认配置");
+}
+function syncGlobalModal(){
+  const g = state.global;
+  document.getElementById("gReceiver").value = g.receiver;
+  document.querySelectorAll(".g-channel").forEach(c=>{ c.checked = g.channels.includes(c.value); });
+  document.getElementById("gStart").value = g.start;
+  document.getElementById("gEnd").value = g.end;
+  document.getElementById("gRepeat").value = g.repeat ? "1" : "0";
+  document.getElementById("gInterval").value = g.interval;
+}
+function openGlobalModal(){ syncGlobalModal(); document.getElementById("globalMask").classList.add("show"); }
+function closeGlobalModal(){ document.getElementById("globalMask").classList.remove("show"); }
+function bindGlobalModal(){
+  document.getElementById("globalMask").addEventListener("click",e=>{ if (e.target.id==="globalMask" || e.target.dataset.act==="close-global") closeGlobalModal(); });
+  document.getElementById("globalSave").addEventListener("click",()=>{
+    state.global.receiver = document.getElementById("gReceiver").value;
+    state.global.channels = Array.from(document.querySelectorAll(".g-channel:checked")).map(x=>x.value);
+    state.global.start = document.getElementById("gStart").value;
+    state.global.end = document.getElementById("gEnd").value;
+    state.global.repeat = document.getElementById("gRepeat").value === "1";
+    state.global.interval = Number(document.getElementById("gInterval").value) || 60;
+    markDirty(); closeGlobalModal(); renderAll(); toast("已更新全局通知设置");
+  });
+}
+function bindFieldEvents(root, after){
+  root.addEventListener("input",e=>{
+    const t = e.target, act = t.dataset.act; if (!act) return;
+    const id = t.dataset.id, st = state.items[id];
+    if (act === "field"){
+      const f = ITEM_BY_ID[id].fields.find(x=>x.k===t.dataset.k);
+      st.fields[f.k] = t.value === "" ? "" : Number(t.value);
+      const bad = (f.min!==undefined && t.value!=="" && Number(t.value)<f.min) || (f.max!==undefined && t.value!=="" && Number(t.value)>f.max);
+      t.classList.toggle("invalid", bad);
+      markDirty(); if (after) after("field", id);
+    } else if (act === "ov" || act === "ovrep"){
+      if (act === "ovrep"){ st.override.repeat = t.value === "1"; }
+      else st.override[t.dataset.k] = t.value;
+      markDirty(); if (after) after(act, id);
+    }
+  });
+  root.addEventListener("change",e=>{
+    const t = e.target, act = t.dataset.act; if (!act) return;
+    const id = t.dataset.id, st = state.items[id];
+    if (act === "reason"){
+      const base = ITEM_BY_ID[id].fields.find(f=>f.k==="reasons").val;
+      const cur = Array.isArray(st.fields.reasons) ? st.fields.reasons.slice() : base.slice();
+      if (t.checked){ if (!cur.includes(t.value)) cur.push(t.value); }
+      else { const i = cur.indexOf(t.value); if (i>=0) cur.splice(i,1); }
+      st.fields.reasons = cur; markDirty(); if (after) after(act, id);
+    } else if (act === "ovch"){
+      const o = st.override;
+      if (t.checked){ if (!o.channels.includes(t.value)) o.channels.push(t.value); }
+      else o.channels = o.channels.filter(c=>c!==t.value);
+      markDirty(); if (after) after(act, id);
+    }
+  });
+}
+
+
+const ICONS = {"c1": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4V7z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "c2": "<path d=\"M5 4h14v16H5z\"/><path d=\"M9 9h6M9 13h6M9 17h4\"/>", "c3": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2M10 21h4\"/>", "c4": "<path d=\"M3 17a9 9 0 0 1 18 0\"/><path d=\"M7 17a5 5 0 0 1 10 0\"/><circle cx=\"12\" cy=\"18\" r=\"1.4\"/>", "c5": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 14h4\"/>", "c6": "<path d=\"M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3z\"/><path d=\"M9 8h6M9 12h6\"/>"};
+function icon(cid){ return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[cid]}</svg>`; }
+var qCat = new URLSearchParams(location.search).get("cat");
+var currentCat = CATS.some(c=>c.id===qCat) ? qCat : CATS[0].id, expanded = new Set();
+function curCat(){ return CATS.find(c=>c.id===currentCat); }
+function curItems(){ return curCat().items; }
+function openDialog(){ document.getElementById("dlgMask").classList.remove("hide"); }
+function closeDialog(){ document.getElementById("dlgMask").classList.add("hide"); }
+function navHtml(sub){
+  return CATS.map(c=>{
+    const on = c.items.filter(i=>state.items[i.id].on).length;
+    return `<button class="nav-item ${c.id===currentCat?"active":""}" data-act="cat" data-cat="${c.id}">
+      <span class="ic">${icon(c.id)}</span>
+      <span class="tx"><span class="nm">${c.name}<span class="cnt">${on}/${c.items.length}</span></span><span class="ds">${sub[c.id]}</span></span>
+    </button>`;
+  }).join("");
+}
+function modHead(){
+  return `<div class="mod-hd"><h2>${curCat().name}</h2><div class="r">
+    <button class="btn sm ghost" data-bulk="on">全开</button>
+    <button class="btn sm ghost" data-bulk="off">全关</button>
+    <button class="btn sm" onclick="openGlobalModal()">通知设置</button>
+  </div></div>`;
+}
+function setAll(v){ curItems().forEach(i=>state.items[i.id].on=v); markDirty(); renderAll(); }
+function commonField(it, f, st){
+  const val = st.fields[f.k], invalid = f.min!==undefined && Number(val)<f.min;
+  return `<div class="pfield"><span class="num"><input type="number" data-act="field" data-id="${it.id}" data-k="${f.k}" value="${esc(val)}" class="${invalid?"invalid":""}"><span class="unit">${f.unit||""}</span></span>${f.def!==undefined?`<span class="defhint">默认 ${f.def}${f.unit||""}</span>`:""}</div>`;
+}
+function reasonChips(it, st){
+  const cur = st.fields.reasons || [];
+  return `<div class="chips">${CHINESE_REASONS.map(r=>`<button class="chip ${cur.includes(r)?"sel":""}" data-act="reason" data-id="${it.id}" data-v="${r}">${r}</button>`).join("")}</div>`;
+}
+function saveCat(){
+  const bad = validateItems(curItems());
+  if (bad.length){ toast("阈值不合法：" + bad.join("、")); return; }
+  persist(); dirty = false; toast("已保存「" + curCat().name + "」");
+}
+function bindDialog(){
+  document.addEventListener("click",e=>{
+    const t = e.target.closest("[data-act],[data-bulk]"); if (!t) return;
+    const act = t.dataset.act, id = t.dataset.id;
+    if (act === "close"){ closeDialog(); return; }
+    if (act === "cat"){ currentCat = t.dataset.cat; renderAll(); }
+    else if (act === "toggle"){ state.items[id].on = !state.items[id].on; markDirty(); renderAll(); }
+    else if (act === "notify"){ state.items[id].notify = state.items[id].notify==="global" ? "override" : "global"; markDirty(); renderContent(); }
+    else if (act === "reason"){
+      const it = ITEM_BY_ID[id], base = it.fields.find(f=>f.k==="reasons").val;
+      const cur = Array.isArray(state.items[id].fields.reasons) ? state.items[id].fields.reasons.slice() : base.slice();
+      const i = cur.indexOf(t.dataset.v);
+      if (i>=0) cur.splice(i,1); else cur.push(t.dataset.v);
+      state.items[id].fields.reasons = cur; markDirty(); renderContent();
+    }
+    else if (t.dataset.bulk) setAll(t.dataset.bulk==="on");
+  });
+  bindFieldEvents(document.querySelector(".dialog"), ()=>{});
+}
+
+
+const SUB = {"c1": "库存阈值、断货与保质期", "c2": "补货提醒与逾期", "c3": "设备状态与锁机原因", "c4": "服务到期提醒", "c5": "现金与钱箱容量", "c6": "订单与退款通知"};
+(function(){
+  const ci = CATS.findIndex(c=>c.id==="c2");
+  if (ci >= 0) CATS.splice(ci, 1);
+  CATS.forEach(c=>{ c.items = c.items.filter(x=>x.id !== "A19"); });
+  ALL_ITEMS.splice(0, ALL_ITEMS.length, ...CATS.flatMap(c=>c.items));
+  ["A07","A08","A09","A19"].forEach(id=>delete ITEM_BY_ID[id]);
+})();
+function modStock(){ return `<div class="grid2">${curItems().map(it=>{
+  const st = state.items[it.id];
+  return `<div class="mini-tile ${st.on?"on":""}">
+    <div class="top"><span class="dot ${lvOf(it)}"></span><span class="nm">${it.name}</span>${swHtml(st.on,"toggle",it.id)}</div>
+    <div style="display:flex;flex-direction:column;gap:7px">${it.fields.map(f=>{
+      const v = st.fields[f.k], bad = f.min!==undefined && Number(v)<f.min;
+      return `<div class="pfield" style="justify-content:space-between"><span style="font-size:11px;color:var(--ds-text-2)">${f.label}</span><span class="num"><input type="number" data-act="field" data-id="${it.id}" data-k="${f.k}" value="${esc(v)}" class="${bad?"invalid":""}"><span class="unit">${f.unit||""}</span></span></div>`;
+    }).join("")}</div>
+  </div>`;
+}).join("")}</div>`; }
+function modRestock(){ return curItems().map(it=>{
+  const st = state.items[it.id];
+  if (it.type === "event") return `<div class="ev-row ${st.on?"on":""}"><span class="dot ${lvOf(it)}"></span><span class="nm">${it.name}</span><span class="empty">事件触发</span>${swHtml(st.on,"toggle",it.id)}</div>`;
+  return `<div class="p-row ${st.on?"on":""}"><span class="dot ${lvOf(it)}"></span><span class="nm">${it.name}</span>${commonField(it,it.fields[0],st)}${swHtml(st.on,"toggle",it.id)}</div>`;
+}).join(""); }
+function modDevice(){ return curItems().map(it=>{
+  const st = state.items[it.id];
+  if (it.type === "event") return `<div class="ev-row ${st.on?"on":""}"><span class="dot ${lvOf(it)}"></span><span class="nm">${it.name}</span><span class="empty">事件触发</span>${swHtml(st.on,"toggle",it.id)}</div>`;
+  if (it.type === "multi") return `<div class="full-row ${st.on?"on":""}"><div class="hd" style="width:100%;flex-wrap:wrap"><span class="dot ${lvOf(it)}"></span><span class="nm">${it.name}</span>${swHtml(st.on,"toggle",it.id)}</div>${reasonChips(it,st)}</div>`;
+  return `<div class="full-row ${st.on?"on":""}"><div class="hd"><span class="dot ${lvOf(it)}"></span><span class="nm">${it.name}</span></div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${it.fields.map(f=>commonField(it,f,st)).join("")}${swHtml(st.on,"toggle",it.id)}</div></div>`;
+}).join(""); }
+function modConnect(){ return `<div class="${curItems().length===1?"grid1":"grid2"}">${curItems().map(it=>{
+  const st = state.items[it.id], f = it.fields[0], v = Number(st.fields[f.k]), pct = f.unit==="%" ? Math.min(v,100) : 0;
+  return `<div class="mini-tile ${st.on?"on":""}"><div class="top"><span class="dot ${lvOf(it)}"></span><span class="nm">${it.name}</span>${swHtml(st.on,"toggle",it.id)}</div>
+    ${commonField(it,f,st)}${pct?`<div class="meter"><i style="width:${pct}%"></i></div>`:""}</div>`;
+}).join("")}</div>`; }
+function modCash(){ return curItems().map(it=>{
+  const st = state.items[it.id];
+  if (it.type === "money") return `<div class="full-row ${st.on?"on":""}"><div class="hd"><span class="dot ${lvOf(it)}"></span><span class="nm">${it.name}</span></div>
+    <div style="display:flex;gap:14px">${it.fields.map(f=>commonField(it,f,st)).join("")}${swHtml(st.on,"toggle",it.id)}</div></div>`;
+  const fs = it.fields;
+  return `<div class="mini-tile ${st.on?"on":""}" style="margin-top:8px"><div class="top"><span class="dot ${lvOf(it)}"></span><span class="nm">${it.name}</span>${swHtml(st.on,"toggle",it.id)}</div>
+    <div class="grid2" style="gap:10px"><div class="subbox"><div class="st">硬币</div>${commonField(it,fs[0],st)}${commonField(it,fs[1],st)}</div>
+    <div class="subbox"><div class="st">纸币</div>${commonField(it,fs[2],st)}${commonField(it,fs[3],st)}</div></div></div>`;
+}).join(""); }
+function modTrade(){ return curItems().map(it=>{
+  const st = state.items[it.id];
+  return `<div class="full-row ${st.on?"on":""}"><div class="hd"><span class="dot ${lvOf(it)}"></span><span class="nm">${it.name}</span>
+    <button class="ntag ${st.notify==="override"?"ov":""}" data-act="notify" data-id="${it.id}">${st.notify==="global"?"继承全局":"单独设置"}</button></div>
+    <div style="display:flex;align-items:center;gap:10px">${it.fields.length?commonField(it,it.fields[0],st):'<span class="empty">事件触发</span>'}${swHtml(st.on,"toggle",it.id)}</div></div>`;
+}).join(""); }
+const RENDERERS = {c1:modStock,c2:modRestock,c3:modDevice,c4:modConnect,c5:modCash,c6:modTrade};
+function renderContent(){
+  document.getElementById("hdMod").textContent = curCat().name;
+  const ov = curItems().filter(i=>state.items[i.id].notify==="override").map(i=>`<div style="font-size:11.5px;color:var(--ds-text-2);margin:14px 0 0">${i.name} · 单独通知</div>${overrideHtml(i,state.items[i.id])}`).join("");
+  document.getElementById("content").innerHTML = modHead() + RENDERERS[currentCat]() + ov;
+}
+function renderAll(){ document.getElementById("nav").innerHTML = navHtml(SUB); renderContent(); }
+var mask = document.getElementById("dlgMask");
+if (mask) mask.addEventListener("click",e=>{ if (e.target.id==="dlgMask") closeDialog(); });
+bindDialog(); bindGlobalModal(); renderAll();
+
+</script>
+</body>
+</html>

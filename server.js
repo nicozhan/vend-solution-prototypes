@@ -219,6 +219,9 @@ const ALIASES = {
   "/h5-mini/pages/05-问题反馈页-App风格优化版.html": "/h5/pages/05-问题反馈页-App风格优化版.html",
   "/h5-mini/pages/03b-授权提示弹窗-App风格优化版.html": "/h5/pages/03b-授权提示弹窗-App风格优化版.html",
   "/orders/index.html": "/backend/orders/index.html",
+  "/alert-web.html": "/backend/_shell/alert-web.html",
+  "/alert-settings.html": "/backend/_shell/alert-settings.html",
+  "/notification-center/dist/index.html": "/backend/_shell/notification-center/dist/index.html",
   "/orders/assets/styles.css": "/backend/orders/assets/styles.css"
 };
 
@@ -320,7 +323,7 @@ text-decoration:none;font-size:14px;font-weight:700}</style></head>
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'Content-Length': found.size,
     ETag: etag,
-    'Cache-Control': isHtml ? 'no-cache' : 'public, max-age=3600'
+    'Cache-Control': isHtml ? 'no-store' : 'public, max-age=3600'
   };
 
   if (req.method === 'HEAD') {
@@ -345,3 +348,4 @@ server.listen(PORT, HOST, () => {
 const shutdown = () => server.close(() => process.exit(0));
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
+
