@@ -231,11 +231,23 @@ body{background:var(--muted)}
 .d-grid{display:grid;gap:12px 16px}
 .d-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .d-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.d-combo{position:relative}
+.d-combo .input{padding-right:26px}
+.d-combo-btn{position:absolute;right:1px;top:1px;width:26px;height:26px;border:none;background:none;color:var(--muted-foreground);cursor:pointer;display:grid;place-content:center;border-radius:var(--radius-sm)}
+.d-combo-btn:hover{color:var(--foreground)}
+.d-combo-btn .ic{width:12px;height:12px;transform:rotate(90deg);transition:transform .15s}
+.d-combo-btn[aria-expanded="true"] .ic{transform:rotate(-90deg)}
+.d-combo-list{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:210px;overflow:auto;padding:4px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card);box-shadow:0 6px 20px rgba(15,23,42,.12)}
+.d-combo-list button{display:block;width:100%;height:28px;padding:0 8px;border:none;border-radius:var(--radius-sm);background:none;color:var(--foreground);font:inherit;font-size:12px;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-combo-list button:hover,.d-combo-list button[aria-selected="true"]{background:var(--muted)}
+.d-combo-empty{padding:6px 8px;font-size:11px;color:var(--muted-foreground)}
 .d-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
 .d-row:first-child{border-top:none;padding-top:0}
 .d-row .k{color:var(--muted-foreground);font-size:12px;white-space:nowrap}
 .d-row .v{font-size:12px;font-weight:500}
 .d-note{font-size:11px;color:var(--muted-foreground);margin-top:8px;line-height:1.55}
+.d-sku-sep{border-top:1px solid var(--border);margin:16px -16px 12px}
+.d-sku-act{display:flex;justify-content:flex-end;margin-bottom:10px}
 .d-sku-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .d-sku-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--background)}
 .d-sku-item .mini{width:34px;height:34px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--muted);display:flex;align-items:center;justify-content:center;color:var(--muted-foreground);font-size:9px;flex:none;overflow:hidden}
@@ -328,7 +340,51 @@ body{background:var(--muted)}
 .d-del-btn{height:32px;padding:0 14px;border:1px solid #fca5a5;border-radius:var(--radius-md);background:#fef2f2;color:#dc2626;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .d-del-btn:disabled{opacity:.45;cursor:not-allowed}
 .d-del-btn:hover:not(:disabled){background:#fee2e2}
-@media(max-width:960px){.d-layout{grid-template-columns:1fr}.d-side{position:static}.d-grid.two,.d-grid.three{grid-template-columns:1fr}}
+
+/* AI 训练素材批量上传 */
+.ai-bulk{width:min(820px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden;box-shadow:0 18px 48px rgba(15,23,42,.18)}
+.ai-bulk .h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.ai-bulk .h b{font-size:14px;font-weight:600}
+.ai-bulk .b{padding:14px 18px;overflow:auto;flex:1}
+.ai-bulk .f{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--border);background:var(--muted)}
+.ai-drop{border:1px dashed var(--border);border-radius:var(--radius-md);padding:10px 12px;background:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.ai-drop .l{display:flex;align-items:center;gap:8px}
+.ai-drop .l .ic{width:16px;height:16px;color:var(--primary)}
+.ai-drop .t{font-size:12.5px;font-weight:500}
+.ai-drop .r{display:flex;align-items:center;gap:6px}
+.ai-bar{display:flex;align-items:center;justify-content:flex-end;gap:4px;height:26px;margin:10px 0 6px}
+.ai-ib{width:26px;height:26px;padding:0;border:1px solid transparent;border-radius:var(--radius-md);background:none;color:var(--muted-foreground);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ai-ib:hover{background:var(--muted);color:var(--foreground)}
+.ai-ib .ic{width:13px;height:13px}
+.ai-queue{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;min-height:66px;padding:8px;border:1px dashed var(--border);border-radius:var(--radius-md);align-content:start}
+.ai-q{border:1px solid var(--border);border-radius:var(--radius-md);padding:4px;background:var(--secondary);cursor:pointer;position:relative}
+.ai-q:hover{border-color:var(--ring)}
+.ai-q.sel{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in oklch,var(--primary) 18%,transparent)}
+.ai-q .img{height:40px;border-radius:6px;background:var(--muted);position:relative;overflow:hidden}
+.ai-q .img svg,.ai-q .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ai-q .num{position:absolute;top:2px;left:2px;min-width:15px;height:15px;border-radius:999px;background:var(--foreground);color:var(--background);font-size:9.5px;line-height:15px;text-align:center;padding:0 3px;z-index:2}
+.ai-q .fn{margin-top:3px;font-size:10px;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}
+.ai-slot{border:1px solid var(--border);border-radius:var(--radius-md);padding:8px;background:var(--card);min-height:114px;transition:border-color .15s,background .15s,box-shadow .15s}
+.ai-slot.empty{border-style:dashed;background:var(--muted)}
+.ai-slot.over{border-color:var(--primary);background:color-mix(in oklch,var(--primary) 6%,var(--card))}
+.ai-slot.sel{border-color:var(--primary);background:color-mix(in oklch,var(--primary) 6%,var(--card));box-shadow:0 0 0 2px color-mix(in oklch,var(--primary) 18%,transparent)}
+.ai-slot.mismatch{border-color:#d97706;background:color-mix(in oklch,#d97706 7%,var(--card))}
+.ai-slot .n{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:500}
+.ai-slot .n .tag{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.ai-slot .n .dot{width:6px;height:6px;border-radius:50%;background:#d97706;flex:none;display:none}
+.ai-slot.mismatch .n .dot{display:block}
+.ai-slot .rm{width:20px;height:20px;padding:0;border:1px solid transparent;border-radius:calc(var(--radius-sm) - 2px);background:none;color:var(--muted-foreground);font:inherit;font-size:14px;line-height:1;cursor:pointer;flex:none}
+.ai-slot .rm:hover{background:var(--muted);color:var(--foreground)}
+.ai-slot .pair{display:grid;grid-template-columns:46px minmax(0,1fr);gap:6px;margin-top:6px}
+.ai-slot .ref{height:58px;border:1px solid var(--border);border-radius:6px;background:var(--secondary);position:relative;overflow:hidden;cursor:zoom-in;transition:transform .18s ease,box-shadow .18s ease,z-index .18s ease}
+.ai-slot .ref svg,.ai-slot .ref img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ai-slot .ref:hover{transform:scale(2.8);z-index:40;box-shadow:0 10px 26px rgba(15,23,42,.22);border-color:var(--primary)}
+.ai-slot .put{height:58px;border-radius:6px;background:var(--muted);position:relative;overflow:hidden;cursor:grab}
+.ai-slot .put svg,.ai-slot .put img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ai-slot .put.empty{border:1px dashed var(--border);background:transparent;cursor:pointer}
+.ai-slot .fn{margin-top:5px;font-size:10.5px;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:16px}
+@media(max-width:960px){.d-layout{grid-template-columns:1fr}.d-side{position:static}.d-grid.two,.d-grid.three{grid-template-columns:1fr}.ai-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 </style>
 </head>
@@ -379,7 +435,7 @@ body{background:var(--muted)}
         <input id="fName" value="百事可乐" placeholder="输入商品名称">
       </section>
 
-      <!-- 商品编码：是否标准商品 / 商品条码 GTIN / SKU 内部编码 -->
+      <!-- 商品编码：是否标准商品 / 商品条码 GTIN / SKU 内部编码 / SKU 列表 -->
       <section class="d-card">
         <div class="d-card-h"><div class="d-card-t">商品编码</div></div>
         <div class="d-card-b">
@@ -389,18 +445,11 @@ body{background:var(--muted)}
             <div class="fr" style="max-width:420px"><input class="input" id="gtinFirst" value="G-SKU-BAISHI-211" placeholder="输入标准商品条码（GTIN）">
               <button type="button" class="btn btn-outline btn-sm" data-add-gtin><svg class="ic"><use href="#i-plus"/></svg>添加</button></div>
             <div id="gtinRows"></div>
-            <div class="fd">SKU内部编码只能填一条，对所有设备通用。标准商品条码（GTIN）可添加多条；从标准库同步 AI 识别时，默认只用第一条 GTIN。</div>
           </div>
           <div class="f" style="margin-top:14px"><label class="fl">SKU 内部编码 <span class="d-tag" id="skuAuto" style="font-weight:500">已自动复制商品条码</span></label>
             <input class="input" id="skuCode" value="G-SKU-BAISHI-211" placeholder="自动复制商品条码"></div>
-        </div>
-      </section>
-
-      <!-- A8 自定义属性 SKU -->
-      <section class="d-card">
-        <div class="d-card-h"><div class="d-card-t">自定义属性 SKU <span class="d-tag" id="skuCount" style="margin-left:6px">0</span></div>
-          <button type="button" class="btn btn-outline btn-sm" id="openSkuDlg"><svg class="ic"><use href="#i-plus"/></svg>增加 SKU</button></div>
-        <div class="d-card-b">
+          <div class="d-sku-sep"></div>
+          <div class="d-sku-act"><button type="button" class="btn btn-outline btn-sm" id="openSkuDlg"><svg class="ic"><use href="#i-plus"/></svg>增加 SKU</button></div>
           <div class="d-sku-list" id="skuList">
             <div class="d-sku-item">
               <div class="mini">主图</div>
@@ -408,7 +457,6 @@ body{background:var(--muted)}
               <button type="button" class="btn btn-ghost btn-xs">删除</button>
             </div>
           </div>
-          <div class="d-note">点击「增加 SKU」打开居中弹窗配置 SKU 名称、编码、售价、属性与图片。</div>
         </div>
       </section>
 
@@ -416,9 +464,15 @@ body{background:var(--muted)}
       <section class="d-card">
         <div class="d-card-h"><div class="d-card-t">分类、标签与价格</div></div>
         <div class="d-card-b">
-          <div class="d-grid two">
+          <div class="d-grid three">
             <div class="f"><label class="fl">商品分类</label>
               <select class="input" id="fCategory"><option value="" selected>—</option><option>饮料</option><option>零食</option><option>乳品</option><option>日化</option></select></div>
+            <div class="f"><label class="fl">品牌</label>
+              <div class="d-combo" id="brandCombo">
+                <input class="input" id="fBrand" value="百事" placeholder="搜索或选择品牌" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="brandList">
+                <button type="button" class="d-combo-btn" id="brandToggle" aria-label="展开品牌列表" aria-expanded="false"><svg class="ic"><use href="#i-chev"/></svg></button>
+                <div class="d-combo-list" id="brandList" role="listbox" hidden></div>
+              </div></div>
             <div class="f"><label class="fl">商品标签</label>
               <div class="d-tag-pick"><button type="button" class="on" data-tag>热销</button><button type="button" data-tag>新品</button><button type="button" data-tag>常备</button><button type="button" class="btn btn-ghost btn-xs" data-tag><svg class="ic"><use href="#i-plus"/></svg>添加</button></div></div>
           </div>
@@ -483,15 +537,16 @@ body{background:var(--muted)}
         </div>
         <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px">
           <div class="d-card-t d-card-t-row" style="font-size:12.5px">AI 训练素材 <a class="d-help" href="https://example.com/ai-training-guide" target="_blank" rel="noopener noreferrer" title="查看 AI 训练素材说明" aria-label="查看 AI 训练素材说明">?</a></div>
-          <div class="d-train">
-            <div class="d-train-row"><div class="lb"><div class="sample" data-up="t1" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="5" width="18" height="30" rx="3" fill="#e11d48"/><rect x="11" y="5" width="18" height="3" fill="#cbd5e1"/><rect x="11" y="32" width="18" height="3" fill="#cbd5e1"/><path d="M11 20q9 5 18 0v6q-9 5-18 0z" fill="#fff"/><circle cx="20" cy="17" r="4" fill="#fff"/><rect x="14" y="8" width="2" height="22" rx="1" fill="#fda4af" opacity=".6"/></svg><input type="file" accept="image/*" hidden data-upfile="t1"></div><span>正面（主图）</span></div><button type="button" class="up-btn" data-train-up>上传</button></div>
-            <div class="d-train-row"><div class="lb"><div class="sample" data-up="t2" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="5" width="18" height="30" rx="3" fill="#d92d42"/><rect x="11" y="5" width="18" height="3" fill="#cbd5e1"/><rect x="11" y="32" width="18" height="3" fill="#cbd5e1"/><rect x="14" y="12" width="12" height="10" rx="1" fill="#fff"/><path d="M16 14h8M16 16h8M16 18h5" stroke="#64748b" stroke-width="1"/><path d="M15 25v6M17 25v6M19 25v6M22 25v6M24 25v6" stroke="#fff" stroke-width="1.2"/></svg><input type="file" accept="image/*" hidden data-upfile="t2"></div><span>背面视图</span></div><button type="button" class="up-btn" data-train-up>上传</button></div>
-            <div class="d-train-row"><div class="lb"><div class="sample" data-up="t3" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="5" width="16" height="30" rx="3" fill="#c81e35"/><rect x="12" y="5" width="16" height="3" fill="#cbd5e1"/><rect x="12" y="32" width="16" height="3" fill="#cbd5e1"/><rect x="14" y="8" width="3" height="24" rx="1.5" fill="#ef6b7c" opacity=".7"/><rect x="23" y="14" width="2" height="12" fill="#fff" opacity=".85"/></svg><input type="file" accept="image/*" hidden data-upfile="t3"></div><span>左侧视图</span></div><button type="button" class="up-btn" data-train-up>上传</button></div>
-            <div class="d-train-row"><div class="lb"><div class="sample" data-up="t4" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="5" width="16" height="30" rx="3" fill="#c81e35"/><rect x="12" y="5" width="16" height="3" fill="#cbd5e1"/><rect x="12" y="32" width="16" height="3" fill="#cbd5e1"/><rect x="14" y="8" width="3" height="24" rx="1.5" fill="#ef6b7c" opacity=".7"/><rect x="23" y="14" width="2" height="12" fill="#fff" opacity=".85"/></svg><input type="file" accept="image/*" hidden data-upfile="t4"></div><span>右侧视图</span></div><button type="button" class="up-btn" data-train-up>上传</button></div>
-            <div class="d-train-row"><div class="lb"><div class="sample" data-up="t5" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="14" fill="#d6dce5" stroke="#94a3b8"/><circle cx="20" cy="20" r="10" fill="#eef2f7" stroke="#94a3b8"/><ellipse cx="20" cy="17" rx="5" ry="3" fill="none" stroke="#64748b" stroke-width="1.4"/><circle cx="23" cy="17" r="1.4" fill="#64748b"/></svg><input type="file" accept="image/*" hidden data-upfile="t5"></div><span>顶面视图</span></div><button type="button" class="up-btn" data-train-up>上传</button></div>
-            <div class="d-train-row"><div class="lb"><div class="sample" data-up="t6" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="14" fill="#cbd5e1" stroke="#94a3b8"/><circle cx="20" cy="20" r="9" fill="none" stroke="#94a3b8" stroke-width="1.3"/><circle cx="20" cy="20" r="2" fill="#94a3b8"/></svg><input type="file" accept="image/*" hidden data-upfile="t6"></div><span>底面视图</span></div><button type="button" class="up-btn" data-train-up>上传</button></div>
+          <div class="d-train" id="aiTrainRows">
+            <div class="d-train-row"><div class="lb"><div class="sample" data-up="t1" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="5" width="18" height="30" rx="3" fill="#e11d48"/><rect x="11" y="5" width="18" height="3" fill="#cbd5e1"/><rect x="11" y="32" width="18" height="3" fill="#cbd5e1"/><path d="M11 20q9 5 18 0v6q-9 5-18 0z" fill="#fff"/><circle cx="20" cy="17" r="4" fill="#fff"/><rect x="14" y="8" width="2" height="22" rx="1" fill="#fda4af" opacity=".6"/></svg></div><span>正面（主图）</span></div><button type="button" class="up-btn" data-train-up>上传</button></div>
+            <div class="d-train-row"><div class="lb"><div class="sample" data-up="t2" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="5" width="18" height="30" rx="3" fill="#d92d42"/><rect x="11" y="5" width="18" height="3" fill="#cbd5e1"/><rect x="11" y="32" width="18" height="3" fill="#cbd5e1"/><rect x="14" y="12" width="12" height="10" rx="1" fill="#fff"/><path d="M16 14h8M16 16h8M16 18h5" stroke="#64748b" stroke-width="1"/><path d="M15 25v6M17 25v6M19 25v6M22 25v6M24 25v6" stroke="#fff" stroke-width="1.2"/></svg></div><span>背面视图</span></div><button type="button" class="up-btn" data-train-up>上传</button></div>
+            <div class="d-train-row"><div class="lb"><div class="sample" data-up="t3" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="5" width="16" height="30" rx="3" fill="#c81e35"/><rect x="12" y="5" width="16" height="3" fill="#cbd5e1"/><rect x="12" y="32" width="16" height="3" fill="#cbd5e1"/><rect x="14" y="8" width="3" height="24" rx="1.5" fill="#ef6b7c" opacity=".7"/><rect x="23" y="14" width="2" height="12" fill="#fff" opacity=".85"/></svg></div><span>左侧视图</span></div><button type="button" class="up-btn" data-train-up>上传</button></div>
+            <div class="d-train-row"><div class="lb"><div class="sample" data-up="t4" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="5" width="16" height="30" rx="3" fill="#c81e35"/><rect x="12" y="5" width="16" height="3" fill="#cbd5e1"/><rect x="12" y="32" width="16" height="3" fill="#cbd5e1"/><rect x="14" y="8" width="3" height="24" rx="1.5" fill="#ef6b7c" opacity=".7"/><rect x="15" y="14" width="2" height="12" fill="#fff" opacity=".85"/></svg></div><span>右侧视图</span></div><button type="button" class="up-btn" data-train-up>上传</button></div>
+            <div class="d-train-row"><div class="lb"><div class="sample" data-up="t5" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="14" fill="#d6dce5" stroke="#94a3b8"/><circle cx="20" cy="20" r="10" fill="#eef2f7" stroke="#94a3b8"/><ellipse cx="20" cy="17" rx="5" ry="3" fill="none" stroke="#64748b" stroke-width="1.4"/><circle cx="23" cy="17" r="1.4" fill="#64748b"/></svg></div><span>顶面视图</span></div><button type="button" class="up-btn" data-train-up>上传</button></div>
+            <div class="d-train-row"><div class="lb"><div class="sample" data-up="t6" title="悬浮放大示例图"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="14" fill="#cbd5e1" stroke="#94a3b8"/><circle cx="20" cy="20" r="9" fill="none" stroke="#94a3b8" stroke-width="1.3"/><circle cx="20" cy="20" r="2" fill="#94a3b8"/></svg></div><span>底面视图</span></div><button type="button" class="up-btn" data-train-up>上传</button></div>
           </div>
-          <button type="button" class="btn btn-default btn-sm" id="btnSubmitAi" style="width:100%;margin-top:14px">提交</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnAiBatch" style="width:100%;margin-top:14px"><svg class="ic"><use href="#i-up"/></svg>批量上传素材</button>
+          <button type="button" class="btn btn-default btn-sm" id="btnSubmitAi" style="width:100%;margin-top:8px">提交</button>
         </div>
       </section>
     </aside>
@@ -548,6 +603,35 @@ body{background:var(--muted)}
     </div>
   </div>
 </div>
+<!-- AI 训练素材批量上传 -->
+<div class="d-ovl" id="aiBulkOverlay">
+  <div class="ai-bulk" role="dialog" aria-modal="true" aria-label="批量上传 AI 训练素材">
+    <div class="h"><b>批量上传 AI 训练素材</b>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" id="aiClose" aria-label="关闭">×</button></div>
+    <div class="b">
+      <div class="ai-drop" id="aiDrop">
+        <div class="l"><svg class="ic"><use href="#i-up"/></svg><span class="t">选择图片</span></div>
+        <div class="r">
+          <button type="button" class="btn btn-outline btn-sm" id="aiDemo">载入演示图</button>
+          <button type="button" class="btn btn-outline btn-sm" id="aiPick">重新选择</button>
+          <input type="file" id="aiFiles" accept="image/*" multiple hidden>
+        </div>
+      </div>
+      <div class="ai-bar">
+        <button type="button" class="ai-ib" id="aiAuto" title="按序填入" aria-label="按序填入"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h12M4 12h8M4 16h12M18 10v8m0 0-3-3m3 3 3-3"/></svg></button>
+        <button type="button" class="ai-ib" id="aiSortName" title="按文件名重排" aria-label="按文件名重排"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h6M4 12h4M4 18h3M14 4v16m0 0-3-3m3 3 3-3"/></svg></button>
+        <button type="button" class="ai-ib" id="aiSortPick" title="按选择顺序重排" aria-label="按选择顺序重排"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <button type="button" class="ai-ib" id="aiReturn" title="全部退回" aria-label="全部退回"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/></svg></button>
+      </div>
+      <div class="ai-queue" id="aiQueue"></div>
+      <div class="ai-slots" id="aiSlots"></div>
+    </div>
+    <div class="f">
+      <button type="button" class="btn btn-outline btn-sm" id="aiCancel">取消</button>
+      <button type="button" class="btn btn-default btn-sm" id="aiConfirm" disabled>确认上传</button>
+    </div>
+  </div>
+</div>
 <div id="toasts"></div>
 <script>
 
@@ -599,6 +683,8 @@ body{background:var(--muted)}
     document.getElementById('fName').value='';
     document.getElementById('gtinFirst').value='';
     document.getElementById('skuCode').value='';
+    document.getElementById('fBrand').value='';
+    closeBrands();
     document.getElementById('skuAuto').textContent='自动复制商品条码';
     document.getElementById('gtinRows').innerHTML='';
     document.getElementById('skuList').innerHTML='';
@@ -629,6 +715,8 @@ body{background:var(--muted)}
     };r.readAsDataURL(file);
   }
   document.addEventListener('click',function(ev){
+    var ob=ev.target.closest('[data-brand]');if(ob){pickBrand(ob.dataset.brand);return}
+    if(!ev.target.closest('#brandCombo'))closeBrands();
     var b=ev.target.closest('[data-mode]');if(b){setMode(b.dataset.mode);return}
     if(ev.target.closest('[data-back]')){if(window.parent!==window)window.parent.postMessage({type:'p2-back'},'*');else toast('返回商品列表','设计稿演示态');return}
     if(ev.target.closest('#moreBtn')){var mm=document.getElementById('moreMenu');mm.hidden=!mm.hidden;return}
@@ -683,9 +771,9 @@ body{background:var(--muted)}
       closeDlg();toast('已添加 SKU「'+n+'」');return;
     }
     if(ev.target.closest('#btnSubmitAi')){toast('AI 识别申请已提交','演示态');return}
-    if(ev.target.closest('[data-train-up]')){var f=ev.target.closest('.d-train-row').querySelector('input[type=file]');if(f)f.click();return}
+    if(ev.target.closest('[data-train-up]')||ev.target.closest('#btnAiBatch')){aiOpen();return}
   });
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.getElementById('delOverlay').classList.remove('open');if(document.getElementById('dlgOverlay').classList.contains('open'))closeDlg()}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeBrands();aiClose();document.getElementById('delOverlay').classList.remove('open');if(document.getElementById('dlgOverlay').classList.contains('open'))closeDlg()}});
   document.getElementById('delConfirmName').addEventListener('input',function(){
     var expect=document.getElementById('delNameHint').textContent.trim();
     document.getElementById('delConfirm').disabled=(this.value.trim()!==expect);
@@ -716,7 +804,7 @@ body{background:var(--muted)}
     document.getElementById('dlgName').focus();
   }
   function closeDlg(){document.getElementById('dlgOverlay').classList.remove('open')}
-  function updCount(){document.getElementById('skuCount').textContent=document.querySelectorAll('#skuList .d-sku-item').length}
+  function updCount(){var e=document.getElementById('skuCount');if(e)e.textContent=document.querySelectorAll('#skuList .d-sku-item').length}
   function calc(){
     var p=parseFloat(document.getElementById('fRetail').value), c=parseFloat(document.getElementById('fCost').value);
     p=isNaN(p)?0:p;c=isNaN(c)?0:c;
@@ -724,6 +812,28 @@ body{background:var(--muted)}
     document.getElementById('fProfit').textContent='¥'+profit.toFixed(2);
     document.getElementById('fRate').textContent=rate.toFixed(1)+'%';
   }
+  var BRANDS=['百事','可口可乐','农夫山泉','康师傅','红牛','乐事','统一','旺旺','维达','清风','伊利','蒙牛','元气森林','三只松鼠','良品铺子'];
+  var brandInput=document.getElementById('fBrand'),brandList=document.getElementById('brandList'),brandToggle=document.getElementById('brandToggle'),brandIdx=-1,brandTyping=false;
+  function renderBrands(){
+    var q=brandTyping?brandInput.value.trim().toLowerCase():'';
+    var arr=BRANDS.filter(function(b){return !q||b.toLowerCase().indexOf(q)>-1});
+    brandList.innerHTML=arr.length?arr.map(function(b,i){return '<button type="button" role="option" data-brand="'+b+'" aria-selected="'+(i===brandIdx)+'">'+b+'</button>'}).join(''):'<div class="d-combo-empty">无匹配品牌</div>';
+    brandList.hidden=false;brandInput.setAttribute('aria-expanded','true');brandToggle.setAttribute('aria-expanded','true');
+  }
+  function closeBrands(){brandList.hidden=true;brandInput.setAttribute('aria-expanded','false');brandToggle.setAttribute('aria-expanded','false');brandIdx=-1;brandTyping=false}
+  function pickBrand(b){brandInput.value=b;closeBrands();markDirty()}
+  brandInput.addEventListener('focus',function(){brandIdx=-1;brandTyping=false;renderBrands()});
+  brandInput.addEventListener('click',function(){brandIdx=-1;brandTyping=false;renderBrands()});
+  brandInput.addEventListener('input',function(){brandIdx=-1;brandTyping=true;renderBrands()});
+  brandToggle.addEventListener('click',function(){if(brandList.hidden){brandIdx=-1;brandTyping=false;brandInput.focus();renderBrands()}else closeBrands()});
+  brandInput.addEventListener('keydown',function(e){
+    if(brandList.hidden)return;
+    var opts=brandList.querySelectorAll('[data-brand]');
+    if(e.key==='ArrowDown'){e.preventDefault();brandIdx=Math.min(opts.length-1,brandIdx+1);renderBrands()}
+    else if(e.key==='ArrowUp'){e.preventDefault();brandIdx=Math.max(0,brandIdx-1);renderBrands()}
+    else if(e.key==='Enter'&&brandIdx>=0&&opts[brandIdx]){e.preventDefault();pickBrand(opts[brandIdx].dataset.brand)}
+    else if(e.key==='Escape'){e.preventDefault();closeBrands()}
+  });
   bindSkus();bindGtins();updCount();calc();
   demoSnapshot=capture();
   document.getElementById('fName').addEventListener('input',function(){if(state==='view')document.getElementById('sideTitle').textContent=this.value||'—'});
@@ -738,6 +848,7 @@ body{background:var(--muted)}
     document.getElementById('gtinFirst').value=c.gtin||c.sku||'';
     document.getElementById('skuCode').value=c.sku||'';
     document.getElementById('fRetail').value=c.price||'0';
+    document.getElementById('fBrand').value=c.brand||'';
     var cat=document.getElementById('fCategory');
     if(cat&&c.category){for(var i=0;i<cat.options.length;i++){if(cat.options[i].textContent.trim()===c.category){cat.value=cat.options[i].value;break}}}
     var stMap={'启用':'on','上架':'on','停用':'pause','暂停售卖':'pause','待激活':'archive','归档':'archive'};
@@ -753,6 +864,7 @@ body{background:var(--muted)}
       gtin:document.getElementById('gtinFirst').value.trim(),
       price:document.getElementById('fRetail').value||'0',
       category:document.getElementById('fCategory').value,
+      brand:document.getElementById('fBrand').value.trim(),
       status:st==='on'?'启用':(st==='pause'?'停用':'待激活')};
   }
   function commitForm(){
@@ -768,6 +880,152 @@ body{background:var(--muted)}
     if(m!=='create')applyProduct(d.data);
     demoSnapshot=capture();dirtyFlag=false;syncTop();
   });
+
+  /* AI 训练素材批量上传 */
+  var AI_SLOTS=[
+    {key:'t1',label:'正面（主图）',kw:['front','正面','主图','1']},
+    {key:'t2',label:'背面视图',kw:['back','背面','2']},
+    {key:'t3',label:'左侧视图',kw:['left','左侧','3']},
+    {key:'t4',label:'右侧视图',kw:['right','右侧','4']},
+    {key:'t5',label:'顶面视图',kw:['top','顶面','5']},
+    {key:'t6',label:'底面视图',kw:['bottom','底面','6']}
+  ];
+  var AI_KINDS=['front','back','left','right','top','bottom'];
+  var AI_DEMO=['front.jpg','back.jpg','left.jpg','right.jpg','top.jpg','bottom.jpg'];
+  var aiItems=[], aiMedia={}, aiSelQ=null, aiSelS=null, aiUid=1, aiDrag=null;
+  function aiSvg(kind){
+    var s='<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">';
+    if(kind==='front') s+='<rect x="11" y="4" width="18" height="32" rx="3" fill="#e11d48"/><rect x="11" y="4" width="18" height="3" fill="#cbd5e1"/><rect x="11" y="33" width="18" height="3" fill="#cbd5e1"/><path d="M11 20q9 5 18 0v6q-9 5-18 0z" fill="#fff"/><circle cx="20" cy="15" r="4" fill="#fff"/><rect x="14" y="7" width="2" height="26" rx="1" fill="#fda4af" opacity=".6"/>';
+    else if(kind==='back') s+='<rect x="11" y="4" width="18" height="32" rx="3" fill="#d92d42"/><rect x="11" y="4" width="18" height="3" fill="#cbd5e1"/><rect x="11" y="33" width="18" height="3" fill="#cbd5e1"/><rect x="14" y="11" width="12" height="10" rx="1" fill="#fff"/><path d="M16 13h8M16 15h8M16 17h5" stroke="#64748b" stroke-width="1"/><path d="M15 25v6M17 25v6M19 25v6M22 25v6M24 25v6" stroke="#fff" stroke-width="1.2"/>';
+    else if(kind==='left'||kind==='right') s+='<rect x="12" y="4" width="16" height="32" rx="3" fill="#c81e35"/><rect x="12" y="4" width="16" height="3" fill="#cbd5e1"/><rect x="12" y="33" width="16" height="3" fill="#cbd5e1"/><rect x="14" y="7" width="3" height="26" rx="1.5" fill="#ef6b7c" opacity=".7"/><rect x="'+(kind==='left'?'23':'15')+'" y="13" width="2" height="14" fill="#fff" opacity=".85"/>';
+    else if(kind==='top') s+='<circle cx="20" cy="20" r="14" fill="#d6dce5" stroke="#94a3b8"/><circle cx="20" cy="20" r="10" fill="#eef2f7" stroke="#94a3b8"/><ellipse cx="20" cy="17" rx="5" ry="3" fill="none" stroke="#64748b" stroke-width="1.4"/><circle cx="23" cy="17" r="1.4" fill="#64748b"/>';
+    else s+='<circle cx="20" cy="20" r="14" fill="#cbd5e1" stroke="#94a3b8"/><circle cx="20" cy="20" r="9" fill="none" stroke="#94a3b8" stroke-width="1.3"/><circle cx="20" cy="20" r="2" fill="#94a3b8"/>';
+    return s+'</svg>';
+  }
+  function aiSize(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+  function aiEsc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function aiHtml(it){return it.url?'<img src="'+it.url+'" alt="'+aiEsc(it.name)+'">':it.svg}
+  function aiBySlot(i){for(var k=0;k<aiItems.length;k++)if(aiItems[k].slot===i)return aiItems[k];return null}
+  function aiExpected(name){var n=name.toLowerCase();for(var i=0;i<6;i++)for(var k=0;k<AI_SLOTS[i].kw.length;k++)if(n.indexOf(AI_SLOTS[i].kw[k])>-1)return i;return -1}
+  function aiWrong(it,slot){if(!it)return false;var e=aiExpected(it.name);return e>=0&&e!==slot}
+  function aiRenderRows(){
+    var rows=document.querySelectorAll('#aiTrainRows .d-train-row');
+    for(var i=0;i<rows.length;i++){
+      var box=rows[i].querySelector('.sample'), m=aiMedia[AI_SLOTS[i].key];
+      box.querySelectorAll('img,svg').forEach(function(x){x.remove()});
+      box.insertAdjacentHTML('beforeend',m?(m.url?'<img src="'+m.url+'" alt="">':m.svg):aiSvg(AI_KINDS[i]));
+    }
+  }
+  function aiRender(){
+    var pend=aiItems.filter(function(x){return x.slot===null});
+    document.getElementById('aiQueue').innerHTML=pend.map(function(x){
+      var idx=aiItems.indexOf(x)+1;
+      return '<div class="ai-q'+(aiSelQ===x.id?' sel':'')+'" data-q="'+x.id+'" draggable="true"><div class="img">'+aiHtml(x)+'<span class="num">'+idx+'</span></div><div class="fn">'+aiEsc(x.name)+'</div></div>';
+    }).join('');
+    var sh='';
+    for(var i=0;i<6;i++){
+      var it=aiBySlot(i), wrong=aiWrong(it,i);
+      sh+='<div class="ai-slot'+(it?'':' empty')+(aiSelS===i?' sel':'')+(wrong?' mismatch':'')+'" data-slot="'+i+'">';
+      sh+='<div class="n"><span class="tag"><span class="dot"></span>'+(i+1)+' · '+AI_SLOTS[i].label+'</span>'+(it?'<button type="button" class="rm" data-rm="'+i+'" title="移除" aria-label="移除">×</button>':'')+'</div>';
+      sh+='<div class="pair"><div class="ref" title="示例图">'+aiSvg(AI_KINDS[i])+'</div>'+(it?'<div class="put" draggable="true" data-drag="'+i+'">'+aiHtml(it)+'</div>':'<div class="put empty" data-empty="'+i+'"></div>')+'</div>';
+      sh+='<div class="fn">'+(it?aiEsc(it.name):'')+'</div>';
+      sh+='</div>';
+    }
+    document.getElementById('aiSlots').innerHTML=sh;
+    document.getElementById('aiConfirm').disabled=!(aiItems.length>0&&aiItems.every(function(x){return x.slot!==null}));
+  }
+  function aiAssign(item,slot){var old=aiBySlot(slot);if(old)old.slot=null;item.slot=slot;aiSelQ=null;aiSelS=null;aiRender()}
+  function aiSwap(a,b){if(a===b)return;var x=aiBySlot(a),y=aiBySlot(b);if(x)x.slot=b;if(y)y.slot=a;aiSelS=null;aiRender()}
+  function aiOpen(){document.getElementById('aiBulkOverlay').classList.add('open');aiRender()}
+  function aiClose(){document.getElementById('aiBulkOverlay').classList.remove('open');aiSelQ=null;aiSelS=null}
+  function aiLoadDemo(){
+    aiItems=AI_KINDS.map(function(k,i){return {id:aiUid++,name:AI_DEMO[i],size:aiSize((1.1+i*0.2)*1048576),svg:aiSvg(k),url:null,slot:[0,2,1,3,4,5][i]}});
+    aiSelQ=null;aiSelS=null;aiRender();
+  }
+  function aiAddFiles(fs){
+    if(!fs||!fs.length)return;
+    var room=6-aiItems.length;
+    if(room<=0){toast('最多上传 6 张');return}
+    if(fs.length>room){fs=fs.slice(0,room);toast('最多 6 张，已截取前 '+room+' 张')}
+    var left=fs.length;
+    fs.forEach(function(f){
+      var r=new FileReader();
+      r.onload=function(){
+        aiItems.push({id:aiUid++,name:f.name,size:aiSize(f.size),url:r.result,svg:'',slot:null});
+        if(--left===0){aiSelQ=null;aiSelS=null;aiRender()}
+      };
+      r.readAsDataURL(f);
+    });
+  }
+  document.getElementById('aiClose').addEventListener('click',aiClose);
+  document.getElementById('aiCancel').addEventListener('click',aiClose);
+  document.getElementById('aiBulkOverlay').addEventListener('click',function(e){if(e.target===this)aiClose()});
+  document.getElementById('aiDrop').addEventListener('click',function(e){if(!e.target.closest('button'))document.getElementById('aiFiles').click()});
+  document.getElementById('aiPick').addEventListener('click',function(e){e.stopPropagation();document.getElementById('aiFiles').click()});
+  document.getElementById('aiDemo').addEventListener('click',function(e){e.stopPropagation();aiItems=[];aiLoadDemo()});
+  document.getElementById('aiFiles').addEventListener('change',function(){aiAddFiles(Array.prototype.slice.call(this.files||[]));this.value=''});
+  document.getElementById('aiAuto').addEventListener('click',function(){
+    var pend=aiItems.filter(function(x){return x.slot===null}),i=0;
+    for(var s=0;s<6&&i<pend.length;s++)if(!aiBySlot(s))pend[i++].slot=s;
+    aiSelQ=null;aiSelS=null;aiRender();
+  });
+  document.getElementById('aiReturn').addEventListener('click',function(){aiItems.forEach(function(x){x.slot=null});aiSelQ=null;aiSelS=null;aiRender()});
+  document.getElementById('aiSortPick').addEventListener('click',function(){aiItems.forEach(function(x,i){x.slot=i<6?i:null});aiSelQ=null;aiSelS=null;aiRender()});
+  document.getElementById('aiSortName').addEventListener('click',function(){
+    aiItems.forEach(function(x){var e=aiExpected(x.name);if(e>=0){var cur=aiBySlot(e);if(cur&&cur!==x)cur.slot=x.slot;x.slot=e}});
+    aiSelQ=null;aiSelS=null;aiRender();
+  });
+  document.getElementById('aiQueue').addEventListener('click',function(e){
+    var it=e.target.closest('[data-q]');if(!it)return;
+    var id=Number(it.dataset.q);aiSelQ=(aiSelQ===id?null:id);aiSelS=null;aiRender();
+  });
+  document.getElementById('aiSlots').addEventListener('click',function(e){
+    var rm=e.target.closest('[data-rm]');
+    if(rm){var ri=Number(rm.dataset.rm),rx=aiBySlot(ri);if(rx){rx.slot=null;aiSelS=null;aiRender()}return}
+    if(e.target.closest('.ref'))return;
+    var sl=e.target.closest('[data-slot]');if(!sl)return;
+    var idx=Number(sl.dataset.slot);
+    if(aiSelQ!==null){var q=aiItems.filter(function(x){return x.id===aiSelQ})[0];if(q)aiAssign(q,idx);return}
+    if(aiSelS!==null){if(aiSelS===idx){aiSelS=null;aiRender()}else aiSwap(aiSelS,idx);return}
+    if(aiBySlot(idx)){aiSelS=idx;aiRender();return}
+    if(aiItems.filter(function(x){return x.slot===null}).length===1)aiAssign(aiItems.filter(function(x){return x.slot===null})[0],idx);
+  });
+  document.addEventListener('dragstart',function(e){
+    var q=e.target.closest('[data-q]');
+    if(q){aiDrag='q:'+q.dataset.q;e.dataTransfer.setData('text/plain',aiDrag);return}
+    var s=e.target.closest('[data-drag]');
+    if(s){aiDrag='s:'+s.dataset.drag;e.dataTransfer.setData('text/plain',aiDrag)}
+  });
+  var aiSlotsEl=document.getElementById('aiSlots'), aiQueueEl=document.getElementById('aiQueue'), aiDropEl=document.getElementById('aiDrop');
+  aiSlotsEl.addEventListener('dragover',function(e){var s=e.target.closest('[data-slot]');if(s){e.preventDefault();s.classList.add('over')}});
+  aiSlotsEl.addEventListener('dragleave',function(e){var s=e.target.closest('[data-slot]');if(s)s.classList.remove('over')});
+  aiSlotsEl.addEventListener('drop',function(e){
+    var s=e.target.closest('[data-slot]');if(!s)return;
+    e.preventDefault();s.classList.remove('over');
+    var d=e.dataTransfer.getData('text/plain')||aiDrag;aiDrag=null;
+    var idx=Number(s.dataset.slot);
+    if(d&&d.indexOf('q:')===0){var it=aiItems.filter(function(x){return x.id===Number(d.slice(2))})[0];if(it)aiAssign(it,idx)}
+    else if(d&&d.indexOf('s:')===0){aiSwap(Number(d.slice(2)),idx)}
+  });
+  aiQueueEl.addEventListener('dragover',function(e){e.preventDefault()});
+  aiQueueEl.addEventListener('drop',function(e){
+    e.preventDefault();var d=e.dataTransfer.getData('text/plain')||aiDrag;aiDrag=null;
+    if(d&&d.indexOf('s:')===0){var it=aiBySlot(Number(d.slice(2)));if(it){it.slot=null;aiSelS=null;aiRender()}}
+  });
+  aiDropEl.addEventListener('dragover',function(e){e.preventDefault()});
+  aiDropEl.addEventListener('drop',function(e){
+    e.preventDefault();
+    var fs=Array.prototype.slice.call(e.dataTransfer.files||[]);
+    if(fs.length){aiAddFiles(fs);return}
+    var d=e.dataTransfer.getData('text/plain')||aiDrag;aiDrag=null;
+    if(d&&d.indexOf('s:')===0){var it=aiBySlot(Number(d.slice(2)));if(it){it.slot=null;aiSelS=null;aiRender()}}
+  });
+  document.getElementById('aiConfirm').addEventListener('click',function(){
+    if(aiItems.some(function(x){return x.slot===null}))return;
+    for(var i=0;i<6;i++){var it=aiBySlot(i);if(it)aiMedia[AI_SLOTS[i].key]={url:it.url,svg:it.svg,name:it.name}}
+    aiRenderRows();aiClose();markDirty();toast('已确认上传');
+  });
+  aiRender();
 })();
 
 </script>

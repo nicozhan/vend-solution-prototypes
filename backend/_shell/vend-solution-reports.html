@@ -163,6 +163,9 @@
   .prepack-v2-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
   body.pv2-fulltop .topbar{display:none}
   body.pv2-fulltop .prepack-v2-frame{height:100vh;height:100dvh}
+  /* 原料库：同目录 material-catalog.html 整页嵌入（embed=1 隐藏导出页侧栏，右侧 UI 完全复用） */
+  .content.material-catalog-mode{padding:0;max-width:none}
+  .material-catalog-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
   /* 商品模板：同目录 product-template/index.html 整页嵌入（embed=1 隐藏原型外壳） */
   .content.tpl-mode{padding:0;max-width:none}
   .tpl-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
@@ -992,6 +995,7 @@
       <button class="nav-child" data-catsub="freshmadeui"><span class="nc-dot"></span><span>现制商品</span></button>
       <button class="nav-child" data-catsub="prepack2"><span class="nc-dot"></span><span>预包装 2.0</span></button>
       <button class="nav-child" data-catsub="template"><span class="nc-dot"></span><span>商品模板</span></button>
+      <button class="nav-child" data-catsub="material"><span class="nc-dot"></span><span>原料库</span></button>
     </div>
     <button class="nav-item" data-mod="brandcomp" data-tip="品牌组件"><svg class="ic"><use href="#i-device"/></svg><span class="nav-label">品牌组件</span><span class="nav-caret">›</span></button>
     <div class="nav-children" id="bcChildren">
@@ -1180,7 +1184,7 @@ const SECTIONS={
   analytics:{name:'报表与分析',sub:'7 个模块 · 按优先级开放',foot:'P0 基础统计 · P1 需数据前提<br />P2 自定义分析',
     subs:MODULES.map(m=>({id:m.id,name:m.name,pri:m.pri}))},
   catalog:{name:'商品',sub:'预包装商品 · 现制商品',foot:'商品库 · 配方',
-    subs:[{id:'prepack',name:'预包装商品'},{id:'prepackv2',name:'预包装产品 2'},{id:'freshmadeui',name:'现制商品'},{id:'prepack2',name:'预包装 2.0'},{id:'template',name:'商品模板'}]},
+    subs:[{id:'prepack',name:'预包装商品'},{id:'prepackv2',name:'预包装产品 2'},{id:'freshmadeui',name:'现制商品'},{id:'prepack2',name:'预包装 2.0'},{id:'template',name:'商品模板'},{id:'material',name:'原料库'}]},
   machine:{name:'机器',sub:'设备资产 · 机器模板',foot:'设备资产<br />模板配置',
     subs:[{id:'list',name:'机器列表'},{id:'template',name:'机器模板'}]},
   /* 订单：整页嵌入 orders/index.html（保留生产 UI，iframe 隔离样式） */
@@ -4941,6 +4945,10 @@ function prepackCatalogPage(){
 function prepackV2Page(){
   return '<iframe id="prepackV2Frame" class="prepack-v2-frame" src="prepack-v2.html?embed=1" title="预包装产品 2" loading="eager"></iframe>';
 }
+/* 原料库：导出源码 03-原料库 整页嵌入（embed=1 隐藏导出页侧栏，右侧 UI 完全复用） */
+function materialCatalogPage(){
+  return '<iframe id="materialCatalogFrame" class="material-catalog-frame" src="material-catalog.html?embed=1" title="原料库" loading="eager"></iframe>';
+}
 function pp2Page(){
   return '<iframe id="pp2Frame" class="pp2-frame" src="prepack2/index.html" title="预包装 2.0" loading="eager"></iframe>';
 }
@@ -5057,7 +5065,7 @@ function contentHTML(){
   if(state.sec==='localization') return elPage();
   if(state.role==='root') return pageHTML();
   if(state.sec==='analytics') return pageHTML();
-  if(state.sec==='catalog') return state.mod==='prepack'?prepackCatalogPage():(state.mod==='prepackv2'?prepackV2Page():(state.mod==='prepack2'?pp2Page():(state.mod==='template'?tplPage():oldUIPage())));
+  if(state.sec==='catalog') return state.mod==='prepack'?prepackCatalogPage():(state.mod==='prepackv2'?prepackV2Page():(state.mod==='material'?materialCatalogPage():(state.mod==='prepack2'?pp2Page():(state.mod==='template'?tplPage():oldUIPage()))));
   if(state.sec==='machine') return state.mod==='template'?machineTemplatePage():machinePage();
   return '';
 }
@@ -5113,6 +5121,7 @@ function render(){
   document.getElementById('content').classList.toggle('prepack-catalog-mode',state.sec==='catalog'&&state.mod==='prepack');
   document.getElementById('content').classList.toggle('prepack-v2-mode',state.sec==='catalog'&&state.mod==='prepackv2');
   document.body.classList.toggle('pv2-fulltop',state.sec==='catalog'&&state.mod==='prepackv2');
+  document.getElementById('content').classList.toggle('material-catalog-mode',state.sec==='catalog'&&state.mod==='material');
   document.getElementById('content').classList.toggle('pp2-mode',state.sec==='catalog'&&state.mod==='prepack2');
   document.getElementById('content').classList.toggle('tpl-mode',state.sec==='catalog'&&state.mod==='template');
   document.getElementById('content').classList.toggle('pay-mode',state.sec==='payment');
@@ -5142,6 +5151,7 @@ function gotoSub(mod){
   /* 已在预包装商品库内重复点击二级：不重载 iframe，保留抽屉与表单状态 */
   if(state.sec==='catalog'&&state.mod==='prepack'&&mod==='prepack'&&document.getElementById('prepackCatalogFrame')) return;
   if(state.sec==='catalog'&&state.mod==='prepackv2'&&mod==='prepackv2'&&document.getElementById('prepackV2Frame')) return;
+  if(state.sec==='catalog'&&state.mod==='material'&&mod==='material'&&document.getElementById('materialCatalogFrame')) return;
   if(state.sec==='settings'&&mod==='alertsettings') saveAsReturn();
   /* 通知中心内切换二级：通知 iframe 由 postMessage 切换视图，避免重载丢失筛选与表单状态 */
   if(state.sec==='notification'&&document.getElementById('ncFrame')){

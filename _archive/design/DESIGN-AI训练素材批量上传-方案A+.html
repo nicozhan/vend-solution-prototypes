@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 训练素材批量上传 · 方案 A+</title>
+<style>
+:root{
+  --background:oklch(1 0 0);--foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0);--card-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375);--secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0);--muted-foreground:oklch(0.556 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --border:oklch(0.922 0 0);--input:oklch(0.922 0 0);--ring:oklch(0.708 0 0);
+  --success:oklch(0.52 0.14 152);--success-surface:oklch(0.97 0.02 152);
+  --warning:oklch(0.62 0.14 70);--warning-surface:oklch(0.98 0.03 85);
+  --info:oklch(0.488 0.243 264.376);--info-surface:oklch(0.965 0.025 264);
+  --radius:0.875rem;--radius-sm:calc(var(--radius)*0.6);--radius-md:calc(var(--radius)*0.8);--radius-lg:var(--radius);--radius-xl:calc(var(--radius)*1.4);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;color-scheme:light}
+body{margin:0;background:oklch(0.985 0 0);color:var(--foreground);font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 9px;border:1px solid transparent;border-radius:var(--radius-md);background:none;color:inherit;font:inherit;font-size:12px;line-height:1.6;font-weight:500;white-space:nowrap;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,color .15s,opacity .15s}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.btn:disabled{pointer-events:none;opacity:.45}
+.btn-default{background:var(--primary);color:var(--primary-foreground)}
+.btn-default:hover{background:color-mix(in oklch,var(--primary) 85%,transparent)}
+.btn-outline{border-color:var(--border);background:var(--card)}
+.btn-outline:hover{background:var(--muted)}
+.btn-ghost:hover{background:var(--muted)}
+.btn-sm{height:24px}
+.btn-xs{height:22px;padding:0 6px;font-size:11px}
+.link{color:var(--info);cursor:pointer;font-size:12px;background:none;border:none;padding:0;font:inherit}
+.link:hover{text-decoration:underline}
+.link:disabled{opacity:.45;cursor:default;text-decoration:none}
+.demo-bar{height:38px;background:var(--foreground);color:var(--background);display:flex;align-items:center;gap:10px;padding:0 20px;font-size:12px}
+.demo-bar b{font-weight:500}
+.demo-bar .tag{opacity:.65;border-left:1px solid color-mix(in oklch,var(--background) 25%,transparent);padding-left:10px}
+.demo-bar .sp{flex:1}
+.demo-bar button{height:24px;padding:0 9px;border:1px solid color-mix(in oklch,var(--background) 30%,transparent);border-radius:var(--radius-md);background:transparent;color:var(--background);font:inherit;font-size:11px;cursor:pointer}
+.demo-bar button:hover{background:color-mix(in oklch,var(--background) 12%,transparent)}
+.stage{max-width:880px;margin:28px auto;padding:0 20px}
+.stage-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.stage-h h1{margin:0;font-size:18px;font-weight:600}
+.stage-h span{font-size:12px;color:var(--muted-foreground)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px}
+.card-t{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.d-help{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid var(--border);border-radius:50%;color:var(--muted-foreground);font-size:10.5px;font-weight:600;text-decoration:none;line-height:1;cursor:help}
+.d-train{display:flex;flex-direction:column;gap:7px}
+.d-train-row{display:flex;align-items:center;gap:9px;padding:3px 0}
+.d-train-row .lb{flex:1;min-width:0;font-size:12px;font-weight:500;display:flex;align-items:center;gap:8px}
+.d-train-row .sample{width:34px;height:34px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--muted);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;flex:none;cursor:zoom-in;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.d-train-row .sample:hover{transform:scale(3.2);z-index:40;box-shadow:0 10px 26px rgba(15,23,42,.22);border-color:var(--primary)}
+.d-train-row .sample svg,.d-train-row .sample img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.d-train-row .up-btn{height:26px;padding:0 9px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);font:inherit;font-size:11px;font-weight:500;cursor:pointer;flex:none}
+.d-train-row .up-btn:hover{background:var(--muted)}
+.d-train-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.d-train-foot .cnt{font-size:11.5px;color:var(--muted-foreground)}
+.d-train-foot .btn{width:100%;max-width:170px}
+
+/* 弹窗 */
+.ovl{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.42);display:none;align-items:center;justify-content:center;padding:20px}
+.ovl.open{display:flex}
+.dlg{width:min(760px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden}
+.dlg-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px 12px;border-bottom:1px solid var(--border)}
+.dlg-h h2{margin:0;font-size:15px;font-weight:600;line-height:1.4}
+.dlg-h p{margin:3px 0 0;font-size:11.5px;color:var(--muted-foreground)}
+.x-btn{width:26px;height:26px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card);color:var(--muted-foreground);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;cursor:pointer;flex:none}
+.x-btn:hover{background:var(--muted);color:var(--foreground)}
+.dlg-b{padding:14px 20px;overflow:auto;flex:1}
+.pick-zone{border:1px dashed var(--border);border-radius:var(--radius-md);padding:11px 13px;background:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pick-zone .l{display:flex;align-items:center;gap:10px}
+.pick-zone .ico{width:32px;height:32px;border-radius:var(--radius-md);background:var(--info-surface);color:var(--info);display:flex;align-items:center;justify-content:center}
+.pick-zone .t{font-size:12.5px;font-weight:500}
+.pick-zone .s{font-size:11px;color:var(--muted-foreground)}
+.pick-zone .r{display:flex;align-items:center;gap:10px}
+.sec-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:13px 0 8px;font-size:11.5px;color:var(--muted-foreground)}
+.queue{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;min-height:74px;padding:8px;border:1px dashed var(--border);border-radius:var(--radius-md);align-content:start}
+.queue.empty{align-items:center;justify-content:center;text-align:center;color:var(--muted-foreground);font-size:11.5px}
+.q-item{border:1px solid var(--border);border-radius:var(--radius-md);padding:4px;background:var(--secondary);cursor:pointer;position:relative;transition:border-color .15s,background .15s}
+.q-item:hover{border-color:var(--ring)}
+.q-item.sel{border:1px solid var(--info);background:var(--info-surface);box-shadow:0 0 0 2px color-mix(in oklch,var(--info) 18%,transparent)}
+.q-item .img{height:44px;border-radius:6px;background:var(--muted);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.q-item .img svg,.q-item .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.q-item .num{position:absolute;top:2px;left:2px;min-width:16px;height:16px;border-radius:999px;background:var(--foreground);color:var(--background);font-size:10px;line-height:16px;text-align:center;padding:0 3px;z-index:2}
+.q-item .fn{font-size:10.5px;margin-top:4px;display:flex;justify-content:space-between;gap:2px;color:var(--muted-foreground);overflow:hidden;white-space:nowrap}
+.q-item .fn span:first-child{overflow:hidden;text-overflow:ellipsis}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.slot{border:1px solid var(--border);border-radius:var(--radius-md);padding:8px;background:var(--card);min-height:118px;transition:border-color .15s,background .15s}
+.slot.empty-slot{border-style:dashed;background:var(--muted)}
+.slot.over{border:1px solid var(--info);background:var(--info-surface)}
+.slot.sel{border:1px solid var(--info);background:var(--info-surface);box-shadow:0 0 0 2px color-mix(in oklch,var(--info) 18%,transparent)}
+.slot-h{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.slot-h .name{font-size:12px;font-weight:500}
+.slot-h .acts{display:flex;gap:8px;font-size:11px}
+.slot-img{height:54px;border-radius:6px;background:var(--muted);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:grab}
+.slot-img svg,.slot-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot-img.placeholder{cursor:pointer;color:var(--muted-foreground);font-size:11px;border:1px dashed var(--border)}
+.slot-f{display:flex;justify-content:space-between;gap:6px;margin-top:5px;font-size:10.5px;color:var(--muted-foreground);overflow:hidden;white-space:nowrap}
+.slot-f .fn{overflow:hidden;text-overflow:ellipsis}
+.slot-f .bad{color:var(--warning);flex:none}
+.hint{display:flex;align-items:center;gap:8px;margin-top:11px;padding:8px 11px;border-radius:var(--radius-md);font-size:11.5px}
+.hint.warn{background:var(--warning-surface);color:var(--warning)}
+.hint.ok{background:var(--success-surface);color:var(--success)}
+.dlg-f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-top:1px solid var(--border);background:var(--muted)}
+.dlg-f .status{font-size:11.5px;color:var(--muted-foreground)}
+.dlg-f .status.warn{color:var(--warning)}
+.dlg-f .btns{display:flex;gap:8px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:200;background:var(--foreground);color:var(--background);padding:8px 16px;border-radius:var(--radius-md);font-size:12px;display:none}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <b>方案 A+ · AI 训练素材批量上传</b>
+  <span class="tag">独立演示稿，未合并到现有代码</span>
+  <span class="sp"></span>
+  <button type="button" id="barDemo">载入错位示例</button>
+  <button type="button" id="barClear">清空全部</button>
+  <button type="button" id="barOpen">打开弹窗</button>
+</div>
+
+<div class="stage">
+  <div class="stage-h"><h1>百事可乐 · AI 识别</h1><span>点击任一「上传」或下方「批量上传素材」体验</span></div>
+  <div class="card">
+    <div class="card-t">AI 训练素材 <a class="d-help" href="https://example.com/ai-training-guide" target="_blank" rel="noopener noreferrer" title="查看 AI 训练素材说明">?</a></div>
+    <div class="d-train" id="trainRows"></div>
+    <div class="d-train-foot">
+      <span class="cnt" id="pageCnt">页面已上传 0 / 6</span>
+      <button type="button" class="btn btn-outline btn-sm" id="batchBtn"><svg class="ic"><use href="#i-up"/></svg>批量上传素材</button>
+    </div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+</svg>
+
+<div class="ovl" id="ovl">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div class="dlg-h">
+      <div><h2 id="dlgTitle">批量上传 AI 训练素材</h2><p id="dlgSub">已匹配 0 / 0 · 顺序不对可直接互换或重排，无需重传</p></div>
+      <button type="button" class="x-btn" id="xBtn" aria-label="关闭">×</button>
+    </div>
+    <div class="dlg-b">
+      <div class="pick-zone">
+        <div class="l">
+          <div class="ico"><svg class="ic"><use href="#i-up"/></svg></div>
+          <div><div class="t">点击多选或拖入图片</div><div class="s" id="pickStat">JPG / PNG / WEBP · 最多 6 张</div></div>
+        </div>
+        <div class="r">
+          <button type="button" class="btn btn-outline btn-sm" id="demoFill">载入 6 张演示图</button>
+          <button type="button" class="btn btn-outline btn-sm" id="rePick">重新选择</button>
+          <input type="file" id="fileMulti" accept="image/*" multiple hidden>
+        </div>
+      </div>
+
+      <div class="sec-row"><span>待分配图片（点选后点下方槽位，或直接拖入）</span><button type="button" class="link" id="autoFill">按序自动填入</button></div>
+      <div class="queue empty" id="queue">尚未选择图片</div>
+
+      <div class="sec-row">
+        <span>目标位置（点两张卡片互换，或拖拽卡片调整）</span>
+        <span style="display:flex;gap:10px"><button type="button" class="link" id="sortName">按文件名重排</button><button type="button" class="link" id="sortPick">按选择顺序重排</button><button type="button" class="link" id="returnAll">全部退回</button></span>
+      </div>
+      <div class="slots" id="slots"></div>
+      <div class="hint ok" id="hint">上传后可在弹窗内自由调整顺序，确认后回填到 6 个视角。</div>
+    </div>
+    <div class="dlg-f">
+      <span class="status" id="footStatus">0 / 0 已对应</span>
+      <div class="btns"><button type="button" class="btn btn-outline" id="cancelBtn">取消</button><button type="button" class="btn btn-default" id="confirmBtn" disabled>确认上传</button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var SLOTS=[
+  {key:'t1',label:'正面（主图）',kw:['front','正面','主图','1']},
+  {key:'t2',label:'背面视图',kw:['back','背面','2']},
+  {key:'t3',label:'左侧视图',kw:['left','左侧','3']},
+  {key:'t4',label:'右侧视图',kw:['right','右侧','4']},
+  {key:'t5',label:'顶面视图',kw:['top','顶面','5']},
+  {key:'t6',label:'底面视图',kw:['bottom','底面','6']}
+];
+var DEMO_NAMES=['front.jpg','back.jpg','left.jpg','right.jpg','top.jpg','bottom.jpg'];
+var uploaded=[], pageMedia={}, selQueue=null, selSlot=null, uid=1;
+
+function canSvg(kind,label){
+  var s='<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">';
+  if(kind==='front') s+='<rect x="11" y="4" width="18" height="32" rx="3" fill="#e11d48"/><rect x="11" y="4" width="18" height="3" fill="#cbd5e1"/><rect x="11" y="33" width="18" height="3" fill="#cbd5e1"/><path d="M11 20q9 5 18 0v6q-9 5-18 0z" fill="#fff"/><circle cx="20" cy="15" r="4" fill="#fff"/><rect x="14" y="7" width="2" height="26" rx="1" fill="#fda4af" opacity=".6"/>';
+  else if(kind==='back') s+='<rect x="11" y="4" width="18" height="32" rx="3" fill="#d92d42"/><rect x="11" y="4" width="18" height="3" fill="#cbd5e1"/><rect x="11" y="33" width="18" height="3" fill="#cbd5e1"/><rect x="14" y="11" width="12" height="10" rx="1" fill="#fff"/><path d="M16 13h8M16 15h8M16 17h5" stroke="#64748b" stroke-width="1"/><path d="M15 25v6M17 25v6M19 25v6M22 25v6M24 25v6" stroke="#fff" stroke-width="1.2"/>';
+  else if(kind==='left'||kind==='right') s+='<rect x="12" y="4" width="16" height="32" rx="3" fill="#c81e35"/><rect x="12" y="4" width="16" height="3" fill="#cbd5e1"/><rect x="12" y="33" width="16" height="3" fill="#cbd5e1"/><rect x="14" y="7" width="3" height="26" rx="1.5" fill="#ef6b7c" opacity=".7"/><rect x="'+(kind==='left'?'23':'15')+'" y="13" width="2" height="14" fill="#fff" opacity=".85"/>';
+  else if(kind==='top') s+='<circle cx="20" cy="20" r="14" fill="#d6dce5" stroke="#94a3b8"/><circle cx="20" cy="20" r="10" fill="#eef2f7" stroke="#94a3b8"/><ellipse cx="20" cy="17" rx="5" ry="3" fill="none" stroke="#64748b" stroke-width="1.4"/><circle cx="23" cy="17" r="1.4" fill="#64748b"/>';
+  else s+='<circle cx="20" cy="20" r="14" fill="#cbd5e1" stroke="#94a3b8"/><circle cx="20" cy="20" r="9" fill="none" stroke="#94a3b8" stroke-width="1.3"/><circle cx="20" cy="20" r="2" fill="#94a3b8"/>';
+  s+='</svg>';
+  return s;
+}
+var KINDS=['front','back','left','right','top','bottom'];
+function fmtSize(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function mediaHtml(item){return item.url?'<img src="'+item.url+'" alt="'+esc(item.name)+'">':item.svg}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2200)}
+function itemBySlot(i){for(var k=0;k<uploaded.length;k++)if(uploaded[k].slot===i)return uploaded[k];return null}
+
+function renderRows(){
+  var h='';
+  for(var i=0;i<SLOTS.length;i++){
+    var m=pageMedia[SLOTS[i].key];
+    h+='<div class="d-train-row"><div class="lb"><div class="sample" title="悬浮放大示例图">'+(m?(m.url?'<img src="'+m.url+'" alt="">':m.svg):canSvg(KINDS[i]))+'</div><span>'+SLOTS[i].label+'</span></div><button type="button" class="up-btn" data-row="'+i+'">上传</button></div>';
+  }
+  document.getElementById('trainRows').innerHTML=h;
+  var n=Object.keys(pageMedia).length;
+  document.getElementById('pageCnt').textContent='页面已上传 '+n+' / 6';
+}
+function render(){
+  var q=document.getElementById('queue'), pend=uploaded.filter(function(x){return x.slot===null});
+  document.getElementById('pickStat').textContent='JPG / PNG / WEBP · 已选 '+uploaded.length+' / 6 张';
+  document.getElementById('dlgSub').textContent='已匹配 '+uploaded.filter(function(x){return x.slot!==null}).length+' / '+uploaded.length+' · 顺序不对可直接互换或重排，无需重传';
+  if(!pend.length){q.className='queue empty';q.textContent=uploaded.length?'全部图片已分配，可在下方调整顺序':'尚未选择图片'}
+  else{
+    q.className='queue';
+    q.innerHTML=pend.map(function(x){
+      var idx=uploaded.indexOf(x)+1;
+      return '<div class="q-item'+(selQueue===x.id?' sel':'')+'" data-q="'+x.id+'" draggable="true"><div class="img">'+mediaHtml(x)+'<span class="num">'+idx+'</span></div><div class="fn"><span>'+esc(x.name)+'</span></div></div>';
+    }).join('');
+  }
+  var sh='';
+  for(var i=0;i<6;i++){
+    var it=itemBySlot(i), wrong=wrongSlot(it,i);
+    sh+='<div class="slot'+(it?'':' empty-slot')+(selSlot===i?' sel':'')+'" data-slot="'+i+'">';
+    sh+='<div class="slot-h"><span class="name">'+(i+1)+' · '+SLOTS[i].label+'</span><span class="acts">'+(it?'<button type="button" class="link" data-swap="'+i+'">互换</button><button type="button" class="link" data-remove="'+i+'">移除</button>':'')+'</span></div>';
+    sh+=it?'<div class="slot-img" draggable="true" data-drag="'+i+'">'+mediaHtml(it)+'</div>':'<div class="slot-img placeholder" data-emptyslot="'+i+'">拖入或点选分配</div>';
+    sh+=it?'<div class="slot-f"><span class="fn">'+esc(it.name)+'</span>'+(wrong?'<span class="bad">疑似错位</span>':'<span>'+esc(it.size)+'</span>')+'</div>':'<div class="slot-f"><span>待分配</span></div>';
+    sh+='</div>';
+  }
+  document.getElementById('slots').innerHTML=sh;
+  var bad=[];
+  for(var j=0;j<6;j++){var v=itemBySlot(j);if(wrongSlot(v,j))bad.push((j+1)+' 号')}
+  var hint=document.getElementById('hint');
+  if(uploaded.length && uploaded.every(function(x){return x.slot!==null})){
+    if(bad.length){hint.className='hint warn';hint.textContent=bad.join('、')+'视角疑似错位（文件名与位置不符），点两张卡片即可互换'}
+    else{hint.className='hint ok';hint.textContent='6 个视角已一一对应，可以确认上传'}
+  }else if(uploaded.length){
+    hint.className='hint warn';hint.textContent='还有 '+(uploaded.length-uploaded.filter(function(x){return x.slot!==null}).length)+' 张图片未分配，全部分配后才能确认上传';
+  }else{hint.className='hint ok';hint.textContent='上传后可在弹窗内自由调整顺序，确认后回填到 6 个视角。'}
+  var ok=uploaded.length>0&&uploaded.every(function(x){return x.slot!==null});
+  document.getElementById('confirmBtn').disabled=!ok;
+  var st=document.getElementById('footStatus');
+  st.textContent=uploaded.filter(function(x){return x.slot!==null}).length+' / '+uploaded.length+' 已对应';
+  st.className='status'+(uploaded.length&&!ok?' warn':'');
+}
+function expectedSlot(name){
+  var n=name.toLowerCase();
+  for(var i=0;i<6;i++){for(var k=0;k<SLOTS[i].kw.length;k++){if(n.indexOf(SLOTS[i].kw[k])>-1)return i}}
+  return -1;
+}
+function wrongSlot(it,slot){if(!it)return false;var e=expectedSlot(it.name);return e>=0&&e!==slot}
+function assign(item,slot){
+  var old=itemBySlot(slot);if(old)old.slot=null;
+  item.slot=slot;selQueue=null;selSlot=null;render();
+}
+function swapSlot(a,b){if(a===b)return;var x=itemBySlot(a),y=itemBySlot(b);if(x)x.slot=b;if(y)y.slot=a;selSlot=null;render()}
+function loadDemo(){
+  uploaded=KINDS.map(function(k,i){return {id:uid++,name:DEMO_NAMES[i],size:fmtSize((1.1+i*0.2)*1048576),svg:canSvg(k),url:null,slot:[0,2,1,3,4,5][i]}});
+  selQueue=null;selSlot=null;render();
+}
+function openDlg(){document.getElementById('ovl').classList.add('open');render()}
+function closeDlg(){document.getElementById('ovl').classList.remove('open');selQueue=null;selSlot=null}
+
+document.getElementById('trainRows').addEventListener('click',function(e){
+  var b=e.target.closest('[data-row]');if(!b)return;openDlg();
+});
+document.getElementById('batchBtn').addEventListener('click',openDlg);
+document.getElementById('barOpen').addEventListener('click',openDlg);
+document.getElementById('barDemo').addEventListener('click',function(){loadDemo();openDlg();toast('已载入 6 张演示图（2 / 3 号错位）')});
+document.getElementById('barClear').addEventListener('click',function(){uploaded=[];pageMedia={};selQueue=null;selSlot=null;renderRows();render();toast('已清空')});
+document.getElementById('xBtn').addEventListener('click',closeDlg);
+document.getElementById('cancelBtn').addEventListener('click',closeDlg);
+document.getElementById('ovl').addEventListener('click',function(e){if(e.target===this)closeDlg()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDlg()});
+document.getElementById('demoFill').addEventListener('click',function(){uploaded=[];loadDemo();toast('已载入 6 张演示图（2 / 3 号错位）')});
+document.getElementById('rePick').addEventListener('click',function(){document.getElementById('fileMulti').click()});
+document.getElementById('fileMulti').addEventListener('change',function(){
+  var fs=Array.prototype.slice.call(this.files||[]);this.value='';if(!fs.length)return;
+  var room=6-uploaded.length;
+  if(room<=0){toast('最多上传 6 张，请先移除部分图片');return}
+  if(fs.length>room){fs=fs.slice(0,room);toast('最多 6 张，已截取前 '+room+' 张')}
+  var left=fs.length;
+  fs.forEach(function(f,idx){
+    var r=new FileReader();
+    r.onload=function(){
+      uploaded.push({id:uid++,name:f.name,size:fmtSize(f.size),url:r.result,svg:'',slot:null});
+      if(--left===0){selQueue=null;selSlot=null;render();toast('已选择 '+fs.length+' 张，请分配到对应视角')}
+    };
+    r.readAsDataURL(f);
+  });
+});
+document.getElementById('autoFill').addEventListener('click',function(){
+  var pend=uploaded.filter(function(x){return x.slot===null}),i=0;
+  for(var s=0;s<6&&i<pend.length;s++){if(!itemBySlot(s))pend[i++].slot=s}
+  selQueue=null;selSlot=null;render();
+});
+document.getElementById('returnAll').addEventListener('click',function(){uploaded.forEach(function(x){x.slot=null});selQueue=null;selSlot=null;render()});
+document.getElementById('sortPick').addEventListener('click',function(){
+  uploaded.forEach(function(x,i){x.slot=i<6?i:null});selQueue=null;selSlot=null;render();toast('已按选择顺序重排');
+});
+document.getElementById('sortName').addEventListener('click',function(){
+  var matched=0;
+  uploaded.forEach(function(x){
+    var e=expectedSlot(x.name);
+    if(e>=0){var cur=itemBySlot(e);if(cur&&cur!==x)cur.slot=x.slot;x.slot=e;matched++}
+  });
+  selQueue=null;selSlot=null;render();toast(matched?'已按文件名关键词重排 '+matched+' 张':'文件名未含视角关键词，请手动互换');
+});
+
+document.getElementById('queue').addEventListener('click',function(e){
+  var it=e.target.closest('[data-q]');if(!it)return;
+  var id=Number(it.dataset.q);selQueue=(selQueue===id?null:id);selSlot=null;render();
+});
+document.getElementById('slots').addEventListener('click',function(e){
+  var rm=e.target.closest('[data-remove]');
+  if(rm){var i=Number(rm.dataset.remove),x=itemBySlot(i);if(x){x.slot=null;selSlot=null;render()}return}
+  var sw=e.target.closest('[data-swap]');
+  if(sw){var si=Number(sw.dataset.swap);selQueue=null;if(selSlot===null)selSlot=si;else if(selSlot===si)selSlot=null;else swapSlot(selSlot,si);render();return}
+  var sl=e.target.closest('[data-slot]');if(!sl)return;
+  var idx=Number(sl.dataset.slot);
+  if(selQueue!==null){var q=uploaded.filter(function(x){return x.id===selQueue})[0];if(q)assign(q,idx);return}
+  var cur=itemBySlot(idx);
+  if(selSlot!==null){if(selSlot===idx){selSlot=null;render()}else swapSlot(selSlot,idx);return}
+  if(selQueue===null&&!cur&&uploaded.filter(function(x){return x.slot===null}).length===1){
+    assign(uploaded.filter(function(x){return x.slot===null})[0],idx);
+  }
+});
+
+var dragId=null;
+document.addEventListener('dragstart',function(e){
+  var q=e.target.closest('[data-q]');
+  if(q){dragId='q:'+q.dataset.q;e.dataTransfer.setData('text/plain',dragId);return}
+  var s=e.target.closest('[data-drag]');
+  if(s){dragId='s:'+s.dataset.drag;e.dataTransfer.setData('text/plain',dragId)}
+});
+document.getElementById('slots').addEventListener('dragover',function(e){var s=e.target.closest('[data-slot]');if(s){e.preventDefault();s.classList.add('over')}});
+document.getElementById('slots').addEventListener('dragleave',function(e){var s=e.target.closest('[data-slot]');if(s)s.classList.remove('over')});
+document.getElementById('slots').addEventListener('drop',function(e){
+  var s=e.target.closest('[data-slot]');if(!s)return;
+  e.preventDefault();s.classList.remove('over');
+  var d=e.dataTransfer.getData('text/plain')||dragId;dragId=null;
+  var idx=Number(s.dataset.slot);
+  if(d&&d.indexOf('q:')===0){var item=uploaded.filter(function(x){return x.id===Number(d.slice(2))})[0];if(item)assign(item,idx)}
+  else if(d&&d.indexOf('s:')===0){swapSlot(Number(d.slice(2)),idx)}
+});
+document.getElementById('queue').addEventListener('dragover',function(e){e.preventDefault()});
+document.getElementById('queue').addEventListener('drop',function(e){
+  e.preventDefault();
+  var d=e.dataTransfer.getData('text/plain')||dragId;dragId=null;
+  if(d&&d.indexOf('s:')===0){var it=itemBySlot(Number(d.slice(2)));if(it){it.slot=null;selSlot=null;render()}}
+});
+document.querySelector('.pick-zone').addEventListener('dragover',function(e){e.preventDefault()});
+document.querySelector('.pick-zone').addEventListener('drop',function(e){
+  e.preventDefault();var fs=Array.prototype.slice.call(e.dataTransfer.files||[]);
+  if(!fs.length)return;
+  document.getElementById('fileMulti').files=e.dataTransfer.files;
+  document.getElementById('fileMulti').dispatchEvent(new Event('change',{bubbles:true}));
+});
+document.getElementById('confirmBtn').addEventListener('click',function(){
+  if(uploaded.some(function(x){return x.slot===null}))return;
+  for(var i=0;i<6;i++){var it=itemBySlot(i);if(it)pageMedia[SLOTS[i].key]={url:it.url,svg:it.svg,name:it.name}}
+  renderRows();closeDlg();toast('6 个视角已确认上传并回填');
+});
+
+renderRows();render();
+</script>
+</body>
+</html>

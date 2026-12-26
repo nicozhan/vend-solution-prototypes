@@ -99,8 +99,8 @@ select.input{appearance:none;padding-right:28px;cursor:pointer;background-image:
 /* Table */
 .table-wrap{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);overflow:auto}
 table{width:100%;min-width:900px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13px}
-th{position:sticky;top:0;z-index:1;height:32px;padding:0 13px;text-align:left;font-weight:500;color:var(--muted-foreground);background:color-mix(in oklch,var(--muted) 50%,var(--card));border-bottom:1px solid var(--border);white-space:nowrap}
-td{height:40px;padding:0 13px;border-bottom:1px solid var(--border);white-space:nowrap}
+th{position:sticky;top:0;z-index:1;height:34px;padding:0 13px;text-align:left;font-weight:500;color:var(--muted-foreground);background:color-mix(in oklch,var(--muted) 50%,var(--card));border-bottom:1px solid var(--border);white-space:nowrap}
+td{height:42px;padding:0 13px;border-bottom:1px solid var(--border);white-space:nowrap}
 tbody tr:last-child td{border-bottom:none}
 tbody tr:hover{background:color-mix(in oklch,var(--muted) 45%,transparent)}
 th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
@@ -130,7 +130,7 @@ tbody tr.on{background:color-mix(in oklch,var(--primary) 7%,transparent)}
 tbody tr.on:hover{background:color-mix(in oklch,var(--primary) 11%,transparent)}
 .check:indeterminate{background:var(--primary);border-color:var(--primary)}
 .check:indeterminate::before{transform:scale(1);clip-path:polygon(0 42%,100% 42%,100% 58%,0 58%)}
-.bulk-wrap{display:grid;grid-template-rows:0fr;margin-top:-12px;transition:grid-template-rows .18s ease,margin-top .18s ease}
+.bulk-wrap{display:grid;grid-template-rows:0fr;margin-top:-14px;transition:grid-template-rows .18s ease,margin-top .18s ease}
 .bulk-wrap.on{grid-template-rows:1fr;margin-top:0}
 .bulk-wrap>div{overflow:hidden;min-height:0}
 .bulk{display:flex;align-items:center;gap:6px;min-height:36px;padding:3px 6px 3px 12px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card)}
@@ -189,7 +189,7 @@ dialog[open]{animation:in .16s ease-out}
 .rotating{animation:spin .6s linear infinite}
 
 /* Page */
-.content{flex:1;min-width:0;height:100vh;display:flex;flex-direction:column;gap:12px;padding:20px 28px}
+.content{flex:1;min-width:0;height:100vh;display:flex;flex-direction:column;gap:14px;padding:24px 28px 20px}
 .page-head{display:flex;justify-content:space-between;align-items:center}
 .eyebrow{font-size:10.5px;line-height:1.4;font-weight:500;letter-spacing:.08em;color:var(--muted-foreground)}
 .page-head h1{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
@@ -375,7 +375,6 @@ body:not(.pv2-embed) .detail-host{left:var(--sidebar-width)}
     <div style="display:flex;align-items:center;gap:12px">
       <button class="icon-btn" id="trigger" aria-label="收起或展开侧栏"><svg class="ic"><use href="#i-panel"/></svg></button>
       <div>
-      <div class="eyebrow">PRODUCT CATALOG</div>
       <h1>预包装产品 2</h1>
       </div>
     </div>
@@ -715,7 +714,7 @@ body:not(.pv2-embed) .detail-host{left:var(--sidebar-width)}
     { k: 'currency', t: '交易货币', hidden: true }
   ];
   var DEFAULT_HIDDEN = COLS.filter(function (c) { return c.hidden; }).map(function (c) { return c.k; });
-  var COL_W = { sel: 4, name: 17, creator: 13, category: 8, sku: 12, brand: 11, price: 8, stock: 8, status: 15, createdBy: 13, currency: 9, setcol: 4 };
+  var COL_W = { sel: 4, name: 20, creator: 13, category: 8, sku: 14, brand: 11, price: 8, stock: 8, status: 10, createdBy: 13, currency: 9, setcol: 4 };
 
   /* ---------- 状态 ---------- */
   var FILTERS = { '商品分类': CATEGORIES, '状态': STATUSES };
@@ -738,9 +737,7 @@ body:not(.pv2-embed) .detail-host{left:var(--sidebar-width)}
     if (k === 'name') return '<span class="cust">' + logoHTML(c) + '<button class="cust-name" data-name="' + c.id + '">' + esc(c.name) + '</button></span>';
     if (k === 'creator') return personHTML(c.creator);
     if (k === 'brand') return brandHTML(c.brand);
-    if (k === 'status') return '<span class="status-cell"><span class="badge ' + STATUS_BADGE[c.status] + '">' + c.status + '</span>' +
-      '<button class="row-host" data-edit="' + c.id + '" title="编辑商品">' +
-      '<svg class="ic"><use href="#i-pencil"/></svg>编辑</button></span>';
+    if (k === 'status') return '<span class="status-cell"><span class="badge ' + STATUS_BADGE[c.status] + '">' + c.status + '</span></span>';
     if (k === 'price') return '¥' + esc(c.price);
     return esc(c[k]);
   }
@@ -1016,8 +1013,6 @@ body:not(.pv2-embed) .detail-host{left:var(--sidebar-width)}
     b.closest('tr').classList.toggle('on', b.checked);
   });
   tbody.addEventListener('click', function (e) {
-    var ed = e.target.closest('[data-edit]');
-    if (ed) { openDetail('edit', findRow(ed.dataset.edit)); return; }
     var n = e.target.closest('[data-name]');
     if (n) openDetail('view', findRow(n.dataset.name));
   });
@@ -1082,7 +1077,8 @@ body:not(.pv2-embed) .detail-host{left:var(--sidebar-width)}
     }
     if (d.type === 'p2-saved') {
       var p = d.data || {}, patch = {
-        name: p.name, category: p.category || '—', sku: p.sku || '', gtin: p.gtin || '',
+        name: p.name, category: p.category || '—', brand: p.brand || '—', plan: p.brand || '—',
+        sku: p.sku || '', gtin: p.gtin || '',
         price: p.price || '0.00', status: p.status || '待激活'
       };
       if (d.mode === 'create') {
