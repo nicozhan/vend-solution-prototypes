@@ -227,6 +227,8 @@ const ALIASES = {
   "/prepack-v2.html": "/backend/_shell/prepack-v2.html",
   "/prepack-detail-d.html": "/backend/_shell/prepack-detail-d.html",
   "/material-catalog.html": "/backend/_shell/material-catalog.html",
+  "/material-v2.html": "/backend/_shell/material-v2.html",
+  "/material-detail.html": "/backend/_shell/material-detail.html",
 };
 
 const stat = promisify(fs.stat);

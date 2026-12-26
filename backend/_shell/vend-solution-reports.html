@@ -163,9 +163,10 @@
   .prepack-v2-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
   body.pv2-fulltop .topbar{display:none}
   body.pv2-fulltop .prepack-v2-frame{height:100vh;height:100dvh}
-  /* 原料库：同目录 material-catalog.html 整页嵌入（embed=1 隐藏导出页侧栏，右侧 UI 完全复用） */
+  /* 原料库：同目录 material-v2.html 整页嵌入（embed=1 隐藏自带侧栏，格式与 prepackv2 一致） */
   .content.material-catalog-mode{padding:0;max-width:none}
   .material-catalog-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
+  body.pv2-fulltop .material-catalog-frame{height:100vh;height:100dvh}
   /* 商品模板：同目录 product-template/index.html 整页嵌入（embed=1 隐藏原型外壳） */
   .content.tpl-mode{padding:0;max-width:none}
   .tpl-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
@@ -4945,9 +4946,9 @@ function prepackCatalogPage(){
 function prepackV2Page(){
   return '<iframe id="prepackV2Frame" class="prepack-v2-frame" src="prepack-v2.html?embed=1" title="预包装产品 2" loading="eager"></iframe>';
 }
-/* 原料库：导出源码 03-原料库 整页嵌入（embed=1 隐藏导出页侧栏，右侧 UI 完全复用） */
+/* 原料库：与 prepackv2 同格式列表页 + 全页详情（embed=1 隐藏自带侧栏） */
 function materialCatalogPage(){
-  return '<iframe id="materialCatalogFrame" class="material-catalog-frame" src="material-catalog.html?embed=1" title="原料库" loading="eager"></iframe>';
+  return '<iframe id="materialCatalogFrame" class="material-catalog-frame" src="material-v2.html?embed=1" title="原料库" loading="eager"></iframe>';
 }
 function pp2Page(){
   return '<iframe id="pp2Frame" class="pp2-frame" src="prepack2/index.html" title="预包装 2.0" loading="eager"></iframe>';
@@ -5120,7 +5121,7 @@ function render(){
   document.getElementById('content').classList.toggle('nc-mode',state.sec==='notification');
   document.getElementById('content').classList.toggle('prepack-catalog-mode',state.sec==='catalog'&&state.mod==='prepack');
   document.getElementById('content').classList.toggle('prepack-v2-mode',state.sec==='catalog'&&state.mod==='prepackv2');
-  document.body.classList.toggle('pv2-fulltop',state.sec==='catalog'&&state.mod==='prepackv2');
+  document.body.classList.toggle('pv2-fulltop',state.sec==='catalog'&&(state.mod==='prepackv2'||state.mod==='material'));
   document.getElementById('content').classList.toggle('material-catalog-mode',state.sec==='catalog'&&state.mod==='material');
   document.getElementById('content').classList.toggle('pp2-mode',state.sec==='catalog'&&state.mod==='prepack2');
   document.getElementById('content').classList.toggle('tpl-mode',state.sec==='catalog'&&state.mod==='template');
