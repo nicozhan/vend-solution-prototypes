@@ -178,6 +178,9 @@
   /* 预包装 2.0：同目录 prepack2/index.html 整页嵌入，保留生产 UI */
   .content.pp2-mode{padding:0;max-width:none}
   .pp2-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
+  /* 现制商品 3.0：同目录 freshmade-v3.html 整页嵌入，沿用平台原 UI */
+  .content.freshmade-v3-mode{padding:0;max-width:none}
+  .freshmade-v3-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
   /* 预包装商品：同目录 prepack-catalog.html 整页嵌入（embed=1 隐藏导出页侧栏，列表与右侧抽屉完整保留） */
   .content.prepack-catalog-mode{padding:0;max-width:none}
   .prepack-catalog-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
@@ -200,6 +203,9 @@
   body.no-sub .sub-expand{display:none}
   .content.pay-mode{padding:0;max-width:none}
   .pay-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
+  /* 系统设置 · 平台原 UI 页面（企业信息 / 用户管理 / 角色权限）整页嵌入 */
+  .content.settings-platform-mode{padding:0;max-width:none}
+  .settings-platform-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
 
   /* 一级菜单 · 方案 A（shadcn Sidebar 语义 token） */
   .nav{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--sidebar);color:var(--sidebar-foreground);border-right:1px solid var(--sidebar-border);padding:12px 8px}
@@ -1102,6 +1108,7 @@
       <button class="nav-child" data-catsub="prepackv2"><span class="nc-dot"></span><span>预包装产品 2</span></button>
       <button class="nav-child" data-catsub="freshmadeui"><span class="nc-dot"></span><span>现制商品</span></button>
       <button class="nav-child" data-catsub="prepack2"><span class="nc-dot"></span><span>预包装 2.0</span></button>
+      <button class="nav-child" data-catsub="freshmadev3"><span class="nc-dot"></span><span>现制商品 3.0</span></button>
       <button class="nav-child" data-catsub="template"><span class="nc-dot"></span><span>商品模板</span></button>
       <button class="nav-child" data-catsub="material"><span class="nc-dot"></span><span>原料库</span></button>
     </div>
@@ -1330,7 +1337,7 @@ const SECTIONS={
   analytics:{name:'报表与分析',sub:'7 个模块 · 按优先级开放',foot:'P0 基础统计 · P1 需数据前提<br />P2 自定义分析',
     subs:MODULES.map(m=>({id:m.id,name:m.name,pri:m.pri}))},
   catalog:{name:'商品',sub:'预包装商品 · 现制商品',foot:'商品库 · 配方',
-    subs:[{id:'prepack',name:'预包装商品'},{id:'prepackv2',name:'预包装产品 2'},{id:'freshmadeui',name:'现制商品'},{id:'prepack2',name:'预包装 2.0'},{id:'template',name:'商品模板'},{id:'material',name:'原料库'}]},
+    subs:[{id:'prepack',name:'预包装商品'},{id:'prepackv2',name:'预包装产品 2'},{id:'freshmadeui',name:'现制商品'},{id:'prepack2',name:'预包装 2.0'},{id:'freshmadev3',name:'现制商品 3.0'},{id:'template',name:'商品模板'},{id:'material',name:'原料库'}]},
   machine:{name:'机器',sub:'设备资产 · 机器模板',foot:'设备资产<br />模板配置',
     subs:[{id:'list',name:'机器列表'},{id:'template',name:'机器模板'}]},
   /* 订单：整页嵌入 orders/index.html（保留生产 UI，iframe 隔离样式） */
@@ -1351,12 +1358,13 @@ const SECTIONS={
   /* 通知中心：通知列表 + 通知设置 + 系统消息管理（9.4 列表 / 9.5 新建发布），独立 Vite 项目经 iframe 承载 */
   notification:{name:'通知中心',sub:'',foot:'',flat:true,
     subs:[{id:'list',name:'通知列表'},{id:'settings',name:'通知设置'},{id:'messages',name:'系统消息管理'}]},
-  /* 支付管理：无二级菜单，页内 Tab 切换；内容由 payment/index.html 整页嵌入 */
-  payment:{name:'支付管理',sub:'支付渠道 · POS 设备',foot:'',flat:true,
-    subs:[{id:'config',name:'支付配置'},{id:'pos',name:'POS 设备管理'}]},
+  /* 支付管理：系统设置二级项，页内 Overview / Billing Tab；内容由 billing-v2.html 整页嵌入 */
+  payment:{name:'支付管理',sub:'计费与用量 · 订阅与积分',foot:'',flat:true,
+    subs:[{id:'overview',name:'Overview'},{id:'billing',name:'Billing'}]},
   settings:{name:'系统设置',sub:'',foot:'',
     subs:[{id:'taggroup',name:'标签&分组管理'},{id:'lang',name:'本地化和语言'},{id:'alertsettings',name:'告警和通知'},
-          {id:'localization',name:'Localization'},{id:'brandcomp',name:'品牌组件'},{id:'payment',name:'支付管理'}]},
+          {id:'localization',name:'Localization'},{id:'brandcomp',name:'品牌组件'},{id:'payment',name:'支付管理'},
+          {id:'company',name:'企业信息'},{id:'users',name:'用户管理'},{id:'roles',name:'角色权限'}]},
   brandcomp:{name:'品牌组件',sub:'品牌与型号 · 组件库',foot:'品牌组件原型<br />整页嵌入',
     subs:[{id:'models',name:'品牌 & 型号'},{id:'components',name:'组件库'}]},
   /* Localization: English source (en-US), standalone from Chinese settings */
@@ -5100,6 +5108,10 @@ function materialCatalogPage(){
 function pp2Page(){
   return '<iframe id="pp2Frame" class="pp2-frame" src="prepack2/index.html" title="预包装 2.0" loading="eager"></iframe>';
 }
+/* 现制商品 3.0：列表 + 新建/查看右侧抽屉，整页嵌入 */
+function freshmadeV3Page(){
+  return '<iframe id="freshmadeV3Frame" class="freshmade-v3-frame" src="freshmade-v3.html?embed=1" title="现制商品 3.0" loading="eager"></iframe>';
+}
 /* 商品模板：整页嵌入 product-template/index.html，embed=1 由宿主菜单接管导航 */
 function tplPage(){
   return '<iframe id="tplFrame" class="tpl-frame" src="product-template/index.html?embed=1" title="商品模板" loading="eager"></iframe>';
@@ -5177,11 +5189,13 @@ function bcGoto(id){
 }
 window.addEventListener('message',e=>{
   const d=e.data||{};
-  if(d.type==='pay:tab'&&state.sec==='payment'){
-    const tab=d.tab==='pos'?'pos':'config';
-    if(state.mod===tab) return;
-    /* 不重绘：避免 iframe 重载打断收款配置里的输入 */
-    state.mod=tab; paySync(tab);
+  if(d.type==='vendsolution:billing-ready'&&e.source){
+    try{ e.source.postMessage({type:'vendsolution:theme',dark:document.documentElement.classList.contains('dark')},'*'); }catch(err){}
+    return;
+  }
+  if(d.type==='vendsolution:billing-tab'&&(state.sec==='payment'||(state.sec==='settings'&&state.mod==='payment'))){
+    /* 不重绘：页内 Tab 切换只同步路由与标题，保留 iframe 内表单与筛选状态 */
+    paySync(d.tab);
     return;
   }
   if(d.type!=='clib:page'||state.sec!=='brandcomp'||!BC_PAGES[d.page]) return;
@@ -5190,16 +5204,24 @@ window.addEventListener('message',e=>{
   bcSync();
 });
 
-/* 支付管理：同目录 payment/index.html 整页嵌入，页内 Tab 与面包屑双向同步 */
+/* 系统设置 / 支付管理：Billing（计费与用量）整页嵌入，Overview / Billing 页内 Tab 与路由双向同步 */
+var BILLING_TAB='overview';
 function payPage(){
-  const tab=state.mod==='pos'?'pos':'config';
-  return '<iframe id="payFrame" class="pay-frame" src="payment/index.html?embed=1&tab='+tab+'" title="支付管理" loading="eager"></iframe>';
+  const tab=BILLING_TAB==='billing'?'billing':'overview';
+  return '<iframe id="payFrame" class="pay-frame" src="billing-v2.html?embed=1&tab='+tab+'&v=20261226b" title="系统设置 / 支付管理 · 计费与用量" loading="eager"></iframe>';
 }
 function paySync(tab){
-  const sub=SECTIONS.payment.subs.find(s=>s.id===tab)||SECTIONS.payment.subs[0];
-  document.getElementById('crumbs').innerHTML='支付管理 / <b>'+esc(sub.name)+'</b>';
-  document.title='VendSolution · '+esc(sub.name);
-  location.hash='#/payment/'+tab;
+  BILLING_TAB=tab==='billing'?'billing':'overview';
+  document.getElementById('crumbs').innerHTML='系统设置 / <b>支付管理</b>';
+  document.title='VendSolution · 支付管理';
+  location.hash='#/settings/payment'+(BILLING_TAB==='billing'?'/billing':'');
+}
+/* 系统设置 · 平台原 UI 页面：企业信息 / 用户管理 / 角色权限 */
+var SET_PLATFORM_FILES={company:'settings-company.html',users:'settings-users.html',roles:'settings-roles.html'};
+function settingsPlatformPage(){
+  var file=SET_PLATFORM_FILES[state.mod]||'settings-company.html';
+  var sub=(SECTIONS.settings.subs.find(s=>s.id===state.mod)||{name:'企业信息'});
+  return '<iframe id="settingsPlatformFrame" class="settings-platform-frame" src="'+file+'?embed=1&v=20261226c" title="系统设置 · '+esc(sub.name)+'" loading="eager"></iframe>';
 }
 
 function contentHTML(){
@@ -5209,12 +5231,12 @@ function contentHTML(){
   if(state.sec==='alert') return alertsPage();
   if(state.sec==='notification') return notificationPage();
   if(state.sec==='brandcomp') return bcPage();
-  if(state.sec==='payment') return payPage();
-  if(state.sec==='settings') return state.mod==='alertsettings'?alertSettingsPage():((state.mod==='lang'||state.mod==='matrix')?localizationPage():tagGroupAdminPage());
+  if(state.sec==='payment'||(state.sec==='settings'&&state.mod==='payment')) return payPage();
+  if(state.sec==='settings') return SET_PLATFORM_FILES[state.mod]?settingsPlatformPage():(state.mod==='alertsettings'?alertSettingsPage():((state.mod==='lang'||state.mod==='matrix')?localizationPage():tagGroupAdminPage()));
   if(state.sec==='localization') return elPage();
   if(state.role==='root') return pageHTML();
   if(state.sec==='analytics') return pageHTML();
-  if(state.sec==='catalog') return state.mod==='prepack'?prepackCatalogPage():(state.mod==='prepackv2'?prepackV2Page():(state.mod==='material'?materialCatalogPage():(state.mod==='prepack2'?pp2Page():(state.mod==='template'?tplPage():oldUIPage()))));
+  if(state.sec==='catalog') return state.mod==='prepack'?prepackCatalogPage():(state.mod==='prepackv2'?prepackV2Page():(state.mod==='material'?materialCatalogPage():(state.mod==='prepack2'?pp2Page():(state.mod==='freshmadev3'?freshmadeV3Page():(state.mod==='template'?tplPage():oldUIPage())))));
   if(state.sec==='machine') return state.mod==='template'?machineTemplatePage():machinePage();
   return '';
 }
@@ -5272,12 +5294,14 @@ function render(){
   document.body.classList.toggle('pv2-fulltop',state.sec==='catalog'&&(state.mod==='prepackv2'||state.mod==='material'));
   document.getElementById('content').classList.toggle('material-catalog-mode',state.sec==='catalog'&&state.mod==='material');
   document.getElementById('content').classList.toggle('pp2-mode',state.sec==='catalog'&&state.mod==='prepack2');
+  document.getElementById('content').classList.toggle('freshmade-v3-mode',state.sec==='catalog'&&state.mod==='freshmadev3');
   document.getElementById('content').classList.toggle('tpl-mode',state.sec==='catalog'&&state.mod==='template');
-  document.getElementById('content').classList.toggle('pay-mode',state.sec==='payment');
+  document.getElementById('content').classList.toggle('pay-mode',state.sec==='payment'||(state.sec==='settings'&&state.mod==='payment'));
+  document.getElementById('content').classList.toggle('settings-platform-mode',state.sec==='settings'&&!!SET_PLATFORM_FILES[state.mod]);
   document.getElementById('content').innerHTML=contentHTML();
   if(state.role==='admin' && state.sec==='analytics' && state.mod==='custom') updateBuilder();
   location.hash=state.role==='root'&&state.sec!=='alert'&&state.sec!=='notification'&&!isAlertSettings?'#/analytics/platform/'+state.rootRole+'/'+state.rootTab
-    :'#/'+state.sec+'/'+state.mod+(state.sec==='analytics'&&state.tab?'/'+state.tab:'');
+    :'#/'+state.sec+'/'+state.mod+(state.sec==='analytics'&&state.tab?'/'+state.tab:'')+((state.sec==='settings'&&state.mod==='payment'&&BILLING_TAB==='billing')?'/billing':'');
   if(isAlertSettings) openAlertSettingsModal();
   window.scrollTo(0,0);
 }
@@ -5296,8 +5320,10 @@ function showTab(mod,tab,role){
 
 function gotoSub(mod){
   state.tagOpen=false; SET.open=false;
-  if(mod==='localization'||mod==='brandcomp'||mod==='payment'){ setSection(mod); return; }
-  if(['localization','brandcomp','payment'].indexOf(state.sec)>=0 && ['taggroup','lang','alertsettings'].indexOf(mod)>=0){
+  if(mod==='localization'||mod==='brandcomp'){ setSection(mod); return; }
+  /* 系统设置 / 支付管理（Billing）：已在页面内时避免 iframe 重载丢失 Tab 与筛选状态 */
+  if(mod==='payment'&&document.getElementById('payFrame')&&(state.sec==='payment'||(state.sec==='settings'&&state.mod==='payment'))) return;
+  if(['localization','brandcomp','payment'].indexOf(state.sec)>=0 && ['taggroup','lang','alertsettings','payment'].indexOf(mod)>=0){
     state.sec='settings';
   }
   if(state.sec==='settings'&&mod==='alertsettings'&&state.mod===mod) return;
@@ -5305,6 +5331,7 @@ function gotoSub(mod){
   if(state.sec==='catalog'&&state.mod==='prepack'&&mod==='prepack'&&document.getElementById('prepackCatalogFrame')) return;
   if(state.sec==='catalog'&&state.mod==='prepackv2'&&mod==='prepackv2'&&document.getElementById('prepackV2Frame')) return;
   if(state.sec==='catalog'&&state.mod==='material'&&mod==='material'&&document.getElementById('materialCatalogFrame')) return;
+  if(state.sec==='catalog'&&state.mod==='freshmadev3'&&mod==='freshmadev3'&&document.getElementById('freshmadeV3Frame')) return;
   if(state.sec==='settings'&&mod==='alertsettings') saveAsReturn();
   /* 通知中心内切换二级：通知 iframe 由 postMessage 切换视图，避免重载丢失筛选与表单状态 */
   if(state.sec==='notification'&&document.getElementById('ncFrame')){
@@ -7904,6 +7931,7 @@ document.addEventListener('keydown',function(e){
   if(h && SECTIONS[h[1]]){
     const secId=h[1];
     state.sec=secId;
+    if(secId==='settings'&&h[2]==='payment') BILLING_TAB=h[3]==='billing'?'billing':'overview';
     if(secId==='analytics'){
       if(h[2]==='platform'){
         state.role='root'; state.mod='platform'; state.tab='platform';
@@ -7988,6 +8016,7 @@ function setTheme(dark){
   document.getElementById('themeVal').textContent=dark?'深色':'浅色';
   document.getElementById('themeIc').innerHTML=dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>';
   try{ localStorage.setItem('vendTheme',dark?'dark':'light'); }catch(err){}
+  document.querySelectorAll('iframe').forEach(function(f){ try{ f.contentWindow.postMessage({type:'vendsolution:theme',dark:dark},'*'); }catch(err){} });
 }
 document.addEventListener('click',function(e){
   if(!e.target.closest('#hostPopWrap')&&!e.target.closest('#sideBellBtn')&&!e.target.closest('.nav-pop')&&!e.target.closest('#acctBtn')&&!e.target.closest('#trialInfoBtn')){
@@ -8043,6 +8072,10 @@ window.addEventListener('message',function(e){
 });
 window.addEventListener('hashchange',function(){
   if(location.hash==='#/settings/alertsettings' && !(state.sec==='settings'&&state.mod==='alertsettings')) openAlertSettingsPage();
+  var m=location.hash.match(/^#\/settings\/(company|users|roles)(?:\/.*)?$/);
+  if(m && !(state.sec==='settings'&&state.mod===m[1])){
+    state.tagOpen=false; SET.open=false; state.sec='settings'; state.mod=m[1]; render();
+  }
 });
 </script>
 </body>

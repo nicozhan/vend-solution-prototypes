@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计费与用量 · VendSolution</title>
+<style>
+:root{
+  --background:oklch(1 0 0);--foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0);--card-foreground:oklch(0.145 0 0);
+  --popover:oklch(1 0 0);--popover-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375);--secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0);--muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0);--accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);--destructive-foreground:oklch(0.985 0 0);
+  --border:oklch(0.922 0 0);--input:oklch(0.922 0 0);--ring:oklch(0.708 0 0);
+  --chart-1:oklch(0.546 0.245 262.881);--chart-2:oklch(0.646 0.222 41.116);--chart-3:oklch(0.6 0.118 184.704);
+  --radius:0.875rem;--radius-sm:calc(var(--radius)*0.6);--radius-md:calc(var(--radius)*0.8);--radius-lg:var(--radius);--radius-xl:calc(var(--radius)*1.4);
+}
+.dark{
+  --background:oklch(0.145 0 0);--foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0);--card-foreground:oklch(0.985 0 0);
+  --popover:oklch(0.205 0 0);--popover-foreground:oklch(0.985 0 0);
+  --primary:oklch(0.546 0.245 262.881);--primary-foreground:oklch(0.985 0 0);
+  --secondary:oklch(0.269 0 0);--secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0);--muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.269 0 0);--accent-foreground:oklch(0.985 0 0);
+  --destructive:oklch(0.704 0.191 22.216);--destructive-foreground:oklch(0.985 0 0);
+  --border:oklch(1 0 0 / 12%);--input:oklch(1 0 0 / 16%);--ring:oklch(0.556 0 0);
+  --chart-1:oklch(0.623 0.214 259.815);--chart-2:oklch(0.696 0.17 162.48);--chart-3:oklch(0.706 0.183 293.541);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;color-scheme:light}
+html.dark{color-scheme:dark}
+body{margin:0;background:var(--background);color:var(--foreground);font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sp{flex:1}
+.num{font-variant-numeric:tabular-nums}
+
+/* Button */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 13px;border:1px solid transparent;border-radius:var(--radius-md);background:none;color:inherit;font:inherit;font-size:12.5px;font-weight:500;white-space:nowrap;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,color .15s,transform .1s}
+button{appearance:none}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 28%,transparent)}
+.btn-default{background:var(--primary);color:var(--primary-foreground)}
+.btn-default:hover{background:color-mix(in oklch,var(--primary) 88%,var(--foreground))}
+.btn-outline{border-color:var(--border);background:var(--card)}
+.btn-outline:hover{background:var(--muted)}
+.btn-ghost{color:var(--muted-foreground)}
+.btn-ghost:hover{background:var(--muted);color:var(--foreground)}
+.btn-link{height:auto;padding:0;border:0;border-radius:0;color:var(--primary);font-weight:500}
+.btn-link:hover{text-decoration:underline;text-underline-offset:3px}
+.btn-sm{height:28px;padding:0 10px;font-size:12px}
+
+/* Card / Separator */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-xl)}
+.sep{height:1px;border:0;background:var(--border);margin:30px 0 24px}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:4px;height:21px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--secondary);color:var(--secondary-foreground);font-size:11px;font-weight:500;white-space:nowrap}
+.badge-soft{background:color-mix(in oklch,var(--primary) 10%,var(--card));border-color:color-mix(in oklch,var(--primary) 25%,var(--border));color:var(--primary)}
+.badge-muted{background:var(--muted);color:var(--muted-foreground)}
+.badge-ai{background:color-mix(in oklch,var(--primary) 10%,var(--card));border-color:color-mix(in oklch,var(--primary) 22%,var(--border));color:var(--primary)}
+.badge-mkt{background:color-mix(in oklch,var(--chart-2) 12%,var(--card));border-color:color-mix(in oklch,var(--chart-2) 25%,var(--border));color:oklch(0.55 0.16 45)}
+
+/* Select (shadcn: trigger + popover) */
+.sel{position:relative;display:inline-flex}
+.sel-btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 12px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.sel-btn:hover{background:var(--muted)}
+.sel-btn .chev{width:13px;height:13px;color:var(--muted-foreground);transition:transform .15s}
+.sel.open .sel-btn .chev{transform:rotate(180deg)}
+.sel-pop{position:absolute;top:calc(100% + 5px);left:0;min-width:100%;z-index:40;padding:4px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);color:var(--popover-foreground);box-shadow:0 8px 24px color-mix(in oklch,var(--foreground) 12%,transparent);display:none}
+.sel.open .sel-pop{display:block}
+.sel-item{display:flex;align-items:center;gap:8px;width:100%;height:30px;padding:0 9px;border:0;border-radius:var(--radius-sm);background:none;color:inherit;font:inherit;font-size:12.5px;text-align:left;cursor:pointer;white-space:nowrap}
+.sel-item:hover{background:var(--accent);color:var(--accent-foreground)}
+.sel-item.sel-active{font-weight:600;color:var(--primary)}
+.sel-item .ck{width:13px;height:13px;margin-left:auto;color:var(--primary);opacity:0}
+.sel-item.sel-active .ck{opacity:1}
+.sel.right .sel-pop{left:auto;right:0}
+
+/* Page */
+.page{max-width:1140px;margin:0 auto;padding:30px 36px 56px}
+.page-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px}
+.page-hd h1{margin:0;font-size:21px;font-weight:650;letter-spacing:-.01em;line-height:1.35}
+.page-hd p{margin:4px 0 0;color:var(--muted-foreground);font-size:12.5px}
+.hd-act{display:flex;align-items:center;gap:10px}
+
+/* KPI grid */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.kpi{padding:19px 21px 17px;display:flex;flex-direction:column;min-height:136px}
+.kpi-t{color:var(--muted-foreground);font-size:12px;font-weight:500}
+.kpi-v{display:flex;align-items:baseline;gap:6px;margin-top:10px;font-size:27px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+.kpi-u{font-size:12px;font-weight:400;color:var(--muted-foreground)}
+.kpi-s{margin-top:4px;font-size:11.5px;color:var(--muted-foreground)}
+.kpi-f{display:flex;align-items:center;margin-top:auto;padding-top:12px}
+
+/* Section */
+.sec-t{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.sec-t h2{margin:0;font-size:16px;font-weight:620;letter-spacing:-.01em}
+.sec-t .hint{font-size:11.5px;color:var(--muted-foreground)}
+.panel{padding:20px 22px}
+
+/* Subscription rows */
+.sub-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--border)}
+.sub-row:first-child{padding-top:0}
+.sub-row .l .t{font-size:13px;font-weight:550}
+.sub-row .l .d{margin-top:2px;font-size:12px;color:var(--muted-foreground)}
+.sub-row .r{text-align:right;font-size:12.5px;color:var(--muted-foreground);white-space:nowrap}
+.sub-row .r b{color:var(--foreground);font-weight:600}
+.total-row{display:flex;align-items:center;justify-content:space-between;padding:16px 0 14px;font-size:13.5px;font-weight:600}
+.total-row .v{font-size:19px;font-weight:680;letter-spacing:-.01em}
+.pay-meta{display:flex;flex-wrap:wrap;gap:8px 26px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted-foreground)}
+.pay-meta b{color:var(--foreground);font-weight:550}
+.panel-ft{display:flex;justify-content:flex-end;margin-top:15px}
+
+/* Credits */
+.credit-balance{display:flex;align-items:baseline;gap:8px;margin:6px 0 18px}
+.credit-balance .v{font-size:28px;font-weight:680;letter-spacing:-.02em}
+.credit-balance .u{font-size:12.5px;color:var(--muted-foreground)}
+.credit-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.credit-item{padding:11px 13px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted)}
+.credit-item .k{font-size:11.5px;color:var(--muted-foreground)}
+.credit-item .v{margin-top:3px;font-size:15px;font-weight:620}
+.credit-ft{display:flex;align-items:center;gap:9px}
+
+/* Usage summary */
+.usage-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.usage-box{padding:13px 15px;border:1px solid var(--border);border-radius:var(--radius-md)}
+.usage-box .k{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted-foreground)}
+.usage-box .v{margin-top:5px;font-size:19px;font-weight:650}
+.usage-box .v small{font-size:11.5px;font-weight:400;color:var(--muted-foreground);margin-left:3px}
+.dot{width:7px;height:7px;border-radius:999px;background:var(--chart-1);flex:none}
+.dot.d2{background:var(--chart-2)}
+.dot.d3{background:var(--chart-3)}
+
+/* Chart */
+.chart-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.chart-hd .t{font-size:13px;font-weight:600}
+.chart-tools{display:flex;align-items:center;gap:8px}
+.chart-tools .lb{font-size:11.5px;color:var(--muted-foreground)}
+.chart-wrap{position:relative;width:100%;height:220px}
+.chart-wrap svg{width:100%;height:100%;display:block;overflow:visible}
+.grid-l{stroke:var(--border);stroke-width:1;stroke-dasharray:3 4}
+.axis-t{fill:var(--muted-foreground);font-size:10.5px;font-family:inherit}
+.chart-line{fill:none;stroke:var(--chart-1);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.chart-area{fill:url(#areaGrad)}
+.chart-pt{fill:var(--card);stroke:var(--chart-1);stroke-width:2;opacity:0;transition:opacity .12s}
+.chart-pt.on,.chart-wrap:hover .chart-pt.hv{opacity:1}
+.chart-tip{position:absolute;z-index:10;pointer-events:none;padding:6px 9px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);color:var(--popover-foreground);font-size:11.5px;box-shadow:0 6px 18px color-mix(in oklch,var(--foreground) 12%,transparent);white-space:nowrap;transform:translate(-50%,-110%)}
+
+/* Table */
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.table-wrap{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{height:36px;padding:0 14px;text-align:left;font-size:11.5px;font-weight:550;color:var(--muted-foreground);background:var(--muted)}
+thead th.r,tbody td.r{text-align:right}
+tbody td{height:40px;padding:0 14px;border-top:1px solid var(--border)}
+tbody tr:hover{background:color-mix(in oklch,var(--muted) 55%,transparent)}
+tbody td.neg{color:var(--destructive);font-weight:550}
+.tbl-ft{display:flex;justify-content:flex-end;margin-top:13px}
+
+/* Overlays */
+.mask{position:fixed;inset:0;z-index:60;background:color-mix(in oklch,var(--foreground) 42%,transparent);opacity:0;pointer-events:none;transition:opacity .16s}
+.mask.show{opacity:1;pointer-events:auto}
+.dlg{position:fixed;top:50%;left:50%;z-index:61;width:520px;max-width:calc(100vw - 32px);max-height:calc(100vh - 48px);display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--background);color:var(--foreground);box-shadow:0 20px 60px color-mix(in oklch,var(--foreground) 22%,transparent);transform:translate(-50%,-48%) scale(.985);opacity:0;pointer-events:none;transition:transform .16s,opacity .16s}
+.dlg.show{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+.dlg-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.dlg-hd h3{margin:0;font-size:15px;font-weight:620}
+.dlg-bd{padding:18px 20px;overflow:auto}
+.dlg-ft{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--border)}
+.sheet{position:fixed;top:0;right:0;z-index:61;width:560px;max-width:100vw;height:100vh;display:flex;flex-direction:column;background:var(--background);color:var(--foreground);border-left:1px solid var(--border);box-shadow:-12px 0 40px color-mix(in oklch,var(--foreground) 14%,transparent);transform:translateX(100%);transition:transform .2s cubic-bezier(.4,0,.2,1)}
+.sheet.show{transform:none}
+.pkg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pkg-opt{padding:14px;border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;transition:border-color .15s,background .15s}
+.pkg-opt:hover{background:var(--muted)}
+.pkg-opt.on{border-color:var(--primary);background:color-mix(in oklch,var(--primary) 8%,var(--card))}
+.pkg-opt .p{font-size:18px;font-weight:650}
+.pkg-opt .s{margin-top:3px;font-size:11.5px;color:var(--muted-foreground)}
+.field{margin-bottom:14px}
+.field label{display:block;margin-bottom:5px;font-size:12px;font-weight:550;color:var(--muted-foreground)}
+.input{width:100%;height:32px;padding:0 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);font:inherit;font-size:12.5px;outline:none}
+.input:focus{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 25%,transparent)}
+.muted{color:var(--muted-foreground)}
+.toast{position:fixed;right:22px;bottom:20px;z-index:80;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);color:var(--popover-foreground);font-size:12.5px;box-shadow:0 8px 26px color-mix(in oklch,var(--foreground) 14%,transparent);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s,transform .18s}
+.toast.show{opacity:1;transform:none}
+@media(max-width:860px){
+  .page{padding:22px 18px 40px}
+  .kpis,.usage-sum,.credit-list,.pkg{grid-template-columns:1fr}
+  .page-hd{flex-direction:column}
+  .chart-tools{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-hd">
+    <div>
+      <h1>计费与用量</h1>
+      <p>管理您的订阅、设备连接及积分消耗。</p>
+    </div>
+    <div class="hd-act">
+      <div class="sel" id="selCycle">
+        <button class="sel-btn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="cycleLbl">2026年12月</span><svg class="ic chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="sel-pop" role="listbox">
+          <button class="sel-item sel-active" type="button" data-v="2026-12">2026年12月<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+          <button class="sel-item" type="button" data-v="2026-11">2026年11月<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+          <button class="sel-item" type="button" data-v="2026-10">2026年10月<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI 2×2 -->
+  <div class="kpis">
+    <div class="card kpi">
+      <div class="kpi-t">月度订阅费用</div>
+      <div class="kpi-v num"><span id="kpiSub">¥ 1,280.00</span><span class="kpi-u">/月</span></div>
+      <div class="kpi-f"><button class="btn btn-link" type="button" data-open="subDetail">查看订阅明细 →</button></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-t">连接设备</div>
+      <div class="kpi-v num"><span id="kpiDev">328</span><span class="kpi-u">台</span></div>
+      <div class="kpi-s">正在计费</div>
+      <div class="kpi-f"><button class="btn btn-link" type="button" data-open="devices">查看设备 →</button></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-t">积分余额</div>
+      <div class="kpi-v num"><span id="kpiCredit">4,770</span><span class="kpi-u">积分</span></div>
+      <div class="kpi-f"><button class="btn btn-default btn-sm" type="button" data-open="topup">充值积分</button></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-t">本月预计费用</div>
+      <div class="kpi-v num"><span id="kpiEstimate">¥ 1,480.00</span></div>
+      <div class="kpi-f"><button class="btn btn-link" type="button" data-open="feeDetail">费用明细 →</button></div>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- 月度订阅 -->
+  <div class="sec-t"><h2>月度订阅</h2><span class="hint">当前账单周期 <b id="cycleHint">2026年12月</b></span></div>
+  <div class="card panel">
+    <div class="sub-row">
+      <div class="l"><div class="t">当前订阅计划</div><div class="d">Growth Plan</div></div>
+      <div class="r"><span class="badge badge-soft">生效中</span></div>
+    </div>
+    <div class="sub-row">
+      <div class="l"><div class="t">账号数量</div><div class="d">12 个有效账号</div></div>
+      <div class="r num">12 × ¥106.67 / 月</div>
+    </div>
+    <div class="sub-row">
+      <div class="l"><div class="t">连接设备</div><div class="d">328 台可计费设备</div></div>
+      <div class="r num">328 × ¥6 / 台 / 月</div>
+    </div>
+    <div class="total-row">
+      <span>预计月度订阅费用 <span class="muted" style="font-size:11.5px;font-weight:400">（设备连接费按实际台数于周期末结算）</span></span>
+      <span class="v num" id="subTotal">¥ 1,280.00</span>
+    </div>
+    <div class="pay-meta">
+      <span>下次扣款日期：<b>2027年1月1日</b></span>
+      <span>默认支付方式：<b>Mastercard •••• 4171</b></span>
+    </div>
+    <div class="panel-ft"><button class="btn btn-outline btn-sm" type="button" data-open="subDetail">查看订阅详情</button></div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- 积分账户 -->
+  <div class="sec-t"><h2>积分账户</h2></div>
+  <div class="card panel">
+    <div class="kpi-t">当前可用余额</div>
+    <div class="credit-balance num"><span class="v" id="creditBal">4,770</span><span class="u">积分</span></div>
+    <div class="credit-list">
+      <div class="credit-item"><div class="k">月度赠送积分</div><div class="v num">1,000 积分</div></div>
+      <div class="credit-item"><div class="k">购买积分</div><div class="v num">3,500 积分</div></div>
+      <div class="credit-item"><div class="k">活动赠送积分</div><div class="v num">270 积分</div></div>
+    </div>
+    <div class="credit-ft">
+      <button class="btn btn-default btn-sm" type="button" data-open="topup">充值积分</button>
+      <button class="btn btn-outline btn-sm" type="button" data-open="creditLog">查看积分交易记录</button>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- 本月功能消耗 -->
+  <div class="sec-t"><h2>本月功能消耗</h2></div>
+  <div class="usage-sum">
+    <div class="usage-box"><div class="k"><span class="dot d3"></span>总消耗</div><div class="v num" id="useTotal">2,150 <small>积分</small></div></div>
+    <div class="usage-box"><div class="k"><span class="dot"></span>AI 功能</div><div class="v num" id="useAi">1,650 <small>积分</small></div></div>
+    <div class="usage-box"><div class="k"><span class="dot d2"></span>营销功能</div><div class="v num" id="useMkt">500 <small>积分</small></div></div>
+  </div>
+  <div class="card panel">
+    <div class="chart-hd">
+      <div class="t">使用趋势</div>
+      <div class="chart-tools">
+        <span class="lb">分组</span>
+        <div class="sel" id="selGroup">
+          <button class="sel-btn" type="button"><span id="groupLbl">按功能</span><svg class="ic chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="sel-pop" role="listbox">
+            <button class="sel-item sel-active" type="button" data-v="feature">按功能<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+            <button class="sel-item" type="button" data-v="tenant">按租户<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+          </div>
+        </div>
+        <span class="lb">时间</span>
+        <div class="sel right" id="selGran">
+          <button class="sel-btn" type="button"><span id="granLbl">每日</span><svg class="ic chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="sel-pop" role="listbox">
+            <button class="sel-item sel-active" type="button" data-v="day">每日<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+            <button class="sel-item" type="button" data-v="week">每周<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-wrap" id="chartWrap">
+      <svg id="chart" viewBox="0 0 900 220" preserveAspectRatio="none" aria-label="积分消耗趋势"></svg>
+      <div class="chart-tip" id="chartTip" hidden></div>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- 用量明细 -->
+  <div class="sec-t"><h2>用量明细</h2></div>
+  <div class="tools">
+    <div class="sel" id="selDate">
+      <button class="sel-btn" type="button"><span id="dateLbl">日期</span><svg class="ic chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="sel-pop" role="listbox">
+        <button class="sel-item sel-active" type="button" data-v="">日期<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+        <button class="sel-item" type="button" data-v="12/26">12/26<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+        <button class="sel-item" type="button" data-v="12/25">12/25<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+        <button class="sel-item" type="button" data-v="12/24">12/24<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+      </div>
+    </div>
+    <div class="sel" id="selCat">
+      <button class="sel-btn" type="button"><span id="catLbl">功能分类</span><svg class="ic chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="sel-pop" role="listbox">
+        <button class="sel-item sel-active" type="button" data-v="">功能分类<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+        <button class="sel-item" type="button" data-v="AI">AI<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+        <button class="sel-item" type="button" data-v="营销">营销<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+      </div>
+    </div>
+    <div class="sel" id="selFeat">
+      <button class="sel-btn" type="button"><span id="featLbl">功能名称</span><svg class="ic chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="sel-pop" role="listbox">
+        <button class="sel-item sel-active" type="button" data-v="">功能名称<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+        <button class="sel-item" type="button" data-v="AI 商业顾问">AI 商业顾问<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+        <button class="sel-item" type="button" data-v="销售预测">销售预测<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+        <button class="sel-item" type="button" data-v="营销内容生成">营销内容生成<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+        <button class="sel-item" type="button" data-v="数据分析">数据分析<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+      </div>
+    </div>
+    <div class="sel" id="selTenant">
+      <button class="sel-btn" type="button"><span id="tenantLbl">租户</span><svg class="ic chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="sel-pop" role="listbox">
+        <button class="sel-item sel-active" type="button" data-v="">租户<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+        <button class="sel-item" type="button" data-v="nico test">nico test<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+        <button class="sel-item" type="button" data-v="ZIQIAN ZHANG">ZIQIAN ZHANG<svg class="ic ck" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></button>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-sm" type="button" id="clearFilter">重置</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>时间</th><th>分类</th><th>功能</th><th>租户</th><th class="r">数量</th><th class="r">消耗积分</th></tr></thead>
+      <tbody id="usageBody"></tbody>
+    </table>
+  </div>
+  <div class="tbl-ft"><button class="btn btn-link" type="button" data-open="allUsage">查看全部用量记录 →</button></div>
+</div>
+
+<!-- 遮罩 / Dialog / Sheet -->
+<div class="mask" id="ovl"></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true">
+  <div class="dlg-hd"><h3 id="dlgTitle"></h3><button class="btn btn-ghost btn-sm" type="button" data-close aria-label="关闭">✕</button></div>
+  <div class="dlg-bd" id="dlgBody"></div>
+  <div class="dlg-ft" id="dlgFoot"></div>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="dlg-hd"><h3 id="sheetTitle"></h3><button class="btn btn-ghost btn-sm" type="button" data-close aria-label="关闭">✕</button></div>
+  <div class="dlg-bd" id="sheetBody"></div>
+  <div class="dlg-ft"><button class="btn btn-outline btn-sm" type="button" data-close>关闭</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CYCLES={
+  '2026-12':{label:'2026年12月',sub:'¥ 1,280.00',dev:328,credit:4770,estimate:'¥ 1,480.00',total:2150,ai:1650,mkt:500,
+    rows:[
+      ['12/26','AI','AI 商业顾问','nico test','1 次',-10],
+      ['12/26','AI','销售预测','ZIQIAN ZHANG','1 次',-15],
+      ['12/25','营销','营销内容生成','nico test','1 次',-20],
+      ['12/24','AI','数据分析','ZIQIAN ZHANG','1 次',-10]
+    ]},
+  '2026-11':{label:'2026年11月',sub:'¥ 1,280.00',dev:312,credit:4120,estimate:'¥ 1,412.00',total:1980,ai:1480,mkt:500,
+    rows:[
+      ['11/30','AI','销售预测','nico test','1 次',-15],
+      ['11/28','营销','营销内容生成','ZIQIAN ZHANG','2 次',-40],
+      ['11/26','AI','数据分析','nico test','1 次',-10]
+    ]},
+  '2026-10':{label:'2026年10月',sub:'¥ 1,280.00',dev:296,credit:3520,estimate:'¥ 1,356.00',total:1740,ai:1290,mkt:450,
+    rows:[
+      ['10/29','AI','AI 商业顾问','ZIQIAN ZHANG','1 次',-10],
+      ['10/27','营销','营销内容生成','nico test','1 次',-20],
+      ['10/22','AI','销售预测','nico test','1 次',-15]
+    ]}
+};
+const TRENDS={
+  'feature|day':[500,500,900,1100,1500,1750,1200,1150,1320],
+  'feature|week':[620,1180,1520,1400],
+  'tenant|day':[380,520,760,980,1120,1340,1180,1260,1410],
+  'tenant|week':[700,1050,1280,1460]
+};
+const AXIS={'feature|day':['12/1','12/5','12/10','12/15','12/20','12/22','12/24','12/25','12/26'],
+  'feature|week':['第1周','第2周','第3周','第4周'],
+  'tenant|day':['12/1','12/5','12/10','12/15','12/20','12/22','12/24','12/25','12/26'],
+  'tenant|week':['第1周','第2周','第3周','第4周']};
+
+let cycle='2026-12', group='feature', gran='day', pkg=3500, bonus=0;
+const filters={date:'',cat:'',feat:'',tenant:''};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>Number(n).toLocaleString('zh-CN');
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* Select 组件 */
+function closeSels(){$$('.sel.open').forEach(s=>{s.classList.remove('open');s.querySelector('.sel-btn').setAttribute('aria-expanded','false');});}
+$$('.sel').forEach(sel=>{
+  sel.querySelector('.sel-btn').addEventListener('click',e=>{e.stopPropagation();const on=sel.classList.contains('open');closeSels();sel.classList.toggle('open',!on);sel.querySelector('.sel-btn').setAttribute('aria-expanded',String(!on));});
+  sel.querySelectorAll('.sel-item').forEach(it=>it.addEventListener('click',e=>{
+    e.stopPropagation();
+    sel.querySelectorAll('.sel-item').forEach(x=>x.classList.remove('sel-active'));
+    it.classList.add('sel-active');
+    const val=it.dataset.v;
+    const id=sel.id;
+    if(id==='selCycle'){cycle=val;$('#cycleLbl').textContent=CYCLES[val].label;$('#cycleHint').textContent=CYCLES[val].label;}
+    else if(id==='selGroup'){group=val;$('#groupLbl').textContent=it.textContent.trim();}
+    else if(id==='selGran'){gran=val;$('#granLbl').textContent=it.textContent.trim();}
+    else if(id==='selDate'){filters.date=val;$('#dateLbl').textContent=val||'日期';}
+    else if(id==='selCat'){filters.cat=val;$('#catLbl').textContent=val||'功能分类';}
+    else if(id==='selFeat'){filters.feat=val;$('#featLbl').textContent=val||'功能名称';}
+    else if(id==='selTenant'){filters.tenant=val;$('#tenantLbl').textContent=val||'租户';}
+    closeSels();render();
+  }));
+});
+document.addEventListener('click',closeSels);
+
+/* 主数据渲染 */
+function render(){
+  const d=CYCLES[cycle];
+  $('#kpiSub').textContent=d.sub;$('#subTotal').textContent=d.sub;
+  $('#kpiDev').textContent=d.dev;$('#kpiEstimate').textContent=d.estimate;
+  $('#kpiCredit').textContent=fmt(d.credit+bonus);
+  $('#creditBal').textContent=fmt(d.credit+bonus);
+  $('#useTotal').innerHTML=fmt(d.total)+' <small>积分</small>';
+  $('#useAi').innerHTML=fmt(d.ai)+' <small>积分</small>';
+  $('#useMkt').innerHTML=fmt(d.mkt)+' <small>积分</small>';
+  const rows=d.rows.filter(r=>(!filters.date||r[0]===filters.date)&&(!filters.cat||r[1]===filters.cat)&&(!filters.feat||r[2]===filters.feat)&&(!filters.tenant||r[3]===filters.tenant));
+  $('#usageBody').innerHTML=rows.length?rows.map(r=>'<tr><td class="num">'+esc(r[0])+'</td><td><span class="badge '+(r[1]==='AI'?'badge-ai':'badge-mkt')+'">'+esc(r[1])+'</span></td><td>'+esc(r[2])+'</td><td class="muted">'+esc(r[3])+'</td><td class="r num">'+esc(r[4])+'</td><td class="r num neg">'+r[5]+'</td></tr>').join('')
+    :'<tr><td colspan="6" style="text-align:center;height:76px;color:var(--muted-foreground)">当前筛选条件下暂无用量记录</td></tr>';
+  drawChart();
+}
+$('#clearFilter').addEventListener('click',()=>{
+  Object.keys(filters).forEach(k=>filters[k]='');
+  $('#dateLbl').textContent='日期';$('#catLbl').textContent='功能分类';$('#featLbl').textContent='功能名称';$('#tenantLbl').textContent='租户';
+  [['selDate','日期'],['selCat','功能分类'],['selFeat','功能名称'],['selTenant','租户']].forEach(([id])=>{
+    const items=$$('#'+id+' .sel-item');items.forEach((it,idx)=>it.classList.toggle('sel-active',idx===0));
+  });
+  render();
+});
+
+/* 折线图 */
+function drawChart(){
+  const key=group+'|'+gran, vals=TRENDS[key], labels=AXIS[key], W=Math.max(640,$('#chartWrap').clientWidth||900), H=220, L=52, R=16, T=14, B=30;
+  const max=2000, x=i=>L+i*(W-L-R)/(vals.length-1), y=v=>T+(1-v/max)*(H-T-B);
+  const line=vals.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+  const area=line+' L'+x(vals.length-1).toFixed(1)+','+(H-B)+' L'+x(0).toFixed(1)+','+(H-B)+' Z';
+  let svg='<defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--chart-1)" stop-opacity=".16"/><stop offset="100%" stop-color="var(--chart-1)" stop-opacity="0"/></linearGradient></defs>';
+  [0,500,1000,1500,2000].forEach(v=>{
+    svg+='<line class="grid-l" x1="'+L+'" y1="'+y(v)+'" x2="'+(W-R)+'" y2="'+y(v)+'"/>';
+    svg+='<text class="axis-t" x="'+(L-9)+'" y="'+(y(v)+3.5)+'" text-anchor="end">'+v+'</text>';
+  });
+  labels.forEach((lb,i)=>{svg+='<text class="axis-t" x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+lb+'</text>';});
+  svg+='<path class="chart-area" d="'+area+'"/><path class="chart-line" d="'+line+'"/>';
+  vals.forEach((v,i)=>{svg+='<circle class="chart-pt'+(i===vals.length-1?' on':'')+'" data-i="'+i+'" data-v="'+v+'" data-lb="'+labels[i]+'" cx="'+x(i)+'" cy="'+y(v)+'" r="4"/>';});
+  const el=$('#chart');el.setAttribute('viewBox','0 0 '+W+' '+H);el.innerHTML=svg;
+  $$('#chart .chart-pt').forEach(pt=>pt.addEventListener('mouseenter',()=>{
+    const tip=$('#chartTip'), r=pt.getBoundingClientRect(), wrap=$('#chartWrap').getBoundingClientRect();
+    tip.textContent=pt.dataset.lb+' · '+pt.dataset.v+' 积分';
+    tip.style.left=(r.left-wrap.left+r.width/2)+'px';tip.style.top=(r.top-wrap.top)+'px';
+    tip.hidden=false;
+  }));
+  $('#chartWrap').addEventListener('mouseleave',()=>{$('#chartTip').hidden=true;});
+}
+
+/* 弹窗 / 抽屉 */
+function closeAll(){closeSels();$('#ovl').classList.remove('show');$('#dlg').classList.remove('show');$('#sheet').classList.remove('show');}
+function openDlg(title,body,foot){$('#dlgTitle').textContent=title;$('#dlgBody').innerHTML=body;$('#dlgFoot').innerHTML=foot||'<button class="btn btn-outline btn-sm" type="button" data-close>关闭</button>';$('#ovl').classList.add('show');$('#dlg').classList.add('show');}
+function openSheet(title,body){$('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=body;$('#ovl').classList.add('show');$('#sheet').classList.add('show');}
+$('#ovl').addEventListener('click',closeAll);
+$$('[data-close]').forEach(b=>b.addEventListener('click',closeAll));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+
+function tableHTML(headers,rows){return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th'+(h[1]?' class="'+h[1]+'"':'')+'>'+h[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===r.length-1&&String(c).startsWith('-')?' class="r num neg"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
+
+const VIEWS={
+  subDetail:{type:'dlg',title:'订阅明细',body:()=>'<div class="sub-row"><div class="l"><div class="t">Growth Plan</div><div class="d">当前订阅计划 · 生效中</div></div><div class="r num">¥ 1,280.00 / 月</div></div><div class="sub-row"><div class="l"><div class="t">账号数量</div><div class="d">12 个有效账号</div></div><div class="r num">12 × ¥106.67 / 月</div></div><div class="sub-row"><div class="l"><div class="t">连接设备</div><div class="d">328 台可计费设备</div></div><div class="r num">328 × ¥6 / 台 / 月</div></div><p class="muted" style="font-size:12px;margin-top:14px">下次扣款日期：2027年1月1日 · 默认支付方式：Mastercard •••• 4171</p>'},
+  devices:{type:'sheet',title:'连接设备',body:()=>'<p class="muted" style="margin:0 0 14px;font-size:12px">共 328 台正在计费设备，以下展示最近活跃设备。</p>'+tableHTML([['设备编号'],['点位'],['计费状态'],['本月连接天数', 'r']],[['VM-1001','上海静安 A 座','<span class="badge badge-soft">计费中</span>','26'],['VM-1004','上海静安 B 座','<span class="badge badge-soft">计费中</span>','26'],['CM-2001','深圳南山门店','<span class="badge badge-soft">计费中</span>','24'],['VM-3001','北京朝阳门店','<span class="badge badge-soft">计费中</span>','26']])},
+  feeDetail:{type:'dlg',title:'费用明细',body:()=>'<div class="sub-row"><div class="l"><div class="t">月度订阅费</div><div class="d">Growth Plan · 12 个账号</div></div><div class="r num">¥ 1,280.00</div></div><div class="sub-row"><div class="l"><div class="t">设备连接费</div><div class="d">328 台 × ¥6 / 台 / 月（预估）</div></div><div class="r num">¥ 196.00</div></div><div class="sub-row"><div class="l"><div class="t">积分超额费用</div><div class="d">本月功能消耗 2,150 积分</div></div><div class="r num">¥ 4.00</div></div><div class="total-row"><span>本月预计费用</span><span class="v num">¥ 1,480.00</span></div>'},
+  creditLog:{type:'sheet',title:'积分交易记录',body:()=>tableHTML([['时间'],['类型'],['说明'],['积分','r']],[['12/01','<span class="badge badge-muted">月度赠送</span>','12 月赠送积分','<span style="color:var(--primary)">+1,000</span>'],['12/08','<span class="badge badge-muted">购买积分</span>','积分包 · 3,500 积分','<span style="color:var(--primary)">+3,500</span>'],['12/15','<span class="badge badge-muted">活动赠送</span>','年终活动奖励','<span style="color:var(--primary)">+270</span>'],['12/20','<span class="badge badge-muted">功能消耗</span>','AI 与营销功能累计','-2,150']])},
+  allUsage:{type:'sheet',title:'全部用量记录',body:()=>tableHTML([['时间'],['分类'],['功能'],['数量'],['消耗积分','r']],[['12/26','AI','AI 商业顾问','1 次','-10'],['12/26','AI','销售预测','1 次','-15'],['12/25','营销','营销内容生成','1 次','-20'],['12/24','AI','数据分析','1 次','-10'],['12/23','AI','销售预测','1 次','-15'],['12/22','营销','营销内容生成','1 次','-20'],['12/21','AI','AI 商业顾问','1 次','-10']])}
+};
+$$('[data-open]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.open;
+  if(k==='topup'){pkg=3500;openDlg('充值积分',
+    '<div class="field"><label>选择积分包</label><div class="pkg">'+
+      [[1000,'¥ 100'],[3500,'¥ 300'],[10000,'¥ 800']].map(([n,p])=>'<div class="pkg-opt'+(n===pkg?' on':'')+'" data-pkg="'+n+'"><div class="p num">'+fmt(n)+'</div><div class="s">'+p+' · 积分</div></div>').join('')+
+    '</div></div><div class="field"><label>支付方式</label><div class="input" style="display:flex;align-items:center">Mastercard •••• 4171</div></div><p class="muted" style="font-size:11.5px;margin:0">充值后积分即时到账，可用于 AI 与营销功能消耗。</p>',
+    '<button class="btn btn-outline btn-sm" type="button" data-close>取消</button><button class="btn btn-default btn-sm" type="button" id="doTopup">确认充值</button>');
+    $$('.pkg-opt').forEach(o=>o.addEventListener('click',()=>{$$('.pkg-opt').forEach(x=>x.classList.remove('on'));o.classList.add('on');pkg=Number(o.dataset.pkg);}));
+    $('#doTopup').addEventListener('click',()=>{bonus+=pkg;closeAll();render();toast('已充值 '+fmt(pkg)+' 积分');});
+    return;
+  }
+  const v=VIEWS[k];if(!v)return;
+  if(v.type==='dlg')openDlg(v.title,v.body());else openSheet(v.title,v.body());
+}));
+render();
+</script>
+</body>
+</html>

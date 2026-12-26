@@ -231,6 +231,14 @@ const ALIASES = {
   "/material-detail.html": "/backend/_shell/material-detail.html",
   "/notification-v2.html": "/backend/_shell/notification-v2.html",
   "/alert-settings-v2.html": "/backend/_shell/alert-settings-v2.html",
+  "/billing.html": "/backend/_shell/billing.html",
+  "/billing-v2.html": "/backend/_shell/billing-v2.html",
+  "/settings-company.html": "/backend/_shell/settings-company.html",
+  "/settings-users.html": "/backend/_shell/settings-users.html",
+  "/settings-roles.html": "/backend/_shell/settings-roles.html",
+  "/freshmade-v3.html": "/backend/_shell/freshmade-v3.html",
+  "/freshmade-v3-detail.html": "/backend/_shell/freshmade-v3-detail.html",
+  "/freshmade-v3-drawer.html": "/backend/_shell/freshmade-v3-drawer.html",
 };
 
 const stat = promisify(fs.stat);
