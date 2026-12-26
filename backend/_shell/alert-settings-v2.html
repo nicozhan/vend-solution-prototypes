@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>告警与通知设置</title>
+<style>
+:root{
+  --background:oklch(1 0 0);--foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0);--card-foreground:oklch(0.145 0 0);
+  --popover:oklch(1 0 0);--popover-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375);--secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0);--muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0);--accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --border:oklch(0.922 0 0);--input:oklch(0.922 0 0);--ring:oklch(0.708 0 0);
+  --sidebar:oklch(0.985 0 0);--sidebar-foreground:oklch(0.145 0 0);--sidebar-primary:oklch(0.546 0.245 262.881);--sidebar-primary-foreground:oklch(0.97 0.014 254.604);--sidebar-accent:oklch(0.97 0 0);--sidebar-accent-foreground:oklch(0.205 0 0);--sidebar-border:oklch(0.922 0 0);--sidebar-ring:oklch(0.708 0 0);
+  --radius:0.875rem;--radius-sm:calc(var(--radius)*0.6);--radius-md:calc(var(--radius)*0.8);--radius-lg:var(--radius);--radius-xl:calc(var(--radius)*1.4);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+html{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;color-scheme:light}
+body{margin:0;background:var(--background);color:var(--foreground);font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.muted{color:var(--muted-foreground)}
+.sp{flex:1}
+button{appearance:none;font:inherit}
+
+/* Button */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 10px;border:1px solid transparent;border-radius:var(--radius-md);background:none;color:inherit;font-size:12px;line-height:1.6;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{color:inherit}
+.btn:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.btn:disabled{pointer-events:none;opacity:.5}
+.btn-default{background:var(--primary);color:var(--primary-foreground)}
+.btn-default:hover{background:color-mix(in oklch,var(--primary) 85%,transparent)}
+.btn-outline{border-color:var(--border)}
+.btn-outline:hover{background:var(--muted)}
+.btn-ghost:hover{background:var(--muted)}
+.btn-icon{width:28px;padding:0}
+.btn-sm{height:24px;padding:0 8px;font-size:11.5px}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border:1px solid transparent;border-radius:999px;font-size:11px;line-height:1;font-weight:500;white-space:nowrap}
+.badge-secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.badge-outline{border-color:var(--border);color:var(--muted-foreground)}
+.badge-soft{background:color-mix(in oklch,var(--primary) 10%,var(--card));color:var(--primary)}
+.badge-destructive{background:color-mix(in oklch,var(--destructive) 12%,var(--card));color:var(--destructive)}
+.dot{width:6px;height:6px;border-radius:50%;flex:none}
+.dot.严重{background:var(--destructive)}
+.dot.高{background:oklch(0.62 0.19 35)}
+.dot.中{background:oklch(0.72 0.15 75)}
+.dot.提示{background:oklch(0.58 0.12 155)}
+
+/* Input / Switch / Checkbox */
+.input{height:28px;width:100%;padding:0 9px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);color:var(--foreground);font:inherit;font-size:12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.input.invalid{border-color:var(--destructive)}
+.field{display:flex;flex-direction:column;gap:5px}
+.field-label{font-size:12px;font-weight:500}
+.check{appearance:none;width:16px;height:16px;margin:0;border:1px solid var(--input);border-radius:4px;background:var(--background);display:inline-grid;place-content:center;cursor:pointer;flex:none}
+.check::before{content:"";width:10px;height:10px;background:#fff;clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%);transform:scale(0);transition:transform .1s}
+.check:checked{background:var(--primary);border-color:var(--primary)}
+.check:checked::before{transform:scale(1)}
+.sw{appearance:none;width:32px;height:18px;border-radius:999px;border:1px solid var(--input);background:var(--input);position:relative;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--card);transition:transform .15s}
+.sw:checked{background:var(--primary);border-color:var(--primary)}
+.sw:checked::after{transform:translateX(14px)}
+.sep{height:1px;width:100%;background:var(--border);border:0;margin:0}
+
+/* Dialog / Sheet */
+.overlay{position:fixed;inset:0;z-index:80;background:color-mix(in oklch,var(--foreground) 38%,transparent);display:none}
+.overlay.show{display:flex;align-items:center;justify-content:center}
+.overlay.sheet-overlay{justify-content:flex-end}
+.dlg{width:min(1060px,calc(100vw - 48px));height:min(650px,calc(100vh - 48px));background:var(--background);border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:0 18px 48px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden}
+.dlg-hd{height:56px;padding:0 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex:none}
+.dlg-hd h1{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.dlg-hd .desc{font-size:12px;color:var(--muted-foreground)}
+.dlg-body{flex:1;min-height:0;display:grid;grid-template-columns:224px minmax(0,1fr)}
+.dlg-ft{height:52px;padding:0 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;flex:none;background:var(--background)}
+.dlg-ft .acts{display:flex;gap:8px;margin-left:auto}
+.dirty-txt{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted-foreground)}
+.dirty-txt .dot{background:oklch(0.72 0.15 75)}
+
+/* Sidebar 分类 */
+.nav{padding:12px 10px;border-right:1px solid var(--border);background:var(--sidebar);display:flex;flex-direction:column;gap:2px;overflow:auto}
+.nav-item{position:relative;display:flex;align-items:center;gap:9px;width:100%;height:38px;padding:0 10px;border:1px solid transparent;border-radius:var(--radius-md);background:none;color:var(--sidebar-foreground);font-size:12.5px;text-align:left;cursor:pointer}
+.nav-item:hover{background:var(--sidebar-accent)}
+.nav-item.active{background:var(--card);border-color:var(--sidebar-border);font-weight:500;color:var(--foreground)}
+.nav-item.active:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--sidebar-primary)}
+.nav-item .ic{color:var(--muted-foreground)}
+.nav-item.active .ic{color:var(--primary)}
+.nav-item .cnt{margin-left:auto;font-size:11px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.nav-sec{padding:10px 10px 6px;font-size:11px;color:var(--muted-foreground)}
+
+/* 内容区 */
+.content{min-width:0;overflow:auto;padding:20px 24px 24px;background:var(--background)}
+.mod-hd{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.mod-hd h2{margin:0;font-size:15px;font-weight:600}
+.mod-hd .desc{font-size:12px;color:var(--muted-foreground)}
+.mod-hd .acts{display:flex;gap:6px;margin-left:auto}
+.rows{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);overflow:hidden}
+.row{border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:0}
+.row-main{display:flex;align-items:center;gap:16px;min-height:56px;padding:0 16px}
+.row-main:hover{background:color-mix(in oklch,var(--muted) 45%,transparent)}
+.row-l{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.row-l .nm{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-l .code{font-size:11px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.row-l .lv{font-size:11px;color:var(--muted-foreground)}
+
+/* 固定 300px 右侧控件列：参数区 | 策略按钮 | Switch */
+.rail{width:300px;flex:none;display:grid;grid-template-columns:minmax(0,1fr) 28px 32px;gap:8px;align-items:center}
+.params{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.params .pf{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.params .pl{font-size:11px;color:var(--muted-foreground);white-space:nowrap}
+.params .num{display:inline-flex;align-items:center;gap:4px}
+.params .num input{width:58px;height:26px;padding:0 7px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);color:var(--foreground);font:inherit;font-size:12px;text-align:right;font-variant-numeric:tabular-nums;outline:none}
+.params .num input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.params .num input.invalid{border-color:var(--destructive)}
+.params .unit{font-size:11px;color:var(--muted-foreground);min-width:14px}
+.params .evt,.params .sum{font-size:11px;color:var(--muted-foreground);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rail-act{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:var(--radius-md);background:none;color:var(--muted-foreground);cursor:pointer}
+.rail-act:hover{background:var(--muted);color:var(--foreground)}
+.rail-act.ov{color:var(--primary);background:color-mix(in oklch,var(--primary) 10%,var(--card))}
+.rail-sw{display:flex;justify-content:flex-end}
+.row-sub{padding:0 16px 14px 16px}
+.row-sub-inner{margin-left:auto;width:360px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted)}
+.row-sub-t{font-size:11px;font-weight:500;color:var(--muted-foreground);margin-bottom:7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid var(--border);border-radius:999px;background:var(--background);color:var(--muted-foreground);font-size:11px;cursor:pointer}
+.chip.sel{border-color:color-mix(in oklch,var(--primary) 35%,var(--border));background:color-mix(in oklch,var(--primary) 10%,var(--card));color:var(--primary);font-weight:500}
+.sub-list{display:flex;flex-direction:column;gap:6px}
+.sub-list .pf{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sub-list .pl{font-size:11px;color:var(--muted-foreground)}
+.sub-list .num input{width:66px;height:26px;padding:0 7px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);color:var(--foreground);font:inherit;font-size:12px;text-align:right;font-variant-numeric:tabular-nums;outline:none}
+.sub-list .num input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.sub-list .num input.invalid{border-color:var(--destructive)}
+.sub-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* 子 Dialog / Sheet */
+.sub-dlg{width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--background);border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:0 18px 48px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden}
+.sub-sheet{width:min(400px,100vw);height:100%;border:0;border-radius:var(--radius-xl) 0 0 var(--radius-xl);box-shadow:-12px 0 40px rgba(0,0,0,.16);display:flex;flex-direction:column;background:var(--background)}
+.sub-hd{height:56px;padding:0 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex:none}
+.sub-hd h2{margin:0;font-size:15px;font-weight:600}
+.sub-bd{padding:18px 20px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.sub-ft{height:56px;padding:0 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;flex:none}
+.sub-ft .acts{display:flex;gap:8px;margin-left:auto}
+.form-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.channel-row{display:flex;align-items:center;gap:16px;height:28px}
+.channel-row label{display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer}
+.hint{font-size:11px;color:var(--muted-foreground);line-height:1.5}
+select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
+
+/* Toast */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:100;display:flex;flex-direction:column;gap:8px}
+.toast{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--popover);color:var(--popover-foreground);box-shadow:0 6px 22px rgba(0,0,0,.14);font-size:12px}
+.toast .ic{color:var(--primary)}
+
+/* 演示外壳：模拟主入口弹窗 */
+.stage{height:100vh;background:color-mix(in oklch,var(--foreground) 26%,var(--muted));display:flex;align-items:center;justify-content:center}
+.demo-note{position:fixed;top:14px;left:16px;z-index:5;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);font-size:11.5px;color:var(--muted-foreground)}
+@media(max-width:900px){.dlg-body{grid-template-columns:1fr}.nav{display:none}.rail{width:250px}}
+/* embed=1：由宿主 vend-solution-reports.html 提供遮罩与弹窗尺寸，本页铺满 iframe */
+body.as-embed{overflow:hidden}
+body.as-embed .demo-note{display:none}
+body.as-embed .stage{display:block;height:100vh;background:var(--background)}
+body.as-embed .dlg{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
+</style>
+</head>
+<body>
+<div class="demo-note">告警与通知设置 · 右侧统一控件列</div>
+<div class="stage">
+
+<div class="dlg" id="mainDlg">
+  <div class="dlg-hd">
+    <h1>告警与通知设置</h1>
+    <span class="badge badge-secondary" id="hdCat">库存与商品告警</span>
+    <span class="sp"></span>
+    <button class="btn btn-ghost btn-icon" onclick="closeMain()" aria-label="关闭">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="dlg-body">
+    <aside class="nav" id="nav"></aside>
+    <main class="content" id="content"></main>
+  </div>
+  <div class="dlg-ft">
+    <span class="dirty-txt" id="dirtyTxt"><span class="dot"></span><span>修改后需保存生效</span></span>
+    <div class="acts">
+      <button class="btn btn-outline" onclick="askReset()">恢复默认</button>
+      <button class="btn btn-default" onclick="saveAll()">保存配置</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- 全局通知设置 Dialog -->
+<div class="overlay" id="globalMask">
+  <div class="sub-dlg" onclick="event.stopPropagation()">
+    <div class="sub-hd"><h2>全局通知设置</h2><span class="sp"></span>
+      <button class="btn btn-ghost btn-icon" onclick="closeGlobal()" aria-label="关闭"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="sub-bd">
+      <div class="hint">作为所有「继承全局」告警项的默认接收人、渠道与免打扰时段。</div>
+      <div class="field"><label class="field-label">默认接收人</label>
+        <select class="input" id="gReceiver"><option>租户默认接收人</option><option>运维值班组</option><option>门店管理员</option></select>
+      </div>
+      <div class="field"><label class="field-label">通知渠道</label>
+        <div class="channel-row">
+          <label><input type="checkbox" class="check g-ch" value="站内信" checked>站内信</label>
+          <label><input type="checkbox" class="check g-ch" value="邮件" checked>邮件</label>
+          <label><input type="checkbox" class="check g-ch" value="短信" checked>短信</label>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label class="field-label">开始时间</label><input class="input" type="time" id="gStart" value="09:00"></div>
+        <div class="field"><label class="field-label">结束时间</label><input class="input" type="time" id="gEnd" value="18:00"></div>
+      </div>
+      <div class="form-row">
+        <div><div class="field-label">重复提醒</div><div class="hint">未恢复时按固定间隔再次通知</div></div>
+        <input class="sw" type="checkbox" id="gRepeat" checked>
+      </div>
+      <div class="field"><label class="field-label">提醒间隔（分钟）</label><input class="input" type="number" min="1" id="gInterval" value="60"></div>
+    </div>
+    <div class="sub-ft"><span class="sp"></span><button class="btn btn-outline" onclick="closeGlobal()">取消</button><button class="btn btn-default" onclick="saveGlobal()">保存</button></div>
+  </div>
+</div>
+
+<!-- 单项通知策略 Sheet -->
+<div class="overlay sheet-overlay" id="itemMask">
+  <div class="sub-sheet" onclick="event.stopPropagation()">
+    <div class="sub-hd"><h2 id="shTitle">单独通知设置</h2><span class="sp"></span>
+      <button class="btn btn-ghost btn-icon" onclick="closeItem()" aria-label="关闭"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="sub-bd">
+      <div class="hint">关闭时使用全局通知设置；开启后仅对此告警项生效。</div>
+      <div class="form-row">
+        <div><div class="field-label">使用单独通知设置</div><div class="hint" id="shModeHint">当前：继承全局</div></div>
+        <input class="sw" type="checkbox" id="shOverride">
+      </div>
+      <div id="shFields" style="display:flex;flex-direction:column;gap:14px">
+        <div class="field"><label class="field-label">接收人</label>
+          <select class="input" id="shReceiver"><option>租户默认接收人</option><option>运维值班组</option><option>门店管理员</option></select>
+        </div>
+        <div class="field"><label class="field-label">通知渠道</label>
+          <div class="channel-row">
+            <label><input type="checkbox" class="check sh-ch" value="站内信" checked>站内信</label>
+            <label><input type="checkbox" class="check sh-ch" value="邮件">邮件</label>
+            <label><input type="checkbox" class="check sh-ch" value="短信">短信</label>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="field"><label class="field-label">开始时间</label><input class="input" type="time" id="shStart" value="09:00"></div>
+          <div class="field"><label class="field-label">结束时间</label><input class="input" type="time" id="shEnd" value="18:00"></div>
+        </div>
+        <div class="form-row">
+          <div class="field-label">重复提醒</div>
+          <input class="sw" type="checkbox" id="shRepeat">
+        </div>
+        <div class="field"><label class="field-label">提醒间隔（分钟）</label><input class="input" type="number" min="1" id="shInterval" value="60"></div>
+      </div>
+    </div>
+    <div class="sub-ft"><span class="sp"></span><button class="btn btn-outline" onclick="closeItem()">取消</button><button class="btn btn-default" onclick="saveItem()">保存</button></div>
+  </div>
+</div>
+
+<!-- 恢复默认确认 Dialog -->
+<div class="overlay" id="resetMask">
+  <div class="sub-dlg" onclick="event.stopPropagation()" style="width:min(400px,calc(100vw - 32px))">
+    <div class="sub-hd"><h2>恢复默认配置</h2></div>
+    <div class="sub-bd"><div class="hint">将清空当前草稿中的全部自定义阈值与单独通知设置，恢复平台默认值。此操作不可撤销。</div></div>
+    <div class="sub-ft"><span class="sp"></span><button class="btn btn-outline" onclick="closeReset()">取消</button><button class="btn btn-default" style="background:var(--destructive);color:#fff" onclick="doReset()">恢复默认</button></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+if(EMBED) document.body.classList.add('as-embed');
+function closeMain(){
+  if(EMBED&&window.parent!==window){ try{ window.parent.postMessage({type:'vendsolution:close-alert-settings'},'*'); }catch(err){} }
+  else toast('关闭弹窗（演示）');
+}
+const CHINESE_REASONS=["超温锁机","流量卡未续费","超流量锁机","换卡锁机","设备服务费未续费","连续出货失败锁机"];
+const CATS=[
+ {id:'c1',name:'库存与商品告警',desc:'库存阈值、断货与保质期',items:[
+  {id:'A01',name:'货道库存不足',lv:'中',fields:[{k:'stock',label:'库存预警值',val:30,unit:'%',def:30}]},
+  {id:'A02',name:'整机库存不足',lv:'中',fields:[{k:'totalStock',label:'整机库存预警值',val:30,unit:'%',def:30}]},
+  {id:'A03',name:'商品断货',lv:'高',fields:[{k:'shortPct',label:'缺货报警值',val:10,unit:'%',def:10},{k:'shortSku',label:'断货商品报警值',val:1,unit:'款',def:1}]},
+  {id:'A04',name:'货道断货',lv:'高',fields:[{k:'shortLane',label:'断货货道报警值',val:1,unit:'条',def:1}]},
+  {id:'A05',name:'商品保质期预警',lv:'严重',fields:[{k:'yellow',label:'二级黄色预警',val:20,unit:'%',def:20},{k:'red',label:'一级红色预警',val:10,unit:'%',def:10}]},
+  {id:'A06',name:'商品滞销',lv:'提示',fields:[{k:'noSale',label:'连续无销售时间',val:48,unit:'小时',def:48,min:12,max:168}]}
+ ]},
+ {id:'c3',name:'设备状态告警',desc:'设备状态与锁机原因',items:[
+  {id:'A10',name:'设备故障',lv:'高',event:true},
+  {id:'A11',name:'设备离线',lv:'高',fields:[{k:'offline',label:'连续离线时间',val:1,unit:'分钟',def:1}]},
+  {id:'A12',name:'电机卡死',lv:'严重',event:true},
+  {id:'A13',name:'红外检测故障',lv:'中',fields:[{k:'irFail',label:'连续检测失败次数',val:1,unit:'次',def:1}]},
+  {id:'A14',name:'温度异常',lv:'高',fields:[{k:'tHigh',label:'温度高于',val:8,unit:'℃'},{k:'tLow',label:'温度低于',val:2,unit:'℃'},{k:'tDur',label:'持续时间',val:5,unit:'分钟'}]},
+  {id:'A15',name:'温度传感器故障',lv:'高',fields:[{k:'sensorFail',label:'连续读取失败次数',val:1,unit:'次'}]},
+  {id:'A16',name:'锁机报警',lv:'高',reasons:true},
+  {id:'A17',name:'屏幕故障',lv:'中',fields:[{k:'screenIdle',label:'无屏幕交互时间',val:1,unit:'小时'}]},
+  {id:'A18',name:'网络不稳定',lv:'中',fields:[{k:'dailyTimeout',label:'每日订单超时数量',val:1,unit:'笔/天'}]}
+ ]},
+ {id:'c4',name:'连接与服务告警',desc:'服务到期提醒',items:[
+  {id:'A20',name:'到期时间预警',lv:'中',fields:[{k:'expireDays',label:'到期提前提醒天数',val:7,unit:'天'}]}
+ ]},
+ {id:'c5',name:'现金与钱箱告警',desc:'现金与钱箱容量',items:[
+  {id:'A21',name:'现金库存预警',lv:'中',fields:[{k:'cashMin',label:'最低金额',val:30,unit:'元'},{k:'cashMax',label:'最高金额',val:200,unit:'元'}]},
+  {id:'A22',name:'钱箱预警',lv:'中',cashbox:true}
+ ]},
+ {id:'c6',name:'交易与订单通知',desc:'订单与退款通知',items:[
+  {id:'A23',name:'订单异常',lv:'高',event:true},
+  {id:'A24',name:'订单超时',lv:'中',fields:[{k:'orderTimeout',label:'单笔订单超时时间',val:5,unit:'分钟'}]},
+  {id:'A25',name:'退款失败',lv:'高',event:true},
+  {id:'A26',name:'设备发起退款',lv:'提示',event:true}
+ ]}
+];
+const ALL=CATS.flatMap(c=>c.items), ITEM=Object.fromEntries(ALL.map(i=>[i.id,i]));
+const ICONS={c1:'<path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/>',c3:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2M10 21h4"/>',c4:'<path d="M3 17a9 9 0 0 1 18 0"/><path d="M7 17a5 5 0 0 1 10 0"/><circle cx="12" cy="18" r="1.4"/>',c5:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 14h4"/>',c6:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>'};
+function icon(cid){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[cid]||'')+'</svg>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function defaultState(){
+ const st={global:{receiver:'租户默认接收人',channels:['站内信','邮件','短信'],start:'09:00',end:'18:00',repeat:true,interval:60},items:{},dirty:false};
+ ALL.forEach(i=>{
+  const fields={};
+  (i.fields||[]).forEach(f=>fields[f.k]=f.val);
+  if(i.reasons) fields.reasons=CHINESE_REASONS.slice();
+  if(i.cashbox) Object.assign(fields,{coinLow:20,coinFull:80,billLow:20,billFull:80});
+  st.items[i.id]={on:false,fields,override:null};
+ });
+ return st;
+}
+const STORE_KEY='vendsolution_alert_settings_final_v1';
+function loadState(){
+ const st=defaultState();
+ try{
+  const raw=localStorage.getItem(STORE_KEY); if(!raw) return st;
+  const s=JSON.parse(raw);
+  if(s.global) Object.assign(st.global,s.global);
+  if(s.items) Object.keys(st.items).forEach(id=>{
+   if(!st.items[id]) return;
+   const x=s.items[id], b=st.items[id];
+   b.on=!!x.on;
+   if(x.fields) Object.keys(b.fields).forEach(k=>{ if(x.fields[k]!==undefined) b.fields[k]=x.fields[k]; });
+   b.override=(x.notify==='override'&&x.override)?x.override:null;
+  });
+ }catch(e){}
+ return st;
+}
+let state=loadState(), current='c1';
+function curCat(){return CATS.find(c=>c.id===current)}
+function markDirty(){state.dirty=true;document.getElementById('dirtyTxt').innerHTML='<span class="dot"></span><span>未保存的更改 · 修改后需保存生效</span>'}
+function toast(msg){const el=document.createElement('div');el.className='toast';el.innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>'+esc(msg)+'</span>';document.getElementById('toasts').appendChild(el);setTimeout(()=>el.remove(),2200)}
+
+function renderNav(){
+ document.getElementById('nav').innerHTML='<div class="nav-sec">告警分类 · 5 组</div>'+CATS.map(c=>{
+  const on=c.items.filter(i=>state.items[i.id].on).length;
+  return '<button class="nav-item'+(c.id===current?' active':'')+'" data-cat="'+c.id+'">'+icon(c.id)+'<span>'+c.name+'</span><span class="cnt">'+on+'/'+c.items.length+'</span></button>';
+ }).join('');
+}
+function fieldInput(it,f,st){
+ const v=st.fields[f.k], bad=f.min!==undefined&&Number(v)<f.min||f.max!==undefined&&Number(v)>f.max;
+ return '<span class="pf"><span class="pl">'+f.label+'</span><span class="num"><input type="number" data-act="field" data-id="'+it.id+'" data-k="'+f.k+'" value="'+esc(v)+'" class="'+(bad?'invalid':'')+'"><span class="unit">'+(f.unit||'')+'</span></span></span>';
+}
+function subField(it,f,st){
+ const v=st.fields[f.k],bad=f.min!==undefined&&Number(v)<f.min||f.max!==undefined&&Number(v)>f.max;
+ return '<div class="pf"><span class="pl">'+f.label+'</span><span class="num"><input type="number" data-act="field" data-id="'+it.id+'" data-k="'+f.k+'" value="'+esc(v)+'" class="'+(bad?'invalid':'')+'"><span class="unit">'+(f.unit||'')+'</span></span></div>';
+}
+function rowHtml(it){
+ const st=state.items[it.id];
+ let params='<span class="evt">事件触发 · 无阈值</span>', sub='';
+ if(it.fields){
+  if(it.fields.length===1){
+   params='<div class="params">'+fieldInput(it,it.fields[0],st)+'</div>';
+  }else{
+   params='<span class="sum">'+it.fields.map(f=>esc(st.fields[f.k])+(f.unit||'')).join(' · ')+'</span>';
+   sub='<div class="row-sub"><div class="row-sub-inner"><div class="sub-list">'+it.fields.map(f=>subField(it,f,st)).join('')+'</div></div></div>';
+  }
+ }else if(it.reasons){
+  const cur=st.fields.reasons||[];
+  params='<span class="sum">'+cur.length+' 种锁机原因</span>';
+  sub='<div class="row-sub"><div class="row-sub-inner"><div class="row-sub-t">锁机原因</div><div class="chips">'+CHINESE_REASONS.map(r=>'<button class="chip'+(cur.includes(r)?' sel':'')+'" data-act="reason" data-id="'+it.id+'" data-v="'+r+'">'+r+'</button>').join('')+'</div></div></div>';
+ }else if(it.cashbox){
+  const f=st.fields;
+  params='<span class="sum">硬币 '+f.coinLow+'% / 纸币 '+f.billLow+'%</span>';
+  const pair=(a,b)=>'<div class="sub-list"><div class="pf"><span class="pl">'+a[0]+'</span><span class="num"><input type="number" data-act="field" data-id="'+it.id+'" data-k="'+a[1]+'" value="'+esc(f[a[1]])+'"><span class="unit">%</span></span></div>'+
+                    '<div class="pf"><span class="pl">'+b[0]+'</span><span class="num"><input type="number" data-act="field" data-id="'+it.id+'" data-k="'+b[1]+'" value="'+esc(f[b[1]])+'"><span class="unit">%</span></span></div></div>';
+  sub='<div class="row-sub"><div class="row-sub-inner"><div class="row-sub-t">容量阈值</div><div class="sub-cols"><div><div class="row-sub-t">硬币</div>'+pair(['不足阈值','coinLow'],['将满阈值','coinFull'])+'</div><div><div class="row-sub-t">纸币</div>'+pair(['不足阈值','billLow'],['将满阈值','billFull'])+'</div></div></div></div>';
+ }
+ return '<div class="row"><div class="row-main">'+
+  '<div class="row-l"><span class="dot '+it.lv+'"></span><span class="nm">'+it.name+'</span><span class="code">'+it.id+'</span><span class="lv">'+it.lv+'</span></div>'+
+  '<div class="rail">'+params+
+    '<button class="rail-act'+(st.override?' ov':'')+'" data-act="notify" data-id="'+it.id+'" title="'+(st.override?'单独通知设置':'继承全局 · 点击单独设置')+'" aria-label="单独通知设置"><svg class="ic" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>'+
+    '<div class="rail-sw"><input class="sw" type="checkbox" data-act="toggle" data-id="'+it.id+'" '+(st.on?'checked':'')+' aria-label="启用 '+it.name+'"></div>'+
+  '</div></div>'+sub+'</div>';
+}
+function renderContent(){
+ const c=curCat();
+ document.getElementById('hdCat').textContent=c.name;
+ document.getElementById('content').innerHTML=
+  '<div class="mod-hd"><h2>'+c.name+'</h2><span class="desc">'+c.desc+'</span><div class="acts">'+
+  '<button class="btn btn-ghost btn-sm" data-bulk="on">全开</button>'+
+  '<button class="btn btn-ghost btn-sm" data-bulk="off">全关</button>'+
+  '<button class="btn btn-outline btn-sm" id="globalBtn">通知设置</button></div></div>'+
+  '<div class="rows">'+c.items.map(rowHtml).join('')+'</div>';
+ document.getElementById('globalBtn').onclick=openGlobal;
+}
+function render(){renderNav();renderContent()}
+
+/* 全局通知设置 */
+function openGlobal(){
+ const g=state.global;
+ document.getElementById('gReceiver').value=g.receiver;
+ document.querySelectorAll('.g-ch').forEach(x=>x.checked=g.channels.includes(x.value));
+ document.getElementById('gStart').value=g.start;document.getElementById('gEnd').value=g.end;
+ document.getElementById('gRepeat').checked=g.repeat;document.getElementById('gInterval').value=g.interval;
+ document.getElementById('globalMask').classList.add('show');
+}
+function closeGlobal(){document.getElementById('globalMask').classList.remove('show')}
+function saveGlobal(){
+ state.global={receiver:document.getElementById('gReceiver').value,channels:Array.from(document.querySelectorAll('.g-ch:checked')).map(x=>x.value),start:document.getElementById('gStart').value,end:document.getElementById('gEnd').value,repeat:document.getElementById('gRepeat').checked,interval:Number(document.getElementById('gInterval').value)||60};
+ closeGlobal();markDirty();toast('已更新全局通知设置');
+}
+
+/* 单项通知策略 Sheet */
+var sheetId=null;
+function openItem(id){
+ sheetId=id;const st=state.items[id],o=st.override||{...state.global,channels:['站内信'],repeat:false};
+ document.getElementById('shTitle').textContent=ITEM[id].name+' · 通知设置';
+ const ov=!!st.override;
+ document.getElementById('shOverride').checked=ov;
+ document.getElementById('shModeHint').textContent='当前：'+(ov?'单独设置':'继承全局');
+ document.getElementById('shFields').style.opacity=ov?'1':'.45';
+ document.getElementById('shReceiver').value=o.receiver;
+ document.querySelectorAll('.sh-ch').forEach(x=>x.checked=o.channels.includes(x.value));
+ document.getElementById('shStart').value=o.start;document.getElementById('shEnd').value=o.end;
+ document.getElementById('shRepeat').checked=!!o.repeat;document.getElementById('shInterval').value=o.interval;
+ document.getElementById('shInterval').disabled=!o.repeat;
+ document.getElementById('itemMask').classList.add('show');
+}
+function closeItem(){document.getElementById('itemMask').classList.remove('show');sheetId=null}
+function saveItem(){
+ const st=state.items[sheetId],ov=document.getElementById('shOverride').checked;
+ st.override=ov?{receiver:document.getElementById('shReceiver').value,channels:Array.from(document.querySelectorAll('.sh-ch:checked')).map(x=>x.value),start:document.getElementById('shStart').value,end:document.getElementById('shEnd').value,repeat:document.getElementById('shRepeat').checked,interval:Number(document.getElementById('shInterval').value)||60}:null;
+ closeItem();markDirty();renderContent();toast('已更新该告警项的通知设置');
+}
+
+/* 恢复默认 */
+function askReset(){document.getElementById('resetMask').classList.add('show')}
+function closeReset(){document.getElementById('resetMask').classList.remove('show')}
+function doReset(){state=defaultState();try{localStorage.removeItem(STORE_KEY)}catch(e){}closeReset();render();document.getElementById('dirtyTxt').innerHTML='<span class="dot"></span><span>修改后需保存生效</span>';toast('已恢复平台默认配置')}
+function saveAll(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state))}catch(e){}state.dirty=false;document.getElementById('dirtyTxt').innerHTML='<span class="dot"></span><span>所有更改已保存</span>';toast('已保存全部配置')}
+
+/* 事件绑定 */
+document.getElementById('nav').addEventListener('click',e=>{
+ const b=e.target.closest('[data-cat]');if(!b)return;current=b.dataset.cat;render();
+});
+document.getElementById('content').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act],[data-bulk]');if(!b)return;
+ if(b.dataset.bulk){curCat().items.forEach(i=>state.items[i.id].on=b.dataset.bulk==='on');markDirty();render();return}
+ const act=b.dataset.act,id=b.dataset.id;
+ if(act==='notify'){openItem(id);return}
+ if(act==='reason'){
+  const cur=state.items[id].fields.reasons.slice(),i=cur.indexOf(b.dataset.v);
+  if(i>=0)cur.splice(i,1);else cur.push(b.dataset.v);
+  state.items[id].fields.reasons=cur;markDirty();renderContent();
+ }
+});
+document.getElementById('content').addEventListener('input',e=>{
+ const t=e.target;if(t.dataset.act!=='field')return;
+ const it=ITEM[t.dataset.id],f=it.fields.find(x=>x.k===t.dataset.k);
+ state.items[it.id].fields[f.k]=t.value===''?'':Number(t.value);
+ t.classList.toggle('invalid',t.value!==''&&((f.min!==undefined&&Number(t.value)<f.min)||(f.max!==undefined&&Number(t.value)>f.max)));
+ markDirty();
+});
+document.getElementById('content').addEventListener('change',e=>{
+ const t=e.target;if(t.dataset.act!=='toggle')return;
+ state.items[t.dataset.id].on=t.checked;markDirty();render();
+});
+document.getElementById('shOverride').addEventListener('change',e=>{
+ const on=e.target.checked;
+ document.getElementById('shModeHint').textContent='当前：'+(on?'单独设置':'继承全局');
+ document.getElementById('shFields').style.opacity=on?'1':'.45';
+ document.getElementById('shInterval').disabled=!on;
+});
+document.getElementById('shRepeat').addEventListener('change',e=>{document.getElementById('shInterval').disabled=!e.target.checked});
+['globalMask','itemMask','resetMask'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{
+ if(e.target.id===id){document.getElementById(id).classList.remove('show');if(id==='itemMask')sheetId=null}
+}));
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape') return;
+ var ids=['globalMask','itemMask','resetMask'], opened=ids.some(id=>document.getElementById(id).classList.contains('show'));
+ ids.forEach(id=>document.getElementById(id).classList.remove('show'));
+ if(!opened&&EMBED) closeMain();
+});
+render();
+</script>
+</body>
+</html>

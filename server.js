@@ -229,6 +229,8 @@ const ALIASES = {
   "/material-catalog.html": "/backend/_shell/material-catalog.html",
   "/material-v2.html": "/backend/_shell/material-v2.html",
   "/material-detail.html": "/backend/_shell/material-detail.html",
+  "/notification-v2.html": "/backend/_shell/notification-v2.html",
+  "/alert-settings-v2.html": "/backend/_shell/alert-settings-v2.html",
 };
 
 const stat = promisify(fs.stat);

@@ -38,6 +38,29 @@
     --sidebar-border:oklch(0.922 0 0);
     --primary:oklch(0.488 0.243 264.376); --primary-foreground:oklch(0.97 0.014 254.604);
     --nav-w:196px; --rail-w:48px; --sub-w:208px;
+    --popover:var(--ds-surface); --popover-foreground:var(--ds-text);
+  }
+  /* 深/浅色模式：仅覆盖语义 token，结构样式不变 */
+  html.dark{
+    color-scheme:dark;
+    --ds-bg:#101012; --ds-surface:#18181b; --ds-surface-2:#222226; --ds-surface-sel:#1e2340;
+    --ds-border:#2e2e34; --ds-border-input:#5a5a64; --ds-border-hover:#8a8a94;
+    --ds-text:#f4f4f5; --ds-text-2:#c4c4cc; --ds-text-3:#8e8e98; --ds-text-disabled:#5a5a64;
+    --ds-brand:#7c93ff; --ds-brand-hover:#93a6ff; --ds-brand-bg:#1e2340; --ds-brand-border:#3b4a86;
+    --ds-focus:0 0 0 2px #18181b,0 0 0 4px rgba(124,147,255,.45);
+    --ds-success-bg:#0e2e26; --ds-success-text:#8ee3c8; --ds-success:#34d399;
+    --ds-info-bg:#1e2340; --ds-info-text:#a8b8ff; --ds-info:#7c93ff;
+    --ds-caution-bg:#3a2a0e; --ds-caution-text:#f9c66b;
+    --ds-warning-bg:#3d2614; --ds-warning-text:#f5b17a;
+    --ds-critical-bg:#3b161e; --ds-critical-text:#ff9aae; --ds-critical:#f4607a;
+    --ds-neutral-bg:#222226; --ds-neutral-text:#c4c4cc; --ds-neutral-dot:#8e8e98;
+    --sh-card:0 1px 0 rgba(0,0,0,.35); --sh-pop:0 4px 18px rgba(0,0,0,.5);
+    --sidebar:oklch(0.185 0 0); --sidebar-foreground:oklch(0.985 0 0);
+    --sidebar-primary:oklch(0.546 0.245 262.881); --sidebar-primary-foreground:oklch(0.97 0.014 254.604);
+    --sidebar-accent:oklch(0.269 0 0); --sidebar-accent-foreground:oklch(0.985 0 0);
+    --sidebar-border:oklch(1 0 0 / 10%);
+    --primary:oklch(0.546 0.245 262.881); --primary-foreground:oklch(0.97 0.014 254.604);
+    --popover:var(--ds-surface); --popover-foreground:var(--ds-text);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
@@ -105,9 +128,9 @@
   /* 告警中心：告警列表整页嵌入 alerts.html，配置类页面待接入 */
   .content.alert-mode{padding:0;max-width:none}
   .alert-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
-  /* 通知中心：独立 Vite 项目以 ?embed=1 隐藏自带侧栏，避免双层菜单 */
+  /* 通知中心：亮色组件版以 ?embed=1 隐藏自带侧栏，避免双层菜单 */
   .content.nc-mode{padding:0;max-width:none}
-  .nc-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#18181b}
+  .nc-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
   /* PRD 9.1：顶栏铃铛入口 + Popover 小窗口（base-mira Popover 视觉契约） */
   .host-pop-wrap{position:relative;flex:0 0 auto;margin-left:auto}
   .host-bell{position:relative;display:grid;place-items:center;width:30px;height:30px;flex:0 0 auto;border:0;background:none;color:var(--text-2);cursor:pointer;border-radius:var(--r-sm,6px)}
@@ -150,7 +173,7 @@
   .as-dialog{width:1060px;max-width:calc(100vw - 48px);height:650px;max-height:calc(100vh - 48px);background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--r-lg);box-shadow:var(--sh-modal);display:flex;flex-direction:column;overflow:hidden}
   .as-hd{height:0;border:0;padding:0;position:relative;z-index:2;flex:none}
   .as-hd h3{display:none}
-  .as-close{position:absolute;top:13px;right:20px;width:28px;height:28px;border:1px solid var(--ds-border);border-radius:var(--r-xs);background:var(--ds-surface);color:var(--ds-text-2);font-size:15px;line-height:1;cursor:pointer}
+  .as-close{display:none} /* 新版弹窗自带 Dialog Header 关闭按钮，隐藏宿主悬浮关闭 */
   .as-frame{flex:1;width:100%;border:0;background:var(--ds-surface)}
   /* 预包装 2.0：同目录 prepack2/index.html 整页嵌入，保留生产 UI */
   .content.pp2-mode{padding:0;max-width:none}
@@ -179,7 +202,8 @@
   .pay-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
 
   /* 一级菜单 · 方案 A（shadcn Sidebar 语义 token） */
-  .nav{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--sidebar);color:var(--sidebar-foreground);border-right:1px solid var(--sidebar-border);padding:12px 8px}
+  .nav{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--sidebar);color:var(--sidebar-foreground);border-right:1px solid var(--sidebar-border);padding:12px 8px}
+  .nav-scroll{flex:1;min-height:0;overflow-y:auto}
   .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:4px 8px 12px;min-height:40px}
   .brand .logo{width:24px;height:24px;border-radius:calc(var(--radius) * .4);background:var(--sidebar-primary);color:var(--sidebar-primary-foreground);display:grid;place-items:center;font-size:12px;flex:0 0 auto}
   .nav-sec{font-size:11px;color:var(--ds-text-3);padding:14px 8px 6px}
@@ -213,6 +237,32 @@
   .pri.p2{background:var(--surface-2);color:var(--text-3);border-color:var(--border-strong)}
   .sub-foot{margin-top:14px;padding:12px 8px 0;border-top:1px solid var(--sidebar-border);color:var(--ds-text-3);font-size:11px;line-height:1.75}
 
+  /* 二级菜单 · 方案 D：仅系统设置显示，与一级菜单等高、顶部路径对齐 */
+  body:not(.settings-sub) .app{grid-template-columns:var(--nav-w) minmax(0,1fr)}
+  body:not(.settings-sub) .subnav{display:none}
+  body:not(.settings-sub) .sub-expand{display:none}
+  body.settings-sub .app{grid-template-columns:var(--nav-w) var(--sub-w) minmax(0,1fr)}
+  body.settings-sub .subnav{display:block;position:sticky;top:0;height:100vh;padding:0}
+  body.settings-sub .subnav-crumb{display:flex;align-items:center;height:54px;padding:0 16px;border-bottom:1px solid var(--sidebar-border);color:var(--ds-text-2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.settings-sub .subnav-crumb b{color:var(--sidebar-foreground);font-weight:600;margin-left:5px}
+  body.settings-sub .subnav-hd{min-height:36px;padding:14px 16px 6px;font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--ds-text-3)}
+  body.settings-sub #subItems{padding:0 8px}
+  body.settings-sub .sub-item{height:32px;padding:0 10px;position:relative}
+  body.settings-sub .sub-item.active:after{content:"";position:absolute;right:0;top:4px;bottom:4px;width:2px;border-radius:2px;background:var(--sidebar-primary)}
+  body.settings-sub .topbar .crumbs{display:none}
+  body.settings-sub .nav-item[data-mod="settings"] .nav-caret{margin-left:auto;font-size:11px;color:var(--ds-text-3);transition:transform .15s}
+  body.settings-sub .nav-item[data-mod="settings"] .nav-caret:after{content:"›"}
+  body.settings-sub:not(.sub-collapsed) .nav-item[data-mod="settings"] .nav-caret{transform:rotate(90deg)}
+  body.settings-sub .sub-collapse{margin-left:0;position:absolute;left:0;top:32px;width:24px;height:24px;border-radius:50%;border:1px solid var(--sidebar-border);background:var(--sidebar);color:var(--ds-text-2);place-items:center;z-index:3}
+  body.settings-sub .sub-collapse:hover{border-color:var(--sidebar-primary);color:var(--sidebar-primary)}
+  body.settings-sub.sub-collapsed .subnav-crumb{display:none}
+  body.settings-sub.sub-collapsed .subnav{padding:12px 6px;overflow:hidden}
+  body.settings-sub.sub-collapsed .subnav-hd{justify-content:center;padding:4px 0 12px}
+  body.settings-sub.sub-collapsed .subnav-hd .sub-txt,body.settings-sub.sub-collapsed .sub-item .sub-label{display:none}
+  body.settings-sub.sub-collapsed .sub-item{justify-content:center;padding:0}
+  body.settings-sub.sub-collapsed .sub-ico{display:grid}
+  body.settings-sub.sub-collapsed .sub-expand{position:absolute;left:0;top:14px;border-radius:50%;border:1px solid var(--sidebar-border);background:var(--sidebar);place-items:center;z-index:3}
+
   /* 图标轨 / 可收起二级面板 */
   @media (min-width:901px){
     body.nav-rail .nav{overflow:visible;padding:12px 6px}
@@ -238,6 +288,62 @@
     .sub-expand{display:none}
     body.sub-collapsed .sub-expand{display:grid}
   }
+  /* ===== 左下角账户区：状态提示栏 → 系统设置 → 账号行 + 通知铃铛 ===== */
+  .nav-bottom{flex:none;display:flex;flex-direction:column;border-top:1px solid var(--sidebar-border);padding-top:8px;margin-top:8px;gap:4px}
+  .trial{position:relative;display:flex;gap:8px;padding:10px;border:1px solid color-mix(in oklch,var(--destructive,oklch(0.577 0.245 27.325)) 22%,var(--sidebar-border));border-radius:var(--r-sm);background:color-mix(in oklch,var(--destructive,oklch(0.577 0.245 27.325)) 9%,var(--sidebar));color:var(--sidebar-foreground)}
+  .trial-ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:var(--danger);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+  .trial-tx{min-width:0;flex:1}
+  .trial-t{font-size:12px;font-weight:600;line-height:1.35}
+  .trial-d{font-size:11px;line-height:1.5;color:var(--ds-text-3);margin-top:3px}
+  .trial-link{display:inline;padding:0;border:0;background:none;color:var(--ds-brand);font:inherit;font-size:11px;font-weight:500;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+  .trial-info{display:grid;place-items:center;width:20px;height:20px;flex:none;border:0;border-radius:var(--r-xs);background:none;color:var(--ds-text-3);cursor:pointer}
+  .trial-info:hover{background:var(--sidebar-accent);color:var(--sidebar-foreground)}
+  .trial-info .ic{width:14px;height:14px;fill:none;stroke:var(--ds-text-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .bottom-row{display:flex;align-items:center;gap:9px;width:100%;height:34px;padding:0 9px;border:0;border-radius:var(--r-sm);background:none;color:var(--sidebar-foreground);font-family:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+  .bottom-row:hover{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground)}
+  .bottom-row.nav-item:hover{color:var(--sidebar-accent-foreground)}
+  .bottom-row.nav-item.active{background:var(--sidebar-accent);color:var(--sidebar-primary);font-weight:600}
+  .bottom-row .ic{width:16px;height:16px;flex:0 0 auto;color:var(--ds-text-3)}
+  .bottom-row:hover .ic,.bottom-row.active .ic{color:var(--sidebar-primary)}
+  .bottom-row .nav-caret{margin-left:auto;font-size:11px;color:var(--ds-text-3)}
+  .nav-avatar{width:22px;height:22px;flex:none;border-radius:var(--r-xs);display:grid;place-items:center;font-size:10px;font-weight:700;background:var(--sidebar-primary);color:var(--sidebar-primary-foreground)}
+  .nav-avatar.alt{background:color-mix(in oklch,var(--destructive) 22%,var(--sidebar));color:var(--danger)}
+  .acct-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+  .bell-btn{position:relative;display:grid;place-items:center;width:26px;height:26px;flex:none;border:0;border-radius:var(--r-xs);background:none;color:var(--ds-text-3);cursor:pointer}
+  .bell-btn:hover,.bell-btn[aria-expanded="true"]{background:var(--sidebar-accent);color:var(--sidebar-foreground)}
+  .bell-btn .ic{width:16px;height:16px;color:inherit}
+  .bell-dot{position:absolute;top:2px;right:2px;min-width:13px;height:13px;padding:0 3px;border-radius:999px;background:var(--danger);color:#fff;font-size:9px;font-weight:700;line-height:13px;text-align:center}
+  .bell-dot[hidden]{display:none}
+  /* 左下角浮层：Popover 组件契约 */
+  .nav-pop{position:fixed;z-index:90;display:none;width:280px;padding:6px;border-radius:var(--r-lg);background:var(--popover,var(--surface));color:var(--popover-foreground,var(--text));border:1px solid var(--border);box-shadow:var(--sh-pop);font-size:12.5px}
+  .nav-pop:not([hidden]){display:block;animation:hostPopIn .12s ease-out}
+  .nav-pop[hidden]{display:none}
+  .nav-pop-item{display:flex;align-items:center;gap:9px;width:100%;height:34px;padding:0 9px;border:0;border-radius:var(--r-sm);background:none;color:var(--popover-foreground,var(--text));font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+  .nav-pop-item:hover{background:var(--surface-2)}
+  .nav-pop-item .ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:var(--ds-text-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .nav-pop-item .val{margin-left:auto;font-size:11.5px;color:var(--ds-text-3)}
+  .nav-pop-item.danger:hover{color:var(--danger)}
+  .nav-pop-item.danger:hover .ic{stroke:var(--danger)}
+  .nav-pop-sep{height:1px;background:var(--border);margin:6px 2px}
+  .nav-pop-account{display:flex;align-items:center;gap:9px;padding:9px 9px 10px}
+  .nav-pop-account .nav-avatar{width:28px;height:28px;font-size:11px}
+  .nav-pop-account .nm{font-size:12.5px;font-weight:600;line-height:1.3}
+  .nav-pop-account .mail{font-size:11.5px;color:var(--ds-text-3);line-height:1.4}
+  .nav-pop-title{padding:4px 9px 3px;font-size:11px;color:var(--ds-text-3)}
+  .nav-pop-desc{padding:2px 9px 8px;font-size:11.5px;color:var(--ds-text-3);line-height:1.55}
+  .nav-sw{appearance:none;width:32px;height:18px;margin-left:auto;border-radius:999px;border:1px solid var(--ds-border-input);background:var(--surface-2);position:relative;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
+  .nav-sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--popover,var(--surface));transition:transform .15s}
+  .nav-sw:checked{background:var(--ds-brand);border-color:var(--ds-brand)}
+  .nav-sw:checked::after{transform:translateX(14px)}
+  /* 左下角铃铛复用顶栏 #hostPop：改为按触发按钮定位的浮层 */
+  .host-pop.side-anchor{position:fixed;top:auto;right:auto;left:auto;transform:none;box-shadow:var(--sh-pop)}
+  body.nav-rail .nav-bottom{padding:6px 0 0;margin-top:6px}
+  body.nav-rail .trial{justify-content:center;padding:8px 0}
+  body.nav-rail .trial-tx,body.nav-rail .trial-info,body.nav-rail .acct-name,body.nav-rail .nav-caret,body.nav-rail .bell-dot,body.nav-rail .trial-link{display:none}
+  body.nav-rail .trial-d{display:none}
+  body.nav-rail .bottom-row{justify-content:center;padding:0}
+  body.nav-rail .nav-bottom>div:last-child{display:flex;flex-direction:column;align-items:center;gap:2px}
+
   .crumbs-wrap{display:flex;align-items:center;gap:8px;min-width:0}
   .crumbs-wrap .crumbs{min-width:0}
 
@@ -984,6 +1090,7 @@
 <div class="app">
   <!-- 一级菜单 -->
   <nav class="nav">
+    <div class="nav-scroll">
     <div class="brand"><span class="logo">V</span><span class="brand-name">VendSolution</span><button class="icon-btn nav-collapse" data-nav-toggle="collapse" title="收起菜单" aria-label="收起菜单"><svg class="ic" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></button></div>
     <button class="icon-btn rail-toggle" data-nav-toggle="expand" title="展开菜单" aria-label="展开菜单"><svg class="ic" viewBox="0 0 24 24"><path d="m13 17 5-5-5-5"/><path d="m6 17 5-5-5-5"/></svg></button>
     <div class="nav-sec">运营</div>
@@ -998,24 +1105,40 @@
       <button class="nav-child" data-catsub="template"><span class="nc-dot"></span><span>商品模板</span></button>
       <button class="nav-child" data-catsub="material"><span class="nc-dot"></span><span>原料库</span></button>
     </div>
-    <button class="nav-item" data-mod="brandcomp" data-tip="品牌组件"><svg class="ic"><use href="#i-device"/></svg><span class="nav-label">品牌组件</span><span class="nav-caret">›</span></button>
-    <div class="nav-children" id="bcChildren">
-      <button class="nav-child" data-bcsub="models"><span class="nc-dot"></span><span>品牌 &amp; 型号</span></button>
-      <button class="nav-child" data-bcsub="components"><span class="nc-dot"></span><span>组件库</span></button>
-    </div>
     <button class="nav-item" data-mod="machine" data-tip="机器"><svg class="ic"><use href="#i-machine"/></svg><span class="nav-label">机器</span></button>
     <button class="nav-item" data-mod="orders" data-tip="订单"><svg class="ic"><use href="#i-order"/></svg><span class="nav-label">订单</span></button>
-    <button class="nav-item" data-mod="payment" data-tip="支付管理"><svg class="ic"><use href="#i-pay"/></svg><span class="nav-label">支付管理</span></button>
     <button class="nav-item" data-mod="analytics" data-tip="报表与分析"><svg class="ic"><use href="#i-analytics"/></svg><span class="nav-label">报表与分析</span></button>
     <div class="nav-sec">NEW</div>
     <button class="nav-item" data-mod="notification" data-tip="通知中心"><svg class="ic"><use href="#i-notification"/></svg><span class="nav-label">通知中心</span><span class="nav-badge" id="navUnread" hidden></span></button>
     <button class="nav-item" data-mod="alert" data-tip="告警"><svg class="ic"><use href="#i-alert"/></svg><span class="nav-label">告警</span></button>
-    <button class="nav-item" data-mod="settings" data-tip="系统设置"><svg class="ic"><use href="#i-settings"/></svg><span class="nav-label">系统设置</span></button>
-    <button class="nav-item" data-mod="localization" data-tip="Localization"><svg class="ic"><use href="#i-globe"/></svg><span class="nav-label">Localization</span></button>
+    </div>
+
+    <!-- 左下角账户区：状态提示栏 → 系统设置 → 账号行 + 通知铃铛 -->
+    <div class="nav-bottom">
+      <div class="trial" id="trialCard">
+        <svg class="trial-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+        <div class="trial-tx">
+          <div class="trial-t">免费试用已结束</div>
+          <div class="trial-d"><button class="trial-link" id="trialTopUp" type="button">添加资金</button> 后继续发送消息</div>
+        </div>
+        <button class="trial-info" id="trialInfoBtn" type="button" aria-label="试用说明"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+      </div>
+      <div class="nav-pop-sep"></div>
+      <button class="bottom-row nav-item" data-mod="settings" data-tip="系统设置" id="bottomSettings" type="button">
+        <svg class="ic"><use href="#i-settings"/></svg><span class="nav-label">系统设置</span><span class="nav-caret"></span>
+      </button>
+      <div style="display:flex;align-items:center;gap:2px">
+        <button class="bottom-row" id="acctBtn" type="button" aria-expanded="false" aria-controls="acctPop" style="flex:1;min-width:0">
+          <span class="nav-avatar">NT</span><span class="acct-name">nico test</span>
+        </button>
+        <button class="bell-btn" id="sideBellBtn" type="button" aria-label="通知" aria-expanded="false"><svg class="ic"><use href="#i-alert"/></svg><span class="bell-dot" id="sideBellDot" hidden></span></button>
+      </div>
+    </div>
   </nav>
 
   <!-- 二级菜单 -->
   <aside class="subnav">
+    <div class="subnav-crumb" id="subnavCrumb">系统设置 / <b>标签&amp;分组管理</b></div>
     <div class="subnav-hd"><span class="sub-txt" id="subnavHd">报表与分析</span><button class="icon-btn sub-collapse" data-sub-toggle="collapse" title="收起二级菜单" aria-label="收起二级菜单"><svg class="ic" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></button></div>
     <div class="subnav-sub" id="subnavSub">7 个模块 · 按优先级开放</div>
     <div id="subItems"></div>
@@ -1057,6 +1180,28 @@
     <div class="as-hd"><h3>告警与通知设置</h3><button class="as-close" onclick="closeAlertSettingsModal()" aria-label="关闭">×</button></div>
     <iframe id="asFrame" class="as-frame" src="about:blank" title="告警和通知" loading="eager"></iframe>
   </div>
+</div>
+
+<!-- 左下角浮层：试用说明 / 账号菜单 -->
+<div class="nav-pop" id="trialPop" style="width:240px" hidden>
+  <div class="nav-pop-title">订阅与用量</div>
+  <div class="nav-pop-desc">免费试用已结束。添加资金后可恢复消息发送与告警通知。</div>
+  <div class="nav-pop-sep"></div>
+  <button class="nav-pop-item" id="billBtn" type="button">查看账单与充值</button>
+</div>
+<div class="nav-pop" id="acctPop" hidden>
+  <div class="nav-pop-account">
+    <span class="nav-avatar alt">ZZ</span>
+    <div style="min-width:0"><div class="nm">ZIQIAN ZHANG</div><div class="mail">ziq407@gmail.com</div></div>
+  </div>
+  <button class="nav-pop-item" id="helpBtn" type="button"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.2M12 17h.01"/></svg>帮助中心</button>
+  <button class="nav-pop-item" id="themeRow" type="button">
+    <svg class="ic" id="themeIc" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+    <span id="themeLabel">深色模式</span><span class="val" id="themeVal">浅色</span>
+    <input class="nav-sw" type="checkbox" id="themeSw" aria-label="切换深色模式">
+  </button>
+  <div class="nav-pop-sep"></div>
+  <button class="nav-pop-item danger" id="logoutBtn" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>退出登录</button>
 </div>
 
 <script>
@@ -1210,7 +1355,8 @@ const SECTIONS={
   payment:{name:'支付管理',sub:'支付渠道 · POS 设备',foot:'',flat:true,
     subs:[{id:'config',name:'支付配置'},{id:'pos',name:'POS 设备管理'}]},
   settings:{name:'系统设置',sub:'',foot:'',
-    subs:[{id:'taggroup',name:'标签&分组管理'},{id:'lang',name:'本地化和语言'},{id:'alertsettings',name:'告警和通知'}]},
+    subs:[{id:'taggroup',name:'标签&分组管理'},{id:'lang',name:'本地化和语言'},{id:'alertsettings',name:'告警和通知'},
+          {id:'localization',name:'Localization'},{id:'brandcomp',name:'品牌组件'},{id:'payment',name:'支付管理'}]},
   brandcomp:{name:'品牌组件',sub:'品牌与型号 · 组件库',foot:'品牌组件原型<br />整页嵌入',
     subs:[{id:'models',name:'品牌 & 型号'},{id:'components',name:'组件库'}]},
   /* Localization: English source (en-US), standalone from Chinese settings */
@@ -4906,32 +5052,33 @@ function currentSec(){ return SECTIONS[state.sec]||SECTIONS.analytics; }
 
 function renderNav(){
   const sec=currentSec();
-  let list=sec.subs, sub=sec.sub, foot=sec.foot;
+  const inSettings=['settings','brandcomp','payment','localization'].indexOf(state.sec)>=0;
+  let list=inSettings?SECTIONS.settings.subs:sec.subs, sub=inSettings?'':sec.sub, foot=inSettings?'':sec.foot;
   if(state.role==='root' && state.sec==='analytics'){
     list=[{id:'platform',name:'平台总览',pri:'P0'}]; sub='租户 · 设备 · 业务 · 故障'; foot='全平台数据<br />不含消费者个人信息';
   }
-  document.getElementById('subnavHd').textContent=(state.role==='root'&&state.sec==='analytics')?'平台级视图':sec.name;
+  document.getElementById('subnavHd').textContent=inSettings?'系统设置':((state.role==='root'&&state.sec==='analytics')?'平台级视图':sec.name);
   document.getElementById('subnavSub').textContent=sub;
   document.getElementById('subnavSub').style.display=sub?'':'none';
   document.getElementById('subFoot').innerHTML=foot;
   document.getElementById('subFoot').style.display=foot?'':'none';
-  const actMod=(state.sec==='settings'&&(state.mod==='lang'||state.mod==='matrix'))?'lang':state.mod;
+  const actMod=inSettings?(state.sec==='settings'?((state.mod==='lang'||state.mod==='matrix')?'lang':state.mod):state.sec):state.mod;
+  document.body.classList.toggle('settings-sub',inSettings);
+  if(inSettings){
+    document.body.classList.remove('sub-collapsed');
+    try{ localStorage.setItem('vendSubCollapsed','0'); }catch(err){}
+    const cur=list.find(s=>s.id===actMod);
+    document.getElementById('subnavCrumb').innerHTML='系统设置 / <b>'+esc(cur?cur.name:'')+'</b>';
+  }
   document.getElementById('subItems').innerHTML=list.map(m=>
     '<div class="sub-item'+(m.id===actMod?' active':'')+'" data-mod="'+m.id+'" title="'+esc(m.name)+'"><span class="sub-ico">'+esc(m.name.slice(0,1))+'</span><span class="sub-label">'+esc(m.name)+'</span></div>').join('');
-  document.querySelectorAll('.nav-item[data-mod]').forEach(n=>n.classList.toggle('active', n.dataset.mod===state.sec));
+  document.querySelectorAll('.nav-item[data-mod]').forEach(n=>n.classList.toggle('active', n.dataset.mod===(inSettings?'settings':state.sec)));
   document.querySelectorAll('.nav-child[data-catsub]').forEach(n=>n.classList.toggle('active', state.sec==='catalog'&&n.dataset.catsub===state.mod));
   const catalog=state.sec==='catalog';
   document.body.classList.toggle('catalog-inline',catalog);
   const catalogNav=document.querySelector('.nav-item[data-mod="catalog"]');
   if(catalogNav) catalogNav.classList.toggle('catalog-open',catalog);
-  /* 品牌组件：子项高亮 + 一级展开态 */
-  document.querySelectorAll('.nav-child[data-bcsub]').forEach(n=>n.classList.toggle('active', state.sec==='brandcomp'&&n.dataset.bcsub===state.mod));
-  const bc=state.sec==='brandcomp';
-  document.body.classList.toggle('bc-inline',bc);
-  const bcNav=document.querySelector('.nav-item[data-mod="brandcomp"]');
-  if(bcNav) bcNav.classList.toggle('bc-open',bc);
-  /* 支付管理：不收二级菜单栏 */
-  document.body.classList.toggle('no-sub',state.sec==='payment');
+  document.body.classList.remove('bc-inline','no-sub');
   if(state.role==='root') document.querySelectorAll('.sub-item .pri').forEach(e=>e.textContent='ROOT');
 }
 
@@ -4972,15 +5119,15 @@ function alertsPage(){
   }
   return '<iframe id="alertFrame" class="alert-frame" src="alert-web.html?view='+view+extra+'" title="告警中心 · '+esc(mod)+'" loading="eager"></iframe>';
 }
-/* 通知中心：独立 Vite 项目（shadcn/ui），?embed=1 隐藏自带侧栏与顶栏，仅保留内容区 */
+/* 通知中心：亮色组件版（按原料库标准重排），?embed=1 隐藏自带侧栏与顶栏，仅保留内容区 */
 var NC_VIEW={list:'inbox',settings:'settings',messages:'messages'};
 var NC_NAME={list:'通知列表',settings:'通知设置',messages:'系统消息管理'};
 function ncViewOf(mod){ return NC_VIEW[mod]||'inbox'; }
 function notificationPage(){
   var view=ncViewOf(state.mod);
-  return '<iframe id="ncFrame" class="nc-frame" src="notification-center/dist/index.html?embed=1&view='+view+'&v=20261225h" title="通知中心 · '+(NC_NAME[state.mod]||'通知列表')+'" loading="eager"></iframe>';
+  return '<iframe id="ncFrame" class="nc-frame" src="notification-v2.html?embed=1&view='+view+'&v=20261226a" title="通知中心 · '+(NC_NAME[state.mod]||'通知列表')+'" loading="eager"></iframe>';
 }
-/* 系统设置 · 告警和通知：以模态弹窗承载 alert-settings.html（5 类 22 项 + 全局通知策略） */
+/* 系统设置 · 告警和通知：以模态弹窗承载 alert-settings-v2.html（5 类 22 项 + 右侧统一控件列 + 全局通知策略） */
 function alertSettingsPage(){
   return tagGroupAdminPage();
 }
@@ -4991,7 +5138,8 @@ function saveAsReturn(){
 function openAlertSettingsModal(){
   var mask=document.getElementById('asMask'), f=document.getElementById('asFrame');
   if(!mask||!f) return;
-  if(f.getAttribute('src')!=='alert-settings.html') f.src='alert-settings.html';
+  var src='alert-settings-v2.html?embed=1&v=20261226a';
+  if(f.getAttribute('src')!==src) f.src=src;
   mask.classList.add('show');
 }
 function closeAlertSettingsModal(){
@@ -5148,6 +5296,10 @@ function showTab(mod,tab,role){
 
 function gotoSub(mod){
   state.tagOpen=false; SET.open=false;
+  if(mod==='localization'||mod==='brandcomp'||mod==='payment'){ setSection(mod); return; }
+  if(['localization','brandcomp','payment'].indexOf(state.sec)>=0 && ['taggroup','lang','alertsettings'].indexOf(mod)>=0){
+    state.sec='settings';
+  }
   if(state.sec==='settings'&&mod==='alertsettings'&&state.mod===mod) return;
   /* 已在预包装商品库内重复点击二级：不重载 iframe，保留抽屉与表单状态 */
   if(state.sec==='catalog'&&state.mod==='prepack'&&mod==='prepack'&&document.getElementById('prepackCatalogFrame')) return;
@@ -5211,13 +5363,22 @@ document.addEventListener('click',e=>{
     }
   }
   /* PRD 9.1：顶栏铃铛 Popover 小窗口（数据与已读状态由通知中心 iframe 同步） */
-  if(e.target.closest('#hostBell')){
+  if(e.target.closest('#hostBell')||e.target.closest('#sideBellBtn')){
+    var sideTrigger=e.target.closest('#sideBellBtn');
     /* 首次打开时挂载通知中心 iframe，Popover 与列表共用同一数据源 */
     if(!document.getElementById('ncFrame')) setSection('notification');
+    hostPopClose(); navPopClose();
     var pop=document.getElementById('hostPop');
     var open=pop.hidden;
     pop.hidden=!open;
-    document.getElementById('hostBell').setAttribute('aria-expanded',String(open));
+    document.getElementById('hostBell').setAttribute('aria-expanded',String(open&&!sideTrigger));
+    document.getElementById('sideBellBtn').setAttribute('aria-expanded',String(open&&!!sideTrigger));
+    if(open&&sideTrigger){
+      pop.classList.add('side-anchor');
+      var r=sideTrigger.getBoundingClientRect(), w=pop.offsetWidth||400, h=pop.offsetHeight||360;
+      pop.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+'px';
+      pop.style.top=Math.max(8,r.top-h-8)+'px';
+    }
     document.getElementById('hostPopFilter').hidden=true;
     document.getElementById('hostPopFilterBtn').setAttribute('aria-expanded','false');
     if(open){ ncPost({type:'vendsolution:nc-popover-request'}); hostPopRender(); }
@@ -5276,6 +5437,11 @@ document.addEventListener('click',e=>{
   const nav=e.target.closest('.nav-item');
   if(nav){
     const id=nav.dataset.mod;
+    if(id==='settings'&&['settings','brandcomp','payment','localization'].indexOf(state.sec)>=0){
+      const collapsed=document.body.classList.toggle('sub-collapsed');
+      try{ localStorage.setItem('vendSubCollapsed',collapsed?'1':'0'); }catch(err){}
+      return;
+    }
     if(id==='catalog'&&state.sec==='catalog'){
       document.body.classList.toggle('catalog-inline');
       nav.classList.toggle('catalog-open',document.body.classList.contains('catalog-inline'));
@@ -7769,8 +7935,11 @@ function hostPopClose(){
   var pop=document.getElementById('hostPop');
   if(!pop) return;
   pop.hidden=true;
+  pop.classList.remove('side-anchor');
+  pop.style.left=''; pop.style.top='';
   document.getElementById('hostPopFilter').hidden=true;
   document.getElementById('hostBell').setAttribute('aria-expanded','false');
+  if(document.getElementById('sideBellBtn')) document.getElementById('sideBellBtn').setAttribute('aria-expanded','false');
   document.getElementById('hostPopFilterBtn').setAttribute('aria-expanded','false');
 }
 function hostPopRender(){
@@ -7797,21 +7966,73 @@ function hostPopRender(){
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>';
   }).join('');
 }
-document.addEventListener('click',function(e){ if(!e.target.closest('#hostPopWrap')) hostPopClose(); });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape') hostPopClose(); });
+function navPopClose(){
+  ['acctPop','trialPop'].forEach(function(id){
+    var p=document.getElementById(id); if(p) p.hidden=true;
+  });
+  ['acctBtn','trialInfoBtn'].forEach(function(id){
+    var b=document.getElementById(id); if(b) b.setAttribute('aria-expanded','false');
+  });
+}
+function anchorNavPop(pop,btn){
+  pop.hidden=false;
+  var r=btn.getBoundingClientRect(), h=pop.offsetHeight;
+  pop.style.left=Math.max(8,r.left)+'px';
+  pop.style.top=Math.max(8,r.top-h-8)+'px';
+}
+function setTheme(dark){
+  document.documentElement.classList.toggle('dark',dark);
+  var sw=document.getElementById('themeSw');
+  if(sw) sw.checked=dark;
+  document.getElementById('themeLabel').textContent=dark?'浅色模式':'深色模式';
+  document.getElementById('themeVal').textContent=dark?'深色':'浅色';
+  document.getElementById('themeIc').innerHTML=dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>';
+  try{ localStorage.setItem('vendTheme',dark?'dark':'light'); }catch(err){}
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('#hostPopWrap')&&!e.target.closest('#sideBellBtn')&&!e.target.closest('.nav-pop')&&!e.target.closest('#acctBtn')&&!e.target.closest('#trialInfoBtn')){
+    hostPopClose(); navPopClose();
+  }
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ hostPopClose(); navPopClose(); } });
+(function(){
+  var acctBtn=document.getElementById('acctBtn'), acctPop=document.getElementById('acctPop');
+  var trialBtn=document.getElementById('trialInfoBtn'), trialPop=document.getElementById('trialPop');
+  acctBtn.addEventListener('click',function(e){
+    e.stopPropagation(); var open=acctPop.hidden; hostPopClose(); navPopClose();
+    if(open){ anchorNavPop(acctPop,acctBtn); acctBtn.setAttribute('aria-expanded','true'); }
+  });
+  trialBtn.addEventListener('click',function(e){
+    e.stopPropagation(); var open=trialPop.hidden; hostPopClose(); navPopClose();
+    if(open){ anchorNavPop(trialPop,trialBtn); trialBtn.setAttribute('aria-expanded','true'); }
+  });
+  document.getElementById('trialTopUp').addEventListener('click',function(){ toast('打开账单与充值（演示）'); });
+  document.getElementById('billBtn').addEventListener('click',function(){ navPopClose(); toast('打开账单与充值（演示）'); });
+  document.getElementById('helpBtn').addEventListener('click',function(){ navPopClose(); toast('打开帮助中心（演示）'); });
+  document.getElementById('logoutBtn').addEventListener('click',function(){ navPopClose(); toast('退出登录（演示）'); });
+  document.getElementById('themeSw').addEventListener('change',function(e){ setTheme(e.target.checked); });
+  document.getElementById('themeRow').addEventListener('click',function(e){
+    if(e.target.id!=='themeSw') setTheme(!document.documentElement.classList.contains('dark'));
+  });
+  window.addEventListener('resize',function(){ hostPopClose(); navPopClose(); });
+  var saved=null; try{ saved=localStorage.getItem('vendTheme'); }catch(err){}
+  setTheme(saved==='dark');
+})();
 /* iframe 跨源通信：alert-web.html 的「运营配置」按钮在 file:// 下通过 postMessage 请求打开弹窗 */
 window.addEventListener('message',function(e){
   var d=e.data;
   if(d&&d.type==='vendsolution:open-alert-settings') openAlertSettingsPage();
+  if(d&&d.type==='vendsolution:close-alert-settings') closeAlertSettingsModal();
   /* 通知中心 iframe 跨源上报未读数：铃铛徽标与 iframe 保持同一服务端口径 */
   if(d&&d.type==='vendsolution:notification-unread'){
     var badge=document.getElementById('hostBellBadge'), bell=document.getElementById('hostBell');
-    var navBadge=document.getElementById('navUnread');
+    var navBadge=document.getElementById('navUnread'), sideDot=document.getElementById('sideBellDot');
     if(!badge||!bell) return;
     var n=Number(d.unread)||0;
     badge.textContent=n>99?'99+':String(n);
     badge.hidden=n<=0;
     if(navBadge){ navBadge.textContent=n>99?'99+':String(n); navBadge.hidden=n<=0; }
+    if(sideDot){ sideDot.textContent=n>99?'99+':String(n); sideDot.hidden=n<=0; }
     bell.setAttribute('aria-label','通知，'+n+' 条未读');
   }
   /* 通知中心 iframe 上报 Popover 列表与未读数 */
