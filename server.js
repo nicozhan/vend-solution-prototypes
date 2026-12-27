@@ -233,6 +233,7 @@ const ALIASES = {
   "/alert-settings-v2.html": "/backend/_shell/alert-settings-v2.html",
   "/billing.html": "/backend/_shell/billing.html",
   "/billing-v2.html": "/backend/_shell/billing-v2.html",
+  "/settings-person.html": "/backend/_shell/settings-person.html",
   "/settings-company.html": "/backend/_shell/settings-company.html",
   "/settings-users.html": "/backend/_shell/settings-users.html",
   "/settings-roles.html": "/backend/_shell/settings-roles.html",

@@ -1362,7 +1362,7 @@ const SECTIONS={
   payment:{name:'支付管理',sub:'计费与用量 · 订阅与积分',foot:'',flat:true,
     subs:[{id:'overview',name:'Overview'},{id:'billing',name:'Billing'}]},
   settings:{name:'系统设置',sub:'',foot:'',
-    subs:[{id:'taggroup',name:'标签&分组管理'},{id:'lang',name:'本地化和语言'},{id:'alertsettings',name:'告警和通知'},
+    subs:[{id:'person',name:'个人信息设置'},{id:'taggroup',name:'标签&分组管理'},{id:'lang',name:'本地化和语言'},{id:'alertsettings',name:'告警和通知'},
           {id:'localization',name:'Localization'},{id:'brandcomp',name:'品牌组件'},{id:'payment',name:'支付管理'},
           {id:'company',name:'企业信息'},{id:'users',name:'用户管理'},{id:'roles',name:'角色权限'}]},
   brandcomp:{name:'品牌组件',sub:'品牌与型号 · 组件库',foot:'品牌组件原型<br />整页嵌入',
@@ -5217,11 +5217,11 @@ function paySync(tab){
   location.hash='#/settings/payment'+(BILLING_TAB==='billing'?'/billing':'');
 }
 /* 系统设置 · 平台原 UI 页面：企业信息 / 用户管理 / 角色权限 */
-var SET_PLATFORM_FILES={company:'settings-company.html',users:'settings-users.html',roles:'settings-roles.html'};
+var SET_PLATFORM_FILES={person:'settings-person.html',company:'settings-company.html',users:'settings-users.html',roles:'settings-roles.html'};
 function settingsPlatformPage(){
   var file=SET_PLATFORM_FILES[state.mod]||'settings-company.html';
   var sub=(SECTIONS.settings.subs.find(s=>s.id===state.mod)||{name:'企业信息'});
-  return '<iframe id="settingsPlatformFrame" class="settings-platform-frame" src="'+file+'?embed=1&v=20261226c" title="系统设置 · '+esc(sub.name)+'" loading="eager"></iframe>';
+  return '<iframe id="settingsPlatformFrame" class="settings-platform-frame" src="'+file+'?embed=1&v=20261227a" title="系统设置 · '+esc(sub.name)+'" loading="eager"></iframe>';
 }
 
 function contentHTML(){
@@ -8052,6 +8052,12 @@ window.addEventListener('message',function(e){
   var d=e.data;
   if(d&&d.type==='vendsolution:open-alert-settings') openAlertSettingsPage();
   if(d&&d.type==='vendsolution:close-alert-settings') closeAlertSettingsModal();
+  if(d&&d.type==='vendsolution:navigate'&&typeof d.hash==='string'&&d.hash.indexOf('#/settings/')===0){
+    var pm=d.hash.match(/^#\/settings\/([a-z0-9]+)/);
+    if(pm&&SECTIONS.settings.subs.some(function(s){return s.id===pm[1]})){
+      state.tagOpen=false; SET.open=false; state.sec='settings'; state.mod=pm[1]; render();
+    }
+  }
   /* 通知中心 iframe 跨源上报未读数：铃铛徽标与 iframe 保持同一服务端口径 */
   if(d&&d.type==='vendsolution:notification-unread'){
     var badge=document.getElementById('hostBellBadge'), bell=document.getElementById('hostBell');
@@ -8072,7 +8078,7 @@ window.addEventListener('message',function(e){
 });
 window.addEventListener('hashchange',function(){
   if(location.hash==='#/settings/alertsettings' && !(state.sec==='settings'&&state.mod==='alertsettings')) openAlertSettingsPage();
-  var m=location.hash.match(/^#\/settings\/(company|users|roles)(?:\/.*)?$/);
+  var m=location.hash.match(/^#\/settings\/(person|company|users|roles)(?:\/.*)?$/);
   if(m && !(state.sec==='settings'&&state.mod===m[1])){
     state.tagOpen=false; SET.open=false; state.sec='settings'; state.mod=m[1]; render();
   }

@@ -1,0 +1,201 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>系统设置 · 个人信息设置</title><style>:root{
+  --background:oklch(1 0 0);--foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0);--card-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375);--secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0);--muted-foreground:oklch(0.556 0 0);
+  --border:oklch(0.922 0 0);--input:oklch(0.922 0 0);--ring:oklch(0.708 0 0);
+  --sidebar:oklch(0.985 0 0);--sidebar-foreground:oklch(0.145 0 0);--sidebar-border:oklch(0.922 0 0);
+  --canvas:oklch(0.968 0 0);--line:oklch(0.94 0 0);--soft:oklch(0.978 0 0);--radius:0.875rem;
+}
+*{box-sizing:border-box}html,body{height:100%}
+html{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;color-scheme:light}
+body{margin:0;background:var(--canvas);color:var(--foreground);font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sp{flex:1}
+button,input{font:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.shell{display:grid;grid-template-columns:var(--nav-w,236px) minmax(0,1fr);height:100vh;overflow:hidden}
+.side{background:var(--sidebar);border-right:1px solid var(--sidebar-border);display:flex;flex-direction:column;min-height:0}
+.side-top{height:54px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--sidebar-border)}
+.side-back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--foreground);font-size:13px;font-weight:600;padding:4px 2px}
+.side-back .ic{width:15px;height:15px}
+.search{display:flex;align-items:center;gap:8px;height:32px;margin:14px 12px 10px;padding:0 10px;border:1px solid var(--input);border-radius:8px;background:var(--background);color:var(--muted-foreground)}
+.search input{border:0;outline:0;background:none;width:100%;font:inherit;font-size:12px;color:var(--foreground)}
+.search .ic{width:14px;height:14px}
+.tenant{padding:2px 16px 12px;border-bottom:1px solid var(--sidebar-border);margin-bottom:8px}
+.tenant b{display:block;font-size:12px;font-weight:600;line-height:1.4}
+.tenant span{display:block;font-size:11px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-scroll{overflow:auto;flex:1;padding:0 8px 12px}
+.nav-grp{font-size:11px;font-weight:600;color:var(--muted-foreground);padding:12px 10px 6px;letter-spacing:.01em}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--foreground);text-align:left;font-size:12.5px;font-weight:450}
+.nav-item .ic{width:17px;height:17px;color:oklch(0.42 0 0)}
+.nav-item:hover{background:var(--muted)}
+.nav-item.on{background:var(--background);border:1px solid var(--border);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0/.03);padding:0 9px}
+.nav-item.on .ic{color:var(--foreground)}
+.side-foot{border-top:1px solid var(--sidebar-border);padding:10px 12px;display:flex;align-items:center;gap:9px}
+.avatar{width:28px;height:28px;border-radius:999px;background:oklch(.935 .06 82);color:oklch(.45 .12 45);display:grid;place-content:center;font-size:11px;font-weight:700;flex:none;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.side-foot b{display:block;font-size:12px;font-weight:600}
+.side-foot span{display:block;font-size:11px;color:var(--muted-foreground)}
+.canvas{padding:20px 20px 20px 0;overflow:auto;min-width:0}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;min-height:100%;box-shadow:0 1px 3px rgb(0 0 0/.035)}
+.inner{width:var(--content-w,920px);max-width:calc(100% - 64px);margin:0 auto;padding:32px 0 80px}
+.page-h1{margin:0 0 4px;font-size:22px;font-weight:650;letter-spacing:-.02em}
+.page-desc{margin:0 0 28px;font-size:12.5px;color:var(--muted-foreground)}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;align-items:start}
+.sec-h{font-size:13px;font-weight:650;margin-bottom:2px}
+.sec-d{font-size:12px;color:var(--muted-foreground);margin-bottom:12px;min-height:34px}
+.card{border:1px solid oklch(0.91 0 0);border-radius:12px;background:var(--card);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row-ico{width:26px;height:26px;display:grid;place-content:center;color:oklch(0.45 0 0);flex:none}
+.row-ico .ic{width:18px;height:18px}
+.row-txt{min-width:0;flex:1}
+.row-title{font-size:12.5px;font-weight:600;line-height:1.4}
+.row-desc{font-size:11.5px;color:var(--muted-foreground);line-height:1.45;margin-top:1px}
+.field{width:min(240px,100%);height:32px;padding:0 11px;border:1px solid oklch(0.87 0 0);border-radius:8px;background:var(--background);color:var(--foreground);font-size:12.5px;outline:0;transition:border-color .15s,box-shadow .15s}
+.field::placeholder{color:oklch(0.62 0 0)}
+.field:focus{border-color:var(--primary);box-shadow:0 0 0 3px oklch(0.488 0.243 264.376/.12)}
+.field[type=password]{letter-spacing:.08em}
+.avatar-row{align-items:flex-start;padding-top:16px;padding-bottom:16px}
+.avatar-lg{width:48px;height:48px;border-radius:999px;background:oklch(.935 .06 82);color:oklch(.45 .12 45);display:grid;place-content:center;font-size:16px;font-weight:700;flex:none;overflow:hidden;border:1px solid var(--border)}
+.avatar-lg img{width:100%;height:100%;object-fit:cover}
+.avatar-main{min-width:0;flex:1}
+.avatar-tools{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.file-name{font-size:11.5px;color:var(--muted-foreground);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{height:30px;padding:0 13px;border-radius:8px;border:1px solid oklch(0.87 0 0);background:var(--background);color:var(--foreground);font-size:12px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--muted);border-color:oklch(0.78 0 0)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+.btn.primary:hover{background:oklch(0.43 0.243 264.376);border-color:oklch(0.43 0.243 264.376)}
+.card-ft{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:oklch(0.99 0 0)}
+.card-ft .hint{font-size:11.5px;color:var(--muted-foreground);margin-right:auto}
+.toast{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;align-items:center;gap:8px;background:oklch(0.145 0 0);color:oklch(0.985 0 0);padding:10px 14px;border-radius:10px;font-size:12.5px;box-shadow:0 8px 28px rgb(0 0 0/.16);opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.toast .ic{width:15px;height:15px;color:oklch(0.8 0.15 150)}
+body.embed .side{display:none}
+body.embed .shell{grid-template-columns:minmax(0,1fr);height:auto;min-height:100vh}
+body.embed .canvas{padding:0;overflow:visible}
+body.embed .panel{border:0;border-radius:0;box-shadow:none;min-height:calc(100vh - 54px)}
+body.embed .inner{max-width:calc(100% - 64px)}
+@media(max-width:760px){.grid-2{grid-template-columns:1fr}.inner{--content-w:680px}.sec-d{min-height:0}}
+@media(max-width:640px){.row{flex-wrap:wrap}.field{width:100%}.avatar-tools{width:100%}}
+</style></head><body>
+<div class="shell">
+  <aside class="side">
+    <div class="side-top"><button class="side-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg> Settings</button></div>
+    <div class="search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="navSearch" placeholder="Search settings" aria-label="搜索设置"></div>
+    <div class="tenant"><b>nico test</b><span>zt67n-pb.vendsolution.com · NT</span></div>
+    <div class="nav-scroll" id="navList">
+      <div class="nav-grp">账户与组织</div>
+      <button class="nav-item on" data-page="person"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>个人信息设置</span></button>
+      <button class="nav-item" data-page="company"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 10h.01M15 10h.01"/></svg><span>企业信息</span></button>
+      <button class="nav-item" data-page="users"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>用户管理</span></button>
+      <button class="nav-item" data-page="roles"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><span>角色权限</span></button>
+      <div class="nav-grp">本地化与品牌</div>
+      <button class="nav-item" data-page="lang"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg><span>本地化和语言</span></button>
+      <button class="nav-item" data-page="localization"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg><span>Localization</span></button>
+      <button class="nav-item" data-page="brandcomp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 17l9 5 9-5"/></svg><span>品牌组件</span></button>
+      <div class="nav-grp">运营与计费</div>
+      <button class="nav-item" data-page="taggroup"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82ZM7 7h.01"/></svg><span>标签&分组管理</span></button>
+      <button class="nav-item" data-page="alertsettings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>告警和通知</span></button>
+      <button class="nav-item" data-page="payment"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>支付管理</span></button>
+    </div>
+    <div class="side-foot"><div class="avatar" id="sideAvatar">ND</div><div><b id="sideName">Nico Demo</b><span id="sideMail">nico@demo.com</span></div></div>
+  </aside>
+  <main class="canvas"><div class="panel"><div class="inner">
+    <h1 class="page-h1">账户</h1>
+    <p class="page-desc">管理您的个人账户设置和偏好。</p>
+    <div class="grid-2">
+      <section class="sec">
+        <div class="sec-h">个人资料</div>
+        <div class="sec-d">更新您的头像与基本信息，这些信息将显示在账户中。</div>
+        <form class="card" id="profileForm">
+          <div class="row avatar-row">
+            <div class="avatar-lg" id="profileAvatar">ND</div>
+            <div class="avatar-main">
+              <div class="row-title">头像</div>
+              <div class="row-desc">PNG、JPG，最大 2MB</div>
+              <div class="avatar-tools">
+                <span class="file-name" id="fileName">No file chosen</span>
+                <input type="file" id="avatarFile" accept="image/png,image/jpeg" hidden>
+                <button class="btn" type="button" id="uploadBtn">上传头像</button>
+              </div>
+            </div>
+          </div>
+          <div class="row"><div class="row-txt"><div class="row-title">名字</div></div><input class="field" id="firstName" value="Nico" aria-label="名字"></div>
+          <div class="row"><div class="row-txt"><div class="row-title">姓氏</div></div><input class="field" id="lastName" value="Demo" aria-label="姓氏"></div>
+          <div class="row"><div class="row-txt"><div class="row-title">邮箱地址</div></div><input class="field" id="email" type="email" value="nico@demo.com" aria-label="邮箱地址"></div>
+          <div class="card-ft"><button class="btn primary" type="submit">保存更改</button></div>
+        </form>
+      </section>
+      <section class="sec">
+        <div class="sec-h">密码</div>
+        <div class="sec-d">定期更新密码有助于保护您的账户安全。</div>
+        <form class="card" id="pwdForm">
+          <div class="row"><div class="row-txt"><div class="row-title">当前密码</div></div><input class="field" type="password" id="curPwd" value="password123" aria-label="当前密码"></div>
+          <div class="row"><div class="row-txt"><div class="row-title">新密码</div></div><input class="field" type="password" id="newPwd" placeholder="输入新密码" aria-label="新密码"></div>
+          <div class="row"><div class="row-txt"><div class="row-title">确认新密码</div></div><input class="field" type="password" id="cfmPwd" placeholder="再次输入新密码" aria-label="确认新密码"></div>
+          <div class="card-ft"><button class="btn primary" type="submit">更新密码</button></div>
+        </form>
+      </section>
+    </div>
+  </div></div></main>
+</div>
+<div class="toast" id="toast" role="status"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.3 2.3 4.7-4.8"/></svg><span id="toastText"></span></div>
+<script>
+(function(){
+  if(new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
+  var $=function(id){return document.getElementById(id)};
+  var tTimer=null;
+  function toast(msg){ $('toastText').textContent=msg; $('toast').classList.add('show'); clearTimeout(tTimer); tTimer=setTimeout(function(){$('toast').classList.remove('show')},2600); }
+  var avatarData='';
+  $('uploadBtn').addEventListener('click',function(){ $('avatarFile').click(); });
+  $('avatarFile').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0]; if(!f) return;
+    if(!/^image\/(png|jpeg)$/.test(f.type)){ toast('仅支持 PNG、JPG 格式'); e.target.value=''; return; }
+    if(f.size>2*1024*1024){ toast('图片不能超过 2MB'); e.target.value=''; return; }
+    $('fileName').textContent=f.name;
+    var r=new FileReader();
+    r.onload=function(){
+      avatarData=r.result;
+      $('profileAvatar').innerHTML='<img src="'+r.result+'" alt="头像">';
+      $('sideAvatar').innerHTML='<img src="'+r.result+'" alt="头像">';
+    };
+    r.readAsDataURL(f);
+  });
+  $('profileForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var fn=$('firstName').value.trim(), ln=$('lastName').value.trim(), mail=$('email').value.trim();
+    if(!fn||!ln){ toast('请填写名字和姓氏'); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){ toast('请输入有效的邮箱地址'); return; }
+    var initials=(fn[0]+ln[0]).toUpperCase();
+    if(!avatarData){ $('profileAvatar').textContent=initials; $('sideAvatar').textContent=initials; }
+    $('sideName').textContent=fn+' '+ln; $('sideMail').textContent=mail;
+    toast('个人资料已保存');
+    try{ if(window.parent!==window) window.parent.postMessage({type:'vendsolution:person-saved',firstName:fn,lastName:ln,email:mail},'*'); }catch(err){}
+  });
+  $('pwdForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var np=$('newPwd').value, cp=$('cfmPwd').value;
+    if(!$('curPwd').value){ toast('请输入当前密码'); return; }
+    if(np.length<8){ toast('新密码至少需要 8 位'); return; }
+    if(np!==cp){ toast('两次输入的新密码不一致'); return; }
+    $('curPwd').value=''; $('newPwd').value=''; $('cfmPwd').value='';
+    toast('密码已更新');
+  });
+  $('navSearch').addEventListener('input',function(e){
+    var q=e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(b){ b.hidden=!!q && b.textContent.toLowerCase().indexOf(q)<0; });
+  });
+  document.querySelectorAll('.nav-item').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(b.dataset.page==='person') return;
+      var map={company:'#/settings/company',users:'#/settings/users',roles:'#/settings/roles',lang:'#/settings/lang',localization:'#/settings/localization',brandcomp:'#/settings/brandcomp',taggroup:'#/settings/taggroup',alertsettings:'#/settings/alertsettings',payment:'#/settings/payment'};
+      if(window.parent!==window) window.parent.postMessage({type:'vendsolution:navigate',hash:map[b.dataset.page]},'*');
+    });
+  });
+})();
+</script>
+</body></html>
