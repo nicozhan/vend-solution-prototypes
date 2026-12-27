@@ -243,31 +243,49 @@
   .pri.p2{background:var(--surface-2);color:var(--text-3);border-color:var(--border-strong)}
   .sub-foot{margin-top:14px;padding:12px 8px 0;border-top:1px solid var(--sidebar-border);color:var(--ds-text-3);font-size:11px;line-height:1.75}
 
-  /* 二级菜单 · 方案 D：仅系统设置显示，与一级菜单等高、顶部路径对齐 */
+  /* 二级菜单 · 方案 C（精简设置轨）：打开设置时一级缩为 68px 图标轨、二级展开 232px，二者互斥 */
   body:not(.settings-sub) .app{grid-template-columns:var(--nav-w) minmax(0,1fr)}
   body:not(.settings-sub) .subnav{display:none}
   body:not(.settings-sub) .sub-expand{display:none}
-  body.settings-sub .app{grid-template-columns:var(--nav-w) var(--sub-w) minmax(0,1fr)}
-  body.settings-sub .subnav{display:block;position:sticky;top:0;height:100vh;padding:0}
-  body.settings-sub .subnav-crumb{display:flex;align-items:center;height:54px;padding:0 16px;border-bottom:1px solid var(--sidebar-border);color:var(--ds-text-2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  body.settings-sub .subnav-crumb b{color:var(--sidebar-foreground);font-weight:600;margin-left:5px}
-  body.settings-sub .subnav-hd{min-height:36px;padding:14px 16px 6px;font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--ds-text-3)}
-  body.settings-sub #subItems{padding:0 8px}
-  body.settings-sub .sub-item{height:32px;padding:0 10px;position:relative}
-  body.settings-sub .sub-item.active:after{content:"";position:absolute;right:0;top:4px;bottom:4px;width:2px;border-radius:2px;background:var(--sidebar-primary)}
+  body.settings-sub{--nav-w:68px;--sub-w:232px}
+  body.settings-sub .app{grid-template-columns:var(--nav-w) var(--sub-w) minmax(0,1fr);transition:grid-template-columns .22s ease}
+  body.settings-sub .subnav{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:0;overflow:hidden}
+  /* 一级图标轨：设置打开时自动折叠，齿轮保持高亮，其余图标仍可点击直接返回 */
+  body.settings-sub .nav{overflow:visible;padding:12px 6px}
+  body.settings-sub .brand{justify-content:center;padding:0 0 12px}
+  body.settings-sub .brand .logo{width:28px;height:28px}
+  body.settings-sub .brand-name,body.settings-sub .nav-collapse,body.settings-sub .rail-toggle{display:none}
+  body.settings-sub .nav-sec{height:auto;line-height:0;font-size:0;padding:8px 4px 4px;margin:2px 4px 4px}
+  body.settings-sub .nav-sec:before{content:"";display:block;border-top:1px solid var(--sidebar-border)}
+  body.settings-sub .nav-item{justify-content:center;height:40px;padding:0;margin:0 0 4px;position:relative}
+  body.settings-sub .nav-item .nav-label,body.settings-sub .nav-item .dot,body.settings-sub .nav-item .nav-badge,body.settings-sub .nav-item .nav-caret{display:none}
+  body.settings-sub .nav-item .ic{width:19px;height:19px}
+  body.settings-sub .nav-item[data-tip]:hover:after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ds-text);color:var(--ds-surface);font-size:12px;line-height:18px;padding:3px 9px;border-radius:6px;box-shadow:var(--sh-pop);z-index:60;pointer-events:none}
+  body.settings-sub .nav-item[data-mod="settings"],body.settings-sub .bottom-row.nav-item.active{background:var(--sidebar-accent);color:var(--sidebar-primary);font-weight:600}
+  body.settings-sub .nav-item[data-mod="settings"] .ic{color:var(--sidebar-primary)}
+  body.settings-sub .nav-bottom{padding:6px 0 0;margin-top:6px}
+  body.settings-sub .trial{justify-content:center;padding:8px 0}
+  body.settings-sub .trial-tx,body.settings-sub .trial-info,body.settings-sub .acct-name,body.settings-sub .nav-caret,body.settings-sub .bell-dot,body.settings-sub .trial-link{display:none}
+  body.settings-sub .bottom-row{justify-content:center;padding:0}
+  body.settings-sub .nav-bottom>div:last-child{display:flex;flex-direction:column;align-items:center;gap:2px}
+  /* 二级栏顶部：< 设置（返回按钮在文字左侧）+ 当前页路径；无搜索框、无底部账户栏 */
+  body.settings-sub .subnav-hd{height:54px;min-height:54px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--sidebar-border);color:var(--sidebar-foreground);font-size:13px;font-weight:650}
+  body.settings-sub .subnav-back{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:6px;background:none;color:var(--ds-text-2);cursor:pointer;padding:0}
+  body.settings-sub .subnav-back:hover{background:var(--sidebar-accent);color:var(--sidebar-primary)}
+  body.settings-sub .subnav-back .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  body.settings-sub .subnav-crumb{height:38px;min-height:38px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--sidebar-border);color:var(--ds-text-3);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.settings-sub .subnav-crumb b{color:var(--sidebar-foreground);font-weight:600;margin-left:4px}
+  body.settings-sub #subItems{flex:1;overflow-y:auto;padding:0 8px 12px}
+  body.settings-sub .sub-grp{font-size:10.5px;font-weight:600;color:var(--ds-text-3);padding:10px 10px 5px;letter-spacing:.01em}
+  body.settings-sub .sub-item{height:36px;margin:0 0 2px;padding:0 10px;position:relative;display:flex;align-items:center;justify-content:flex-start;gap:10px;border-radius:0;border-color:transparent;background:none;color:var(--ds-text-2)}
+  body.settings-sub .sub-item:hover{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground)}
+  body.settings-sub .sub-item.active{background:var(--sidebar-accent);color:var(--sidebar-primary);font-weight:600}
+  body.settings-sub .sub-item.active:after{content:"";position:absolute;right:0;top:5px;bottom:5px;width:2px;border-radius:2px;background:var(--sidebar-primary)}
+  body.settings-sub .sub-item .sub-ico{display:none}
+  body.settings-sub .sub-item .sub-svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--ds-text-3)}
+  body.settings-sub .sub-item.active .sub-svg{color:var(--sidebar-primary)}
+  body.settings-sub .subnav-hd .sub-collapse,body.settings-sub .subnav-sub,body.settings-sub .sub-foot,body.settings-sub .sub-expand{display:none!important}
   body.settings-sub .topbar .crumbs{display:none}
-  body.settings-sub .nav-item[data-mod="settings"] .nav-caret{margin-left:auto;font-size:11px;color:var(--ds-text-3);transition:transform .15s}
-  body.settings-sub .nav-item[data-mod="settings"] .nav-caret:after{content:"›"}
-  body.settings-sub:not(.sub-collapsed) .nav-item[data-mod="settings"] .nav-caret{transform:rotate(90deg)}
-  body.settings-sub .sub-collapse{margin-left:0;position:absolute;left:0;top:32px;width:24px;height:24px;border-radius:50%;border:1px solid var(--sidebar-border);background:var(--sidebar);color:var(--ds-text-2);place-items:center;z-index:3}
-  body.settings-sub .sub-collapse:hover{border-color:var(--sidebar-primary);color:var(--sidebar-primary)}
-  body.settings-sub.sub-collapsed .subnav-crumb{display:none}
-  body.settings-sub.sub-collapsed .subnav{padding:12px 6px;overflow:hidden}
-  body.settings-sub.sub-collapsed .subnav-hd{justify-content:center;padding:4px 0 12px}
-  body.settings-sub.sub-collapsed .subnav-hd .sub-txt,body.settings-sub.sub-collapsed .sub-item .sub-label{display:none}
-  body.settings-sub.sub-collapsed .sub-item{justify-content:center;padding:0}
-  body.settings-sub.sub-collapsed .sub-ico{display:grid}
-  body.settings-sub.sub-collapsed .sub-expand{position:absolute;left:0;top:14px;border-radius:50%;border:1px solid var(--sidebar-border);background:var(--sidebar);place-items:center;z-index:3}
 
   /* 图标轨 / 可收起二级面板 */
   @media (min-width:901px){
@@ -1089,6 +1107,14 @@
   <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></symbol>
 <symbol id="i-param" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h8M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="14.5" cy="7" r="2.2"/><circle cx="8.5" cy="12" r="2.2"/><circle cx="14.5" cy="17" r="2.2"/></symbol>
 <symbol id="i-pay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 14.5h4"/></symbol>
+  <symbol id="i-s-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-s-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 10h.01M15 10h.01"/></symbol>
+  <symbol id="i-s-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87"/></symbol>
+  <symbol id="i-s-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol>
+  <symbol id="i-s-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></symbol>
+  <symbol id="i-s-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82ZM7 7h.01"/></symbol>
+  <symbol id="i-s-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-s-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
 <symbol id="i-notification" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
 <symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
@@ -1120,7 +1146,7 @@
     <button class="nav-item" data-mod="alert" data-tip="告警"><svg class="ic"><use href="#i-alert"/></svg><span class="nav-label">告警</span></button>
     </div>
 
-    <!-- 左下角账户区：状态提示栏 → 系统设置 → 账号行 + 通知铃铛 -->
+    <!-- 左下角账户区：状态提示栏 → 设置 → 账号行 + 通知铃铛 -->
     <div class="nav-bottom">
       <div class="trial" id="trialCard">
         <svg class="trial-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
@@ -1131,8 +1157,8 @@
         <button class="trial-info" id="trialInfoBtn" type="button" aria-label="试用说明"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></button>
       </div>
       <div class="nav-pop-sep"></div>
-      <button class="bottom-row nav-item" data-mod="settings" data-tip="系统设置" id="bottomSettings" type="button">
-        <svg class="ic"><use href="#i-settings"/></svg><span class="nav-label">系统设置</span><span class="nav-caret"></span>
+      <button class="bottom-row nav-item" data-mod="settings" data-tip="设置" id="bottomSettings" type="button">
+        <svg class="ic"><use href="#i-settings"/></svg><span class="nav-label">设置</span><span class="nav-caret"></span>
       </button>
       <div style="display:flex;align-items:center;gap:2px">
         <button class="bottom-row" id="acctBtn" type="button" aria-expanded="false" aria-controls="acctPop" style="flex:1;min-width:0">
@@ -1143,13 +1169,13 @@
     </div>
   </nav>
 
-  <!-- 二级菜单 -->
+  <!-- 二级菜单 · 方案 C（返回按钮在「设置」文字左侧，无搜索框与底部账户栏） -->
   <aside class="subnav">
-    <div class="subnav-crumb" id="subnavCrumb">系统设置 / <b>标签&amp;分组管理</b></div>
-    <div class="subnav-hd"><span class="sub-txt" id="subnavHd">报表与分析</span><button class="icon-btn sub-collapse" data-sub-toggle="collapse" title="收起二级菜单" aria-label="收起二级菜单"><svg class="ic" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></button></div>
-    <div class="subnav-sub" id="subnavSub">7 个模块 · 按优先级开放</div>
+    <div class="subnav-hd"><button class="subnav-back" id="subnavBack" type="button" title="返回一级菜单" aria-label="返回一级菜单"><svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><span class="sub-txt" id="subnavHd">设置</span><button class="icon-btn sub-collapse" data-sub-toggle="collapse" title="收起二级菜单" aria-label="收起二级菜单"><svg class="ic" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></button></div>
+    <div class="subnav-crumb" id="subnavCrumb">设置 / <b>个人信息设置</b></div>
+    <div class="subnav-sub" id="subnavSub" hidden></div>
     <div id="subItems"></div>
-    <div class="sub-foot" id="subFoot">P0 基础统计 · P1 需数据前提<br />P2 自定义分析</div>
+    <div class="sub-foot" id="subFoot" hidden></div>
   </aside>
 
   <!-- 主区 -->
@@ -1361,10 +1387,17 @@ const SECTIONS={
   /* 支付管理：系统设置二级项，页内 Overview / Billing Tab；内容由 billing-v2.html 整页嵌入 */
   payment:{name:'支付管理',sub:'计费与用量 · 订阅与积分',foot:'',flat:true,
     subs:[{id:'overview',name:'Overview'},{id:'billing',name:'Billing'}]},
-  settings:{name:'系统设置',sub:'',foot:'',
-    subs:[{id:'person',name:'个人信息设置'},{id:'taggroup',name:'标签&分组管理'},{id:'lang',name:'本地化和语言'},{id:'alertsettings',name:'告警和通知'},
-          {id:'localization',name:'Localization'},{id:'brandcomp',name:'品牌组件'},{id:'payment',name:'支付管理'},
-          {id:'company',name:'企业信息'},{id:'users',name:'用户管理'},{id:'roles',name:'角色权限'}]},
+  settings:{name:'设置',sub:'',foot:'',
+    subs:[{id:'person',name:'个人信息设置',grp:'账户与组织',ico:'i-s-user'},
+          {id:'company',name:'企业信息',grp:'账户与组织',ico:'i-s-building'},
+          {id:'users',name:'用户管理',grp:'账户与组织',ico:'i-s-users'},
+          {id:'roles',name:'角色权限',grp:'账户与组织',ico:'i-s-shield'},
+          {id:'lang',name:'本地化和语言',grp:'本地化与品牌',ico:'i-s-globe'},
+          {id:'localization',name:'Localization',grp:'本地化与品牌',ico:'i-s-globe'},
+          {id:'brandcomp',name:'品牌组件',grp:'本地化与品牌',ico:'i-s-tag'},
+          {id:'taggroup',name:'标签&分组管理',grp:'运营与计费',ico:'i-s-tag'},
+          {id:'alertsettings',name:'告警和通知',grp:'运营与计费',ico:'i-s-bell'},
+          {id:'payment',name:'支付管理',grp:'运营与计费',ico:'i-s-card'}]},
   brandcomp:{name:'品牌组件',sub:'品牌与型号 · 组件库',foot:'品牌组件原型<br />整页嵌入',
     subs:[{id:'models',name:'品牌 & 型号'},{id:'components',name:'组件库'}]},
   /* Localization: English source (en-US), standalone from Chinese settings */
@@ -5065,21 +5098,30 @@ function renderNav(){
   if(state.role==='root' && state.sec==='analytics'){
     list=[{id:'platform',name:'平台总览',pri:'P0'}]; sub='租户 · 设备 · 业务 · 故障'; foot='全平台数据<br />不含消费者个人信息';
   }
-  document.getElementById('subnavHd').textContent=inSettings?'系统设置':((state.role==='root'&&state.sec==='analytics')?'平台级视图':sec.name);
+  document.getElementById('subnavHd').textContent=inSettings?'设置':((state.role==='root'&&state.sec==='analytics')?'平台级视图':sec.name);
   document.getElementById('subnavSub').textContent=sub;
   document.getElementById('subnavSub').style.display=sub?'':'none';
   document.getElementById('subFoot').innerHTML=foot;
   document.getElementById('subFoot').style.display=foot?'':'none';
   const actMod=inSettings?(state.sec==='settings'?((state.mod==='lang'||state.mod==='matrix')?'lang':state.mod):state.sec):state.mod;
+  /* 方案 C：设置态一级折叠为 68px 图标轨、二级展开 232px；非设置态一级完整展开、二级收起（互斥） */
   document.body.classList.toggle('settings-sub',inSettings);
   if(inSettings){
-    document.body.classList.remove('sub-collapsed');
-    try{ localStorage.setItem('vendSubCollapsed','0'); }catch(err){}
+    document.body.classList.remove('nav-rail','sub-collapsed');
+    try{ localStorage.setItem('vendSubCollapsed','0'); localStorage.setItem('vendNavRail','0'); }catch(err){}
     const cur=list.find(s=>s.id===actMod);
-    document.getElementById('subnavCrumb').innerHTML='系统设置 / <b>'+esc(cur?cur.name:'')+'</b>';
+    document.getElementById('subnavCrumb').innerHTML='设置 / <b>'+esc(cur?cur.name:'')+'</b>';
+    let lastGrp='';
+    document.getElementById('subItems').innerHTML=list.map(m=>{
+      const gh=(m.grp&&m.grp!==lastGrp)?'<div class="sub-grp">'+esc(m.grp)+'</div>':'';
+      if(m.grp) lastGrp=m.grp;
+      return gh+'<div class="sub-item'+(m.id===actMod?' active':'')+'" data-mod="'+m.id+'" title="'+esc(m.name)+'"><svg class="sub-svg"><use href="#'+(m.ico||'i-s-tag')+'"/></svg><span class="sub-label">'+esc(m.name)+'</span></div>';
+    }).join('');
+  }else{
+    document.getElementById('subnavCrumb').innerHTML=esc(sec.name)+' / <b>'+esc(list.find(s=>s.id===actMod)?list.find(s=>s.id===actMod).name:'')+'</b>';
+    document.getElementById('subItems').innerHTML=list.map(m=>
+      '<div class="sub-item'+(m.id===actMod?' active':'')+'" data-mod="'+m.id+'" title="'+esc(m.name)+'"><span class="sub-ico">'+esc(m.name.slice(0,1))+'</span><span class="sub-label">'+esc(m.name)+'</span></div>').join('');
   }
-  document.getElementById('subItems').innerHTML=list.map(m=>
-    '<div class="sub-item'+(m.id===actMod?' active':'')+'" data-mod="'+m.id+'" title="'+esc(m.name)+'"><span class="sub-ico">'+esc(m.name.slice(0,1))+'</span><span class="sub-label">'+esc(m.name)+'</span></div>').join('');
   document.querySelectorAll('.nav-item[data-mod]').forEach(n=>n.classList.toggle('active', n.dataset.mod===(inSettings?'settings':state.sec)));
   document.querySelectorAll('.nav-child[data-catsub]').forEach(n=>n.classList.toggle('active', state.sec==='catalog'&&n.dataset.catsub===state.mod));
   const catalog=state.sec==='catalog';
@@ -5355,8 +5397,13 @@ function gotoSub(mod){
   render();
 }
 
+/* 方案 C：记录进入设置前的一级页面，供「< 设置」返回使用 */
+let SETTINGS_RETURN_SEC='analytics';
 function setSection(id){
   state.tagOpen=false; SET.open=false;
+  const inSetNow=['settings','brandcomp','payment','localization'].indexOf(state.sec)>=0;
+  if(id==='settings'&&!inSetNow) SETTINGS_RETURN_SEC=state.sec;
+  if(!['settings','brandcomp','payment','localization'].includes(id)) document.body.classList.remove('nav-rail');
   state.sec=id;
   const sec=SECTIONS[id];
   state.mod=id==='brandcomp'?(BC_LAST||'models'):sec.subs[0].id;
@@ -5435,8 +5482,10 @@ document.addEventListener('click',e=>{
     setTimeout(function(){ ncPost({type:'vendsolution:nc-open',id:nid}); },state.sec==='notification'?80:450);
     return;
   }
+  const inSettingsNow=document.body.classList.contains('settings-sub');
   const navTog=e.target.closest('[data-nav-toggle]');
   if(navTog){
+    if(inSettingsNow) return; /* 方案 C：设置态一级固定为 68px 图标轨 */
     const expand=navTog.dataset.navToggle==='expand';
     document.body.classList.toggle('nav-rail',!expand);
     try{ localStorage.setItem('vendNavRail',expand?'0':'1'); }catch(err){}
@@ -5444,11 +5493,13 @@ document.addEventListener('click',e=>{
   }
   const subTog=e.target.closest('[data-sub-toggle]');
   if(subTog){
+    if(inSettingsNow) return; /* 方案 C：设置态二级始终展开，避免双栏同时完整打开 */
     const collapsed=subTog.dataset.subToggle==='collapse';
     document.body.classList.toggle('sub-collapsed',collapsed);
     try{ localStorage.setItem('vendSubCollapsed',collapsed?'1':'0'); }catch(err){}
     return;
   }
+  if(e.target.closest('#subnavBack')){ setSection(SETTINGS_RETURN_SEC||'analytics'); return; }
   /* 机器 · 设备详情抽屉 */
   if(e.target.closest('[data-mdrclose]')){ closeMdr(); return; }
   const mrow=e.target.closest('[data-mrow]');
@@ -5464,9 +5515,9 @@ document.addEventListener('click',e=>{
   const nav=e.target.closest('.nav-item');
   if(nav){
     const id=nav.dataset.mod;
-    if(id==='settings'&&['settings','brandcomp','payment','localization'].indexOf(state.sec)>=0){
-      const collapsed=document.body.classList.toggle('sub-collapsed');
-      try{ localStorage.setItem('vendSubCollapsed',collapsed?'1':'0'); }catch(err){}
+    if(id==='settings'){
+      /* 方案 C：设置态点击齿轮直接返回进入前的一级页面；非设置态点击进入设置 */
+      setSection(['settings','brandcomp','payment','localization'].indexOf(state.sec)>=0?(SETTINGS_RETURN_SEC||'analytics'):'settings');
       return;
     }
     if(id==='catalog'&&state.sec==='catalog'){
