@@ -252,32 +252,38 @@ function safeJoin(root, target) {
 
 async function resolveFile(pathname) {
   const clean0 = decodeURIComponent(pathname.split('?')[0].split('#')[0]);
-  const clean = ALIASES[clean0] || clean0;
-  if (clean.includes('\0')) return null;
+  /* 目录整理后，/app 下的旧原型仍使用根路径相对链接（如 device-double-door.html）。
+     优先命中 /app 内真实文件，缺失时回退到根路径别名映射，避免 /app/xxx.html 404。 */
+  const lookups = clean0.startsWith('/app/') ? [clean0, '/' + clean0.slice(5)] : [clean0];
 
-  const segments = clean.split('/').filter(Boolean);
-  if (segments.some((s) => BLOCKED.includes(s))) return null;
+  for (const key of lookups) {
+    const clean = ALIASES[key] || key;
+    if (clean.includes('\0')) continue;
 
-  const candidates = [];
-  const base = safeJoin(ROOT, clean);
-  if (!base) return null;
+    const segments = clean.split('/').filter(Boolean);
+    if (segments.some((s) => BLOCKED.includes(s))) continue;
 
-  if (clean.endsWith('/')) {
-    candidates.push(path.join(base, 'index.html'));
-  } else {
-    candidates.push(base);
-    if (!path.extname(clean)) {
-      candidates.push(base + '.html');
+    const base = safeJoin(ROOT, clean);
+    if (!base) continue;
+
+    const candidates = [];
+    if (clean.endsWith('/')) {
       candidates.push(path.join(base, 'index.html'));
+    } else {
+      candidates.push(base);
+      if (!path.extname(clean)) {
+        candidates.push(base + '.html');
+        candidates.push(path.join(base, 'index.html'));
+      }
     }
-  }
 
-  for (const candidate of candidates) {
-    try {
-      const info = await stat(candidate);
-      if (info.isFile()) return { file: candidate, size: info.size, mtime: info.mtime };
-    } catch (_) {
-      /* 继续尝试下一个候选 */
+    for (const candidate of candidates) {
+      try {
+        const info = await stat(candidate);
+        if (info.isFile()) return { file: candidate, size: info.size, mtime: info.mtime };
+      } catch (_) {
+        /* 继续尝试下一个候选 */
+      }
     }
   }
   return null;
