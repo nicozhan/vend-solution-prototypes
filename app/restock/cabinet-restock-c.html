@@ -115,6 +115,13 @@ svg{display:block;flex:0 0 auto}
 .item--v2 .item-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;word-break:break-word;overflow-wrap:break-word}
 .item--v2 .item-meta{white-space:nowrap;overflow:visible}
 .item--v2 .step{flex:0 0 96px;grid-template-columns:34px 28px 34px;height:36px;border-radius:10px}
+.item--v2.has-quick .quick-ctl{flex:0 0 124px;display:flex;flex-direction:column;gap:6px}
+.item--v2.has-quick .step{flex:0 0 auto;width:100%;height:32px;grid-template-columns:32px 1fr 32px;border-radius:9px}
+.item--v2.has-quick .step input{font-size:14px}
+.quick-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qbtn{height:28px;border:1px solid #ccd4f6;border-radius:8px;background:var(--brand-weak);color:var(--brand);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.qbtn:active{background:#dce2ff}
+.qbtn:disabled{background:#f0f2f8;border-color:var(--line);color:#b9c0d8}
 .step{flex:0 0 auto;height:40px;display:grid;grid-template-columns:40px 50px 40px;border:1px solid #ccd4f6;border-radius:11px;overflow:hidden;background:var(--brand-weak)}
 .step button{display:flex;align-items:center;justify-content:center;background:var(--brand-weak);color:var(--brand)}
 .step button:active{background:#dce2ff}
@@ -144,7 +151,6 @@ svg{display:block;flex:0 0 auto}
 @keyframes rowflash{0%{background:var(--brand-weak)}100%{background:var(--surface)}}
 .item-front.flash{animation:rowflash 1.1s ease-out}
 
-.swipe-tip{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:0 18px 8px;font-size:11px;line-height:15px;color:var(--text-3)}
 .empty{padding:52px 20px;text-align:center}
 .empty-icon{width:44px;height:44px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--ok-bg);color:var(--ok)}
 .empty p{font-size:14px;line-height:20px;font-weight:600}
@@ -184,6 +190,31 @@ svg{display:block;flex:0 0 auto}
 .nv-step button:disabled{color:#b9c0d8}
 .nv-step input{width:100%;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);background:var(--surface);text-align:center;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;outline:0}
 .sheet-stock b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+/* 快捷模式设备 · 抽屉紧凑同构式（与列表行统一尺寸与控件） */
+.sheet.qmode .sheet-head{justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sheet.qmode #editTitle{display:block;font-size:16px;line-height:22px;font-weight:700;letter-spacing:-.2px}
+.sheet.qmode .close{width:32px;height:32px}
+.sheet.qmode .sheet-product{padding:10px 0 12px}
+.sheet.qmode .sheet-product>div{min-height:0}
+.sheet.qmode .sheet-product .thumb.lg{width:48px;height:48px;border-radius:12px}
+.sheet.qmode .sheet-product-name{font-size:15px;line-height:21px;font-weight:600}
+.sheet.qmode .sheet-product-meta{margin-top:3px;font-size:12px;line-height:17px}
+.sheet.qmode .sheet-stock{display:none}
+.sheet.qmode .nv-qty{margin:0 0 12px}
+.sheet.qmode .nv-qty-label{font-size:12px;line-height:17px;font-weight:600;margin-bottom:7px}
+.sheet.qmode .nv-step{height:36px;grid-template-columns:34px 1fr 36px;border:1px solid #ccd4f6;border-radius:10px;background:var(--brand-weak)}
+.sheet.qmode .nv-step button:last-child{background:var(--brand);color:#fff}
+.sheet.qmode .nv-step button:last-child:active{background:var(--brand-deep)}
+.sheet.qmode .nv-step input{font-size:15px;letter-spacing:-.3px;border-left-color:#dde2f6;border-right-color:#dde2f6}
+.sheet.qmode .nv-quick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.sheet.qmode .nv-quick[hidden]{display:none}
+.sheet.qmode .nv-layer{margin:0 0 12px}
+.sheet.qmode .nv-layer-btn{height:40px;border-radius:10px;font-size:14px;font-weight:600}
+.sheet.qmode .quick-actions{margin:12px 0 10px}
+.sheet.qmode .quick.danger{height:auto;padding:4px 0;background:none;color:var(--danger);font-size:12px;font-weight:600}
+.sheet.qmode .quick.danger:active{background:none;opacity:.7}
+.sheet.qmode .confirm-box{margin-bottom:10px}
+.sheet.qmode .btn-primary{height:48px;font-size:15px;font-weight:700}
 
 /* ---------- 批次弹层：货架层 ---------- */
 .nv-layer{margin:0 0 4px}
@@ -391,8 +422,6 @@ svg{display:block;flex:0 0 auto}
     <button class="layer-select" id="layerBtn"><span id="layerLabel">全部层</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button>
   </div>
 
-  <p class="swipe-tip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M9 7l-5 5 5 5"/></svg>左滑置顶 / 清空 · 右滑完成移到底部</p>
-
   <div class="list-wrap"><div class="list-card" id="list"></div></div>
 
   <footer class="footer">
@@ -419,6 +448,7 @@ svg{display:block;flex:0 0 auto}
           <input id="nvInput" type="text" inputmode="numeric" autocomplete="off" value="0" aria-label="本次补货数量">
           <button type="button" id="nvPlus" aria-label="增加补货数量"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
+        <div class="nv-quick" id="nvQuick" hidden><button type="button" class="qbtn" data-nv-quick="5">+5</button><button type="button" class="qbtn" data-nv-quick="12">+12</button></div>
       </div>
 
       <div class="nv-layer" id="nvLayer">
@@ -561,6 +591,9 @@ svg{display:block;flex:0 0 auto}
     tag.textContent='双门开门柜';
     tag.hidden=false;
   }
+  /* 仅 VM-1001（曼谷机场 T1-A01）与 VM-1004（机场 3 号柜）启用快捷补货按钮与紧凑抽屉，其他设备保持原样 */
+  var devId=document.getElementById('deviceId').textContent.trim();
+  var quickMode=devId==='VM-1001'||devId==='VM-1004';
 
   var SINGLE_ITEMS=[
     {id:1,name:'可口可乐 330ml',layer:1,slot:'A1',cur:2,max:10,img:imagePath+'product-1.png',shelf:180},
@@ -659,7 +692,19 @@ svg{display:block;flex:0 0 auto}
         +'<button class="clear" data-clear="'+it.id+'" aria-label="清空数量">'+ICON.clear+'<span>清空</span></button>'
       +'</div>';
 
-    return '<div class="item item--v2'+(it.done?' is-done':'')+'" data-id="'+it.id+'">'+swipe
+    var stepHtml='<div class="step">'
+          +'<button class="minus" data-step="-1" data-id="'+it.id+'" aria-label="减少'+it.name+'的补货数量"'+(add<=0?' disabled':'')+'>'+ICON.minus+'</button>'
+          +'<input type="text" inputmode="numeric" autocomplete="off" data-qty="'+it.id+'" value="'+add+'" aria-label="'+it.name+'的补货数量">'
+          +'<button class="plus" data-step="1" data-id="'+it.id+'" aria-label="增加'+it.name+'的补货数量">'+ICON.plus+'</button>'
+        +'</div>';
+    var ctlHtml=quickMode
+      ? '<div class="quick-ctl">'+stepHtml
+        +'<div class="quick-row">'
+          +'<button class="qbtn" data-quick="5" data-id="'+it.id+'" aria-label="'+it.name+'快捷加 5">+5</button>'
+          +'<button class="qbtn" data-quick="12" data-id="'+it.id+'" aria-label="'+it.name+'快捷加 12">+12</button>'
+        +'</div></div>'
+      : stepHtml;
+    return '<div class="item item--v2'+(quickMode?' has-quick':'')+(it.done?' is-done':'')+'" data-id="'+it.id+'">'+swipe
       +'<div class="item-front"><div class="item-main">'
         +'<span class="thumb"><i>'+initial(it)+'</i>'+(it.img?'<img src="'+it.img+'" alt="" onerror="this.style.display=\'none\'">':'')+'</span>'
         +'<span class="item-body"><span class="item-name">'+it.name+'</span>'
@@ -667,11 +712,7 @@ svg{display:block;flex:0 0 auto}
         +(it.cur===0?'<span class="badge danger">缺货</span>':'')
         +(it.pinned?'<em class="pin-tag">置顶</em>':'')
         +'</span></span>'
-        +'<div class="step">'
-          +'<button class="minus" data-step="-1" data-id="'+it.id+'" aria-label="减少'+it.name+'的补货数量"'+(add<=0?' disabled':'')+'>'+ICON.minus+'</button>'
-          +'<input type="text" inputmode="numeric" autocomplete="off" data-qty="'+it.id+'" value="'+add+'" aria-label="'+it.name+'的补货数量">'
-          +'<button class="plus" data-step="1" data-id="'+it.id+'" aria-label="增加'+it.name+'的补货数量">'+ICON.plus+'</button>'
-        +'</div>'
+        +ctlHtml
       +'</div></div>'
     +'</div>';
   }
@@ -872,11 +913,15 @@ svg{display:block;flex:0 0 auto}
   function openBatch(id){
     selected=findItem(id);
     if(!selected)return;
-    /* 所有商品统一走新版弹层：本次补货 + 货架层 + 保质期 */
-    el('editOverlay').querySelector('.sheet').classList.add('nv');
+    /* 所有商品统一走新版弹层：本次补货 + 货架层 + 保质期；快捷模式设备使用紧凑同构式 */
+    var batchSheet=el('editOverlay').querySelector('.sheet');
+    batchSheet.classList.add('nv');
+    batchSheet.classList.toggle('qmode',quickMode);
+    el('nvQuick').hidden=!quickMode;
+    el('sheetStock').hidden=quickMode;
     el('nvQty').hidden=false;
     el('editName').textContent=selected.name;
-    el('editSlot').textContent=selected.layer+' 层';
+    el('editSlot').textContent=quickMode?(selected.layer+' 层 · 库存 '+selected.cur):(selected.layer+' 层');
     el('layerPickLabel').textContent='第 '+selected.layer+' 层';
     el('editInitial').textContent=initial(selected);
     var img=el('editImage');
@@ -904,6 +949,12 @@ svg{display:block;flex:0 0 auto}
   el('nvPlus').addEventListener('click',function(){
     if(!selected)return;
     setAdd(selected.id,(selected.add||0)+1);
+    syncNvStep(true);
+  });
+  el('nvQuick').addEventListener('click',function(event){
+    var b=event.target.closest('[data-nv-quick]');
+    if(!b||!selected)return;
+    setAdd(selected.id,(selected.add||0)+Number(b.dataset.nvQuick));
     syncNvStep(true);
   });
   el('nvInput').addEventListener('input',function(){
@@ -971,9 +1022,9 @@ svg{display:block;flex:0 0 auto}
     el('layerPickLabel').textContent='第 '+idx+' 层';
     el('editSlot').textContent=idx+' 层';
 
-    /* 换层后按本层余量夹紧，变了才提示 */
+    /* 换层后按本层余量夹紧，变了才提示（快捷模式设备不设上限） */
     var add=selected.add||0, cap=remain(selected);
-    var capped=add>cap;
+    var capped=!quickMode&&add>cap;
     if(capped){
       selected.add=cap;
       el('nvInput').value=String(cap);
@@ -1223,6 +1274,13 @@ svg{display:block;flex:0 0 auto}
 
     var clearBtn=event.target.closest('[data-clear]');
     if(clearBtn){clearItem(Number(clearBtn.dataset.clear));return}
+
+    var quickBtn=event.target.closest('[data-quick]');
+    if(quickBtn){
+      var quickItem=findItem(Number(quickBtn.dataset.id));
+      if(quickItem)setAdd(quickItem.id,(quickItem.add||0)+Number(quickBtn.dataset.quick));
+      return;
+    }
 
     var stepBtn=event.target.closest('[data-step]');
     if(stepBtn){

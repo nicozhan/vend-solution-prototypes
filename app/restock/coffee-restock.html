@@ -138,7 +138,6 @@ svg{display:block;flex:0 0 auto}
 @keyframes rowflash{0%{background:var(--brand-weak)}100%{background:var(--surface)}}
 .item-front.flash{animation:rowflash 1.1s ease-out}
 
-.swipe-tip{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:0 18px 8px;font-size:11px;line-height:15px;color:var(--text-3)}
 .empty{padding:52px 20px;text-align:center}
 .empty-icon{width:44px;height:44px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--ok-bg);color:var(--ok)}
 .empty p{font-size:14px;line-height:20px;font-weight:600}
@@ -343,12 +342,18 @@ svg{display:block;flex:0 0 auto}
 .act.clear{background:var(--surface);color:var(--text-2);box-shadow:inset 0 0 0 1px var(--line)}
 .act:active{filter:brightness(.95)}
 .act:disabled{opacity:.42;cursor:not-allowed}
+/* CM-2001：右侧 2×2 快捷区（上排 +100/+500，下排 清空/补满） */
+.row-acts.qmode{flex:0 0 114px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:28px 28px;gap:6px;justify-content:center}
+.act.qm{height:28px;font-size:11.5px;letter-spacing:0}
+.act.qk{background:var(--brand-weak);color:var(--brand);box-shadow:inset 0 0 0 1px #dce2ff}
+.row-acts.qmode .act.fill{background:var(--ok-bg);color:var(--ok);box-shadow:inset 0 0 0 1px #c9eadc}
 
 .prog{position:relative;display:block;height:4px;margin-top:1px;border-radius:99px;background:#e9ecf4;overflow:hidden}
 .prog>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--brand)}
 .prog>i.full{background:var(--ok)}
 .prog>u{position:absolute;top:0;bottom:0;background:#a9b4f5}
-.qty-line{display:flex;align-items:center;gap:6px;font-size:11px;line-height:16px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.qty-line{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:11px;line-height:16px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.qty-line b,.qty-line .add-tag{white-space:nowrap}
 .qty-line b{font-size:12px;font-weight:700;color:var(--ink)}
 .qty-line .add-tag{font-style:normal;font-weight:700;color:var(--brand)}
 .qty-line .add-tag.done{color:var(--ok)}
@@ -361,6 +366,7 @@ svg{display:block;flex:0 0 auto}
 .nv-unit{position:absolute;right:10px;font-size:12px;font-style:normal;font-weight:600;color:var(--text-2);pointer-events:none}
 .nv-hint{margin-top:7px;font-size:11px;line-height:16px;color:var(--text-3)}
 .nv-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.nv-quick+.nv-quick{margin-top:8px}
 .nv-quick .quick{height:36px;font-size:12px}
 .nv-quick .quick.ghost{background:var(--surface);color:var(--text-2);box-shadow:inset 0 0 0 1px var(--line)}
 .nv-quick .quick:disabled{opacity:.42;cursor:not-allowed}
@@ -421,8 +427,6 @@ svg{display:block;flex:0 0 auto}
     <button class="layer-select" id="layerBtn"><span id="layerLabel">全部料仓</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button>
   </div>
 
-  <p class="swipe-tip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M9 7l-5 5 5 5"/></svg>左滑置顶 · 右滑完成移到底部</p>
-
   <div class="list-wrap"><div class="list-card" id="list"></div></div>
 
   <footer class="footer">
@@ -450,9 +454,13 @@ svg{display:block;flex:0 0 auto}
           <button type="button" id="nvPlus" aria-label="增加补货数量"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
         <p class="nv-hint" id="nvHint">步进 50 g · 也可直接输入</p>
+        <div class="nv-quick cm-quick" id="nvCmQuick" hidden>
+          <button type="button" class="quick" id="nvAddA" data-nv-quick="a">+100</button>
+          <button type="button" class="quick" id="nvAddB" data-nv-quick="b">+500</button>
+        </div>
         <div class="nv-quick">
-          <button type="button" class="quick" id="nvFill">补满</button>
           <button type="button" class="quick ghost" id="nvClear">清空</button>
+          <button type="button" class="quick" id="nvFill">补满</button>
         </div>
       </div>
 
@@ -582,6 +590,8 @@ svg{display:block;flex:0 0 auto}
   var currentDoor='left';
   if(params.get('name'))document.querySelector('.device-name').textContent=params.get('name');
   if(params.get('id'))document.getElementById('deviceId').textContent=params.get('id');
+  /* 仅 CM-2001（中央广场咖啡机）启用快捷增量与清空/补满换序，其他设备保持原样 */
+  var quickMode=document.getElementById('deviceId').textContent.trim()==='CM-2001';
 
   /* 8 个料仓按原料分组：咖啡豆 / 粉类 / 辅料 / 包装 */
   var LAYER_NAME=['','咖啡豆','粉类','辅料','包装'];
@@ -653,6 +663,7 @@ svg{display:block;flex:0 0 auto}
   function initial(it){var s=it.name.replace(/[^0-9A-Za-z\u4e00-\u9fa5]/g,'');return s.charAt(0)||'·'}
   function el(id){return document.getElementById(id)}
   function stepOf(it){return it.step||(unitOf(it)==='个'?5:50)}
+  function quickSteps(it){return unitOf(it)==='个'?[10,50]:[100,500]}
 
   function updateStats(){
     var scoped=items.filter(inDoor);
@@ -678,6 +689,22 @@ svg{display:block;flex:0 0 auto}
     return '<span class="batch-tag">到期 '+b.expireDate.slice(5)+'</span>';
   }
 
+  function rowActs(it,r,add){
+    if(!quickMode){
+      return '<div class="row-acts">'
+        +'<button class="act fill" type="button" data-fill="'+it.id+'"'+(r<=0?' disabled':'')+' aria-label="补满 '+it.name+'">补满</button>'
+        +'<button class="act clear" type="button" data-clear="'+it.id+'"'+(add<=0?' disabled':'')+' aria-label="清空 '+it.name+' 的本次录入">清空</button>'
+      +'</div>';
+    }
+    var qs=quickSteps(it), full=add>=r;
+    return '<div class="row-acts qmode">'
+      +'<button class="act qm qk" type="button" data-quick="'+qs[0]+'" data-id="'+it.id+'"'+(full?' disabled':'')+' aria-label="'+it.name+'加 '+qs[0]+' '+unitOf(it)+'">+'+qs[0]+'</button>'
+      +'<button class="act qm qk" type="button" data-quick="'+qs[1]+'" data-id="'+it.id+'"'+(full?' disabled':'')+' aria-label="'+it.name+'加 '+qs[1]+' '+unitOf(it)+'">+'+qs[1]+'</button>'
+      +'<button class="act qm clear" type="button" data-clear="'+it.id+'" aria-label="清空 '+it.name+' 的本次录入">清空</button>'
+      +'<button class="act qm fill" type="button" data-fill="'+it.id+'"'+(r<=0||full?' disabled':'')+' aria-label="补满 '+it.name+'">补满</button>'
+    +'</div>';
+  }
+
   function row(it){
     var add=it.add||0,cap=it.cap||it.max||0,r=remain(it);
     var pct=cap?Math.min(100,it.cur/cap*100):0;
@@ -697,10 +724,7 @@ svg{display:block;flex:0 0 auto}
             +'<span class="qty-line"><b>'+fmt(it.cur)+' / '+fmt(cap)+' '+unitOf(it)+'</b>'+(add>0?'<em class="add-tag'+(full?' done':'')+'">本次 +'+fmt(add)+' '+unitOf(it)+'</em>':'')+'</span>'
           +'</span>'
         +'</div>'
-        +'<div class="row-acts">'
-          +'<button class="act fill" type="button" data-fill="'+it.id+'"'+(r<=0?' disabled':'')+' aria-label="补满 '+it.name+'">补满</button>'
-          +'<button class="act clear" type="button" data-clear="'+it.id+'"'+(add<=0?' disabled':'')+' aria-label="清空 '+it.name+' 的本次录入">清空</button>'
-        +'</div>'
+        +rowActs(it,r,add)
       +'</div>'
     +'</div>';
   }
@@ -751,7 +775,7 @@ svg{display:block;flex:0 0 auto}
   function openOverlay(id){el(id).classList.add('open')}
   function closeOverlay(id){el(id).classList.remove('open')}
 
-  /* ---------- 数量录入：按上限截断 ---------- */
+  /* ---------- 数量录入：按可补量截断，快捷加满但不超出料仓上限 ---------- */
   function setAdd(id,value,opts){
     opts=opts||{};
     var it=findItem(id);
@@ -913,13 +937,18 @@ svg{display:block;flex:0 0 auto}
 
   function syncSheet(){
     if(!selected)return;
-    var it=selected,cap=remain(it),add=it.add||0;
+    var it=selected,cap=remain(it),add=it.add||0,qs=quickSteps(it);
     el('nvInput').value=String(add);
     el('nvCap').textContent='本次可补 '+fmt(cap)+' '+unitOf(it);
     el('nvMinus').disabled=add<=0;
     el('nvPlus').disabled=add>=cap;
     el('nvFill').disabled=cap<=0||add>=cap;
-    el('nvClear').disabled=add<=0;
+    el('nvClear').disabled=!quickMode&&add<=0;
+    el('nvCmQuick').hidden=!quickMode;
+    el('nvAddA').textContent='+'+qs[0];
+    el('nvAddB').textContent='+'+qs[1];
+    el('nvAddA').disabled=add>=cap;
+    el('nvAddB').disabled=add>=cap;
     syncConfirm();
   }
 
@@ -938,7 +967,15 @@ svg{display:block;flex:0 0 auto}
   });
   el('nvClear').addEventListener('click',function(){
     if(!selected)return;
+    if(quickMode){openConfirm('clear',selected.id);return}
     setAdd(selected.id,0,{notify:false});
+  });
+  el('nvCmQuick').addEventListener('click',function(event){
+    var b=event.target.closest('[data-nv-quick]');
+    if(!b||!selected)return;
+    var qs=quickSteps(selected);
+    var delta=b.dataset.nvQuick==='a'?qs[0]:qs[1];
+    setAdd(selected.id,(selected.add||0)+delta,{notify:false});
   });
   el('nvInput').addEventListener('input',function(){
     if(!selected)return;
@@ -989,9 +1026,11 @@ svg{display:block;flex:0 0 auto}
     }else if(type==='clear'){
       var ic=findItem(id);
       if(!ic)return;
-      title.textContent='清空本次录入？';
-      body.innerHTML='料仓 <b>'+ic.slot+' '+ic.name+'</b> 已录入 <b>'+fmt(ic.add||0)+' '+unitOf(ic)+'</b>，清空后回到 <b>0 '+unitOf(ic)+'</b>。';
-      note.hidden=false;note.textContent='只清空本次录入的数量，不会改动料仓现有库存。';
+      title.textContent='确认清空？';
+      body.innerHTML=(ic.add||0)>0
+        ?'料仓 <b>'+ic.slot+' '+ic.name+'</b> 已录入 <b>'+fmt(ic.add)+' '+unitOf(ic)+'</b>，清空后回到 <b>0 '+unitOf(ic)+'</b>。'
+        :'料仓 <b>'+ic.slot+' '+ic.name+'</b> 当前未录入补货数量，确认清空将清除已填写的批次信息。';
+      note.hidden=false;note.textContent='只清空本次录入的数量与批次，不会改动料仓现有库存。';
       ok.textContent='清空';ok.className='btn-danger';
     }else{
       var list=fillScope();
@@ -1018,11 +1057,13 @@ svg{display:block;flex:0 0 auto}
       it.add=amount;
       if(inherit&&it.lastExpire&&it.shelf)it.batch={mode:'expire',expireDate:it.lastExpire,inherited:true};
       render();
+      if(selected&&selected.id===it.id)syncSheet();
       toast('「'+it.name+'」已补满 · +'+fmt(amount)+' '+unitOf(it));
     }else if(confirmState.type==='clear'){
       var ic=findItem(confirmState.id);
       if(ic){
         ic.add=0;ic.batch=null;render();
+        if(selected&&selected.id===ic.id)syncSheet();
         toast('已清空「'+ic.name+'」的本次录入');
       }
     }else{
@@ -1237,6 +1278,13 @@ svg{display:block;flex:0 0 auto}
 
     var pinBtn=event.target.closest('[data-pin]');
     if(pinBtn){togglePin(Number(pinBtn.dataset.pin));return}
+
+    var qBtn=event.target.closest('[data-quick]');
+    if(qBtn){
+      var qi=findItem(Number(qBtn.dataset.id));
+      if(qi)setAdd(qi.id,(qi.add||0)+Number(qBtn.dataset.quick),{notify:false});
+      return;
+    }
 
     var fillBtn=event.target.closest('[data-fill]');
     if(fillBtn){if(!fillBtn.disabled)openConfirm('fill',Number(fillBtn.dataset.fill));return}
