@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方案 B · 设备详情整页 · 左侧业务分区导航</title>
+<style>
+:root{
+  --background:oklch(1 0 0);--foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0);--card-foreground:oklch(0.145 0 0);
+  --popover:oklch(1 0 0);--popover-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375);--secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0);--muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0);--accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --border:oklch(0.922 0 0);--input:oklch(0.922 0 0);--ring:oklch(0.708 0 0);
+  --sidebar:oklch(0.985 0 0);--sidebar-foreground:oklch(0.145 0 0);--sidebar-primary:oklch(0.546 0.245 262.881);--sidebar-primary-foreground:oklch(0.97 0.014 254.604);--sidebar-accent:oklch(0.97 0 0);--sidebar-accent-foreground:oklch(0.205 0 0);--sidebar-border:oklch(0.922 0 0);--sidebar-ring:oklch(0.708 0 0);
+  --sidebar-width:16rem;--sidebar-width-icon:3rem;--radius:0.875rem;--radius-sm:calc(var(--radius)*0.6);--radius-md:calc(var(--radius)*0.8);--radius-lg:var(--radius);--radius-xl:calc(var(--radius)*1.4);
+  /* 浅色头像色板：组织=冷色，人=暖色，沿用 name / name-foreground 约定 */
+  --org-1:oklch(.925 .055 258);--org-2:oklch(.935 .045 228);--org-3:oklch(.925 .05 282);--org-4:oklch(.93 .045 200);--org-5:oklch(.94 .022 260);
+  --org-fg:oklch(.43 .16 262);
+  --person-1:oklch(.935 .06 82);--person-2:oklch(.925 .065 55);--person-3:oklch(.925 .055 18);--person-4:oklch(.935 .055 35);--person-5:oklch(.94 .022 60);
+  --person-fg:oklch(.45 .12 45);
+  /* 默认头像色号：未分配 / 占位，沿用预设原生中性 token */
+  --avatar-default:var(--secondary);--avatar-default-fg:var(--secondary-foreground);
+  /* transitions.dev：行级 hover 微交互 token */
+  --duration-quick:150ms;--ease-smooth-out:cubic-bezier(0.22, 1, 0.36, 1);}
+.brand{height:52px;display:flex;align-items:center}
+.brand-logo{display:block;width:144px;height:auto;mix-blend-mode:multiply}
+.brand-icon{display:none;width:20px;height:20px;object-fit:contain;flex:none}
+.nav .brand{height:52px;min-height:52px;padding:0 8px;display:flex;align-items:center}
+.nav .brand-logo{display:block;width:144px;height:auto;mix-blend-mode:multiply}
+.nav-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0;scrollbar-width:none}
+.nav-scroll::-webkit-scrollbar{display:none}
+.nav-scroll>.nav-item:first-of-type{margin-top:12px}
+.nav-item{display:flex;align-items:center;gap:8px;width:100%;height:32px;min-height:32px;margin:0 0 1px;padding:0 8px;
+  border:0;border-radius:calc(var(--radius-sm) + 2px);background:none;color:var(--sidebar-foreground);
+  font:inherit;font-size:12px;font-weight:400;line-height:1;text-align:left;white-space:nowrap;cursor:pointer;
+  transition:background .15s,color .15s}
+.nav-item:hover{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground)}
+.nav-item .ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-item .nav-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-item.active{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground);font-weight:500}
+.nav-caret{width:14px;height:14px;flex:none;margin-left:auto;color:var(--muted-foreground);display:inline-flex;align-items:center;justify-content:center}
+.nav-caret .ic{width:14px;height:14px;transition:transform .2s}
+.nav-item.group-open .nav-caret .ic{transform:rotate(180deg)}
+.nav-children{display:flex;flex-direction:column;gap:4px;margin:0 14px 1px;padding:0 0 0 10px;
+  border-left:1px solid var(--sidebar-border);max-height:0;opacity:0;overflow:hidden;
+  transition:max-height .2s ease,opacity .2s ease,padding .2s ease}
+.nav-children.open{max-height:340px;opacity:1;padding:2px 0 2px 10px}
+.nav-child{height:28px;min-height:28px;flex:none;width:100%;padding:0 8px;border:0;border-radius:10px;background:none;
+  color:var(--sidebar-foreground);font:inherit;font-size:12px;font-weight:400;line-height:1;text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transform:translateX(-1px)}
+.nav-child:hover{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground)}
+.nav-child.active{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground);font-weight:500}
+.nav-bottom{flex:none;padding-top:8px;margin-top:auto;border-top:1px solid var(--sidebar-border);display:flex;flex-direction:column;gap:0}
+.trial{position:relative;display:flex;align-items:flex-start;gap:7px;padding:8px 9px;margin-bottom:8px;
+  border:1px solid var(--sidebar-border);border-radius:10px;background:var(--card);line-height:1.45}
+.trial-ic{width:15px;height:15px;margin-top:1px;flex:none;fill:none;stroke:var(--muted-foreground);stroke-width:1.8;stroke-linecap:round}
+.trial-tx{min-width:0;flex:1}
+.trial-t{padding-right:20px;font-size:11.5px;font-weight:600;line-height:1.35}
+.trial-d{margin-top:2px;font-size:11px;line-height:1.45;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trial-link{padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:11px;cursor:pointer}
+.trial-info{position:absolute;top:8px;right:8px;width:18px;height:18px;padding:0;border:0;background:none;color:var(--muted-foreground);cursor:pointer}
+.trial-info .ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.nav-bottom .nav-item.bottom-row{margin-bottom:4px}
+.acct-row{display:flex;align-items:center;gap:2px}
+.nav-avatar{width:22px;height:22px;flex:none;border-radius:6px;background:var(--secondary);color:var(--secondary-foreground);
+  display:inline-grid;place-content:center;font-size:10px;font-weight:600}
+.acct-name{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ===== 共享样式：shadcn/ui 骨架（preset b1ZzrZbu5）+ transitions.dev 微过渡 ===== */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);font-size:13px;line-height:1.55;color:var(--foreground);background:var(--background);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.app{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
+.main{min-width:0;display:flex;flex-direction:column;background:var(--background)}
+
+/* 成功 / 警告语义色：由 token 派生，不写死 hex */
+.main{--success:oklch(0.627 0.194 149.214);--warning:oklch(0.769 0.188 70.08);--info:var(--primary)}
+
+/* ---- 页头（Shopify Page Header：返回 + 标题 + 状态 + 操作） ---- */
+.crumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted-foreground);margin-bottom:14px}
+.crumb a:hover{color:var(--foreground)}
+.pghead{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px}
+.pghead .back{display:inline-flex;align-items:center;gap:4px;color:var(--muted-foreground);font-size:12px;margin-bottom:6px;padding:2px 6px;margin-left:-6px;border-radius:var(--radius-sm)}
+.pghead .back:hover{background:var(--accent);color:var(--foreground)}
+.pghead h1{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.01em;margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pghead .meta{margin-top:4px;font-size:13px;color:var(--muted-foreground);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.pghead .meta i{font-style:normal;color:var(--border)}
+.pgact{margin-left:auto;display:flex;align-items:center;gap:8px;padding-top:4px;flex:0 0 auto}
+
+/* ---- 徽章 ---- */
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--secondary);color:var(--secondary-foreground)}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{background:color-mix(in oklch,var(--success) 13%,transparent);color:color-mix(in oklch,var(--success) 85%,black)}
+.pill.warn{background:color-mix(in oklch,var(--warning) 18%,transparent);color:color-mix(in oklch,var(--warning) 70%,black)}
+.pill.muted{background:var(--muted);color:var(--muted-foreground)}
+.pill.brand{background:color-mix(in oklch,var(--primary) 12%,transparent);color:var(--primary)}
+
+/* ---- 按钮 ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 14px;border-radius:var(--radius-md);border:1px solid transparent;font-size:13px;font-weight:500;white-space:nowrap;background:transparent;transition:background var(--duration-quick) var(--ease-smooth-out),border-color var(--duration-quick),box-shadow var(--duration-quick),transform var(--duration-micro)}
+.btn:active{transform:scale(.98)}
+.btn.sm{height:26px;padding:0 10px;font-size:12px}
+.btn-primary{background:var(--primary);color:var(--primary-foreground)}
+.btn-primary:hover{background:color-mix(in oklch,var(--primary) 88%,black)}
+.btn-outline{background:var(--card);border-color:var(--border);color:var(--foreground)}
+.btn-outline:hover{background:var(--accent)}
+.btn-ghost{color:var(--foreground)}
+.btn-ghost:hover{background:var(--accent)}
+.btn-icon{width:32px;padding:0;color:var(--muted-foreground)}
+.btn-link{height:auto;padding:0;color:var(--primary);font-weight:500}
+.btn-link:hover{text-decoration:underline}
+.btn:focus-visible,.tab:focus-visible,.snav a:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+
+/* ---- 卡片 ---- */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-xl)}
+.card-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px 14px}
+.card-hd h3{font-size:14px;font-weight:600;margin:0;line-height:20px}
+.card-hd p{margin:2px 0 0;font-size:12px;color:var(--muted-foreground)}
+.card-hd .acts{display:flex;gap:8px;align-items:center}
+.card-bd{padding:4px 20px 18px}
+.card-bd.flush{padding:0 0 8px}
+.card + .card{margin-top:16px}
+
+/* 键值行（Shopify DescriptionList） */
+.kv{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;padding:11px 0;border-bottom:1px solid var(--border);align-items:start}
+.kv:last-child{border-bottom:0}
+.kv dt{color:var(--muted-foreground)}
+.kv dd{margin:0;font-weight:500}
+.kv dd .hint{display:block;font-weight:400;font-size:12px;color:var(--muted-foreground);margin-top:3px}
+.kv dd .ph{font-weight:400;color:var(--muted-foreground)}
+.req{color:var(--destructive);margin-left:2px}
+.stack{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:var(--radius-sm);background:var(--muted);font-size:12px;font-weight:500}
+.chip .av{width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;background:var(--primary)}
+
+/* 编辑态输入 */
+.inp{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);min-width:220px;font-weight:400}
+.inp:focus-within{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 25%,transparent)}
+.inp input,.inp select{border:0;outline:0;background:transparent;flex:1;min-width:0;font-weight:400}
+.inp .caret{color:var(--muted-foreground)}
+.inp .unit{color:var(--muted-foreground)}
+.kv .edit{display:none}
+.card.editing .kv:has(.edit) .view{display:none}
+.card.editing .kv .edit{display:flex}
+.card.editing .kv .view-static{display:block}
+
+/* 单选卡片（营业信息来源） */
+.opt{display:grid;grid-template-columns:16px 1fr;gap:10px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-lg);cursor:pointer;transition:border-color var(--duration-quick),background var(--duration-quick)}
+.opt+.opt{margin-top:8px}
+.opt:hover{background:var(--accent)}
+.opt.on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
+.opt b{font-weight:600;display:block}
+.opt span{font-size:12px;color:var(--muted-foreground)}
+.opt .rd{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--input);margin-top:2px;display:grid;place-items:center}
+.opt.on .rd{border-color:var(--primary)}
+.opt.on .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary)}
+
+/* ---- 表格 ---- */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:12px;font-weight:500;color:var(--muted-foreground);padding:10px 20px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:10px 20px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{transition:background var(--duration-quick)}
+.tbl tbody tr:hover{background:color-mix(in oklch,var(--muted) 55%,transparent)}
+.tbl .num{font-variant-numeric:tabular-nums}
+.tbl .r{text-align:right}
+.tfoot{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-top:1px solid var(--border);font-size:12px;color:var(--muted-foreground)}
+.pager{display:flex;align-items:center;gap:4px}
+.pager button{height:26px;min-width:26px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);font-size:12px}
+.pager button[aria-current]{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+.pager button:hover:not([aria-current]){background:var(--accent)}
+
+/* 筛选条 */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border)}
+.sel{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--card);font-size:12.5px}
+.sel:hover{background:var(--accent)}
+.sel .k{color:var(--muted-foreground)}
+
+/* ---- 状态磁贴 ---- */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 20px 18px}
+.tile{border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px}
+.tile .k{font-size:12px;color:var(--muted-foreground)}
+.tile .v{font-size:14px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:8px}
+.tile .s{font-size:12px;color:var(--muted-foreground);margin-top:2px}
+
+/* 指标 */
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.metric{border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px}
+.metric .k{font-size:12px;color:var(--muted-foreground)}
+.metric .v{font-size:20px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.metric .d{font-size:12px;color:var(--muted-foreground);margin-top:2px}
+
+/* 入口列表 */
+.qlist{display:grid;gap:8px}
+.ql{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-lg);transition:background var(--duration-quick),border-color var(--duration-quick)}
+.ql:hover{background:var(--accent);border-color:var(--ring)}
+.ql .qi{width:32px;height:32px;border-radius:var(--radius-md);background:color-mix(in oklch,var(--primary) 10%,transparent);color:var(--primary);display:grid;place-items:center}
+.ql b{display:block;font-weight:600}
+.ql span{font-size:12px;color:var(--muted-foreground)}
+.ql .go{margin-left:auto;color:var(--muted-foreground)}
+
+/* 媒体卡 */
+.media-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.media-row.w3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mcard{position:relative;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;background:var(--muted)}
+.mcard .vis{aspect-ratio:16/9;display:grid;place-items:center;color:var(--muted-foreground);background:linear-gradient(135deg,color-mix(in oklch,var(--primary) 10%,var(--muted)),var(--muted))}
+.mcard.wide .vis{aspect-ratio:1080/338}
+.mcard .cap{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:12px;background:var(--card);border-top:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard .cap b{font-weight:500;color:var(--muted-foreground)}
+.mcard .tag{position:absolute;left:6px;top:6px;font-size:10px;padding:1px 6px;border-radius:var(--radius-sm);background:color-mix(in oklch,var(--foreground) 70%,transparent);color:var(--background)}
+.upl{aspect-ratio:1;border:1px dashed var(--input);border-radius:var(--radius-lg);display:grid;place-items:center;color:var(--muted-foreground);font-size:12px;width:112px}
+.sec{padding:14px 0;border-bottom:1px solid var(--border)}
+.sec:last-child{border-bottom:0;padding-bottom:0}
+.sec:first-child{padding-top:0}
+.sec .sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.sec .sh h4{font-size:13.5px;font-weight:600;margin:0}
+.sec .sh span{font-size:12px;color:var(--muted-foreground)}
+.hint{font-size:12px;color:var(--muted-foreground);margin-top:8px}
+.switch{display:inline-flex;align-items:center;gap:8px}
+.switch i{width:34px;height:20px;border-radius:999px;background:var(--input);position:relative;transition:background var(--duration-quick)}
+.switch i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--card);transition:transform var(--duration-fast) var(--ease-smooth-out)}
+.switch.on i{background:var(--primary)}
+.switch.on i::after{transform:translateX(14px)}
+.switch span{font-size:12.5px}
+
+/* 二维码卡 */
+.qrs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qr{border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}
+.qr .box{width:84px;height:84px;border:1px dashed var(--input);border-radius:var(--radius-md);display:grid;place-items:center;color:var(--muted-foreground);font-size:12px;text-align:center}
+.qr b{display:block;font-weight:600}
+.qr p{margin:2px 0 8px;font-size:12px;color:var(--muted-foreground)}
+
+/* 开关占位（空状态） */
+.empty{padding:28px 20px;text-align:center;color:var(--muted-foreground);font-size:12.5px;border:1px dashed var(--border);border-radius:var(--radius-lg)}
+
+/* ---- 页签（方案 A） ---- */
+.tabs{position:sticky;top:0;z-index:5;background:color-mix(in oklch,var(--background) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);margin:0 -32px;padding:0 32px}
+.tabs .in{display:flex;gap:2px;position:relative}
+.tab{position:relative;height:40px;padding:0 12px;border:0;background:transparent;color:var(--muted-foreground);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:color var(--duration-quick)}
+.tab:hover{color:var(--foreground)}
+.tab.on{color:var(--foreground)}
+.tab .n{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--muted);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;color:var(--muted-foreground)}
+.tab.on .n{background:var(--primary);color:var(--primary-foreground)}
+.tab .n.ok{background:color-mix(in oklch,var(--success) 15%,transparent);color:color-mix(in oklch,var(--success) 85%,black)}
+.tab-ind{position:absolute;bottom:-1px;height:2px;background:var(--primary);border-radius:2px;transition:transform var(--duration-fast) var(--ease-smooth-out),width var(--duration-fast) var(--ease-smooth-out)}
+
+/* 分段控件（运维子页签） */
+.seg{display:inline-flex;padding:3px;background:var(--muted);border-radius:var(--radius-md);gap:2px}
+.seg button{height:26px;padding:0 12px;border:0;background:transparent;border-radius:calc(var(--radius-md) - 3px);font-size:12.5px;color:var(--muted-foreground);transition:background var(--duration-quick),color var(--duration-quick)}
+.seg button.on{background:var(--card);color:var(--foreground);box-shadow:0 1px 2px color-mix(in oklch,var(--foreground) 8%,transparent)}
+
+/* ---- 二级业务导航（方案 B，Shopify Settings 式） ---- */
+.body2{display:grid;grid-template-columns:208px minmax(0,1fr);gap:32px;align-items:start}
+.snav{position:sticky;top:24px;display:grid;gap:4px}
+.snav .grp{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted-foreground);padding:14px 10px 6px}
+.snav .grp:first-child{padding-top:0}
+.snav a{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:var(--radius-md);color:var(--foreground);font-size:13px;transition:background var(--duration-quick),color var(--duration-quick)}
+.snav a:hover{background:var(--accent)}
+.snav a.on{background:var(--accent);font-weight:600}
+.snav a .n{margin-left:auto;font-size:11px;color:var(--muted-foreground)}
+.snav .sep{height:1px;background:var(--border);margin:10px 10px}
+
+/* 右侧摘要栏（Shopify 2/3 + 1/3） */
+.grid-2{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:16px;align-items:start}
+.side .card-hd{padding:14px 16px 10px}
+.side .card-bd{padding:2px 16px 14px}
+.side .kv{grid-template-columns:1fr;gap:2px;padding:8px 0}
+.side .kv dd{font-size:13px}
+.side .acts{display:grid;gap:8px;padding:0 16px 16px}
+.side .acts .btn{justify-content:flex-start}
+.ctxbar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:12px;color:var(--muted-foreground);padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);margin-bottom:16px}
+.ctxbar b{color:var(--foreground);font-weight:500}
+
+/* 页面容器 */
+.page{padding:24px 32px 80px;max-width:1280px;width:100%}
+.pgtitle{margin-bottom:16px}
+.pgtitle h2{font-size:18px;font-weight:600;margin:0 0 2px}
+.pgtitle p{margin:0;color:var(--muted-foreground)}
+.lead{font-size:13px;color:var(--muted-foreground);margin:-8px 0 16px}
+.fade{animation:fadeUp var(--duration-fast) var(--ease-smooth-out)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(var(--distance-base))}to{opacity:1;transform:none}}
+
+/* 保存栏（Shopify sticky save bar） */
+.savebar{position:fixed;left:224px;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 32px;background:var(--card);border-top:1px solid var(--border);transform:translateY(100%);transition:transform var(--duration-fast) var(--ease-smooth-out)}
+.savebar.on{transform:none}
+.savebar .msg{display:flex;align-items:center;gap:8px;font-weight:500}
+.savebar .msg i{width:8px;height:8px;border-radius:50%;background:var(--warning)}
+.savebar .r{margin-left:auto;display:flex;gap:8px}
+
+/* Toast */
+.toasts{position:fixed;right:20px;bottom:20px;z-index:30;display:grid;gap:8px}
+.toast{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--radius-md);background:var(--foreground);color:var(--background);font-size:12.5px;box-shadow:0 8px 24px color-mix(in oklch,var(--foreground) 18%,transparent);animation:fadeUp var(--duration-fast) var(--ease-smooth-out)}
+.toast.out{opacity:0;transition:opacity var(--duration-fast)}
+
+/* 提示条 */
+.note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--radius-md);background:color-mix(in oklch,var(--primary) 7%,transparent);font-size:12px;color:var(--muted-foreground)}
+.note svg{color:var(--primary);margin-top:1px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+@media (max-width:1100px){.grid-2{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:repeat(2,1fr)}.media-row{grid-template-columns:repeat(3,1fr)}}
+
+
+.body2{margin-top:4px}
+.snav .grp:first-child{padding-top:2px}
+#host .pgtitle{margin-bottom:14px}
+.info-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.info-grid .side .card+.card{margin-top:16px}
+.info-grid .side .acts{padding:0 16px 16px}
+.snav a .n{background:var(--muted);padding:0 6px;height:18px;border-radius:999px;display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+
+<div class="app">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.7a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a8 8 0 0 1-9.8 11.6L5.5 23l-1.5-1.5 5.9-5.9a8 8 0 0 1 11.6-9.8l-3.8 3.8z"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+  <symbol id="i-user-cog" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 11.4-5.5"/><circle cx="18" cy="16.5" r="3"/><path d="M18 11.5v2M18 19.5v2M13 16.5h2M21 16.5h2"/></symbol>
+</svg>
+<nav class="nav" aria-label="主导航">
+    <div class="brand"><img class="brand-logo" src="data:image/png;base64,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" alt="VendSolution"></div>
+    <div class="nav-scroll">
+      <button class="nav-item" type="button"><svg class="ic"><use href="#i-house"/></svg><span class="nav-label">主页</span></button>
+      <button class="nav-item" type="button"><svg class="ic"><use href="#i-house"/></svg><span class="nav-label">数据看板</span></button>
+      <button class="nav-item" type="button" aria-expanded="false"><svg class="ic"><use href="#i-users"/></svg><span class="nav-label">客户</span><span class="nav-caret"><svg class="ic"><use href="#i-down"/></svg></span></button>
+      <div class="nav-children">
+      <button class="nav-child" type="button"><span>客户列表</span></button>
+      <button class="nav-child" type="button"><span>权限配置</span></button>
+      </div>
+      <button class="nav-item group-open" type="button" aria-expanded="true"><svg class="ic"><use href="#i-cpu"/></svg><span class="nav-label">机器</span><span class="nav-caret"><svg class="ic"><use href="#i-down"/></svg></span></button>
+      <div class="nav-children open">
+      <button class="nav-child active" type="button"><span>设备列表</span></button>
+      <button class="nav-child" type="button"><span>机器列表二</span></button>
+      <button class="nav-child" type="button"><span>机型模板</span></button>
+      <button class="nav-child" type="button"><span>升级包</span></button>
+      <button class="nav-child" type="button"><span>升级任务</span></button>
+      <button class="nav-child" type="button"><span>机器任务</span></button>
+      </div>
+      <button class="nav-item" type="button" aria-expanded="false"><svg class="ic"><use href="#i-package"/></svg><span class="nav-label">商品</span><span class="nav-caret"><svg class="ic"><use href="#i-down"/></svg></span></button>
+      <div class="nav-children">
+      <button class="nav-child" type="button"><span>商品库</span></button>
+      <button class="nav-child" type="button"><span>预包装产品 2</span></button>
+      <button class="nav-child" type="button"><span>现制商品</span></button>
+      <button class="nav-child" type="button"><span>预包装 2.0</span></button>
+      <button class="nav-child" type="button"><span>现制商品 3.0</span></button>
+      <button class="nav-child" type="button"><span>商品模板</span></button>
+      <button class="nav-child" type="button"><span>原料库</span></button>
+      <button class="nav-child" type="button"><span>配方库</span></button>
+      <button class="nav-child" type="button"><span>平台商品库</span></button>
+      </div>
+      <button class="nav-item" type="button" aria-expanded="false"><svg class="ic"><use href="#i-cart"/></svg><span class="nav-label">销售</span><span class="nav-caret"><svg class="ic"><use href="#i-down"/></svg></span></button>
+      <div class="nav-children">
+      <button class="nav-child" type="button"><span>订单列表</span></button>
+      <button class="nav-child" type="button"><span>出货异常</span></button>
+      <button class="nav-child" type="button"><span>客诉工单</span></button>
+      <button class="nav-child" type="button"><span>销售归集</span></button>
+      </div>
+      <button class="nav-item" type="button"><svg class="ic"><use href="#i-cart"/></svg><span class="nav-label">订单</span></button>
+      <button class="nav-item" type="button" aria-expanded="false"><svg class="ic"><use href="#i-pie"/></svg><span class="nav-label">投资统计</span><span class="nav-caret"><svg class="ic"><use href="#i-down"/></svg></span></button>
+      <div class="nav-children">
+      <button class="nav-child" type="button"><span>投资总览</span></button>
+      <button class="nav-child" type="button"><span>投资管理</span></button>
+      </div>
+      <button class="nav-item" type="button"><svg class="ic"><use href="#i-megaphone"/></svg><span class="nav-label">营销</span></button>
+      <button class="nav-item" type="button" aria-expanded="false"><svg class="ic"><use href="#i-chart"/></svg><span class="nav-label">报表</span><span class="nav-caret"><svg class="ic"><use href="#i-down"/></svg></span></button>
+      <div class="nav-children">
+      <button class="nav-child" type="button"><span>经营总览</span></button>
+      <button class="nav-child" type="button"><span>销售报表</span></button>
+      <button class="nav-child" type="button"><span>原料报表</span></button>
+      <button class="nav-child" type="button"><span>设备报表</span></button>
+      </div>
+      <button class="nav-item" type="button"><svg class="ic"><use href="#i-chart"/></svg><span class="nav-label">报表与分析</span></button>
+      <button class="nav-item" type="button" aria-expanded="false"><svg class="ic"><use href="#i-clipboard"/></svg><span class="nav-label">运营</span><span class="nav-caret"><svg class="ic"><use href="#i-down"/></svg></span></button>
+      <div class="nav-children">
+      <button class="nav-child" type="button"><span>补货任务</span></button>
+      <button class="nav-child" type="button"><span>工单中心</span></button>
+      <button class="nav-child" type="button"><span>库存变更记录</span></button>
+      <button class="nav-child" type="button"><span>消费者</span></button>
+      <button class="nav-child" type="button"><span>运营分析</span></button>
+      </div>
+      <button class="nav-item" type="button"><svg class="ic"><use href="#i-inbox"/></svg><span class="nav-label">通知中心</span></button>
+      <button class="nav-item" type="button" aria-expanded="false"><svg class="ic"><use href="#i-bell"/></svg><span class="nav-label">告警中心</span><span class="nav-caret"><svg class="ic"><use href="#i-down"/></svg></span></button>
+      <div class="nav-children">
+      <button class="nav-child" type="button"><span>告警概览</span></button>
+      <button class="nav-child" type="button"><span>告警配置</span></button>
+      <button class="nav-child" type="button"><span>告警事件</span></button>
+      </div>
+      <button class="nav-item" type="button"><svg class="ic"><use href="#i-grid"/></svg><span class="nav-label">品牌组件</span></button>
+      <button class="nav-item" type="button" aria-expanded="false"><svg class="ic"><use href="#i-wrench"/></svg><span class="nav-label">运维</span><span class="nav-caret"><svg class="ic"><use href="#i-down"/></svg></span></button>
+      <div class="nav-children">
+      <button class="nav-child" type="button"><span>Agent 消费者</span></button>
+      <button class="nav-child" type="button"><span>数据字典</span></button>
+      </div>
+      <button class="nav-item" type="button"><svg class="ic"><use href="#i-card"/></svg><span class="nav-label">支付</span></button>
+    </div>
+    <div class="nav-bottom">
+      <div class="trial">
+        <svg class="trial-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+        <div class="trial-tx">
+          <div class="trial-t">免费试用已结束</div>
+          <div class="trial-d"><button class="trial-link" type="button">添加资金</button> 后继续发送消息</div>
+        </div>
+        <button class="trial-info" type="button" aria-label="试用说明"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+      </div>
+      <button class="nav-item bottom-row" type="button"><svg class="ic"><use href="#i-settings"/></svg><span class="nav-label">设置</span></button>
+      <div class="acct-row">
+        <button id="acctBtn" type="button"><span class="nav-avatar">NT</span><span class="acct-name">nico test</span></button>
+        <button class="bell-btn" type="button" aria-label="通知"><svg class="ic"><use href="#i-bell"/></svg></button>
+      </div>
+    </div>
+  </nav>
+<main class="main">
+<div class="page">
+
+  <div class="crumb"><a href="javascript:void 0">机器</a><span>/</span><a href="javascript:void 0">设备列表</a><span>/</span><span>VS-0142</span></div>
+  <div class="pghead">
+    <div>
+      <a class="back" href="javascript:void 0"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>返回设备列表</a>
+      <h1>VS-0142 <span class="pill ok"><span class="dot"></span>运营中</span> <span class="pill muted">在线</span> <span class="dirty-flag" hidden><span class="pill brand">未保存</span></span></h1>
+      <div class="meta"><span>SN0010150</span><i>·</i><span>AI 视觉开门柜 · L-1200</span><i>·</i><span>中环中心 H6</span><i>·</i><span>Aurora Vending</span><i>·</i><span>最近联系 2026-11-17 09:35:57</span></div>
+    </div>
+    <div class="pgact">
+      <button class="btn btn-outline" data-remote="开锁"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>开锁</button>
+      <button class="btn btn-outline" data-remote="重启"><svg viewBox="0 0 24 24"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>重启</button>
+      <button class="btn btn-outline" data-remote="进入维护"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a8 8 0 0 1-9.8 11.6L5.5 23l-1.5-1.5 5.9-5.9a8 8 0 0 1 11.6-9.8l-3.8 3.8z"/></svg>进入维护</button>
+      <button class="btn btn-icon btn-ghost" aria-label="更多操作" title="更多操作"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+      <button class="btn btn-primary" data-go="info" data-editfirst><svg viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>编辑</button>
+    </div>
+  </div>
+  <div class="ctxbar"><span>货柜编码 <b>SN0010150</b></span><span>设备模板 <b>创想友道</b></span><span>运维 APP <b>1.0.33</b></span><span>运行模式 <b>正式运营</b></span><span>身份绑定 <b>2026-11-04 12:40:37</b></span></div>
+  <div class="body2">
+    <nav class="snav" aria-label="设备详情导航">
+      <div class="grp">设备概览</div><a href="#info" data-p="info">设备信息</a><div class="grp">业务配置</div><a href="#ops" data-p="ops">运营配置</a><a href="#terminal" data-p="terminal">终端内容</a><a href="#grid" data-p="grid">货道与商品</a><div class="grp">设备运维</div><a href="#alerts" data-p="alerts">告警记录<span class="n">63</span></a><a href="#logs" data-p="logs">设备日志<span class="n">90</span></a><a href="#rlogs" data-p="rlogs">远程日志</a><a href="#upgrade" data-p="upgrade">远程升级</a><a href="#firmware" data-p="firmware">固件</a>
+    </nav>
+    <div id="host"></div>
+  </div>
+</div>
+</main>
+</div>
+<div class="savebar"><span class="msg"><i></i>未保存的更改</span><span class="r"><button class="btn btn-ghost" data-save="no">放弃</button><button class="btn btn-primary" data-save="ok">保存</button></span></div>
+<script>
+/* ===== 共享脚本：页面内容 + 交互（方案 A / B 共用同一套业务内容渲染） ===== */
+var ROWS = {"alerts":[["告警名称","等级","状态","时间"],["主控通信失败","L1 · 紧急","已处理","2026/11/17 00:20:13"],["主控通信失败","L1 · 紧急","已处理","2026/11/16 23:49:55"],["主控通信失败","L1 · 紧急","已处理","2026/11/16 23:03:31"],["主控通信失败","L1 · 紧急","已处理","2026/11/16 21:29:18"],["主控通信失败","L1 · 紧急","已处理","2026/11/16 19:49:39"],["设备离线","L1 · 紧急","已处理","2026/11/16 19:30:01"],["主控通信失败","L1 · 紧急","已处理","2026/11/14 08:46:22"],["主控通信失败","L1 · 紧急","已处理","2026/11/13 22:32:52"],["主控通信失败","L1 · 紧急","已处理","2026/11/13 22:06:16"],["主控通信失败","L1 · 紧急","已处理","2026/11/13 21:56:07"],["主控通信失败","L1 · 紧急","已处理","2026/11/13 21:48:25"],["主控通信失败","L1 · 紧急","已处理","2026/11/13 21:45:54"],["主控通信失败","L1 · 紧急","已处理","2026/11/13 20:21:44"],["设备离线","L1 · 紧急","已处理","2026/11/13 20:06:11"],["主控通信失败","L1 · 紧急","已处理","2026/11/13 20:01:36"],["设备离线","L1 · 紧急","已处理","2026/11/13 19:43:41"],["主控通信失败","L1 · 紧急","已处理","2026/11/13 19:22:39"],["设备离线","L1 · 紧急","已处理","2026/11/13 19:10:51"],["主控通信失败","L1 · 紧急","已处理","2026/11/13 19:04:51"],["设备离线","L1 · 紧急","已处理","2026/11/13 18:59:01"]],"logs":[["00:38:21","2026-11-17","平台内部","取消订单","命令已过期","已过期","—"],["00:35:51","2026-11-17","下行","取消订单","命令已发送","设备已确认","—"],["00:35:51","2026-11-17","下行","取消订单","设备上线补发","设备已确认","—"],["00:32:21","2026-11-17","平台内部","设置二维码","命令已过期","已过期","—"],["00:30:21","2026-11-17","下行","设置二维码","命令已发送","设备已确认","—"],["00:30:21","2026-11-17","下行","设置二维码","设备上线补发","设备已确认","—"],["00:30:21","2026-11-17","下行","取消订单","命令已发送","设备已确认","—"],["00:30:21","2026-11-17","下行","取消订单","设备上线补发","设备已确认","—"],["00:28:51","2026-11-17","下行","取消订单","命令已发送","设备已确认","—"],["00:28:51","2026-11-17","下行","取消订单","设备上线补发","设备已确认","—"],["00:28:21","2026-11-17","下行","取消订单","命令已发送","设备已确认","—"],["00:28:21","2026-11-17","下行","取消订单","设备上线补发","设备已确认","—"],["00:27:58","2026-11-17","上行","设备回执","关联：取消订单","收到设备确认","实际上行类型未提供"],["00:27:57","2026-11-17","下行","取消订单","命令已发送","已发送","—"],["00:27:57","2026-11-17","下行","取消订单","设备上线补发","待发送","—"],["00:27:57","2026-11-17","平台内部","取消订单","命令已创建","待发送","—"],["00:24:51","2026-11-17","下行","设置二维码","命令已发送","设备已确认","—"],["00:24:51","2026-11-17","下行","设置二维码","设备上线补发","设备已确认","—"],["00:23:21","2026-11-17","下行","设置二维码","命令已发送","设备已确认","—"],["00:23:21","2026-11-17","下行","设置二维码","设备上线补发","设备已确认","—"]],"remote":[["2026-11-04 ~ 2026-11-04","成功","2026-11-04 11:27:48","System Admin","下载"],["2026-11-03 ~ 2026-11-03","成功","2026-11-03 21:42:59","System Admin","下载"],["2026-11-01 ~ 2026-11-01","成功","2026-11-01 17:58:13","System Admin","下载"],["2026-10-20 ~ 2026-10-20","成功","2026-10-21 18:26:01","System Admin","下载"],["2026-10-21 ~ 2026-10-21","成功","2026-10-21 17:59:42","System Admin","下载"],["2026-10-21 ~ 2026-10-21","成功","2026-10-21 17:58:03","System Admin","下载"],["2026-10-20 ~ 2026-10-20","成功","2026-10-20 17:57:07","System Admin","下载"],["2026-10-16 ~ 2026-10-16","待下发","2026-10-16 18:48:31","System Admin","上传中…"],["2026-10-16 ~ 2026-10-16","待下发","2026-10-16 18:46:26","System Admin","上传中…"],["2026-10-16 ~ 2026-10-16","待下发","2026-10-16 18:46:07","System Admin","上传中…"]],"pkgs":["1.0.35 (PKG20261110859651)","1.0.32 (PKG2026110471490)","1.0.27 (PKG20261028111491)","1.0.26 (PKG20261021633539)","1.0.25 (PKG2026102069506)","1.0.24 (PKG2026102050883)","1.0.17 (PKG20261012543235)","1.0.16 (PKG20261012316355)","1.0.15 (PKG20261010152963)","1.0.14 (PKG20261010740419)","1.0.13 (PKG20261010195393)","1.0.7 (PKG20260928473922)","1.0.6 (PKG20260928727746)","1.0.5 (PKG2026102286339)","1.0.5 (PKG20260910865346)","1.0.4 (PKG20260910686850)","1.0.1 (PKG20260909866626)"],"hist":[["UPG20261028503427","单台升级","1.0.27","已成功","2026/10/28 12:59:33"],["UPG20261021302786","批量任务","1.0.26","已成功","2026/10/21 20:01:44"],["UPG2026102098050","单台升级","1.0.25","已成功","2026/10/20 17:44:15"],["UPG20261016484290","单台升级","1.0.17","已成功","2026/10/16 18:26:23"]]};
+var ICON = {
+  info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  cfg: '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
+  content: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 14l5-4 4 3 3-2 6 5"/></svg>',
+  grid: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+  bell: '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+  file: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4M5 21h14"/></svg>',
+  cpu: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>',
+  chev: '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+  left: '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>',
+  more: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  power: '<svg viewBox="0 0 24 24"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>',
+  wrench: '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a8 8 0 0 1-9.8 11.6L5.5 23l-1.5-1.5 5.9-5.9a8 8 0 0 1 11.6-9.8l-3.8 3.8z"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  dl: '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+  link: '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  alert: '<svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>'
+};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function kv(k,v,opt){
+  opt=opt||{};
+  var req=opt.req?'<span class="req">*</span>':'';
+  var hint=opt.hint?'<span class="hint">'+opt.hint+'</span>':'';
+  var view='<dd class="view">'+v+hint+'</dd>';
+  var edit=opt.edit?'<dd class="edit">'+opt.edit+'</dd>':'';
+  return '<dl class="kv"><dt>'+k+req+'</dt>'+view+edit+'</dl>';
+}
+function card(title,desc,body,opt){
+  opt=opt||{};
+  var hd='<div class="card-hd"><div><h3>'+title+'</h3>'+(desc?'<p>'+desc+'</p>':'')+'</div><div class="acts">'+(opt.acts||'')+'</div></div>';
+  return '<section class="card'+(opt.cls?' '+opt.cls:'')+'"'+(opt.id?' id="'+opt.id+'"':'')+'>'+hd+'<div class="card-bd'+(opt.flush?' flush':'')+'">'+body+'</div></section>';
+}
+function editBtn(target){return '<button class="btn btn-ghost sm" data-edit="'+target+'">'+ICON.pencil+'编辑</button>';}
+function table(head,rows,opt){
+  opt=opt||{};
+  var h='<thead><tr>'+head.map(function(x,i){return '<th'+(opt.right&&opt.right[i]?' class="r"':'')+'>'+x+'</th>';}).join('')+'</tr></thead>';
+  var b='<tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c,i){return '<td'+(opt.right&&opt.right[i]?' class="r"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody>';
+  return '<table class="tbl">'+h+b+'</table>';
+}
+function pager(total,range,cur,pages){return '<div class="tfoot"><span>共 '+total+' 条，显示 '+range+' 条</span><div class="pager"><button type="button">上一页</button><button type="button" aria-current="page">'+cur+' / '+pages+'</button><button type="button">下一页</button></div></div>';}
+function pill(t,cls){return '<span class="pill '+(cls||'')+'"><span class="dot"></span>'+t+'</span>';}
+function emptyCard(t){return '<div class="empty">'+t+'</div>';}
+
+/* ---------- 业务内容渲染器（按业务页面组织） ---------- */
+var CONTENT = {
+  /* 设备信息 */
+  info: function(){
+    var inp='<div class="inp"><input value="开门柜"><span class="caret">▾</span></div>';
+    var b1=kv('租户','佳存')+kv('名称','<span class="ph">未填写</span>',{edit:'<div class="inp"><input placeholder="默认使用租户名称 + 0001"></div>'})
+      +kv('类型','开门柜',{req:1,edit:inp})+kv('子类','<span class="ph">未选择</span>',{edit:'<div class="inp"><input placeholder="请选择"><span class="caret">▾</span></div>'})
+      +kv('品牌','<span class="ph">未选择</span>',{edit:'<div class="inp"><input placeholder="请选择"><span class="caret">▾</span></div>'})
+      +kv('设备型号','<span class="ph">未填写</span>',{req:1,edit:'<div class="inp"><input placeholder="请输入设备型号"></div>'})
+      +kv('设备模板','创想友道')+kv('设备铭牌号','<span class="ph">未绑定</span>')
+      +kv('货柜编码','SN0010150',{req:1,edit:'<div class="inp"><input value="SN0010150"></div>'})
+      +kv('主控编码','863418055923007',{edit:'<div class="inp"><input value="863418055923007"></div>',hint:'设备识别号可暂不填写，运维 APP 会在现场绑定。绑定前无法激活。'})
+      +kv('ICCID','<span class="ph">未填写</span>')+kv('SIM 卡卡号','');
+    var pay=kv('设备支付方式','<div class="stack"><span class="chip"><span class="av">支</span>支付宝</span><span class="chip"><span class="av">微</span>微信支付</span><span class="chip"><span class="av">V</span>VQR</span></div>',{hint:'可多选，显示租户支付配置里已有的支付方式。'});
+    var ops=kv('设备识别号来源','IMEI')+kv('身份绑定时间','2026-11-04 12:40:37')+kv('运维连接状态',pill('在线','ok'))+kv('运维 APP 版本','1.0.33')+kv('运行模式','正式运营')+kv('最近运维联系时间','2026-11-17 09:35:57');
+    return card('基本信息','设备的身份与归属信息。',b1,{acts:editBtn('c-info'),id:'c-info'})
+      +card('支付能力','设备支持的支付方式随租户支付配置同步。',pay,{acts:editBtn('c-pay'),id:'c-pay'});
+  },
+  /* 运维状态（可独立放右侧摘要栏） */
+  opsState: function(){
+    var ops=kv('设备识别号来源','IMEI')+kv('身份绑定时间','2026-11-04 12:40:37')+kv('运维连接状态',pill('在线','ok'))+kv('运维 APP 版本','1.0.33')+kv('运行模式','正式运营')+kv('最近运维联系时间','2026-11-17 09:35:57');
+    return card('运维状态','由运维 APP 上报，只读。',ops,{id:'c-ops'});
+  },
+  /* 运营配置 */
+  ops: function(){
+    var src='<label class="opt on"><span class="rd"></span><div><b>关联点位</b><span>自动读取点位信息</span></div></label><label class="opt"><span class="rd"></span><div><b>单机配置</b><span>自行维护营业信息</span></div></label>';
+    var biz=src+kv('关联点位','中环中心 H6 <span class="hint">场景：写字楼 · 来源：点位管理</span>',{edit:'<div class="inp"><input value="中环中心 H6"><span class="caret">▾</span></div>'})
+      +kv('运营负责人','陈志明 <span class="hint">运营主管 · 位置、邮箱、电话、营业时间（关联此设备自动开关机）在帮助里显示。</span>');
+    var acts='<button class="btn btn-ghost sm">更换点位</button>'+editBtn('c-biz');
+    var qr='<div class="qrs"><div class="qr"><div class="box">未生成</div><div><b>购物二维码</b><p>张贴于柜体，扫码进入本机页面。</p><button class="btn btn-outline sm">生成</button> <button class="btn btn-ghost sm">上传图片</button></div></div><div class="qr"><div class="box">未生成</div><div><b>运维二维码</b><p>未上传时可点击生成。</p><button class="btn btn-outline sm">生成</button> <button class="btn btn-ghost sm">上传图片</button></div></div></div>';
+    var tax=kv('税','0 %',{hint:'默认为 0，填写后商品的价格自动乘以此系数。',edit:'<div class="inp" style="min-width:160px"><input value="0"><span class="unit">%</span></div>'});
+    return card('营业信息','营业信息来源与关联点位。',biz,{acts:acts,id:'c-biz'})
+      +card('运营信息','现制类机器需要选择库存管理模式与供水方式。',kv('库存管理模式','管理')+kv('供水方式','桶装水供水'),{acts:editBtn('c-run'),id:'c-run'})
+      +card('设备安全','终端安全策略。',emptyCard('未配置安全策略'),{acts:editBtn('c-sec'),id:'c-sec'})
+      +card('交易配置','二维码张贴于柜体，扫码进入本机页面。',qr,{acts:editBtn('c-pay2'),id:'c-pay2'})
+      +card('其他设置','税率为 0 时商品价格不随税率变化。',tax,{acts:editBtn('c-tax'),id:'c-tax'});
+  },
+  /* 终端内容 */
+  terminal: function(){
+    var vids=[1,2,3,4,5,6].map(function(i){return '<div class="mcard"><div class="vis">'+ICON.play+'</div><span class="tag">视频</span><div class="cap"><b>'+i+'.</b>shouyuan_ad'+i+'.mp4</div></div>';}).join('');
+    var imgs=[1,2,3].map(function(i){return '<div class="mcard wide"><div class="vis">'+ICON.content+'</div><div class="cap"><b>'+i+'.</b>2026_0929_售卖机轮播图'+(i>1?i:'')+'.jpg</div></div>';}).join('');
+    var body='<div class="sec"><div class="sh"><h4>Logo</h4><span>建议尺寸 512 × 512 px</span></div><div class="upl">+ 添加图片</div><p class="hint">支持 PNG、JPG、SVG，单个文件不超过 5 MB</p></div>'
+      +'<div class="sec"><div class="sh"><h4>待机页轮播</h4><span>素材尺寸 1920 × 1080 px</span></div><div class="media-row">'+vids+'</div><p class="hint">图片支持 JPG、PNG、WebP，单个不超过 10 MB。视频支持 MP4、MOV、WEBM、M4V、3GP，单个不超过 100 MB。可拖动缩略图调整展示顺序，最多上传 6 个素材。</p></div>'
+      +'<div class="sec"><div class="sh"><h4>商品页推广位</h4><span>素材尺寸 1080 × 338 px</span></div><div class="media-row w3">'+imgs+'</div><p class="hint">可拖动缩略图调整展示顺序，最多上传 3 个素材。</p></div>'
+      +'<div class="sec"><div class="sh"><h4>多语言</h4></div><div class="switch"><i></i><span>已关闭</span></div></div>';
+    return card('终端内容','推送到设备屏幕的品牌与营销素材。',body,{acts:editBtn('c-term'),id:'c-term',flush:0});
+  },
+  /* 货道与商品 */
+  grid: function(){
+    return '<div class="card"><div class="card-bd" style="padding:28px"><div class="qlist">'
+      +'<a class="ql" href="javascript:void 0"><span class="qi">'+ICON.grid+'</span><div><b>货道与商品展示</b><span>货道陈列图、货道商品绑定与库存</span></div><span class="go">'+ICON.chev+'</span></a>'
+      +'</div><p class="hint" style="margin-top:14px">本页沿用现有「料仓商品」稿件，本次方案不重新设计，仅保留入口与页面位置。</p></div></div>';
+  },
+  /* 告警记录 */
+  alerts: function(){
+    var rows=ROWS.alerts.slice(1).map(function(r){return [esc(r[0]),'<span class="pill warn">'+esc(r[1])+'</span>',pill(r[2],'ok'),'<span class="num">'+esc(r[3])+'</span>'];});
+    var sum='<div class="tiles"><div class="tile"><div class="k">严重告警</div><div class="v">0</div></div><div class="tile"><div class="k">警告告警</div><div class="v">0</div></div><div class="tile"><div class="k">提示告警</div><div class="v">0</div></div><div class="tile"><div class="k">当前设备状态</div><div class="v">'+pill('无告警','ok')+'</div></div></div>';
+    return card('告警记录','当前设备状态：无告警。',sum+table(['告警名称','等级','状态','时间'],rows)+pager('63','1–20','1','4'),{flush:1,acts:'<button class="btn btn-ghost sm">'+ICON.refresh+'刷新</button>'});
+  },
+  /* 设备日志 */
+  logs: function(){
+    var rows=ROWS.logs.map(function(r){return ['<span class="num">'+esc(r[1])+' '+esc(r[0])+'</span>',esc(r[2]),esc(r[3]),esc(r[4]),esc(r[5]),esc(r[6])];});
+    var f='<div class="filters"><label class="sel"><span class="k">操作</span>全部 ▾</label><label class="sel"><span class="k">消息类型</span>全部 ▾</label><label class="sel"><span class="k">方向</span>全部 ▾</label><label class="sel"><span class="k">状态</span>全部 ▾</label><span style="font-size:12px;color:var(--muted-foreground)">2026-11-10 09:39:03 至 2026-11-17 09:39:03 · 最近 7 天 · 筛选只作用于本次已加载的记录</span><button class="btn btn-ghost sm" style="margin-left:auto">重置筛选</button></div>';
+    return card('设备通信与操作日志','设备与平台之间的指令与事件记录。',f+table(['时间','方向','消息类型','事件','状态','操作人'],rows)+pager('90','1–20','1','5'),{flush:1});
+  },
+  /* 远程日志 */
+  rlogs: function(){
+    var rows=ROWS.remote.map(function(r){return ['<span class="num">'+esc(r[0])+'</span>',r[1]==='成功'?pill('成功','ok'):pill(r[1],'warn'),'<span class="num">'+esc(r[2])+'</span>',esc(r[3]),'<button class="btn btn-link sm">'+(r[4]==='下载'?ICON.dl+'下载':'上传中…')+'</button>'];});
+    var f='<div class="filters" style="border-bottom:0"><label class="sel"><span class="k">开始日期</span>2026-11-04</label><label class="sel"><span class="k">结束日期</span>2026-11-04</label><button class="btn btn-outline sm">拉取日志</button></div>';
+    return card('远程拉取日志','选择日期范围后下发 UPLOAD_LOG 指令；设备上传完成后可在此下载 zip 文件。',f+table(['日期范围','状态','发起时间','操作人','操作'],rows),{flush:1});
+  },
+  /* 远程升级 */
+  upgrade: function(){
+    var tiles='<div class="tiles"><div class="tile"><div class="k">在线状态</div><div class="v">'+pill('在线','ok')+'</div></div><div class="tile"><div class="k">生命周期</div><div class="v">运营中</div></div><div class="tile"><div class="k">进行中尝试</div><div class="v">—</div></div><div class="tile"><div class="k">最近结果</div><div class="v">已成功</div></div></div>';
+    var opts=ROWS.pkgs.map(function(p,i){return '<option'+(i===0?' selected':'')+'>'+esc(p)+'</option>';}).join('');
+    var form='<div class="kv"><dt>升级包</dt><dd><div class="inp" style="min-width:320px"><select>'+opts+'</select><span class="caret">▾</span></div></dd></div>'
+      +kv('目标版本','1.0.35')+kv('包摘要','<span class="ph">MD5 校验 · 发布后不可修改</span>')
+      +kv('离线排队','<label class="switch"><i></i><span>设备上线后自动下发</span></label>')
+      +kv('操作原因（可选）','<div class="inp" style="min-width:320px"><input placeholder="填写本次升级原因"></div>');
+    var acts='<button class="btn btn-ghost sm">管理升级包</button>';
+    var rows=ROWS.hist.map(function(r){return ['<b>'+esc(r[0])+'</b> <span class="pill muted" style="height:20px">'+esc(r[1])+'</span>',esc(r[2]),pill(r[3],'ok'),'<span class="num">'+esc(r[4])+'</span>','<button class="btn btn-link sm">详情</button> <button class="btn btn-link sm">IoT 时间线</button>'];});
+    return card('发起远程升级','选择已发布的升级包，预检通过后再下发命令。下发成功仅表示命令已发出，最终成功以设备上报或心跳版本为准。',tiles+form+'<div style="padding:4px 0 14px"><button class="btn btn-primary">发起升级</button></div>',{acts:acts})
+      +card('升级历史','最近 4 次升级任务。',table(['任务','目标版本','状态','时间','操作'],rows),{flush:1,acts:'<button class="btn btn-ghost sm">'+ICON.refresh+'刷新</button>'});
+  },
+  /* 固件 */
+  firmware: function(){
+    return card('固件','设备当前安装的固件版本。',kv('固件','<span class="ph">未填写</span>',{edit:'<div class="inp"><input placeholder="请选择固件版本"></div>'})+kv('已安装版本时间','<span class="ph">未填写</span>',{edit:'<div class="inp"><input placeholder="YYYY-MM-DD HH:mm:ss"></div>'}),{acts:editBtn('c-fw'),id:'c-fw'});
+  }
+};
+
+/* ---------- 交互 ---------- */
+function toast(t){
+  var h=document.querySelector('.toasts');if(!h)h=document.body.appendChild(Object.assign(document.createElement('div'),{className:'toasts'}));
+  var el=document.createElement('div');el.className='toast';el.innerHTML=ICON.check+esc(t);h.appendChild(el);
+  setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove();},260);},2200);
+}
+function dirty(on){
+  var b=document.querySelector('.savebar');if(b)b.classList.toggle('on',on);
+  var d=document.querySelector('.dirty-flag');if(d)d.hidden=!on;
+}
+function bindEdit(scope){
+  scope.querySelectorAll('[data-edit]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var c=document.getElementById(b.dataset.edit);if(!c)return;
+      c.classList.add('editing');b.textContent='编辑中';b.disabled=true;dirty(true);
+    });
+  });
+  scope.querySelectorAll('.opt').forEach(function(o){
+    o.addEventListener('click',function(){o.parentNode.querySelectorAll('.opt').forEach(function(x){x.classList.remove('on');});o.classList.add('on');dirty(true);});
+  });
+  scope.querySelectorAll('.switch').forEach(function(s){
+    s.addEventListener('click',function(){s.classList.toggle('on');var t=s.querySelector('span');if(t)t.textContent=s.classList.contains('on')?'已开启':'已关闭';});
+  });
+}
+function bindSave(){
+  document.querySelectorAll('[data-save]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var ok=b.dataset.save==='ok';
+      document.querySelectorAll('.card.editing').forEach(function(c){c.classList.remove('editing');});
+      document.querySelectorAll('[data-edit]').forEach(function(x){x.textContent='编辑';x.disabled=false;});
+      dirty(false);toast(ok?'已保存':'已放弃更改');
+    });
+  });
+}
+function mountContent(host,ids){
+  host.innerHTML=ids.map(function(id){return CONTENT[id]();}).join('');
+  host.classList.remove('fade');void host.offsetWidth;host.classList.add('fade');
+  bindEdit(host);
+}
+
+
+var cur='info';
+var TITLE={info:['设备信息','身份、归属与支付能力；运维状态由运维 APP 上报。'],ops:['运营配置','营业信息、交易配置与其他设置。'],terminal:['终端内容','推送到设备屏幕的品牌与营销素材。'],grid:['货道与商品','货道陈列图、货道商品绑定与库存。'],alerts:['告警记录','当前设备状态：无告警。'],logs:['设备日志','设备与平台之间的指令与事件记录。'],rlogs:['远程日志','选择日期范围后下发 UPLOAD_LOG 指令。'],upgrade:['远程升级','选择已发布的升级包，预检通过后再下发命令。'],firmware:['固件','设备当前安装的固件版本。']};
+function infoPage(){
+  var side='<div class="side">'+CONTENT.opsState()+card('远程操作','命令下发后可在「设备日志」查看执行结果。','<div class="acts"><button class="btn btn-outline" data-remote="开锁">'+ICON.lock+'开锁</button><button class="btn btn-outline" data-remote="重启">'+ICON.power+'重启</button><button class="btn btn-outline" data-remote="进入维护">'+ICON.wrench+'进入维护</button></div>')+'</div>';
+  return '<div class="info-grid"><div>'+CONTENT.info()+'</div>'+side+'</div>';
+}
+function render(){
+  var host=document.getElementById('host');var t=TITLE[cur];
+  host.innerHTML='<div class="pgtitle"><h2>'+t[0]+'</h2><p>'+t[1]+'</p></div>'+(cur==='info'?infoPage():CONTENT[cur]());
+  host.classList.remove('fade');void host.offsetWidth;host.classList.add('fade');
+  bindEdit(host);
+  host.querySelectorAll(':scope > .card > .card-hd').forEach(function(h){var t=h.querySelector('h3');if(t&&t.textContent===TITLE[cur][0]){t.style.display='none';var p=h.querySelector('p');if(p)p.style.display='none';}});
+  document.querySelectorAll('.snav a').forEach(function(a){a.classList.toggle('on',a.dataset.p===cur);});
+  if(location.hash!=='#'+cur)history.replaceState(null,'','#'+cur);
+}
+document.querySelector('.snav').addEventListener('click',function(e){
+  var a=e.target.closest('a[data-p]');if(!a)return;e.preventDefault();cur=a.dataset.p;render();
+});
+document.querySelector('.pgact').addEventListener('click',function(e){
+  var g=e.target.closest('[data-go]');if(!g)return;cur=g.dataset.go;render();
+  if(g.hasAttribute('data-editfirst')){var c=document.querySelector('#host [data-edit]');if(c)c.click();}
+});
+document.body.addEventListener('click',function(e){
+  var r=e.target.closest('[data-remote]');if(r)toast(r.dataset.remote+'指令已发送');
+});
+bindSave();
+(function(){var h=location.hash.replace('#','');if(TITLE[h])cur=h;render();})();
+window.addEventListener('hashchange',function(){var h=location.hash.replace('#','');if(TITLE[h]){cur=h;render();}});
+
+</script>
+</body>
+</html>
