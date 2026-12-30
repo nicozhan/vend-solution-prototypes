@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>预包装产品 2 · 商品分类下拉框 · 方案 A 与 B</title>
+<style>
+/* ── shadcn/ui preset b1ZzrZbu5：与 prepack-v2.html 同源语义 token ── */
+:root{
+  --background:oklch(1 0 0);--foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0);--card-foreground:oklch(0.145 0 0);
+  --popover:oklch(1 0 0);--popover-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375);--secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0);--muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0);--accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --border:oklch(0.922 0 0);--input:oklch(0.922 0 0);--ring:oklch(0.708 0 0);
+  --sidebar:oklch(0.985 0 0);--sidebar-foreground:oklch(0.145 0 0);
+  --sidebar-primary:oklch(0.546 0.245 262.881);--sidebar-primary-foreground:oklch(0.97 0.014 254.604);
+  --sidebar-accent:oklch(0.97 0 0);--sidebar-accent-foreground:oklch(0.205 0 0);
+  --sidebar-border:oklch(0.922 0 0);--sidebar-ring:oklch(0.708 0 0);
+  --radius:0.875rem;--radius-sm:calc(var(--radius)*0.6);--radius-md:calc(var(--radius)*0.8);
+  --radius-lg:var(--radius);--radius-xl:calc(var(--radius)*1.4);
+}
+.dark{
+  --background:oklch(0.145 0 0);--foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0);--card-foreground:oklch(0.985 0 0);
+  --popover:oklch(0.205 0 0);--popover-foreground:oklch(0.985 0 0);
+  --primary:oklch(0.922 0 0);--primary-foreground:oklch(0.205 0 0);
+  --secondary:oklch(0.269 0 0);--secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0);--muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.269 0 0);--accent-foreground:oklch(0.985 0 0);
+  --destructive:oklch(0.704 0.191 22.216);
+  --border:oklch(1 0 0 / 10%);--input:oklch(1 0 0 / 15%);--ring:oklch(0.556 0 0);
+}
+/* ── transitions.dev：共享动效 token + Menu dropdown 参数 ── */
+:root{
+  --duration-quick:150ms;--duration-fast:250ms;
+  --ease-smooth-out:cubic-bezier(0.22, 1, 0.36, 1);
+  --distance-micro:4px;
+  --scale-medium:0.97;--scale-tiny:0.99;--blur-small:2px;
+  --dropdown-open-dur:250ms;--dropdown-close-dur:150ms;
+  --dropdown-pre-scale:0.97;--dropdown-closing-scale:0.99;
+  --dropdown-ease:cubic-bezier(0.22, 1, 0.36, 1);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--foreground);font:13px/1.6 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+.ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 对比页骨架 */
+.wrap{max-width:1080px;margin:0 auto;padding:32px 28px 60px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.hd h1{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.hd p{margin:4px 0 0;font-size:12px;color:var(--muted-foreground)}
+.theme-btn{height:28px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--background);color:var(--foreground);font:inherit;font-size:12px;font-weight:500;cursor:pointer}
+.theme-btn:hover{background:var(--accent)}
+.spec{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}
+.spec span{display:inline-flex;align-items:center;height:24px;padding:0 9px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted);font-size:11.5px;color:var(--muted-foreground)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--card);overflow:visible}
+.panel-hd{padding:14px 16px;border-bottom:1px solid var(--border)}
+.panel-tag{font-size:11px;font-weight:500;color:var(--muted-foreground);letter-spacing:.04em}
+.panel-hd h2{margin:3px 0 0;font-size:14px;font-weight:600}
+.panel-hd p{margin:5px 0 0;font-size:12px;color:var(--muted-foreground)}
+.stage{position:relative;min-height:352px;padding:20px 16px 16px}
+
+/* 搜索筛选条（与 prepack-v2.html 同源尺度） */
+.search{display:flex;align-items:center;gap:8px}
+.sbox{position:relative;flex:1 1 auto;min-width:0;border:1px solid var(--input);border-radius:var(--radius-md);background:color-mix(in oklch,var(--input) 20%,var(--background))}
+.sbox:focus-within{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.sfield{display:flex;align-items:center;gap:8px;height:28px;padding:0 9px;cursor:text}
+.sfield .ic{color:var(--muted-foreground)}
+.sfield input{flex:1;min-width:0;height:100%;border:none;background:none;font:inherit;font-size:12px;color:inherit;outline:none}
+.sfield input::placeholder{color:var(--muted-foreground)}
+.srow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:3px 6px 5px;border-top:1px solid var(--border)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 8px;border:1px solid transparent;border-radius:var(--radius-md);background:none;color:inherit;font:inherit;font-size:12px;line-height:1.6;font-weight:500;white-space:nowrap;cursor:pointer;transition:background var(--duration-quick) var(--ease-smooth-out),border-color var(--duration-quick) var(--ease-smooth-out)}
+.btn:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
+.btn-ghost:hover{background:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border:1px solid transparent;border-radius:999px;font-size:11px;font-weight:500;white-space:nowrap}
+.token{gap:0;padding-left:8px;background:var(--secondary);color:var(--secondary-foreground)}
+.token button{display:inline-flex;align-items:center;height:100%;padding:0;border:none;background:none;font:inherit;font-size:11px;font-weight:500;color:inherit;cursor:pointer;border-radius:999px}
+.token .tk-x{width:20px;justify-content:center;color:var(--muted-foreground)}
+.clear{font-size:11.5px;color:var(--muted-foreground);cursor:pointer;border:none;background:none;font-family:inherit;padding:2px 4px}
+.clear:hover{color:var(--foreground)}
+
+/* transitions.dev · Menu dropdown（origin-aware，进慢出快） */
+.menu{position:absolute;z-index:20;display:none;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);box-shadow:0 4px 12px rgba(0,0,0,.1);will-change:transform,opacity;transform-origin:var(--dd-origin,top left)}
+.menu.open{display:block;animation:dd-open var(--dropdown-open-dur) var(--dropdown-ease) both}
+.menu.is-closing{display:block;animation:dd-close var(--dropdown-close-dur) var(--dropdown-ease) both}
+.menu.up{--dd-origin:bottom left}
+@keyframes dd-open{
+  from{opacity:0;transform:translateY(calc(var(--distance-micro) * -1)) scale(var(--dropdown-pre-scale));filter:blur(var(--blur-small))}
+  to{opacity:1;transform:translateY(0) scale(1);filter:none}
+}
+@keyframes dd-close{
+  from{opacity:1;transform:scale(1)}
+  to{opacity:0;transform:scale(var(--dropdown-closing-scale));filter:blur(var(--blur-small))}
+}
+.sep{height:1px;margin:4px -4px;background:var(--border)}
+
+/* 方案 A · shadcn/ui DropdownMenu：紧凑菜单，p-1 / rounded-md / 28px 选项 */
+.menu-a{min-width:180px;padding:4px;border-radius:var(--radius-md);font-size:12px}
+.menu-a .m-label{padding:6px 8px 4px;font-size:12px;font-weight:500;line-height:1.4;color:var(--muted-foreground)}
+.menu-a .m-item{display:flex;align-items:center;gap:8px;width:100%;height:28px;padding:0 8px;border:none;border-radius:calc(var(--radius-sm) - 2px);background:none;color:inherit;font:inherit;font-size:12px;text-align:left;cursor:pointer;white-space:nowrap;transition:background var(--duration-quick) var(--ease-smooth-out)}
+.menu-a .m-item:hover,.menu-a .m-item:focus-visible{outline:none;background:var(--accent);color:var(--accent-foreground)}
+.menu-a .m-item[aria-checked="true"]{font-weight:500}
+.menu-a .m-check{margin-left:auto;color:var(--foreground);visibility:hidden}
+.menu-a .m-item[aria-checked="true"] .m-check{visibility:visible}
+.menu-a .m-value{margin-left:auto;font-size:11.5px;color:var(--muted-foreground)}
+
+/* 方案 B · shadcn/ui Select/Popover：单选卡片，标题+分隔线+选中高亮+清除 */
+.menu-b{min-width:216px;padding:4px;border-radius:var(--radius-md);box-shadow:0 6px 22px rgba(0,0,0,.14);font-size:12px}
+.menu-b .m-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 8px 5px}
+.menu-b .m-label{font-size:12px;font-weight:500;color:var(--muted-foreground)}
+.menu-b .m-current{font-size:11.5px;font-weight:500;color:var(--foreground)}
+.menu-b .m-item{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 8px;border:none;border-radius:var(--radius-sm);background:none;color:inherit;font:inherit;font-size:12px;text-align:left;cursor:pointer;transition:background var(--duration-quick) var(--ease-smooth-out)}
+.menu-b .m-item:hover,.menu-b .m-item:focus-visible{outline:none;background:var(--accent);color:var(--accent-foreground)}
+.menu-b .m-item[aria-checked="true"]{background:var(--accent);color:var(--accent-foreground);font-weight:500}
+.menu-b .m-check{margin-left:auto;color:var(--foreground);visibility:hidden}
+.menu-b .m-item[aria-checked="true"] .m-check{visibility:visible}
+.menu-b .m-foot{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 1px}
+.menu-b .m-foot .btn{height:24px;font-size:11.5px;color:var(--muted-foreground)}
+.menu-b .m-foot .btn:hover{background:var(--accent);color:var(--foreground)}
+
+.note{padding:11px 16px 14px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted-foreground)}
+.note b{font-weight:500;color:var(--foreground)}
+@media(prefers-reduced-motion:reduce){.menu.open,.menu.is-closing,.btn,.m-item{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div>
+      <h1>预包装产品 2 · 商品分类下拉框</h1>
+      <p>基于 shadcn/ui preset b1ZzrZbu5 与 transitions.dev，仅设计「筛选 → 商品分类」下拉层，供对比选择。</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button">切换暗色</button>
+  </div>
+  <div class="spec">
+    <span>语义 token：popover / popover-foreground / border / accent / muted-foreground</span>
+    <span>圆角：--radius 单源派生（md / sm）</span>
+    <span>浮层：1px border + 浮层专属阴影</span>
+    <span>动效：Menu dropdown 250ms 开 / 150ms 关 · scale 0.97 → 1 · --ease-smooth-out</span>
+    <span>宽度：按触发锚点重设，不继承上一层 240px</span>
+  </div>
+
+  <div class="grid">
+    <!-- 方案 A -->
+    <section class="panel" id="panelA">
+      <div class="panel-hd">
+        <div class="panel-tag">方案 A</div>
+        <h2>DropdownMenu · 紧凑菜单</h2>
+        <p>保留「筛选 → 商品分类」两级下钻，按 shadcn DropdownMenu 收窄为 p-1 / rounded-md / 28px 选项；右侧 lucide check 表示当前选中。</p>
+      </div>
+      <div class="stage" id="stageA">
+        <div class="search">
+          <div class="sbox">
+            <div class="sfield"><svg class="ic"><use href="#i-search"/></svg><input placeholder="搜索商品名称或条码" aria-label="搜索商品名称或条码"></div>
+            <div class="srow" id="srowA">
+              <span class="badge token" data-token="A"><button class="tk-l" data-i="0" type="button">商品分类：饮料</button><button class="tk-x" type="button" aria-label="移除商品分类筛选"><svg class="ic" style="width:12px;height:12px"><use href="#i-x"/></svg></button></span>
+              <button class="clear" data-clear="A" type="button">清空</button>
+            </div>
+          </div>
+          <button class="btn btn-ghost" data-add="A" type="button"><svg class="ic" style="width:12px;height:12px"><use href="#i-plus"/></svg>筛选</button>
+        </div>
+        <div class="menu menu-a" id="menuA" role="menu" aria-label="商品分类"></div>
+      </div>
+      <div class="note"><b>结构：</b>label 12px/500 muted-foreground · item 28px/12px · 选中 check 14px · 1px border · --radius-md · 动效 origin-aware。点击「筛选」或「商品分类：饮料」可复现两级下钻。</div>
+    </section>
+
+    <!-- 方案 B -->
+    <section class="panel" id="panelB">
+      <div class="panel-hd">
+        <div class="panel-tag">方案 B</div>
+        <h2>Select / Popover · 单选卡片</h2>
+        <p>按 shadcn SelectContent 呈现单选语义：分组标题 + 选中值摘要 + 分隔线 + 32px 选中高亮选项 + 底部「清除筛选」。</p>
+      </div>
+      <div class="stage" id="stageB">
+        <div class="search">
+          <div class="sbox">
+            <div class="sfield"><svg class="ic"><use href="#i-search"/></svg><input placeholder="搜索商品名称或条码" aria-label="搜索商品名称或条码"></div>
+            <div class="srow" id="srowB">
+              <span class="badge token" data-token="B"><button class="tk-l" data-i="0" type="button">商品分类：饮料</button><button class="tk-x" type="button" aria-label="移除商品分类筛选"><svg class="ic" style="width:12px;height:12px"><use href="#i-x"/></svg></button></span>
+              <button class="clear" data-clear="B" type="button">清空</button>
+            </div>
+          </div>
+          <button class="btn btn-ghost" data-add="B" type="button"><svg class="ic" style="width:12px;height:12px"><use href="#i-plus"/></svg>筛选</button>
+        </div>
+        <div class="menu menu-b" id="menuB" role="listbox" aria-label="商品分类"></div>
+      </div>
+      <div class="note"><b>结构：</b>头部 12px/500 muted-foreground + 当前值 · 1px separator · 选中项 accent 高亮 + check · 底部 ghost「清除筛选」。宽度与触发 token 对齐。</div>
+    </section>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+</svg>
+
+<script>
+(function(){
+  var FILTERS={'商品分类':['饮料','零食','日用','食品'],'状态':['启用','停用','待激活']};
+  var V={A:'饮料',B:'饮料'};
+  var mode={A:'values',B:'values'};
+  var closeTimer={A:null,B:null};
+
+  function icon(id,cls){return '<svg class="ic '+(cls||'')+'"><use href="#i-'+id+'"/></svg>';}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  function renderToken(k){
+    var row=document.getElementById('srow'+k);
+    var v=V[k];
+    row.innerHTML=v
+      ? '<span class="badge token"><button class="tk-l" data-open="'+k+'" type="button">商品分类：'+esc(v)+'</button><button class="tk-x" data-remove="'+k+'" type="button" aria-label="移除商品分类筛选">'+icon('x','')+'</button></span><button class="clear" data-clear="'+k+'" type="button">清空</button>'
+      : '<button class="clear" data-clear="'+k+'" type="button" style="margin-left:4px">清空</button>';
+  }
+
+  function htmlFor(k,m){
+    if(m==='types'){
+      return Object.keys(FILTERS).map(function(name){
+        var cur=name==='商品分类'?V[k]:'';
+        return '<button class="m-item" data-type="'+name+'" data-side="'+k+'" role="menuitem" type="button">'+name+(cur?'<span class="m-value">'+esc(cur)+'</span>':'')+'</button>';
+      }).join('');
+    }
+    var vals=FILTERS['商品分类'];
+    var headB=k==='B'
+      ? '<div class="m-head"><span class="m-label">商品分类</span><span class="m-current">'+(V[k]||'未选择')+'</span></div><div class="sep"></div>'
+      : '<div class="m-label">商品分类</div>';
+    var items=vals.map(function(v){
+      var on=V[k]===v;
+      return '<button class="m-item" data-val="'+v+'" data-side="'+k+'" role="option" aria-checked="'+on+'" type="button">'+v+icon('check','m-check')+'</button>';
+    }).join('');
+    var footB=k==='B'?'<div class="sep"></div><div class="m-foot"><button class="btn" data-clear-menu="'+k+'" type="button">清除筛选</button></div>':'';
+    return headB+items+footB;
+  }
+
+  function closeMenu(k){
+    var el=document.getElementById('menu'+k);
+    if(!el.classList.contains('open')||el.classList.contains('is-closing'))return;
+    el.classList.remove('open');el.classList.add('is-closing');
+    clearTimeout(closeTimer[k]);
+    closeTimer[k]=setTimeout(function(){el.classList.remove('is-closing');},150);
+  }
+
+  function placeMenu(k,anchor,m){
+    var el=document.getElementById('menu'+k);
+    clearTimeout(closeTimer[k]);
+    el.classList.remove('is-closing');
+    el.innerHTML=htmlFor(k,m);
+    mode[k]=m;
+    var ar=anchor.getBoundingClientRect(),sr=document.getElementById('stage'+k).getBoundingClientRect();
+    var w=m==='types'?180:(k==='B'?216:180);
+    el.style.width=w+'px';
+    el.style.left=Math.max(8,Math.round(ar.left-sr.left))+'px';
+    if(!el.classList.contains('open')){
+      el.classList.add('open');
+    }else{
+      el.style.animation='none';void el.offsetWidth;el.style.animation='';
+    }
+    var h=el.offsetHeight,spaceBelow=sr.bottom-ar.bottom;
+    var up=spaceBelow<h&&ar.top-sr.top>h;
+    el.classList.toggle('up',up);
+    var top=up?ar.top-sr.top-h-4:ar.bottom-sr.top+4;
+    el.style.top=Math.round(Math.max(0,top))+'px';
+  }
+
+  ['A','B'].forEach(function(k){
+    renderToken(k);
+    var stage=document.getElementById('stage'+k),menu=document.getElementById('menu'+k);
+    stage.addEventListener('click',function(e){
+      var add=e.target.closest('[data-add="'+k+'"]');
+      if(add){if(menu.classList.contains('open')&&mode[k]==='types')closeMenu(k);else placeMenu(k,add,'types');return;}
+      var open=e.target.closest('[data-open="'+k+'"]');
+      if(open){placeMenu(k,open,'values');return;}
+      var rm=e.target.closest('[data-remove="'+k+'"]');
+      if(rm){V[k]='';renderToken(k);closeMenu(k);return;}
+      var clr=e.target.closest('[data-clear="'+k+'"]');
+      if(clr){V[k]='';renderToken(k);closeMenu(k);return;}
+      if(!e.target.closest('#menu'+k))closeMenu(k);
+    });
+    menu.addEventListener('click',function(e){
+      var t=e.target.closest('[data-type]');
+      if(t){placeMenu(k,t,'values');return;}
+      var v=e.target.closest('[data-val]');
+      if(v){V[k]=v.dataset.val;renderToken(k);closeMenu(k);return;}
+      if(e.target.closest('[data-clear-menu="'+k+'"]')){V[k]='';renderToken(k);closeMenu(k);}
+    });
+    // 默认打开「商品分类」值列表，直接呈现问题位置
+    requestAnimationFrame(function(){placeMenu(k,document.querySelector('[data-open="'+k+'"]'),'values');});
+  });
+
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeMenu('A');closeMenu('B');}});
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var dark=document.documentElement.classList.toggle('dark');
+    this.textContent=dark?'切换亮色':'切换暗色';
+  });
+})();
+</script>
+</body>
+</html>

@@ -25,6 +25,11 @@
   --person-fg:oklch(.45 .12 45);
   /* 默认头像色号：未分配 / 占位，沿用预设原生中性 token */
   --avatar-default:var(--secondary);--avatar-default-fg:var(--secondary-foreground);
+  /* transitions.dev：行级 hover 微交互 + Menu dropdown token */
+  --duration-quick:150ms;--ease-smooth-out:cubic-bezier(0.22, 1, 0.36, 1);
+  --distance-micro:4px;--blur-small:2px;--scale-medium:0.97;--scale-tiny:0.99;
+  --dropdown-open-dur:250ms;--dropdown-close-dur:150ms;
+  --dropdown-pre-scale:0.97;--dropdown-closing-scale:0.99;--dropdown-ease:cubic-bezier(0.22, 1, 0.36, 1);
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -158,21 +163,27 @@ dialog[open]{animation:in .16s ease-out}
 .kv dt{color:var(--muted-foreground)}
 .kv dd{margin:0;font-weight:500;overflow-wrap:anywhere}
 
-/* Popover（预设：w-72、rounded-lg、p-2.5、text-xs、ring） */
-.pop{position:fixed;z-index:50;display:none;flex-direction:column;gap:2px;padding:10px;border-radius:var(--radius-lg);background:var(--popover);color:var(--popover-foreground);font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,.1),0 0 0 1px color-mix(in oklch,var(--foreground) 10%,transparent);transform-origin:top}
-.pop.open{display:flex;animation:pop-in .1s ease-out}
-.pop.up{transform-origin:bottom}
-.pop.up.open{animation-name:pop-in-up}
-.pop-item{display:flex;align-items:center;gap:8px;width:100%;height:28px;padding:0 8px;border:none;border-radius:calc(var(--radius-sm) - 2px);background:none;color:inherit;font:inherit;font-size:12px;text-align:left;cursor:pointer;white-space:nowrap}
-.pop-item:hover{background:var(--accent)}
+/* DropdownMenu（shadcn/ui preset b1ZzrZbu5 + transitions.dev Menu dropdown） */
+.pop{position:fixed;z-index:50;display:none;flex-direction:column;gap:2px;min-width:180px;padding:4px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);color:var(--popover-foreground);font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,.1);will-change:transform,opacity;transform-origin:var(--dd-origin,top left)}
+.pop.open{display:flex;animation:dd-open var(--dropdown-open-dur) var(--dropdown-ease) both}
+.pop.is-closing{display:flex;animation:dd-close var(--dropdown-close-dur) var(--dropdown-ease) both}
+.pop.up{--dd-origin:bottom left}
+.pop-item{display:flex;align-items:center;gap:8px;width:100%;height:28px;padding:0 8px;border:none;border-radius:calc(var(--radius-sm) - 2px);background:none;color:inherit;font:inherit;font-size:12px;text-align:left;cursor:pointer;white-space:nowrap;transition:background var(--duration-quick) var(--ease-smooth-out)}
+.pop-item:hover,.pop-item:focus-visible{outline:none;background:var(--accent);color:var(--accent-foreground)}
+.pop-item[aria-checked="true"]{font-weight:500}
 .pop-item .ic{color:var(--muted-foreground)}
-.pop-item .cur{margin-left:auto;color:var(--foreground)}
-.pop-t{padding:0 8px 4px;font-size:14px;font-weight:500;line-height:1.4}
+.pop-item .cur{margin-left:auto;color:var(--foreground);visibility:hidden}
+.pop-item[aria-checked="true"] .cur{visibility:visible}
+.pop-value{margin-left:auto;font-size:11.5px;color:var(--muted-foreground)}
+.pop-t{padding:6px 8px 4px;font-size:12px;font-weight:500;line-height:1.4;color:var(--muted-foreground)}
 .col-opt{display:flex;align-items:center;gap:9px;height:28px;padding:0 8px;border-radius:calc(var(--radius-sm) - 2px);cursor:pointer;user-select:none}
 .col-opt:hover{background:var(--accent)}
 .col-opt.lock{color:var(--muted-foreground)}
-.pop .sep{margin:6px 4px}
+.pop .sep{margin:4px -4px}
 .pop .btn{align-self:flex-start}
+@keyframes dd-open{from{opacity:0;transform:translateY(calc(var(--distance-micro) * -1)) scale(var(--dropdown-pre-scale));filter:blur(var(--blur-small))}to{opacity:1;transform:translateY(0) scale(1);filter:none}}
+@keyframes dd-close{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(var(--dropdown-closing-scale));filter:blur(var(--blur-small))}}
+@media(prefers-reduced-motion:reduce){.pop.open,.pop.is-closing,.pop-item{animation:none!important;transition:none!important}}
 
 /* Menu */
 .sep{height:1px;width:100%;background:var(--border);border:none;margin:0}
@@ -183,8 +194,6 @@ dialog[open]{animation:in .16s ease-out}
 .toast-d{color:var(--muted-foreground);line-height:1.45}
 .toast.out{opacity:0;transform:translateY(6px);transition:.2s}
 @keyframes in{from{opacity:0;transform:translateY(4px) scale(.98)}}
-@keyframes pop-in{from{opacity:0;transform:translateY(-6px) scale(.96)}}
-@keyframes pop-in-up{from{opacity:0;transform:translateY(6px) scale(.96)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .rotating{animation:spin .6s linear infinite}
 
@@ -797,11 +806,18 @@ body:not(.pv2-embed) .detail-host{left:var(--sidebar-width)}
     clearAllBtn.hidden = !state.filters.length;
   }
 
-  function placePop(el, anchor, up) {
+  var popCloseTimer = null;
+  function placePop(el, anchor, width) {
     var r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor;
+    clearTimeout(popCloseTimer);
+    el.classList.remove('is-closing');
+    el.style.width = (width || 180) + 'px';
     el.classList.add('open');
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     var w = el.offsetWidth, h = el.offsetHeight;
-    var left = up ? Math.max(8, r.right - w) : Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+    var up = window.innerHeight - r.bottom < h && r.top > h;
+    el.classList.toggle('up', up);
+    var left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
     var top = up ? r.top - h - 4 : r.bottom + 4;
     el.style.left = Math.round(left) + 'px';
     el.style.top = Math.round(Math.max(8, top)) + 'px';
@@ -809,10 +825,17 @@ body:not(.pv2-embed) .detail-host{left:var(--sidebar-width)}
   function openPop(mode, html, anchor) {
     popMode = mode;
     pop.innerHTML = html;
-    placePop(pop, anchor || sbox, false);
-    if (!anchor) { pop.style.width = Math.round(sbox.getBoundingClientRect().width) + 'px'; }
+    var w = mode === 'suggest' ? Math.round(sbox.getBoundingClientRect().width) : 180;
+    placePop(pop, anchor || sbox, w);
   }
-  function closePop() { popMode = null; pop.classList.remove('open'); }
+  function closePop() {
+    if (popMode === null && !pop.classList.contains('open')) return;
+    popMode = null;
+    pop.classList.remove('open');
+    pop.classList.add('is-closing');
+    clearTimeout(popCloseTimer);
+    popCloseTimer = setTimeout(function () { pop.classList.remove('is-closing'); }, 150);
+  }
 
   function suggest() {
     var kw = q.value.trim();
@@ -831,15 +854,15 @@ body:not(.pv2-embed) .detail-host{left:var(--sidebar-width)}
     var cur = getFilter(k);
     pop.innerHTML = '<div class="pop-t">' + k + '</div>' + FILTERS[k].map(function (v) {
       var on = cur && cur.v === v;
-      return '<button class="pop-item" data-k="' + k + '" data-v="' + v + '"' + (on ? ' aria-checked="true"' : '') + '>' + v + '<svg class="ic cur" style="visibility:' + (on ? 'visible' : 'hidden') + '"><use href="#i-check"/></svg></button>';
+      return '<button class="pop-item" data-k="' + k + '" data-v="' + v + '"' + (on ? ' aria-checked="true"' : '') + '>' + v + '<svg class="ic cur"><use href="#i-check"/></svg></button>';
     }).join('');
-    placePop(pop, rect, false);
+    placePop(pop, rect, 180);
   }
 
   function typesPop() {
     openPop('types', Object.keys(FILTERS).map(function (k) {
       var cur = getFilter(k);
-      return '<button class="pop-item" data-type="' + k + '">' + k + (cur ? '<span class="cur" style="font-size:12px">' + cur.v + '</span>' : '') + '</button>';
+      return '<button class="pop-item" data-type="' + k + '">' + k + (cur ? '<span class="pop-value">' + cur.v + '</span>' : '') + '</button>';
     }).join(''));
   }
 
