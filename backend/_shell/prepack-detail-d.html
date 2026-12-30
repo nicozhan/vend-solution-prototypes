@@ -435,13 +435,11 @@ body{background:var(--muted)}
         <input id="fName" value="百事可乐" placeholder="输入商品名称">
       </section>
 
-      <!-- 商品编码：是否标准商品 / 商品条码 GTIN / SKU 内部编码 / SKU 列表 -->
+      <!-- 商品编码：商品条码 GTIN / SKU 内部编码 / SKU 列表 -->
       <section class="d-card">
         <div class="d-card-h"><div class="d-card-t">商品编码</div></div>
         <div class="d-card-b">
-          <div class="d-row" style="padding-top:0"><span class="k">是否标准商品</span>
-            <div class="tg" data-tg="std"><button type="button" class="on">是</button><button type="button">否</button></div></div>
-          <div class="f" style="margin-top:14px"><label class="fl">商品条码 GTIN</label>
+          <div class="f"><label class="fl">商品条码 GTIN</label>
             <div class="fr" style="max-width:420px"><input class="input" id="gtinFirst" value="G-SKU-BAISHI-211" placeholder="输入标准商品条码（GTIN）">
               <button type="button" class="btn btn-outline btn-sm" data-add-gtin><svg class="ic"><use href="#i-plus"/></svg>添加</button></div>
             <div id="gtinRows"></div>

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>菜单下通知 · 最近三条与右侧抽屉 · 方案 A / B（shadcn/ui · b1ZzrZbu5）</title>
+<style>
+/* ============================================================
+   菜单下通知：最近 3 条 + 空状态 + 点击后右侧通知与抽屉
+   shadcn/ui · preset b1ZzrZbu5（blue / neutral / radius 0.875rem）
+   transitions.dev：进慢出快，dropdown 250/150，modal 250/150，page-slide 250/8px/blur3
+   ============================================================ */
+:root{
+  --radius:0.875rem;
+  --radius-sm:calc(var(--radius) * .6); --radius-md:calc(var(--radius) * .8);
+  --radius-lg:var(--radius); --radius-xl:calc(var(--radius) * 1.4);
+  --background:oklch(1 0 0); --foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0); --card-foreground:oklch(0.145 0 0);
+  --popover:oklch(1 0 0); --popover-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376); --primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375); --secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0); --muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0); --accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --border:oklch(0.922 0 0); --input:oklch(0.922 0 0); --ring:oklch(0.708 0 0);
+  --sidebar:oklch(0.985 0 0); --sidebar-foreground:oklch(0.145 0 0);
+  --sidebar-border:oklch(0.922 0 0);
+  --shadow-pop:0 8px 24px -6px oklch(0.145 0 0 / 12%),0 2px 6px -2px oklch(0.145 0 0 / 6%);
+  --shadow-drawer:-8px 0 28px -6px oklch(0.145 0 0 / 14%);
+  /* transitions.dev */
+  --duration-micro:80ms; --duration-quick:150ms; --duration-fast:250ms;
+  --duration-medium:350ms; --duration-slow:400ms; --duration-very-slow:500ms;
+  --ease-smooth-out:cubic-bezier(0.22, 1, 0.36, 1); --ease-bounce:cubic-bezier(0.34, 1.36, 0.64, 1);
+  --dropdown-pre-scale:0.97; --dropdown-closing-scale:0.99;
+  --page-slide-distance:8px; --blur-small:2px; --blur-medium:3px;
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+}
+.dark{
+  --background:oklch(0.145 0 0); --foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0); --card-foreground:oklch(0.985 0 0);
+  --popover:oklch(0.205 0 0); --popover-foreground:oklch(0.985 0 0);
+  --primary:oklch(0.707 0.165 254.624); --primary-foreground:oklch(0.145 0 0);
+  --secondary:oklch(0.269 0 0); --secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0); --muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.269 0 0); --accent-foreground:oklch(0.985 0 0);
+  --destructive:oklch(0.704 0.191 22.216);
+  --border:oklch(1 0 0 / 10%); --input:oklch(1 0 0 / 15%); --ring:oklch(0.556 0 0);
+  --sidebar:oklch(0.205 0 0); --sidebar-foreground:oklch(0.985 0 0);
+  --sidebar-border:oklch(1 0 0 / 10%);
+  --shadow-pop:0 10px 28px -6px oklch(0 0 0 / 50%);
+  --shadow-drawer:-8px 0 28px -6px oklch(0 0 0 / 50%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:13px;line-height:1.6;background:var(--background);color:var(--foreground);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+[hidden]{display:none!important}
+
+/* ---------- 页面头 ---------- */
+.wrap{max-width:1120px;margin:0 auto;padding:30px 28px 64px}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.hd h1{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.01em}
+.hd p{margin-top:4px;font-size:12px;color:var(--muted-foreground)}
+.tokens{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.tk{height:22px;padding:0 8px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:11px;color:var(--muted-foreground)}
+.tk i{width:8px;height:8px;border-radius:2px;background:var(--primary)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 10px;border:1px solid transparent;border-radius:var(--radius-md);font-size:12px;font-weight:500;white-space:nowrap;transition:background-color var(--duration-quick) var(--ease-smooth-out),border-color var(--duration-quick) var(--ease-smooth-out)}
+.btn:focus-visible,.bell:focus-visible,.pop-item:focus-visible,.row-btn:focus-visible,.close:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 28%,transparent)}
+.btn-outline{border-color:var(--border);background:var(--card)}
+.btn-outline:hover{background:var(--accent)}
+.btn-primary{background:var(--primary);color:var(--primary-foreground)}
+.btn-primary:hover{background:color-mix(in srgb,var(--primary) 86%,transparent)}
+.btn-ghost:hover{background:var(--accent)}
+.btn-sm{height:26px;padding:0 9px;font-size:11.5px}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:var(--radius-sm);font-size:11px;font-weight:500;white-space:nowrap}
+.badge-rec{background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary)}
+.badge-soft{background:var(--muted);color:var(--muted-foreground);border:1px solid var(--border)}
+.badge-l1{background:color-mix(in srgb,var(--destructive) 12%,transparent);color:var(--destructive)}
+.badge-l2{background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary)}
+.badge-l3{background:var(--muted);color:var(--muted-foreground);border:1px solid var(--border)}
+
+/* ---------- 方案卡 ---------- */
+.scheme{margin-top:24px;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--card);overflow:hidden}
+.scheme-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.scheme-hd .l{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.scheme-hd h2{font-size:15px;font-weight:600}
+.scheme-hd .sub{font-size:12px;color:var(--muted-foreground)}
+.scheme-hd .ctrls{display:flex;align-items:center;gap:6px}
+.scheme-body{padding:18px}
+
+/* ---------- 演示外壳：模拟宿主（左图标轨 + 右侧主区） ---------- */
+.shell{position:relative;height:440px;display:flex;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--background);overflow:hidden}
+.rail{width:68px;flex:0 0 68px;background:var(--sidebar);border-right:1px solid var(--sidebar-border);display:flex;flex-direction:column;align-items:center;padding:12px 0 14px;gap:6px}
+.rail-logo{width:30px;height:30px;border-radius:var(--radius-md);background:var(--primary);color:var(--primary-foreground);display:grid;place-items:center;font-weight:700;font-size:14px;margin-bottom:12px}
+.rail-ic{width:38px;height:34px;border-radius:var(--radius-md);display:grid;place-items:center;color:var(--muted-foreground)}
+.rail-ic svg{width:18px;height:18px}
+.rail-ic.on{background:var(--accent);color:var(--foreground)}
+.rail-sp{flex:1}
+.rail-foot{display:flex;flex-direction:column;align-items:center;gap:6px}
+.nav-avatar{width:28px;height:28px;border-radius:50%;background:var(--secondary);color:var(--secondary-foreground);display:grid;place-items:center;font-size:11px;font-weight:600}
+.bell{position:relative;width:32px;height:32px;border-radius:var(--radius-md);display:grid;place-items:center;color:var(--muted-foreground);transition:background-color var(--duration-quick) var(--ease-smooth-out),color var(--duration-quick) var(--ease-smooth-out)}
+.bell:hover,.bell[aria-expanded="true"]{background:var(--accent);color:var(--foreground)}
+.bell svg{width:17px;height:17px}
+.bell-badge{position:absolute;top:-2px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--destructive);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;box-shadow:0 0 0 2px var(--sidebar);animation:badgePop var(--duration-very-slow) var(--ease-bounce)}
+@keyframes badgePop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--background)}
+.bar{height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 18px;border-bottom:1px solid var(--border)}
+.crumb{font-size:12.5px;color:var(--muted-foreground)}
+.crumb b{color:var(--foreground);font-weight:600}
+.stage-tag{font-size:11px;color:var(--muted-foreground);padding:2px 8px;border:1px dashed var(--border);border-radius:var(--radius-sm)}
+.stage-body{flex:1;padding:18px;overflow:auto}
+
+/* 首页占位（验证不跳转） */
+.home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.kpi{padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card)}
+.kpi .k{font-size:11px;color:var(--muted-foreground)}
+.kpi .v{margin-top:4px;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.home-note{margin-top:14px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--primary) 22%,var(--border));border-radius:var(--radius-md);background:color-mix(in srgb,var(--primary) 5%,transparent);font-size:11.5px;color:var(--muted-foreground)}
+.home-note b{color:var(--primary);font-weight:600}
+
+/* 通知列表（跳转后主区） */
+.page-title{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.page-title h3{font-size:16px;font-weight:600}
+.list{border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--card)}
+.row-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);transition:background-color var(--duration-quick) var(--ease-smooth-out)}
+.row-btn:last-child{border-bottom:0}
+.row-btn:hover{background:var(--accent)}
+.row-btn.active{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.row-btn .txt{min-width:0;flex:1}
+.row-btn .t{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-btn .s{margin-top:2px;font-size:11px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-btn .tm{font-size:11px;color:var(--muted-foreground);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.udot{width:6px;height:6px;border-radius:50%;background:var(--primary);flex:0 0 auto}
+.udot.ph{background:transparent}
+
+/* ---------- 左下角铃铛 Popover（锚定在铃铛上方右侧，方向感知） ---------- */
+.pop{position:absolute;z-index:30;bottom:58px;left:64px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--popover);color:var(--popover-foreground);box-shadow:var(--shadow-pop);overflow:hidden;transform-origin:bottom left;opacity:0;transform:translateY(4px) scale(var(--dropdown-pre-scale));filter:blur(var(--blur-small));pointer-events:none;transition:opacity var(--duration-quick) var(--ease-smooth-out),transform var(--duration-quick) var(--ease-smooth-out),filter var(--duration-quick) var(--ease-smooth-out)}
+.pop.open{opacity:1;transform:translateY(0) scale(1);filter:blur(0);pointer-events:auto;transition:opacity var(--duration-fast) var(--ease-smooth-out),transform var(--duration-fast) var(--ease-smooth-out),filter var(--duration-fast) var(--ease-smooth-out)}
+.pop.is-closing{transform:translateY(0) scale(var(--dropdown-closing-scale));transition:opacity var(--duration-quick) var(--ease-smooth-out),transform var(--duration-quick) var(--ease-smooth-out),filter var(--duration-quick) var(--ease-smooth-out)}
+.pop-a{width:360px}
+.pop-b{width:304px}
+.pop-hd{height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--border)}
+.pop-hd .pt{font-size:13px;font-weight:600}
+.cnt{height:18px;min-width:18px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--destructive) 12%,transparent);color:var(--destructive);font-size:10.5px;font-weight:600;line-height:18px;text-align:center}
+.link{font-size:11.5px;color:var(--muted-foreground);padding:4px 6px;border-radius:var(--radius-sm);transition:color var(--duration-quick) var(--ease-smooth-out),background-color var(--duration-quick) var(--ease-smooth-out)}
+.link:hover:not(:disabled){color:var(--foreground);background:var(--accent)}
+.link:disabled{opacity:.45;cursor:default}
+.pop-hd .sp{margin-left:auto}
+.pop-item{display:block;width:100%;text-align:left;padding:11px 14px;border-bottom:1px solid var(--border);transition:background-color var(--duration-quick) var(--ease-smooth-out)}
+.pop-item:last-child{border-bottom:0}
+.pop-item:hover{background:var(--accent)}
+.pop-item.unread{background:color-mix(in srgb,var(--primary) 4%,transparent)}
+.pop-item.unread:hover{background:var(--accent)}
+.pop-item .top{display:flex;align-items:center;gap:6px}
+.pop-item .ttl{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.pop-item .tm{font-size:11px;color:var(--muted-foreground);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.pop-item .src{margin-top:3px;font-size:11px;color:var(--muted-foreground)}
+.pop-item .sum{margin-top:4px;font-size:11.5px;color:var(--muted-foreground);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.pop-foot{height:38px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--border)}
+.pop-foot .link{color:var(--primary);font-weight:500}
+/* 空状态 */
+.empty{padding:34px 18px;text-align:center}
+.empty .ei{width:38px;height:38px;margin:0 auto 10px;border-radius:var(--radius-md);background:var(--muted);color:var(--muted-foreground);display:grid;place-items:center}
+.empty .ei svg{width:19px;height:19px}
+.empty .et{font-size:13px;font-weight:600}
+.empty .ed{margin-top:4px;font-size:11.5px;color:var(--muted-foreground)}
+.empty .btn{margin-top:12px}
+.empty-compact{padding:22px 14px;display:flex;align-items:center;gap:10px;color:var(--muted-foreground)}
+.empty-compact svg{width:18px;height:18px}
+.empty-compact .et{font-size:12.5px;font-weight:500;color:var(--foreground)}
+.empty-compact .ed{font-size:11px}
+
+/* ---------- 方案 A：遮罩式右侧抽屉（Sheet / Modal 动效） ---------- */
+.mask{position:absolute;inset:0;z-index:40;background:rgba(24,24,24,.38);opacity:0;pointer-events:none;transition:opacity var(--duration-quick) var(--ease-smooth-out)}
+.mask.open{opacity:1;pointer-events:auto;transition:opacity var(--duration-fast) var(--ease-smooth-out)}
+.drawer{position:absolute;top:0;right:0;bottom:0;z-index:45;width:min(420px,78%);display:flex;flex-direction:column;background:var(--card);border-left:1px solid var(--border);border-radius:var(--radius-lg) 0 0 var(--radius-lg);box-shadow:var(--shadow-drawer);opacity:0;transform:translateX(30px);filter:blur(var(--blur-small));pointer-events:none;transition:opacity var(--duration-quick) var(--ease-smooth-out),transform var(--duration-quick) var(--ease-smooth-out),filter var(--duration-quick) var(--ease-smooth-out)}
+.drawer.open{opacity:1;transform:translateX(0);filter:blur(0);pointer-events:auto;transition:opacity var(--duration-fast) var(--ease-smooth-out),transform var(--duration-fast) var(--ease-smooth-out),filter var(--duration-fast) var(--ease-smooth-out)}
+/* 方案 B：无遮罩并排详情抽屉（Page side-by-side 动效） */
+.split{flex:1;min-width:0;display:flex}
+.split .list-col{flex:1;min-width:0}
+.split .detail-col{flex:0 0 380px;width:380px;border-left:1px solid var(--border);background:var(--card);display:flex;flex-direction:column;opacity:0;transform:translateX(var(--page-slide-distance));filter:blur(var(--blur-medium));transition:opacity var(--duration-fast) var(--ease-smooth-out),transform var(--duration-fast) var(--ease-smooth-out),filter var(--duration-fast) var(--ease-smooth-out)}
+.split .detail-col.open{opacity:1;transform:translateX(0);filter:blur(0)}
+@media(max-width:820px){.split .detail-col{flex-basis:300px;width:300px}}
+
+.drawer-hd{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-bottom:1px solid var(--border)}
+.drawer-hd .dt{font-size:13px;font-weight:600;margin-left:auto}
+.close{width:26px;height:26px;border-radius:var(--radius-sm);display:grid;place-items:center;color:var(--muted-foreground)}
+.close:hover{background:var(--accent);color:var(--foreground)}
+.close svg{width:14px;height:14px}
+.drawer-bd{flex:1;padding:16px;overflow:auto}
+.d-title{font-size:16px;font-weight:600;line-height:24px}
+.d-meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;color:var(--muted-foreground);flex-wrap:wrap}
+.d-body{margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted);font-size:12.5px;line-height:1.7}
+.kv{margin-top:14px;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden}
+.kv-row{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid var(--border);font-size:11.5px}
+.kv-row:last-child{border-bottom:0}
+.kv-row span:first-child{color:var(--muted-foreground)}
+.kv-row span:last-child{font-weight:500;text-align:right}
+.drawer-ft{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--border)}
+
+/* ---------- 方案说明 & 补充清单 ---------- */
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.note{padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md)}
+.note .k{font-size:11px;color:var(--muted-foreground)}
+.note .v{margin-top:2px;font-size:12px;font-weight:500}
+@media(max-width:760px){.notes{grid-template-columns:1fr}}
+.checklist{margin-top:26px;border:1px solid var(--border);border-radius:var(--radius-xl);padding:18px 20px;background:var(--card)}
+.checklist h2{font-size:15px;font-weight:600}
+.checklist .intro{margin-top:4px;font-size:12px;color:var(--muted-foreground)}
+.checklist ol{margin:14px 0 0 20px;font-size:12.5px}
+.checklist li+li{margin-top:9px}
+.checklist b{font-weight:600}
+.checklist code{padding:1px 4px;border-radius:3px;background:var(--muted);font-size:11.5px}
+@media (prefers-reduced-motion:reduce){
+  .bell-badge,.pop,.pop.open,.pop.is-closing,.mask,.mask.open,.drawer,.drawer.open,.split .detail-col,.split .detail-col.open,.btn,.link,.row-btn,.pop-item{transition:none;animation:none;filter:none;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <div>
+      <h1>菜单下通知 · 最近 3 条与右侧抽屉</h1>
+      <p>点左下角铃铛只弹浮层、不跳转菜单页；展示空状态；点任意一条 → 右侧进入通知并在右侧打开该条详情</p>
+      <div class="tokens">
+        <span class="tk"><i></i><b>b1ZzrZbu5</b> primary oklch(0.488 0.243 264.376)</span>
+        <span class="tk"><b>dropdown</b> 250ms 开 / 150ms 关 · scale .97</span>
+        <span class="tk"><b>sheet</b> 250ms 开 / 150ms 关 · translateX 30px</span>
+        <span class="tk"><b>page slide</b> 250ms · 8px · blur 3px</span>
+      </div>
+    </div>
+    <button class="btn btn-outline btn-sm" id="darkBtn" type="button">切换暗色</button>
+  </header>
+
+  <!-- 方案 A -->
+  <section class="scheme">
+    <div class="scheme-hd">
+      <div class="l"><span class="badge badge-rec">方案 A · 推荐</span><h2>完整信息浮层 + 遮罩式右侧抽屉</h2><span class="sub">Popover（3 条含摘要/等级）→ Sheet 覆盖通知列表</span></div>
+      <div class="ctrls"><button class="btn btn-outline btn-sm" data-toggle-empty="A" type="button">模拟空状态</button><button class="btn btn-ghost btn-sm" data-reset="A" type="button">重置</button></div>
+    </div>
+    <div class="scheme-body"><div class="shell" id="shellA"></div>
+      <div class="notes">
+        <div class="note"><div class="k">浮层</div><div class="v">360px，3 条含等级徽标、标题、来源/时间、1 行摘要、未读点</div></div>
+        <div class="note"><div class="k">空状态</div><div class="v">居中图标 +「暂无通知」+ 说明 + 去通知设置引导</div></div>
+        <div class="note"><div class="k">抽屉</div><div class="v">轻遮罩 + 420px 右侧 Sheet，详情完整、焦点集中</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 方案 B -->
+  <section class="scheme">
+    <div class="scheme-hd">
+      <div class="l"><span class="badge badge-soft">方案 B</span><h2>紧凑浮层 + 并排右侧详情抽屉</h2><span class="sub">Popover（3 条仅标题/时间）→ 列表与详情左右分栏，无遮罩</span></div>
+      <div class="ctrls"><button class="btn btn-outline btn-sm" data-toggle-empty="B" type="button">模拟空状态</button><button class="btn btn-ghost btn-sm" data-reset="B" type="button">重置</button></div>
+    </div>
+    <div class="scheme-body"><div class="shell" id="shellB"></div>
+      <div class="notes">
+        <div class="note"><div class="k">浮层</div><div class="v">304px，3 条仅未读点 + 标题 + 时间，更轻</div></div>
+        <div class="note"><div class="k">空状态</div><div class="v">单行内联空态，不占高度，视觉更低调</div></div>
+        <div class="note"><div class="k">抽屉</div><div class="v">无遮罩并排分栏，可继续点列表其他条目即时切换</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="checklist">
+    <h2>还需要补充与考虑的点</h2>
+    <p class="intro">基于当前宿主实现（左下角铃铛 <code>#sideBellBtn</code> 与顶栏 <code>#hostBell</code> 共用 <code>#hostPop</code>，首次打开会 <code>setSection('notification')</code> 挂载 iframe）梳理：</p>
+    <ol>
+      <li><b>不跳转的技术前提</b>：当前首次点铃铛会切到通知列表以挂载 <code>notification-v2.html</code> iframe。应改为宿主常驻一份「最近 3 条」轻量数据（由通知中心通过 <code>postMessage</code> 同步），铃铛只拉数据、不改 <code>location.hash</code>；只有点具体条目或「查看全部」才进入通知页。</li>
+      <li><b>「最近 3 条」口径</b>：按时间倒序还是未读优先？已读通知是否占 3 条名额？未读徽标计数与浮层条数可能不一致，需在角标上明示未读数（如 <code>3</code>），列表最多 3 条。</li>
+      <li><b>空状态分层</b>：<code>0 条通知</code>（真正空态：隐藏「全部已读」、无角标、引导去通知设置）与 <code>全部已读</code>（仍显示 3 条灰态、角标消失、禁用「全部已读」）是两种状态，不能混用；筛选后无结果又是第三种空态。</li>
+      <li><b>点击即已读的同步</b>：点条目打开抽屉时应同步标记该条已读，并回写通知中心 iframe 与角标；抽屉内需决定保留还是移除未读点，避免出现「角标已减、抽屉仍显示未读」的冲突。</li>
+      <li><b>层级与键盘</b>：Esc 关闭顺序应为「抽屉 → 浮层」；打开抽屉时先关浮层；抽屉需 <code>role="dialog" aria-modal</code> 与焦点管理，关闭后焦点回到被点条目；浮层支持 ↑↓/Enter 与 <code>aria-expanded/aria-controls</code>。</li>
+      <li><b>折叠态与窄屏</b>：侧栏收起为 68px 图标轨时，浮层应锚定铃铛右上方并做边界翻转；窄屏下方案 A 抽屉改为全宽或底部 sheet，方案 B 分栏改为上下堆叠或只显示详情+返回。</li>
+      <li><b>角标与动效</b>：角标变化用 Notification badge（500ms、<code>ease-bounce</code>）；浮层与抽屉严格「进慢出快」，并保留 <code>prefers-reduced-motion</code> 降级；关闭态类（<code>.is-closing</code>）必须定时清理，避免下次打开跳变。</li>
+      <li><b>抽屉底部 CTA</b>：详情里的「查看原始详情」是跳告警/工单原页，还是仅演示提示？需在方案定稿时明确，避免与「不跳转」的预期冲突。</li>
+      <li><b>两个铃铛一致性</b>：左下角铃铛向上弹、顶栏铃铛向下弹，共用数据与已读态；若两者同时存在，建议统一交互口径，或明确顶栏铃铛是否保留。</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const ICON={
+  bell:'<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+  dash:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+  box:'<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>',
+  chart:'<svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  chev:'<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>'
+};
+const DATA=[
+  {id:'NT-015',level:'L1',title:'设备离线',source:'设备 VS-000123 · Singapore',time:'10:32',summary:'设备已离线，请进入告警详情查看设备状态及处理信息。',kv:[['设备','VS-000123'],['租户','ABC Operator'],['位置','Singapore'],['告警时间','2026-12-24 10:30'],['告警 ID','AL-20261224-0088']],cta:'查看原始告警详情'},
+  {id:'NT-014',level:'L2',title:'新工单已分配给你',source:'工单 WO-20261224-001',time:'09:45',summary:'地铁站售卖机 VM-3001 货道异常排查工单已分配。',kv:[['工单编号','WO-20261224-001'],['租户','ABC Operator'],['创建时间','2026-12-24 09:40']],cta:'查看原始工单详情'},
+  {id:'NT-013',level:'L1',title:'平台维护通知：12/26 02:00–04:00',source:'全平台租户',time:'09:10',summary:'订单与设备数据同步服务将进行例行维护，期间后台短时只读。',kv:[['消息类型','维护通知'],['接收范围','全平台租户'],['发布人','平台运营'],['发布时间','2026-12-24 09:10']],cta:'查看消息详情'},
+  {id:'NT-012',level:'L2',title:'料仓库存低于安全阈值',source:'设备 CM-2001 · Central Plaza',time:'08:20',summary:'中央广场咖啡机 CM-2001 拿铁料仓剩余 8%，已触发低库存告警。',kv:[['设备','CM-2001'],['位置','Central Plaza'],['告警时间','2026-12-24 08:18']],cta:'查看原始告警详情'},
+  {id:'NT-011',level:'L3',title:'支付通道响应延迟',source:'设备 VM-1001 · Bangkok T1',time:'07:55',summary:'曼谷机场 T1-A01 VM-1001 支付回调平均耗时上升至 2.8s。',kv:[['设备','VM-1001'],['位置','Bangkok T1'],['告警时间','2026-12-24 07:52']],cta:'查看原始告警详情'}
+];
+const badge=l=>'<span class="badge badge-'+l.toLowerCase()+'">'+l+'</span>';
+
+function createDemo(rootId,variant){
+  const root=document.getElementById(rootId);
+  const s={pop:false,empty:false,view:'home',active:null,read:new Set(),timer:null};
+  const recent=()=>s.empty?[]:DATA.slice(0,3);
+  const unread=()=>recent().filter(x=>!s.read.has(x.id)).length;
+  const find=id=>DATA.find(x=>x.id===id);
+
+  function detailHTML(it){
+    return '<div class="drawer-hd"><span class="badge badge-soft">通知详情</span><span class="dt">'+it.time+'</span><button class="close" type="button" data-act="close-drawer" aria-label="关闭">'+ICON.x+'</button></div>'+
+      '<div class="drawer-bd"><div class="d-title">'+it.title+'</div>'+
+      '<div class="d-meta">'+badge(it.level)+'<span>'+it.source+'</span><span>·</span><span>2026-12-24 '+it.time+'</span></div>'+
+      '<div class="d-body">'+it.summary+'</div>'+
+      '<div class="kv">'+it.kv.map(([k,v])=>'<div class="kv-row"><span>'+k+'</span><span>'+v+'</span></div>').join('')+'</div></div>'+
+      '<div class="drawer-ft"><button class="btn btn-outline btn-sm" type="button" data-act="close-drawer">关闭</button><button class="btn btn-primary btn-sm" type="button" data-act="cta">'+it.cta+'</button></div>';
+  }
+  function popHTML(){
+    const rows=recent(),u=unread();
+    let hd='<div class="pop-hd"><span class="pt">通知</span>'+(u?'<span class="cnt">'+u+'</span>':'')+
+      '<span class="sp"></span><button class="link" type="button" data-act="read-all"'+(u?'':' disabled')+'>全部已读</button></div>';
+    let body;
+    if(!rows.length){
+      body=variant==='A'
+        ? '<div class="empty"><div class="ei">'+ICON.bell+'</div><div class="et">暂无通知</div><div class="ed">有新通知时，这里会显示最近 3 条</div><button class="btn btn-outline btn-sm" type="button" data-act="settings">通知设置</button></div>'
+        : '<div class="empty-compact">'+ICON.bell+'<div><div class="et">暂无通知</div><div class="ed">最近 3 条会显示在这里</div></div></div>';
+    }else{
+      body=rows.map(it=>'<button class="pop-item'+(s.read.has(it.id)?'':' unread')+'" type="button" data-id="'+it.id+'">'+
+        '<div class="top">'+(variant==='A'?badge(it.level):(s.read.has(it.id)?'':'<span class="udot"></span>'))+
+        '<span class="ttl">'+it.title+'</span><span class="tm">'+it.time+'</span></div>'+
+        (variant==='A'?'<div class="src">'+it.source+'</div><div class="sum">'+it.summary+'</div>':'')+
+        '</button>').join('');
+    }
+    const foot=variant==='A'?'<div class="pop-foot"><button class="link" type="button" data-act="all">查看全部通知 '+ICON.chev+'</button></div>':'';
+    return hd+body+foot;
+  }
+  function html(){
+    const u=unread();
+    const rail='<div class="rail"><div class="rail-logo">V</div>'+
+      '<div class="rail-ic">'+ICON.dash+'</div><div class="rail-ic">'+ICON.box+'</div><div class="rail-ic">'+ICON.chart+'</div>'+
+      '<div class="rail-sp"></div><div class="rail-foot"><span class="nav-avatar">NT</span>'+
+      '<button class="bell" type="button" data-act="bell" aria-label="通知" aria-expanded="'+s.pop+'">'+ICON.bell+
+      (u?'<span class="bell-badge">'+u+'</span>':'')+'</button></div></div>';
+    let bar,body,extra='';
+    if(s.view==='home'){
+      bar='<div class="bar"><span class="crumb">报表与分析 / <b>经营总览</b></span><span class="stage-tag">当前页面</span></div>';
+      body='<div class="stage-body"><div class="home-grid"><div class="kpi"><div class="k">今日销售额</div><div class="v">¥ 12,480</div></div><div class="kpi"><div class="k">在线设备</div><div class="v">86 / 92</div></div><div class="kpi"><div class="k">待处理工单</div><div class="v">4</div></div></div>'+
+        '<div class="home-note"><b>点左下角铃铛：</b>只弹出最近 3 条通知浮层，右侧保持当前页面不变、不跳转菜单页；点任意一条才会进入通知并打开右侧详情。</div></div>';
+    }else{
+      bar='<div class="bar"><span class="crumb">通知中心 / <b>通知列表</b></span><span class="stage-tag">'+(variant==='A'?'右侧遮罩抽屉并排详情抽屉':'')+'</span></div>';
+      const rows=DATA.map(it=>'<button class="row-btn'+(s.active===it.id?' active':'')+'" type="button" data-id="'+it.id+'"><span class="udot'+(s.read.has(it.id)?' ph':'')+'"></span>'+(variant==='A'?badge(it.level):'')+'<span class="txt"><span class="t">'+it.title+'</span><span class="s">'+it.source+'</span></span><span class="tm">'+it.time+'</span></button>').join('');
+      const listHTML='<div class="page-title"><h3>通知中心</h3><span class="badge badge-soft">通知列表</span></div><div class="list">'+rows+'</div>';
+      if(variant==='A'){
+        body='<div class="stage-body">'+listHTML+'</div>';
+        extra='<div class="mask" data-act="close-drawer" hidden></div>'+
+          '<div class="drawer" hidden>'+(s.active?detailHTML(find(s.active)):'')+'</div>';
+      }else{
+        body='<div class="split"><div class="list-col stage-body">'+listHTML+'</div><div class="detail-col" '+(s.active?'':'hidden')+'>'+(s.active?detailHTML(find(s.active)):'')+'</div></div>';
+      }
+    }
+    const pop='<div class="pop pop-'+variant.toLowerCase()+'" role="dialog" aria-label="最近通知" '+(s.pop?'':'hidden')+'>'+popHTML()+'</div>';
+    return rail+'<div class="main">'+bar+body+'</div>'+pop+extra;
+  }
+  function paint(){
+    root.innerHTML=html();
+    const pop=root.querySelector('.pop'),drawer=root.querySelector('.drawer'),mask=root.querySelector('.mask'),detail=root.querySelector('.detail-col');
+    /* 下一帧补 .open，触发 transitions.dev 进慢出快过渡 */
+    requestAnimationFrame(()=>{
+      if(s.pop&&pop)pop.classList.add('open');
+      if(variant==='A'&&s.active&&drawer&&mask){mask.classList.add('open');drawer.classList.add('open');}
+      if(variant==='B'&&s.active&&detail)detail.classList.add('open');
+    });
+  }
+  function closePop(){
+    if(!s.pop)return;
+    s.pop=false;
+    const pop=root.querySelector('.pop');
+    const done=()=>{if(!s.pop&&pop){pop.hidden=true;pop.classList.remove('is-closing')}};
+    if(pop){pop.classList.remove('open');pop.classList.add('is-closing');s.timer=setTimeout(done,150);}
+    root.querySelector('.bell').setAttribute('aria-expanded','false');
+  }
+  function openItem(id){
+    s.read.add(id);s.active=id;s.view='list';closePop();paint();
+  }
+  root.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-act]');
+    if(btn){
+      const act=btn.dataset.act;
+      if(act==='bell'){
+        if(s.pop){closePop();return;}
+        if(s.timer){clearTimeout(s.timer);s.timer=null;}
+        s.pop=true;paint();return;
+      }
+      if(act==='read-all'){recent().forEach(x=>s.read.add(x.id));paint();return;}
+      if(act==='all'){ s.view='list'; closePop(); paint(); return; }
+      if(act==='settings'){ toast('原型演示：前往通知设置'); return; }
+      if(act==='cta'){ toast('原型演示：'+(s.active?find(s.active).cta:'查看原始详情')); return; }
+      if(act==='close-drawer'){s.active=null;paint();return;}
+    }
+    const item=e.target.closest('[data-id]');
+    if(item){openItem(item.dataset.id);return;}
+    if(s.pop&&!e.target.closest('.pop')&&!e.target.closest('.bell'))closePop();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&(s.pop||s.active)){
+      if(s.active){s.active=null;paint();}
+      else closePop();
+    }
+  });
+  root._demo={setEmpty:v=>{s.empty=v;paint();},reset:()=>{s.pop=false;s.empty=false;s.view='home';s.active=null;s.read.clear();paint();}};
+  paint();
+  return root._demo;
+}
+function toast(msg){
+  let t=document.getElementById('demoToast');
+  if(!t){t=document.createElement('div');t.id='demoToast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);color:var(--popover-foreground);box-shadow:var(--shadow-pop);font-size:12px';document.body.appendChild(t);}
+  t.textContent=msg;t.hidden=false;
+  clearTimeout(t._t);t._t=setTimeout(()=>{t.hidden=true},1800);
+}
+const demoA=createDemo('shellA','A'),demoB=createDemo('shellB','B');
+document.querySelectorAll('[data-toggle-empty]').forEach(b=>b.onclick=function(){
+  const d=this.dataset.toggleEmpty==='A'?demoA:demoB;
+  this.dataset.on=this.dataset.on==='1'?'0':'1';
+  this.textContent=this.dataset.on==='1'?'恢复有消息':'模拟空状态';
+  d.setEmpty(this.dataset.on==='1');
+});
+document.querySelectorAll('[data-reset]').forEach(b=>b.onclick=function(){
+  (this.dataset.reset==='A'?demoA:demoB).reset();
+  const t=document.querySelector('[data-toggle-empty="'+this.dataset.reset+'"]');
+  t.dataset.on='0';t.textContent='模拟空状态';
+});
+document.getElementById('darkBtn').onclick=function(){
+  const dark=document.documentElement.classList.toggle('dark');
+  this.textContent=dark?'切换亮色':'切换暗色';
+};
+</script>
+</body>
+</html>

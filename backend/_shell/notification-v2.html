@@ -27,7 +27,8 @@ body{margin:0;background:var(--background);color:var(--foreground);font-size:13p
 .sp{flex:1}
 
 /* Button */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 8px;border:1px solid transparent;border-radius:var(--radius-md);background:none;color:inherit;font:inherit;font-size:12px;line-height:1.6;font-weight:500;white-space:nowrap;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,color .15s,transform .1s,opacity .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 8px;border:1px solid transparent;border-radius:var(--radius-md);background:none;color:inherit;font:inherit;font-size:12px;line-height:1.6;font-weight:500;white-space:nowrap;text-decoration:none;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,color .15s,transform .1s,opacity .15s}
+.head-actions{display:flex;align-items:center;gap:8px;flex:none}
 .btn:hover{color:inherit}
 .btn:active{transform:translateY(1px)}
 .btn:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 30%,transparent)}
@@ -179,11 +180,15 @@ body.nc-embed .app{display:block;height:100vh}
 body.nc-embed .main{height:100vh;overflow:auto}
 body.nc-embed .content{min-height:100vh}
 
-/* Sheet（右侧详情抽屉） */
-.ovl{position:fixed;inset:0;z-index:80;display:none;background:rgba(0,0,0,.45)}
-.ovl.open{display:block}
-.sheet{position:absolute;right:0;top:0;bottom:0;width:min(460px,100vw);display:flex;flex-direction:column;background:var(--card);color:var(--card-foreground);border-left:1px solid var(--border);box-shadow:-8px 0 32px rgba(0,0,0,.12);animation:slide-in .18s ease-out}
-@keyframes slide-in{from{transform:translateX(24px);opacity:.6}}
+/* 遮罩式 Sheet 抽屉（Modal 250ms 开 / 150ms 关 · translateX 30px · blur 2px） */
+.ovl{position:fixed;inset:0;z-index:80;display:block;background:oklch(0.145 0 0 / 50%);opacity:0;pointer-events:none;transition:opacity 150ms cubic-bezier(.22,1,.36,1)}
+.ovl.open{display:block;opacity:1;pointer-events:auto;transition:opacity 250ms cubic-bezier(.22,1,.36,1)}
+.ovl.is-closing{opacity:0;pointer-events:none;transition:opacity 150ms cubic-bezier(.22,1,.36,1)}
+.sheet{position:absolute;right:0;top:0;bottom:0;width:min(420px,82vw);display:flex;flex-direction:column;background:var(--card);color:var(--card-foreground);border-left:1px solid var(--border);border-radius:var(--radius-lg) 0 0 var(--radius-lg);box-shadow:-8px 0 28px -6px oklch(0.145 0 0 / 14%);pointer-events:auto;opacity:0;transform:translateX(30px);filter:blur(2px);transition:opacity 150ms cubic-bezier(.22,1,.36,1),transform 150ms cubic-bezier(.22,1,.36,1),filter 150ms cubic-bezier(.22,1,.36,1)}
+.ovl.open .sheet{opacity:1;transform:translateX(0);filter:blur(0);transition:opacity 250ms cubic-bezier(.22,1,.36,1),transform 250ms cubic-bezier(.22,1,.36,1),filter 250ms cubic-bezier(.22,1,.36,1)}
+.ovl.is-closing .sheet{opacity:0;transform:translateX(30px);filter:blur(2px);transition:opacity 150ms cubic-bezier(.22,1,.36,1),transform 150ms cubic-bezier(.22,1,.36,1),filter 150ms cubic-bezier(.22,1,.36,1)}
+@media(max-width:640px){.sheet{width:min(100vw,360px);border-radius:0}}
+@media(prefers-reduced-motion:reduce){.ovl,.sheet{transition:none;transform:none;filter:none}}
 .sheet-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
 .sheet-hd h2{margin:0;font-size:15px;font-weight:600}
 .sheet-body{flex:1;overflow:auto;padding:20px}
@@ -267,7 +272,10 @@ body.nc-embed .content{min-height:100vh}
       <main class="content">
         <header class="page-head">
           <h1>通知中心</h1>
-          <button class="btn btn-outline" id="readAllBtn"><svg class="ic"><use href="#i-check"/></svg>全部标记为已读</button>
+          <div class="head-actions">
+            <button class="btn btn-outline" id="alertSettingsBtn"><svg class="ic"><use href="#i-settings"/></svg>通知设置</button>
+            <button class="btn btn-outline" id="readAllBtn"><svg class="ic"><use href="#i-check"/></svg>全部标记为已读</button>
+          </div>
         </header>
 
         <div class="search">
@@ -406,7 +414,7 @@ body.nc-embed .content{min-height:100vh}
 </div>
 
 <div class="ovl" id="sheetOvl">
-  <div class="sheet" role="dialog" aria-label="通知详情">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="通知详情">
     <div class="sheet-hd"><h2>通知详情</h2><button class="btn btn-ghost btn-icon" id="sheetClose" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div class="sheet-body" id="sheetBody"></div>
     <div class="sheet-ft"><button class="btn btn-default" id="sheetCta">查看原始详情</button></div>
@@ -522,16 +530,37 @@ body.nc-embed .content{min-height:100vh}
     }).join('');
     $('#msgFoot').textContent=MSGS.length+' 条';
   }
+  var sheetTimer=null;
+  function showSheet(){
+    var ovl=$('#sheetOvl');
+    if(sheetTimer){clearTimeout(sheetTimer);sheetTimer=null;}
+    ovl.classList.remove('is-closing');
+    if(!ovl.classList.contains('open')){
+      ovl.hidden=false;
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ ovl.classList.add('open'); $('#sheetClose').focus({preventScroll:true}); }); });
+    }
+    $('#sheetClose').focus({preventScroll:true});
+    hostPost({type:'vendsolution:nc-detail-state',open:true});
+  }
+  function closeDetail(){
+    var ovl=$('#sheetOvl');
+    if(!ovl.classList.contains('open')) return;
+    ovl.classList.remove('open');
+    ovl.classList.add('is-closing');
+    if(sheetTimer) clearTimeout(sheetTimer);
+    sheetTimer=setTimeout(function(){ ovl.hidden=true; ovl.classList.remove('is-closing'); sheetTimer=null; },150);
+    hostPost({type:'vendsolution:nc-detail-state',open:false});
+  }
   function openDetail(id){
     var r=DATA.find(function(x){return x.id===id});if(!r)return;
     detailId=id;
-    if(r.status!=='READ'){r.status='READ';render();}
+    if(r.status!=='READ'){r.status='READ';render();syncHost();}
     var h='<div class="badges">'+levelBadge(r.level)+'<span class="badge badge-outline">'+TYPE[r.type]+'</span><span class="badge badge-outline">'+esc(r.cat)+'</span><span class="sp"></span><span class="muted num" style="font-size:11.5px">'+esc(r.time)+'</span></div>';
     h+='<h3>'+esc(r.title)+'</h3><dl class="kv">'+r.kv.map(function(p){return '<dt>'+esc(p[0])+'</dt><dd>'+esc(p[1])+'</dd>'}).join('')+'</dl>';
     h+='<hr class="sep" style="margin:16px 0"><p class="sheet-text">'+esc(r.body)+'</p><div class="src-id">通知 ID：'+esc(r.id)+'</div>';
     $('#sheetBody').innerHTML=h;
     $('#sheetCta').textContent=r.cta;
-    $('#sheetOvl').classList.add('open');
+    showSheet();
   }
   function setView(v){
     var names={list:'通知列表',settings:'通知设置',messages:'系统消息管理',editor:'新建系统消息'};
@@ -543,6 +572,10 @@ body.nc-embed .content{min-height:100vh}
   $('#q').addEventListener('input',function(){q=this.value.trim();page=1;render()});
   $('#clearAll').addEventListener('click',function(){q='';$('#q').value='';filters={type:[],status:[],level:[]};selected={};page=1;render();renderPop()});
   $('#refreshBtn').addEventListener('click',function(){var i=this.querySelector('.ic');i.classList.add('rotating');setTimeout(function(){i.classList.remove('rotating');toast('已刷新通知列表')},400)});
+  $('#alertSettingsBtn').addEventListener('click',function(){
+    if(window.parent!==window) hostPost({type:'vendsolution:open-alert-settings-page'});
+    else window.open('DESIGN-通知设置-Shopify列表.html','_blank','noopener');
+  });
   $('#readAllBtn').addEventListener('click',function(){
     var n=DATA.filter(function(r){return r.status!=='READ'}).length;
     if(!n){toast('当前没有未读通知');return}
@@ -590,13 +623,16 @@ body.nc-embed .content{min-height:100vh}
     var b=e.target.closest('[data-page]');if(!b||b.disabled)return;
     page=Number(b.dataset.page);render();
   });
-  $('#sheetClose').addEventListener('click',function(){$('#sheetOvl').classList.remove('open')});
-  $('#sheetOvl').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
-  $('#sheetCta').addEventListener('click',function(){toast('原型演示：跳转原始详情')});
+  $('#sheetClose').addEventListener('click',closeDetail);
+  $('#sheetOvl').addEventListener('click',function(e){if(e.target===this)closeDetail()});
+  $('#sheetCta').addEventListener('click',function(){
+    if(this.textContent.trim()==='关闭') closeDetail();
+    else toast('原型演示：跳转原始详情');
+  });
   document.addEventListener('click',function(e){
     if(!e.target.closest('#filterPop')&&!e.target.closest('#filterBtn'))$('#filterPop').classList.remove('open');
   });
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('#filterPop').classList.remove('open');$('#sheetOvl').classList.remove('open')}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('#filterPop').classList.remove('open');closeDetail()}});
 
   document.querySelectorAll('.sub-item').forEach(function(x){x.addEventListener('click',function(){setView(x.dataset.view)})});
   document.querySelectorAll('[data-ns]').forEach(function(x){x.addEventListener('change',function(){
@@ -622,7 +658,7 @@ body.nc-embed .content{min-height:100vh}
     var b=e.target.closest('[data-msgopen]');if(!b)return;
     var m=MSGS.find(function(x){return x.id===b.dataset.msgopen});
     $('#sheetBody').innerHTML='<div class="badges"><span class="badge badge-outline">'+esc(m.type)+'</span><span class="sp"></span><span class="muted num" style="font-size:11.5px">'+esc(m.time)+'</span></div><h3>'+esc(m.title)+'</h3><p class="sheet-text">'+esc(m.body)+'</p><div class="src-id">消息 ID：'+esc(m.id)+'</div>';
-    $('#sheetCta').textContent='关闭';$('#sheetOvl').classList.add('open');
+    $('#sheetCta').textContent='关闭';showSheet();
   });
 
   /* 与宿主 vend-solution-reports.html 通信：未读数、铃铛 Popover 与跨视图打开 */
@@ -646,17 +682,19 @@ body.nc-embed .content{min-height:100vh}
     }else if(d.type==='vendsolution:nc-popover-request'){
       syncHost();
     }else if(d.type==='vendsolution:nc-popover-read-all'){
-      DATA.forEach(function(r){r.status='READ'});selected={};render();toast('已将所有通知标记为已读');
+      DATA.forEach(function(r){r.status='READ'});selected={};render();syncHost();toast('已将所有通知标记为已读');
     }else if(d.type==='vendsolution:nc-open'&&d.id){
       setView('list');q='';$('#q').value='';filters={type:[],status:[],level:[]};selected={};page=1;render();renderPop();
       openDetail(d.id);
+    }else if(d.type==='vendsolution:nc-close-detail'){
+      closeDetail();
     }
   });
 
   var initView=new URLSearchParams(location.search).get('view');
   if(initView==='inbox') initView='list';
   if(initView==='settings'||initView==='messages') setView(initView);
-  render();renderPop();renderMsgs();
+  render();renderPop();renderMsgs();syncHost();
 })();
 </script>
 </body>

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>通知设置 · VendSolution（设计稿）</title>
+<style>
+/* ============================================================
+   VendSolution · 通知设置设计稿
+   外壳沿用主入口浅色 token；内容区沿用 shadcn 暗色语义 token（方案 A）。
+   一级：五类通知卡片，一行 2 个，仅开启/关闭与进入；平台通知默认开启不可关闭。
+   二级：子项目勾选，每项独立配置接收时段与接收频率。
+   ============================================================ */
+:root{
+  --ds-bg:#F1F1F1;--ds-surface:#FFFFFF;--ds-surface-2:#F7F7F7;--ds-surface-sel:#EEF2FF;
+  --ds-border:#E3E3E3;--ds-text:#303030;--ds-text-2:#616161;--ds-text-3:#8A8A8A;
+  --ds-brand:#3b5bdb;--ds-brand-bg:#EEF2FF;--ds-brand-border:#C7D2FE;
+  --nav-w:196px;--sub-w:208px;--top-h:54px;
+  --sidebar:oklch(0.985 0 0);--sidebar-foreground:oklch(0.145 0 0);
+  --sidebar-primary:oklch(0.546 0.245 262.881);--sidebar-primary-foreground:oklch(0.97 0.014 254.604);
+  --sidebar-accent:oklch(0.97 0 0);--sidebar-accent-foreground:oklch(0.205 0 0);
+  --sidebar-border:oklch(0.922 0 0);
+  --primary:oklch(0.488 0.243 264.376);--primary-foreground:oklch(0.97 0.014 254.604);
+  --radius:14px;--radius-sm:calc(var(--radius) * .6);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:14px;line-height:22px;background:var(--ds-bg);color:var(--ds-text);-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+
+/* ---------- 外壳：复刻主入口 ---------- */
+.app{display:grid;grid-template-columns:var(--nav-w) var(--sub-w) minmax(0,1fr);min-height:100vh}
+.nav{position:sticky;top:0;height:100vh;background:var(--sidebar);color:var(--sidebar-foreground);border-right:1px solid var(--sidebar-border);padding:12px 8px;overflow-y:auto}
+.nav-hd{display:flex;align-items:center;gap:8px;padding:4px 8px 12px;font-size:14px;font-weight:600;min-height:40px}
+.nav-hd .logo{width:24px;height:24px;border-radius:calc(var(--radius) * .4);background:var(--sidebar-primary);color:var(--sidebar-primary-foreground);display:grid;place-items:center;font-size:11px;font-weight:700}
+.nav-hd .toggle{margin-left:auto;width:26px;height:26px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--ds-text-3);display:grid;place-items:center}
+.nav-hd .toggle svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+.nav-sec{font-size:11px;color:var(--ds-text-3);padding:14px 8px 6px}
+.nav-item{display:flex;align-items:center;gap:9px;width:100%;height:32px;padding:0 9px;border:0;background:none;border-radius:var(--radius-sm);color:var(--sidebar-foreground);font-size:12.5px;text-align:left;margin-bottom:1px}
+.nav-item:hover{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground)}
+.nav-item.on{background:var(--sidebar-accent);color:var(--sidebar-primary);font-weight:600}
+.nav-item svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.nav-item .car{margin-left:auto;font-size:10px;color:var(--ds-text-3)}
+
+.subnav{position:sticky;top:0;height:100vh;background:var(--sidebar);color:var(--sidebar-foreground);border-right:1px solid var(--sidebar-border);padding:12px 8px}
+.subnav-hd{display:flex;align-items:center;gap:6px;padding:4px 4px 12px;font-size:12.5px;font-weight:600;min-height:40px}
+.subnav-hd .toggle{margin-left:auto;width:26px;height:26px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--ds-text-3);display:grid;place-items:center}
+.subnav-hd .toggle svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+.sub-item{margin:0 0 2px;padding:0 9px;height:32px;display:flex;align-items:center;border-radius:var(--radius-sm);color:var(--sidebar-foreground);font-size:12.5px;cursor:pointer}
+.sub-item:hover{background:var(--sidebar-accent);color:var(--sidebar-accent-foreground)}
+.sub-item.on{background:var(--sidebar-accent);color:var(--sidebar-primary);font-weight:600}
+
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{height:var(--top-h);flex:0 0 var(--top-h);position:sticky;top:0;z-index:10;background:var(--ds-surface);border-bottom:1px solid var(--ds-border);display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.crumbs{font-size:12.5px;color:var(--ds-text-2)}
+.crumbs b{color:var(--ds-text);font-weight:600}
+.top-right{display:flex;align-items:center;gap:12px}
+.bell{position:relative;display:grid;place-items:center;width:30px;height:30px;border:0;background:none;color:var(--ds-text-2);border-radius:6px}
+.bell svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bell-badge{position:absolute;top:-1px;right:-2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--ds-brand);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--ds-brand-bg);color:var(--ds-brand);display:grid;place-items:center;font-size:12px;font-weight:600}
+
+/* ---------- 暗色内容区（shadcn 语义 token） ---------- */
+.content{
+  flex:1;min-height:calc(100vh - var(--top-h));padding:26px 30px 48px;
+  --background:oklch(0.145 0 0);--foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0);--card-foreground:oklch(0.985 0 0);
+  --popover:oklch(0.205 0 0);--popover-foreground:oklch(0.985 0 0);
+  --primary:oklch(0.424 0.199 265.638);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.274 0.006 286.033);--secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0);--muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.269 0 0);--accent-foreground:oklch(0.985 0 0);
+  --destructive:oklch(0.704 0.191 22.216);
+  --border:oklch(1 0 0 / 10%);--input:oklch(1 0 0 / 15%);
+  --radius:8px;
+  background:var(--background);color:var(--foreground);
+}
+.page{max-width:920px;margin:0 auto}
+.h1{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.01em}
+.dirty{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:1px 8px;border-radius:999px;background:color-mix(in oklch,var(--primary) 22%,transparent);color:oklch(0.82 0.12 265);font-size:11px;font-weight:600;vertical-align:3px}
+.dirty[hidden]{display:none}
+.dirty i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.back{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px -6px;padding:4px 6px;border:0;border-radius:6px;background:none;color:var(--muted-foreground);font-size:12.5px}
+.back:hover{background:var(--muted);color:var(--foreground)}
+.back[hidden]{display:none}
+.back svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:calc(var(--radius) * .75);border:1px solid var(--input);background:var(--secondary);color:var(--secondary-foreground);font-size:12.5px;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--primary);border-color:transparent;color:var(--primary-foreground)}
+.btn-primary:hover{background:oklch(0.488 0.243 264.376)}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 一级：两列卡片 ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.grid[hidden]{display:none}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:112px;padding:18px 20px;border:1px solid var(--border);border-radius:calc(var(--radius) + 2px);background:var(--card);transition:opacity .15s,border-color .15s}
+.tile:hover{border-color:color-mix(in oklch,var(--border) 60%,var(--primary))}
+.tile.off{opacity:.62}
+.tile-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tile-title{border:0;padding:0;background:none;color:var(--foreground);font-size:15px;font-weight:600;text-align:left}
+.tile-title:disabled{cursor:default}
+.tile-title:not(:disabled):hover{color:var(--primary)}
+.tile-ft{display:flex;justify-content:flex-end}
+.tile-enter{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 10px;border:1px solid var(--border);border-radius:calc(var(--radius) * .6);background:var(--background);color:var(--muted-foreground);font-size:12px}
+.tile-enter:hover{background:var(--muted);color:var(--foreground)}
+.switch{position:relative;width:36px;height:20px;border:1px solid var(--input);border-radius:999px;background:var(--muted);flex:0 0 auto;transition:background .15s}
+.switch:after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--muted-foreground);transition:transform .15s,background .15s}
+.switch[aria-checked="true"]{background:var(--primary);border-color:transparent}
+.switch[aria-checked="true"]:after{transform:translateX(16px);background:var(--primary-foreground)}
+.switch[aria-disabled="true"]{cursor:default;opacity:.85}
+.switch-lock{position:absolute;right:3px;top:4px;width:10px;height:10px;color:var(--primary-foreground);stroke:currentColor;fill:none;stroke-width:2.2}
+
+/* ---------- 二级：通知方式 ---------- */
+.channels{padding:4px 16px}
+.ch-title{height:36px;display:flex;align-items:center;font-size:11.5px;font-weight:600;color:var(--muted-foreground);border-bottom:1px solid var(--border)}
+.ch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;height:50px;font-size:13px;font-weight:600;border-bottom:1px solid var(--border)}
+.ch-row:last-child{border-bottom:0}
+.sched{padding:4px 16px}
+.sched-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;font-size:13px;font-weight:600;border-bottom:1px solid var(--border)}
+.sched-row:last-child{border-bottom:0}
+
+/* ---------- 二级：子项目表 ---------- */
+.section{margin-top:28px;border-top:1px solid var(--border);padding-top:20px}
+.section[hidden]{display:none}
+.card{border:1px solid var(--border);border-radius:var(--radius);background:var(--card);overflow:hidden}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{height:36px;padding:0 16px;font-size:11.5px;font-weight:600;color:var(--muted-foreground);background:var(--muted);border-bottom:1px solid var(--border)}
+td{height:48px;padding:0 16px;font-size:12.5px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.is-muted td{color:var(--muted-foreground)}
+tbody tr.is-muted .switch{opacity:.45}
+.item-name{font-weight:600;color:var(--foreground)}
+.right{text-align:right}
+.inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini-select{height:30px;min-width:106px;padding:0 26px 0 9px;cursor:pointer;border:1px solid var(--input);border-radius:6px;background:var(--background);color:var(--foreground);font-size:12px;outline:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted-foreground) 50%),linear-gradient(135deg,var(--muted-foreground) 50%,transparent 50%);background-position:calc(100% - 13px) 13px,calc(100% - 8px) 13px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.mini-select:focus{border-color:var(--primary)}
+.mini-select:disabled{opacity:.45;cursor:not-allowed}
+.time-range{display:inline-flex;align-items:center;gap:6px;font-size:11.5px}
+.time-input{height:30px;padding:0 6px;border:1px solid var(--input);border-radius:6px;background:var(--background);color:var(--foreground);font-size:12px;outline:none}
+.time-input:focus{border-color:var(--primary)}
+.time-input:disabled{opacity:.45;cursor:not-allowed}
+.muted{color:var(--muted-foreground)}
+
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px;padding-top:18px;border-top:1px solid var(--border)}
+.toast{position:fixed;right:24px;bottom:24px;z-index:150;padding:10px 16px;border-radius:8px;background:oklch(0.205 0 0);border:1px solid oklch(1 0 0 / 10%);color:oklch(0.985 0 0);box-shadow:0 12px 32px rgba(0,0,0,.45);font-size:12.5px;font-weight:600}
+.toast[hidden]{display:none}
+
+@media (max-width:1000px){
+  .app{grid-template-columns:var(--nav-w) minmax(0,1fr)}
+  .subnav{display:none}
+  .content{padding:20px 18px 40px}
+}
+@media (max-width:640px){ .grid{grid-template-columns:minmax(0,1fr)} }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="nav">
+    <div class="nav-hd"><span class="logo">V</span><span>VendSolution</span><button class="toggle" title="收起菜单"><svg viewBox="0 0 24 24"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></button></div>
+    <div class="nav-sec">运营</div>
+    <button class="nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>数据看板</button>
+    <button class="nav-item"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>租户管理</button>
+    <button class="nav-item"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>商品</button>
+    <button class="nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/></svg>品牌组件</button>
+    <button class="nav-item"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 18h.01"/></svg>机器</button>
+    <button class="nav-item"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>订单</button>
+    <button class="nav-item"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>支付管理</button>
+    <button class="nav-item"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>报表与分析</button>
+    <div class="nav-sec">NEW</div>
+    <button class="nav-item on"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>通知中心</button>
+    <button class="nav-item"><svg viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1"/></svg>系统消息</button>
+    <button class="nav-item"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>告警<span class="car">›</span></button>
+    <button class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15H4a2 2 0 1 1 0-4h.6a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 11.5 4H12a2 2 0 1 1 4 0"/></svg>系统设置<span class="car">›</span></button>
+  </aside>
+
+  <aside class="subnav">
+    <div class="subnav-hd">通知中心 <button class="toggle" title="收起二级菜单"><svg viewBox="0 0 24 24"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></button></div>
+    <div class="sub-item">通知列表</div>
+    <div class="sub-item on">通知设置</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">通知中心 <span>/</span> <b>通知设置</b></div>
+      <div class="top-right">
+        <button class="bell" title="未读通知"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="bell-badge">6</span></button>
+        <span class="avatar">祥</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page">
+        <button class="back" id="backBtn" hidden><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>返回</button>
+        <div class="h1"><span id="title">通知设置</span> <span class="dirty" id="dirtyTag" hidden><i></i>未保存</span></div>
+
+        <div class="grid" id="grid"></div>
+
+        <section class="section" id="channelSection" hidden>
+          <div class="card channels">
+            <div class="ch-title">通知方式</div>
+            <div id="channelBody"></div>
+          </div>
+        </section>
+
+        <section class="section" id="schedSection" hidden>
+          <div class="card sched">
+            <div class="sched-row"><span>接收时段</span><div class="inline" id="schedWindow"></div></div>
+            <div class="sched-row"><span>接收频率</span><select class="mini-select" id="schedFreq" data-sched="frequency"></select></div>
+          </div>
+        </section>
+
+        <section class="section" id="detailSection" hidden>
+          <div class="card">
+            <table>
+              <thead><tr><th>紧急程度</th><th style="width:96px;text-align:right">启用</th></tr></thead>
+              <tbody id="detailBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button class="btn" id="discardBtn">放弃</button>
+          <button class="btn btn-primary" id="saveBtn">保存</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const CATS = [
+  { key:'machine', title:'机器通知', detail:true, items:[
+    { id:'machine_alert', name:'机器告警' },
+    { id:'device_status', name:'设备状态变化' },
+    { id:'device_offline', name:'设备离线 / 上线' },
+    { id:'stock_low', name:'库存不足' }
+  ]},
+  { key:'operations', title:'运营通知', detail:true, items:[
+    { id:'restock_task', name:'补货任务' },
+    { id:'restock_done', name:'补货完成' },
+    { id:'maintenance', name:'维护提醒' },
+    { id:'operation_exception', name:'运营异常' }
+  ]},
+  { key:'order', title:'订单通知', detail:true, items:[
+    { id:'order_created', name:'订单创建' },
+    { id:'order_status', name:'订单状态变化' },
+    { id:'payment_failed', name:'支付失败' },
+    { id:'refund', name:'退款通知' }
+  ]},
+  { key:'workorder', title:'工单通知', detail:true, items:[
+    { id:'wo_created', name:'工单创建' },
+    { id:'wo_assigned', name:'工单指派' },
+    { id:'wo_progress', name:'工单进度更新' },
+    { id:'wo_closed', name:'工单关闭' }
+  ]},
+  { key:'platform', title:'平台通知', locked:true }
+]
+const WINDOWS = { all:'全天', work:'工作时间', quiet:'夜间免打扰', custom:'自定义' }
+const FREQS = { realtime:'实时', hourly:'每小时汇总', daily:'每日汇总', weekly:'每周汇总' }
+const CHANNELS = { inApp:'应用内通知', push:'推送通知', email:'邮件通知' }
+const $ = id => document.getElementById(id)
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const item = () => ({ on:false })
+
+function initial(){
+  const rules = {}
+  CATS.forEach(c=>{
+    const items = {}
+    ;(c.items||[]).forEach((it,idx)=>{ items[it.id] = { on: idx < 2 } })
+    rules[c.key] = { on:true, channels:{ inApp:true, push:true, email:false }, window:'all', from:'09:00', to:'18:00', frequency:'realtime', items }
+  })
+  return { rules }
+}
+let state = initial()
+let baseline = JSON.stringify(state)
+let detailKey = null
+let toastTimer = null
+
+const dirty = () => JSON.stringify(state) !== baseline
+const cat = key => CATS.find(c=>c.key===key)
+function notify(msg){
+  const t=$('toast'); t.textContent=msg; t.hidden=false
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true,3200)
+}
+function switchHtml(on, locked){
+  return '<button class="switch" role="switch" aria-checked="'+(locked?true:on)+'"'+(locked?' aria-disabled="true"':'')
+    +' data-switch="'+arguments[2]+'"'+(locked?' data-lock="1"':'')+' aria-label="开关">'
+    +(locked?'<svg class="switch-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':'')
+    +'</button>'
+}
+function renderGrid(){
+  $('grid').innerHTML = CATS.map(c=>{
+    const r = state.rules[c.key]
+    return '<div class="tile'+(r.on?'':' off')+'">'
+      +'<div class="tile-hd"><button class="tile-title" data-enter="'+c.key+'"'+(c.detail?'':' disabled')+'>'+c.title+'</button>'
+      +switchHtml(r.on, !!c.locked, 'cat:'+c.key)+'</div>'
+      +(c.detail?'<div class="tile-ft"><button class="tile-enter" data-enter="'+c.key+'">进入 <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>':'')
+      +'</div>'
+  }).join('')
+}
+function renderChannels(){
+  const ch = state.rules[detailKey].channels
+  $('channelBody').innerHTML = Object.keys(CHANNELS).map(k=>
+    '<div class="ch-row"><span>'+CHANNELS[k]+'</span>'
+    +switchHtml(ch[k], false, 'channel:'+k)+'</div>'
+  ).join('')
+}
+function renderSched(){
+  const r = state.rules[detailKey]
+  const winOpts = Object.keys(WINDOWS).map(w=>'<option value="'+w+'"'+(r.window===w?' selected':'')+'>'+WINDOWS[w]+'</option>').join('')
+  const freqOpts = Object.keys(FREQS).map(f=>'<option value="'+f+'"'+(r.frequency===f?' selected':'')+'>'+FREQS[f]+'</option>').join('')
+  const custom = r.window==='custom'
+    ? '<span class="time-range"><input type="time" class="time-input" data-sched="from" value="'+esc(r.from)+'"/><span class="muted">至</span><input type="time" class="time-input" data-sched="to" value="'+esc(r.to)+'"/></span>'
+    : ''
+  $('schedWindow').innerHTML = '<select class="mini-select" data-sched="window">'+winOpts+'</select>'+custom
+  $('schedFreq').innerHTML = freqOpts
+}
+function renderDetail(){
+  const c = cat(detailKey)
+  if(!c) return
+  $('detailBody').innerHTML = c.items.map(it=>{
+    const r = state.rules[c.key].items[it.id]
+    return '<tr class="'+(r.on?'':'is-muted')+'">'
+      +'<td class="item-name">'+it.name+'</td>'
+      +'<td class="right">'+switchHtml(r.on, false, 'item:'+it.id)+'</td>'
+      +'</tr>'
+  }).join('')
+}
+function render(){
+  $('backBtn').hidden = !detailKey
+  $('title').textContent = detailKey ? cat(detailKey).title : '通知设置'
+  $('grid').hidden = !!detailKey
+  $('channelSection').hidden = !detailKey
+  $('schedSection').hidden = !detailKey
+  $('detailSection').hidden = !detailKey
+  $('dirtyTag').hidden = !dirty()
+  if(detailKey){ renderChannels(); renderSched(); renderDetail() } else renderGrid()
+}
+document.addEventListener('click',e=>{
+  const ent = e.target.closest('[data-enter]')
+  if(ent){ detailKey = ent.dataset.enter; render(); return }
+  if(e.target.closest('#backBtn')){ detailKey = null; render(); return }
+  const sw = e.target.closest('[data-switch]')
+  if(sw){
+    if(sw.dataset.lock) return
+    const [kind, id] = sw.dataset.switch.split(':')
+    if(kind==='cat') state.rules[id].on = !state.rules[id].on
+    else if(kind==='channel') state.rules[detailKey].channels[id] = !state.rules[detailKey].channels[id]
+    else {
+      const r = state.rules[detailKey].items[id]
+      r.on = !r.on
+    }
+    render(); return
+  }
+  if(e.target.closest('#discardBtn')){
+    state = JSON.parse(baseline); detailKey = null; render(); notify('已放弃更改'); return
+  }
+  if(e.target.closest('#saveBtn')){
+    if(!dirty()){ notify('没有需要保存的更改'); return }
+    baseline = JSON.stringify(state); render(); notify('已保存')
+  }
+})
+document.addEventListener('change',e=>{
+  const el = e.target.closest('[data-sched]')
+  if(el && detailKey){
+    state.rules[detailKey][el.dataset.sched] = el.value
+    render()
+  }
+})
+render()
+</script>
+</body>
+</html>

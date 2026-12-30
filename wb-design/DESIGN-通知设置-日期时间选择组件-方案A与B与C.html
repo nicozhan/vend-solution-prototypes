@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>日期时间选择组件 · 方案对比（含方案 D 纯时间 · shadcn/ui · b1ZzrZbu5）</title>
+<style>
+/* ============================================================
+   日期时间选择组件 · 方案对比
+   shadcn/ui · preset b1ZzrZbu5（blue / neutral / radius 0.875rem）
+   transitions.dev 动效 token：进慢出快 250ms / 150ms
+   ============================================================ */
+:root{
+  --radius:0.875rem;
+  --radius-sm:calc(var(--radius) * .6); --radius-md:calc(var(--radius) * .8);
+  --radius-lg:var(--radius); --radius-xl:calc(var(--radius) * 1.4);
+  --background:oklch(1 0 0); --foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0); --card-foreground:oklch(0.145 0 0);
+  --popover:oklch(1 0 0); --popover-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376); --primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375); --secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0); --muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0); --accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --border:oklch(0.922 0 0); --input:oklch(0.922 0 0); --ring:oklch(0.708 0 0);
+  --shadow-pop:0 8px 24px -6px oklch(0.145 0 0 / 12%),0 2px 6px -2px oklch(0.145 0 0 / 6%);
+  --duration-micro:80ms; --duration-quick:150ms; --duration-fast:250ms;
+  --ease-smooth-out:cubic-bezier(0.22, 1, 0.36, 1);
+  --distance-base:8px; --blur-medium:3px;
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+}
+.dark{
+  --background:oklch(0.145 0 0); --foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0); --card-foreground:oklch(0.985 0 0);
+  --popover:oklch(0.205 0 0); --popover-foreground:oklch(0.985 0 0);
+  --primary:oklch(0.707 0.165 254.624); --primary-foreground:oklch(0.145 0 0);
+  --secondary:oklch(0.269 0 0); --secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0); --muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.269 0 0); --accent-foreground:oklch(0.985 0 0);
+  --destructive:oklch(0.704 0.191 22.216);
+  --border:oklch(1 0 0 / 10%); --input:oklch(1 0 0 / 15%); --ring:oklch(0.556 0 0);
+  --shadow-pop:0 10px 28px -6px oklch(0 0 0 / 50%),0 2px 8px -2px oklch(0 0 0 / 35%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:13px;line-height:1.6;background:var(--background);color:var(--foreground);-webkit-font-smoothing:antialiased;transition:background-color var(--duration-quick) var(--ease-smooth-out),color var(--duration-quick) var(--ease-smooth-out)}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+[hidden]{display:none!important}
+
+/* ---------- 页面外壳 ---------- */
+.wrap{max-width:1000px;margin:0 auto;padding:32px 28px 64px}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:22px;border-bottom:1px solid var(--border)}
+.hd h1{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.01em}
+.hd p{margin-top:4px;font-size:12px;color:var(--muted-foreground)}
+.tokens{display:flex;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap}
+.tk{height:22px;padding:0 8px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:11px;color:var(--muted-foreground)}
+.tk b{font-weight:500;color:var(--foreground)}
+.tk i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.tk i.blue{background:var(--primary)}
+.tk i.border{background:var(--border);border:1px solid var(--input)}
+
+/* ---------- 通用组件 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 11px;border:1px solid transparent;border-radius:var(--radius-md);background:transparent;font:inherit;font-size:12px;font-weight:500;white-space:nowrap;transition:background-color var(--duration-quick) var(--ease-smooth-out),border-color var(--duration-quick) var(--ease-smooth-out),color var(--duration-quick) var(--ease-smooth-out)}
+.btn:focus-visible,.field:focus-visible,.trigger:focus-visible,.chip:focus-visible,.cal-day:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 28%,transparent)}
+.btn-ghost:hover{background:var(--accent);color:var(--accent-foreground)}
+.btn-outline{border-color:var(--border);background:var(--background)}
+.btn-outline:hover{background:var(--accent)}
+.btn-primary{background:var(--primary);color:var(--primary-foreground)}
+.btn-primary:hover{background:color-mix(in srgb,var(--primary) 86%,transparent)}
+.btn-sm{height:26px;padding:0 9px;font-size:11.5px}
+.btn-icon{width:28px;height:28px;padding:0}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:var(--radius-sm);font-size:11px;font-weight:500;white-space:nowrap}
+.badge-rec{background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary)}
+.badge-soft{background:var(--muted);color:var(--muted-foreground);border:1px solid var(--border)}
+
+/* ---------- 方案卡 ---------- */
+.scheme{margin-top:22px;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--card);overflow:visible}
+.scheme-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border)}
+.scheme-hd .l{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.scheme-hd h2{font-size:15px;font-weight:600;letter-spacing:-.005em}
+.scheme-hd .sub{font-size:12px;color:var(--muted-foreground)}
+.scheme-body{padding:20px}
+.stage{position:relative;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--muted);padding:18px 20px}
+/* 迷你「接收策略」上下文行 */
+.mini-context{background:var(--background);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.mini-title{height:36px;display:flex;align-items:center;padding:0 14px;font-size:11.5px;font-weight:500;color:var(--muted-foreground);border-bottom:1px solid var(--border)}
+.mini-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:0 14px;font-size:13px;font-weight:600;flex-wrap:wrap}
+.mini-row .label{flex:0 0 auto}
+.mini-row .ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sep-txt{font-size:11.5px;font-weight:400;color:var(--muted-foreground)}
+.scheme-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.note{padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card)}
+.note .k{font-size:11px;color:var(--muted-foreground)}
+.note .v{margin-top:2px;font-size:12px;font-weight:500}
+@media(max-width:720px){.scheme-notes{grid-template-columns:1fr}}
+
+/* ---------- 方案 A：触发框 + 单月日期时间浮层 ---------- */
+.trigger{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);font-size:12px;font-weight:500;transition:border-color var(--duration-quick) var(--ease-smooth-out),background-color var(--duration-quick) var(--ease-smooth-out)}
+.trigger:hover{border-color:var(--ring)}
+.trigger .ic{color:var(--muted-foreground);width:14px;height:14px}
+.trigger .chev{width:14px;height:14px;color:var(--muted-foreground);margin-left:4px}
+.trigger .val{font-variant-numeric:tabular-nums}
+
+/* Popover：transitions.dev menu dropdown（250ms 开 / 150ms 关，blur 交叉溶解） */
+.pop{position:absolute;z-index:40;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--popover);color:var(--popover-foreground);box-shadow:var(--shadow-pop);padding:12px;opacity:0;transform:translateY(-4px) scale(.97);filter:blur(var(--blur-medium));pointer-events:none;transition:opacity var(--duration-quick) var(--ease-smooth-out),transform var(--duration-quick) var(--ease-smooth-out),filter var(--duration-quick) var(--ease-smooth-out)}
+.pop.open{opacity:1;transform:translateY(0) scale(1);filter:blur(0);pointer-events:auto;transition:opacity var(--duration-fast) var(--ease-smooth-out),transform var(--duration-fast) var(--ease-smooth-out),filter var(--duration-fast) var(--ease-smooth-out)}
+.pop-a{width:308px;top:calc(100% - 18px);left:20px}
+.pop-b{width:564px;top:calc(100% - 18px);left:20px}
+.pop-b .dual{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.pop-b{width:308px;left:12px}.pop-b .dual{grid-template-columns:1fr}.pop-b .cal:last-child{display:none}}
+.pop-hd{display:flex;align-items:center;justify-content:space-between;height:28px;margin-bottom:6px}
+.pop-hd .m{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.pop-hd .nav{display:flex;gap:2px}
+.cal-head,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-head span{height:24px;display:grid;place-items:center;font-size:11px;color:var(--muted-foreground)}
+.cal-day{height:28px;border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;font-size:12px;font-variant-numeric:tabular-nums;display:grid;place-items:center;transition:background-color var(--duration-quick) var(--ease-smooth-out),color var(--duration-quick) var(--ease-smooth-out)}
+.cal-day:hover{background:var(--accent)}
+.cal-day.empty{pointer-events:none}
+.cal-day.out{color:var(--muted-foreground);opacity:.55}
+.cal-day.in-range{background:color-mix(in srgb,var(--primary) 10%,transparent);border-radius:0}
+.cal-day.edge{background:var(--primary);color:var(--primary-foreground);font-weight:600;border-radius:var(--radius-sm)}
+.cal-day.today:not(.edge){border-color:var(--ring)}
+.pop-sep{height:1px;background:var(--border);margin:10px 0}
+.quick{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.chip{height:24px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--background);font-size:11px;color:var(--muted-foreground);transition:background-color var(--duration-quick) var(--ease-smooth-out),border-color var(--duration-quick) var(--ease-smooth-out),color var(--duration-quick) var(--ease-smooth-out)}
+.chip:hover{background:var(--accent);color:var(--foreground)}
+.chip.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary)}
+.time-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.time-col .lb{font-size:11px;color:var(--muted-foreground);margin-bottom:4px}
+.field{height:30px;width:100%;padding:0 8px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);font-size:12px;outline:none;transition:border-color var(--duration-quick) var(--ease-smooth-out)}
+.field:focus{border-color:var(--ring)}
+.pop-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.pop-ft .hint{font-size:11px;color:var(--muted-foreground)}
+.pop-ft .acts{display:flex;gap:6px}
+
+/* ---------- 方案 D：纯时间区间浮层（方案 A 去日期） ---------- */
+.pop-d{width:288px;top:calc(100% - 18px);left:20px;padding:12px}
+.pop-d .d-hd{display:flex;align-items:center;justify-content:space-between;height:24px;margin-bottom:10px}
+.pop-d .d-hd .t{font-size:12.5px;font-weight:600}
+.seg{display:inline-flex;align-items:center;height:26px;padding:2px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted)}
+.seg button{height:22px;padding:0 9px;border:0;border-radius:var(--radius-sm);background:transparent;font-size:11px;font-weight:500;color:var(--muted-foreground);transition:background-color var(--duration-fast) var(--ease-smooth-out),color var(--duration-fast) var(--ease-smooth-out)}
+.seg button.on{background:var(--background);color:var(--foreground);box-shadow:0 1px 2px oklch(0 0 0 / 6%)}
+.timeline{padding:8px 0 4px}
+.timeline-bar{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:22px}
+.tl-cell{border:1px solid transparent;border-radius:2px;background:var(--muted);transition:background-color var(--duration-quick) var(--ease-smooth-out),border-color var(--duration-quick) var(--ease-smooth-out)}
+.tl-cell:hover{border-color:var(--ring)}
+.tl-cell.in{background:color-mix(in srgb,var(--primary) 28%,transparent)}
+.tl-cell.edge{background:var(--primary)}
+.tl-scale{display:flex;justify-content:space-between;margin-top:4px;font-size:10px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.hint-err{color:var(--destructive)!important}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* ---------- 方案 C：原生直填 ---------- */
+.native-grid{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.native-grid .field{min-width:196px}
+.native-grid .field::-webkit-calendar-picker-indicator{opacity:.65;cursor:pointer}
+
+.foot{margin-top:26px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card)}
+.foot .t{font-size:12px;font-weight:600}
+.foot ul{margin:8px 0 0 18px;font-size:12px;color:var(--muted-foreground)}
+.foot li+li{margin-top:4px}
+@media (prefers-reduced-motion:reduce){
+  body,.btn,.trigger,.pop,.chip,.cal-day,.field{transition:none}
+  .pop{filter:none;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <div>
+      <h1>日期时间选择组件 · 方案对比</h1>
+      <p>新增方案 D：仅时间、无日期 · 用于「接收策略 / 接收时段」等场景 · 以下均为可交互原型</p>
+      <div class="tokens">
+        <span class="tk"><i class="blue"></i><b>primary</b> oklch(0.488 0.243 264.376)</span>
+        <span class="tk"><i class="border"></i><b>1px border</b> 分层</span>
+        <span class="tk"><b>radius</b> 0.875rem → sm/md/lg/xl 派生</span>
+        <span class="tk"><b>popover</b> 250ms 开 / 150ms 关</span>
+      </div>
+    </div>
+    <button class="btn btn-outline btn-sm" id="themeBtn" type="button">切换暗色</button>
+  </header>
+
+  <!-- 方案 D：方案 A 去日期，纯时间 -->
+  <section class="scheme" id="schemeD">
+    <div class="scheme-hd">
+      <div class="l"><span class="badge badge-rec">方案 D · 推荐</span><h2>纯时间区间浮层（方案 A 去日期）</h2></div>
+      <span class="sub">Popover + 快捷时段 + 24 小时刻度条 + 双时间输入</span>
+    </div>
+    <div class="scheme-body">
+      <div class="stage" id="stageD">
+        <div class="mini-context">
+          <div class="mini-title">接收策略</div>
+          <div class="mini-row">
+            <span class="label">接收时段</span>
+            <div class="ctrl">
+              <button class="trigger" id="triggerD" type="button" aria-haspopup="dialog" aria-expanded="false">
+                <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span class="val" id="valD">00:00</span>
+                <span class="sep-txt">至</span>
+                <span class="val" id="valD2">23:59</span>
+                <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="pop pop-d" id="popD" role="dialog" aria-label="选择时间区间">
+          <div class="d-hd"><span class="t">选择时间</span><span class="seg" id="segD"><button type="button" data-edge="start" class="on">开始</button><button type="button" data-edge="end">结束</button></span></div>
+          <div class="quick" id="quickD">
+            <button class="chip on" type="button" data-t="00:00|23:59">全天</button>
+            <button class="chip" type="button" data-t="09:00|18:00">工作时间</button>
+            <button class="chip" type="button" data-t="00:00|08:00">夜间</button>
+          </div>
+          <div class="time-cols">
+            <div class="time-col"><div class="lb">开始时间</div><input class="field" type="time" id="stD" value="00:00"></div>
+            <div class="time-col"><div class="lb">结束时间</div><input class="field" type="time" id="etD" value="23:59"></div>
+          </div>
+          <div class="timeline"><div class="timeline-bar" id="tlD"></div><div class="tl-scale"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
+          <div class="pop-ft"><span class="hint" id="hintD">共 24 小时</span><span class="acts"><button class="btn btn-ghost btn-sm" type="button" data-close>取消</button><button class="btn btn-primary btn-sm" type="button" data-ok>确定</button></span></div>
+        </div>
+      </div>
+      <div class="scheme-notes">
+        <div class="note"><div class="k">结构</div><div class="v">单触发框 + 快捷时段 + 24 小时刻度条 + 双时间输入</div></div>
+        <div class="note"><div class="k">尺寸</div><div class="v">触发框 h32；浮层 288px，radius-lg，仅浮层带阴影</div></div>
+        <div class="note"><div class="k">适合</div><div class="v">仅一天内几点到几点，无日期、无月历</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 方案 A -->
+  <section class="scheme">
+    <div class="scheme-hd">
+      <div class="l"><span class="badge badge-rec">方案 A · 推荐</span><h2>单触发框 + 日期时间浮层</h2></div>
+      <span class="sub">shadcn Calendar + Popover + Time Input</span>
+    </div>
+    <div class="scheme-body">
+      <div class="stage" id="stageA">
+        <div class="mini-context">
+          <div class="mini-title">接收策略</div>
+          <div class="mini-row">
+            <span class="label">接收时段</span>
+            <div class="ctrl">
+              <button class="trigger" id="triggerA" type="button" aria-haspopup="dialog" aria-expanded="false">
+                <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span class="val" id="valA">2026-12-30 00:00</span>
+                <span class="sep-txt">至</span>
+                <span class="val" id="valA2">2026-12-30 23:59</span>
+                <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="pop pop-a" id="popA" role="dialog" aria-label="选择日期时间">
+          <div class="pop-hd">
+            <button class="btn btn-ghost btn-icon btn-sm" type="button" data-mv="-1" aria-label="上个月"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+            <span class="m" id="mA">2026年12月</span>
+            <button class="btn btn-ghost btn-icon btn-sm" type="button" data-mv="1" aria-label="下个月"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="cal-head"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+          <div class="cal-grid" id="calA"></div>
+          <div class="pop-sep"></div>
+          <div class="quick" id="quickA">
+            <button class="chip" type="button" data-t="00:00|23:59">全天</button>
+            <button class="chip" type="button" data-t="09:00|18:00">工作时间</button>
+            <button class="chip" type="button" data-t="00:00|08:00">夜间</button>
+          </div>
+          <div class="time-cols">
+            <div class="time-col"><div class="lb">开始时间</div><input class="field" type="time" id="stA" value="00:00"></div>
+            <div class="time-col"><div class="lb">结束时间</div><input class="field" type="time" id="etA" value="23:59"></div>
+          </div>
+          <div class="pop-ft"><span class="hint" id="hintA">点选起止日期</span><span class="acts"><button class="btn btn-ghost btn-sm" type="button" data-close>取消</button><button class="btn btn-primary btn-sm" type="button" data-ok>确定</button></span></div>
+        </div>
+      </div>
+      <div class="scheme-notes">
+        <div class="note"><div class="k">结构</div><div class="v">单触发框 + 单月历 + 快捷时段 + 双时间输入</div></div>
+        <div class="note"><div class="k">尺寸</div><div class="v">触发框 h32；浮层 308px，radius-lg，仅浮层带阴影</div></div>
+        <div class="note"><div class="k">适合</div><div class="v">单行设置页，空间紧凑，日期与时间都要选</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 方案 B -->
+  <section class="scheme">
+    <div class="scheme-hd">
+      <div class="l"><span class="badge badge-soft">方案 B</span><h2>双月历区间选择 + 底部时间</h2></div>
+      <span class="sub">shadcn Date Range Picker</span>
+    </div>
+    <div class="scheme-body">
+      <div class="stage" id="stageB">
+        <div class="mini-context">
+          <div class="mini-title">接收策略</div>
+          <div class="mini-row">
+            <span class="label">接收时段</span>
+            <div class="ctrl">
+              <button class="trigger" id="triggerB" type="button" aria-haspopup="dialog" aria-expanded="false">
+                <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span class="val" id="valB">12/30 00:00 – 12/30 23:59</span>
+                <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="pop pop-b" id="popB" role="dialog" aria-label="选择日期时间区间">
+          <div class="dual">
+            <div class="cal">
+              <div class="pop-hd"><button class="btn btn-ghost btn-icon btn-sm" type="button" data-mv="-1" aria-label="上个月"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><span class="m" id="mB1"></span><span style="width:28px"></span></div>
+              <div class="cal-head"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+              <div class="cal-grid" id="calB1"></div>
+            </div>
+            <div class="cal">
+              <div class="pop-hd"><span style="width:28px"></span><span class="m" id="mB2"></span><button class="btn btn-ghost btn-icon btn-sm" type="button" data-mv="1" aria-label="下个月"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+              <div class="cal-head"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+              <div class="cal-grid" id="calB2"></div>
+            </div>
+          </div>
+          <div class="pop-sep"></div>
+          <div class="time-cols">
+            <div class="time-col"><div class="lb">开始时间</div><input class="field" type="time" id="stB" value="00:00"></div>
+            <div class="time-col"><div class="lb">结束时间</div><input class="field" type="time" id="etB" value="23:59"></div>
+          </div>
+          <div class="pop-ft"><span class="hint" id="hintB">点选开始与结束日期</span><span class="acts"><button class="btn btn-ghost btn-sm" type="button" data-close>取消</button><button class="btn btn-primary btn-sm" type="button" data-ok>确定</button></span></div>
+        </div>
+      </div>
+      <div class="scheme-notes">
+        <div class="note"><div class="k">结构</div><div class="v">并排双月历 + 区间高亮 + 底部双时间输入</div></div>
+        <div class="note"><div class="k">尺寸</div><div class="v">浮层 564px（窄屏自动单月），radius-lg</div></div>
+        <div class="note"><div class="k">适合</div><div class="v">跨天范围、需要直观比较连续多日</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 方案 C -->
+  <section class="scheme">
+    <div class="scheme-hd">
+      <div class="l"><span class="badge badge-soft">方案 C</span><h2>原生日期时间直填</h2></div>
+      <span class="sub">datetime-local × 2 · 零浮层</span>
+    </div>
+    <div class="scheme-body">
+      <div class="stage">
+        <div class="mini-context">
+          <div class="mini-title">接收策略</div>
+          <div class="mini-row">
+            <span class="label">接收时段</span>
+            <div class="ctrl native-grid">
+              <input class="field" type="datetime-local" id="stC" value="2026-12-30T00:00" aria-label="开始日期时间">
+              <span class="sep-txt">至</span>
+              <input class="field" type="datetime-local" id="etC" value="2026-12-30T23:59" aria-label="结束日期时间">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scheme-notes">
+        <div class="note"><div class="k">结构</div><div class="v">两个原生 datetime-local，样式走 input token</div></div>
+        <div class="note"><div class="k">尺寸</div><div class="v">字段 h30，border-input，focus ring</div></div>
+        <div class="note"><div class="k">适合</div><div class="v">最快落地；日历/时钟由操作系统提供</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div class="t">落地建议</div>
+    <ul>
+      <li>「接收时段」只需一天内几点到几点 → <b>选方案 D</b>：方案 A 去掉日期与月历，保留触发框、快捷时段与浮层动效，增加 24 小时刻度条直观显示区间。</li>
+      <li>若需要「日期 + 时间」完整选择 → 方案 A；跨天多日范围 → 方案 B；零浮层最小改动 → 方案 C。</li>
+      <li>四套方案共用同一套 1px 边框、radius-md/lg、250ms/150ms 动效与亮暗 token。</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const ICON={
+  chevL:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  chevR:'<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>'
+};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const md=d=>pad(d.getMonth()+1)+'/'+pad(d.getDate());
+const sameDay=(a,b)=>a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+const dayNum=d=>Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/86400000);
+
+/* 每个方案独立的选择状态 */
+const S={
+  A:{month:new Date(2026,11,1),start:new Date(2026,11,30),end:new Date(2026,11,30),draftStart:new Date(2026,11,30),draftEnd:new Date(2026,11,30),picking:'start'},
+  B:{month:new Date(2026,11,1),start:new Date(2026,11,30),end:new Date(2026,11,30),draftStart:new Date(2026,11,30),draftEnd:new Date(2026,11,30),picking:'start'}
+};
+
+function calHTML(key,year,month,st,en){
+  const first=new Date(year,month,1),startDow=first.getDay(),days=new Date(year,month+1,0).getDate();
+  let h='';
+  for(let i=0;i<startDow;i++) h+='<button class="cal-day empty" type="button" tabindex="-1"></button>';
+  for(let d=1;d<=days;d++){
+    const cur=new Date(year,month,d),n=dayNum(cur);
+    let cls='cal-day';
+    if(ymd(cur)===ymd(new Date(2026,11,30))) cls+=' today';
+    if(st&&en&&n>=dayNum(st)&&n<=dayNum(en)) cls+=' in-range';
+    if((st&&sameDay(cur,st))||(en&&sameDay(cur,en))) cls=cls.replace(' in-range','')+' edge';
+    h+='<button class="'+cls+'" type="button" data-d="'+d+'">'+d+'</button>';
+  }
+  return h;
+}
+
+function renderA(){
+  const s=S.A,y=s.month.getFullYear(),m=s.month.getMonth();
+  document.getElementById('mA').textContent=y+'年'+(m+1)+'月';
+  document.getElementById('calA').innerHTML=calHTML('A',y,m,s.draftStart,s.draftEnd);
+  document.querySelectorAll('#calA [data-d]').forEach(b=>b.onclick=()=>{
+    const d=new Date(y,m,Number(b.dataset.d));
+    if(s.picking==='start'||dayNum(d)<dayNum(s.draftStart)){
+      s.draftStart=d;s.draftEnd=d;s.picking='end';document.getElementById('hintA').textContent='再点选结束日期';
+    }else{s.draftEnd=d;s.picking='start';document.getElementById('hintA').textContent='已选区间 · 可继续调整'}
+    renderA();
+  });
+}
+function renderB(){
+  const s=S.B,y1=s.month.getFullYear(),m1=s.month.getMonth();
+  const next=new Date(y1,m1+1,1),y2=next.getFullYear(),m2=next.getMonth();
+  document.getElementById('mB1').textContent=y1+'年'+(m1+1)+'月';
+  document.getElementById('mB2').textContent=y2+'年'+(m2+1)+'月';
+  document.getElementById('calB1').innerHTML=calHTML('B',y1,m1,s.draftStart,s.draftEnd);
+  document.getElementById('calB2').innerHTML=calHTML('B',y2,m2,s.draftStart,s.draftEnd);
+  const pick=d=>{
+    if(s.picking==='start'||dayNum(d)<dayNum(s.draftStart)){
+      s.draftStart=d;s.draftEnd=d;s.picking='end';document.getElementById('hintB').textContent='再点选结束日期';
+    }else{s.draftEnd=d;s.picking='start';document.getElementById('hintB').textContent='已选区间 · 可继续调整'}
+    renderB();
+  };
+  document.querySelectorAll('#calB1 [data-d]').forEach(b=>b.onclick=()=>pick(new Date(y1,m1,Number(b.dataset.d))));
+  document.querySelectorAll('#calB2 [data-d]').forEach(b=>b.onclick=()=>pick(new Date(y2,m2,Number(b.dataset.d))));
+}
+
+/* 方案 D：纯时间区间 */
+const D={start:'00:00',end:'23:59',edge:'start'};
+const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+function renderD(){
+  const sh=Math.floor(mins(D.start)/60),eh=Math.floor(mins(D.end)/60);
+  let h='';
+  for(let i=0;i<24;i++){
+    let c='tl-cell';
+    if(i>=sh&&i<=eh) c+=' in';
+    if(i===sh||i===eh) c+=' edge';
+    h+='<button class="'+c+'" type="button" data-h="'+i+'" title="'+pad(i)+':00" aria-label="'+pad(i)+':00"></button>';
+  }
+  document.getElementById('tlD').innerHTML=h;
+  document.querySelectorAll('#tlD [data-h]').forEach(b=>b.onclick=()=>{
+    const v=pad(Number(b.dataset.h))+':00';
+    if(D.edge==='start'){D.start=v;document.getElementById('stD').value=v;}
+    else{D.end=v;document.getElementById('etD').value=v;}
+    document.querySelectorAll('#quickD .chip').forEach(c=>c.classList.remove('on'));
+    checkD();
+  });
+  checkD();
+}
+function checkD(){
+  const a=mins(D.start),b=mins(D.end),ok=b>a;
+  const hint=document.getElementById('hintD'),btn=document.querySelector('#popD [data-ok]');
+  hint.classList.toggle('hint-err',!ok);
+  hint.textContent=ok?'共 '+Math.floor((b-a)/60)+' 小时 '+((b-a)%60)+' 分':'结束时间需晚于开始时间';
+  btn.disabled=!ok;
+}
+document.getElementById('triggerD').onclick=e=>{e.stopPropagation();renderD();openPop(document.getElementById('popD'),document.getElementById('triggerD'))};
+document.getElementById('popD').addEventListener('click',e=>{
+  e.stopPropagation();
+  const seg=e.target.closest('[data-edge]');
+  if(seg){D.edge=seg.dataset.edge;document.querySelectorAll('#segD button').forEach(b=>b.classList.toggle('on',b===seg));return;}
+  const chip=e.target.closest('[data-t]');
+  if(chip){
+    const [a,b]=chip.dataset.t.split('|');
+    D.start=a;D.end=b;document.getElementById('stD').value=a;document.getElementById('etD').value=b;
+    document.querySelectorAll('#quickD .chip').forEach(c=>c.classList.toggle('on',c===chip));
+    renderD();return;
+  }
+  if(e.target.closest('[data-close]')){closePop();return;}
+  if(e.target.closest('[data-ok]')){
+    if(document.querySelector('#popD [data-ok]').disabled)return;
+    D.start=document.getElementById('stD').value;D.end=document.getElementById('etD').value;
+    document.getElementById('valD').textContent=D.start;
+    document.getElementById('valD2').textContent=D.end;
+    closePop();return;
+  }
+});
+['stD','etD'].forEach(id=>document.getElementById(id).addEventListener('input',function(){
+  if(this.id==='stD')D.start=this.value;else D.end=this.value;
+  document.querySelectorAll('#quickD .chip').forEach(c=>c.classList.remove('on'));
+  renderD();
+}));
+
+/* 浮层开合：进慢出快 + 关闭态清理 */
+let closeTimer=null,activePop=null,activeTrigger=null;
+function openPop(pop,trigger){
+  if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}
+  if(activePop&&activePop!==pop) closePop(true);
+  pop.classList.remove('is-closing');
+  pop.hidden=false;
+  void pop.offsetWidth;
+  pop.classList.add('open');
+  trigger.setAttribute('aria-expanded','true');
+  activePop=pop;activeTrigger=trigger;
+}
+function closePop(instant){
+  if(!activePop) return;
+  const pop=activePop,tr=activeTrigger;
+  activePop=null;activeTrigger=null;
+  pop.classList.remove('open');
+  tr.setAttribute('aria-expanded','false');
+  if(instant){pop.hidden=true;pop.classList.remove('is-closing');return;}
+  pop.classList.add('is-closing');
+  closeTimer=setTimeout(()=>{pop.hidden=true;pop.classList.remove('is-closing');closeTimer=null;},150);
+}
+
+document.getElementById('triggerA').onclick=e=>{e.stopPropagation();renderA();openPop(document.getElementById('popA'),document.getElementById('triggerA'))};
+document.getElementById('triggerB').onclick=e=>{e.stopPropagation();renderB();openPop(document.getElementById('popB'),document.getElementById('triggerB'))};
+
+document.getElementById('popA').addEventListener('click',e=>{
+  e.stopPropagation();
+  const mv=e.target.closest('[data-mv]');
+  if(mv){S.A.month=new Date(S.A.month.getFullYear(),S.A.month.getMonth()+Number(mv.dataset.mv),1);renderA();return;}
+  const chip=e.target.closest('[data-t]');
+  if(chip){
+    const [a,b]=chip.dataset.t.split('|');
+    document.getElementById('stA').value=a;document.getElementById('etA').value=b;
+    document.querySelectorAll('#quickA .chip').forEach(c=>c.classList.toggle('on',c===chip));return;
+  }
+  if(e.target.closest('[data-close]')){closePop();return;}
+  if(e.target.closest('[data-ok]')){
+    S.A.start=S.A.draftStart;S.A.end=S.A.draftEnd;
+    document.getElementById('valA').textContent=ymd(S.A.start)+' '+document.getElementById('stA').value;
+    document.getElementById('valA2').textContent=ymd(S.A.end)+' '+document.getElementById('etA').value;
+    closePop();return;
+  }
+});
+document.getElementById('popB').addEventListener('click',e=>{
+  e.stopPropagation();
+  const mv=e.target.closest('[data-mv]');
+  if(mv){S.B.month=new Date(S.B.month.getFullYear(),S.B.month.getMonth()+Number(mv.dataset.mv),1);renderB();return;}
+  if(e.target.closest('[data-close]')){closePop();return;}
+  if(e.target.closest('[data-ok]')){
+    S.B.start=S.B.draftStart;S.B.end=S.B.draftEnd;
+    document.getElementById('valB').textContent=md(S.B.start)+' '+document.getElementById('stB').value+' – '+md(S.B.end)+' '+document.getElementById('etB').value;
+    closePop();return;
+  }
+});
+document.addEventListener('click',()=>closePop());
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+
+/* 亮暗双模式 */
+document.getElementById('themeBtn').onclick=function(){
+  const dark=document.documentElement.classList.toggle('dark');
+  this.textContent=dark?'切换亮色':'切换暗色';
+};
+renderA();renderB();renderD();
+</script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>预包装产品 2 · 分组/标签多值与 AI 图标 · 方案 A / B / C</title>
+<style>
+:root{
+  --background:oklch(1 0 0);--foreground:oklch(0.145 0 0);
+  --card:oklch(1 0 0);--card-foreground:oklch(0.145 0 0);
+  --popover:oklch(1 0 0);--popover-foreground:oklch(0.145 0 0);
+  --primary:oklch(0.488 0.243 264.376);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.967 0.001 286.375);--secondary-foreground:oklch(0.21 0.006 285.885);
+  --muted:oklch(0.97 0 0);--muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0);--accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --border:oklch(0.922 0 0);--input:oklch(0.922 0 0);--ring:oklch(0.708 0 0);
+  --radius:0.875rem;--radius-sm:calc(var(--radius)*0.6);--radius-md:calc(var(--radius)*0.8);--radius-lg:var(--radius);
+  --shadow-pop:0 8px 24px -6px oklch(0.145 0 0 / 14%);
+  --duration-quick:150ms;--duration-fast:250ms;--ease-smooth-out:cubic-bezier(0.22,1,0.36,1);
+  --blur-small:2px;--distance-micro:4px;
+}
+html.dark{
+  --background:oklch(0.145 0 0);--foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0);--card-foreground:oklch(0.985 0 0);
+  --popover:oklch(0.205 0 0);--popover-foreground:oklch(0.985 0 0);
+  --primary:oklch(0.707 0.165 254.624);--primary-foreground:oklch(0.145 0 0);
+  --secondary:oklch(0.269 0 0);--secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0);--muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.269 0 0);--accent-foreground:oklch(0.985 0 0);
+  --destructive:oklch(0.704 0.191 22.216);
+  --border:oklch(1 0 0 / 12%);--input:oklch(1 0 0 / 15%);--ring:oklch(0.556 0 0);
+  --shadow-pop:0 8px 24px -6px oklch(0 0 0 / 50%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--background);color:var(--foreground);font:13px/1.6 'Inter',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased;padding:26px 28px 60px}
+.ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.page-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-hd h1{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.page-hd p{font-size:12.5px;color:var(--muted-foreground);margin-top:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 11px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card);color:var(--foreground);font:500 12px/1 inherit;cursor:pointer;transition:background var(--duration-quick) var(--ease-smooth-out)}
+.btn:hover{background:var(--muted)}
+.tokens{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.tk{display:inline-flex;align-items:center;gap:5px;height:23px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--muted);font-size:11px;color:var(--muted-foreground)}
+.tk b{color:var(--foreground);font-weight:500}
+.schemes{display:flex;flex-direction:column;gap:24px}
+.scheme{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);overflow:hidden}
+.scheme-hd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--primary) 12%,var(--card));color:var(--primary)}
+.scheme-hd h2{font-size:15px;font-weight:600}
+.scheme-hd .sub{font-size:12px;color:var(--muted-foreground)}
+.scheme-hd .sp{flex:1}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:760px}
+th{text-align:left;padding:9px 12px;font-size:11.5px;font-weight:500;color:var(--muted-foreground);border-bottom:1px solid var(--border);background:var(--muted)}
+td{padding:9px 12px;font-size:12px;border-bottom:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:color-mix(in srgb,var(--muted) 60%,transparent)}
+.name{font-weight:500}
+.muted{color:var(--muted-foreground)}
+.scheme-ft{padding:12px 18px;border-top:1px solid var(--border);background:var(--muted);font-size:11.5px;color:var(--muted-foreground);line-height:1.7}
+.scheme-ft b{color:var(--foreground);font-weight:600}
+
+/* 方案 A：单行点号省略 + 悬浮完整值（HoverCard 250/150） */
+.a-val{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--foreground);cursor:default}
+.a-val.is-empty{color:var(--muted-foreground)}
+.ai-badge-a{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border:1px solid color-mix(in srgb,var(--primary) 22%,var(--border));border-radius:var(--radius-sm);background:color-mix(in srgb,var(--primary) 10%,var(--background));color:var(--primary)}
+.ai-badge-a .ic{width:13px;height:13px}
+.ai-badge-a .ai-t{font-size:11px;font-weight:700;letter-spacing:.03em}
+.ai-none{color:var(--muted-foreground);font-size:12px}
+
+/* 方案 C：截图同款浅灰胶囊（#f7f7f7 / 全圆角 / 常规字重）横排 + 省略号 + 浮层 */
+.c-cell{display:flex;align-items:center;gap:6px;width:100%;min-width:0;overflow:hidden;white-space:nowrap;cursor:default}
+.c-pill{display:inline-block;flex:none;max-width:100%;height:24px;line-height:24px;padding:0 10px;border-radius:999px;background:var(--muted);color:var(--foreground);font-size:12px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-pill.primary{background:color-mix(in srgb,var(--primary) 10%,var(--muted));color:var(--primary)}
+.c-ellipsis{flex:none;color:var(--muted-foreground);font-size:12px;padding:0 2px}
+.c-empty{color:var(--muted-foreground);font-size:12px}
+.tip.is-c .tip-list{flex-direction:row;flex-wrap:wrap;gap:6px}
+.tip.is-c .tip-chip{height:auto;padding:3px 10px;border:0;border-radius:999px;background:var(--muted);color:var(--foreground);font-size:12px;font-weight:400;line-height:22px;white-space:normal;word-break:break-word}
+.tip.is-c .tip-chip.primary{background:color-mix(in srgb,var(--primary) 10%,var(--muted));color:var(--primary)}
+
+/* 方案 B：首值 + +N 计数徽标 + 点击/悬浮 Popover */
+.b-cell{display:inline-flex;align-items:center;gap:5px;max-width:100%;cursor:default}
+.b-first{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-more{flex:none;display:inline-flex;align-items:center;height:18px;padding:0 5px;border:1px solid var(--border);border-radius:999px;background:var(--secondary);color:var(--secondary-foreground);font-size:10.5px;font-weight:600;line-height:1}
+.b-empty{color:var(--muted-foreground)}
+.ai-icon-b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid color-mix(in srgb,var(--primary) 22%,var(--border));border-radius:6px;background:color-mix(in srgb,var(--primary) 10%,var(--background));color:var(--primary)}
+.ai-icon-b .ic{width:14px;height:14px}
+
+/* 浮层：HoverCard / Popover，250ms 开 / 150ms 关 + blur(2px) */
+.tip{position:fixed;z-index:100;display:block;min-width:180px;max-width:300px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--popover);color:var(--popover-foreground);box-shadow:var(--shadow-pop);opacity:0;transform:translateY(var(--distance-micro)) scale(.98);filter:blur(var(--blur-small));pointer-events:none;transition:opacity var(--duration-quick) var(--ease-smooth-out),transform var(--duration-quick) var(--ease-smooth-out),filter var(--duration-quick) var(--ease-smooth-out)}
+.tip.open{opacity:1;transform:translateY(0) scale(1);filter:blur(0);pointer-events:auto;transition:opacity var(--duration-fast) var(--ease-smooth-out),transform var(--duration-fast) var(--ease-smooth-out),filter var(--duration-fast) var(--ease-smooth-out)}
+.tip.is-closing{opacity:0;transform:translateY(var(--distance-micro)) scale(.98);filter:blur(var(--blur-small));transition-duration:var(--duration-quick)}
+.tip-t{font-size:11px;font-weight:600;color:var(--muted-foreground);margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tip-list{display:flex;flex-direction:column;gap:5px}
+.tip-chip{display:inline-flex;align-items:flex-start;padding:3px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--muted);font-size:11.5px;line-height:1.5;white-space:normal;word-break:break-word}
+.tip-chip.primary{border-color:color-mix(in srgb,var(--primary) 22%,var(--border));background:color-mix(in srgb,var(--primary) 8%,var(--popover));color:var(--primary)}
+.tip-empty{font-size:11.5px;color:var(--muted-foreground)}
+.hint{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted-foreground)}
+.compare{margin-top:26px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);padding:16px 18px}
+.compare h3{font-size:14px;font-weight:600;margin-bottom:10px}
+.compare table{min-width:0;table-layout:auto}
+.compare td,.compare th{white-space:normal;font-size:12px;vertical-align:top}
+.compare th:first-child,.compare td:first-child{width:130px;font-weight:500}
+@media(max-width:640px){body{padding:16px 12px 40px}.scheme-hd{padding:12px}}
+@media(prefers-reduced-motion:reduce){.btn,.tip{transition:none;transform:none;filter:none}}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-ai-spark" viewBox="0 0 24 24"><path d="m12 2 1.9 5.1L19 9l-5.1 1.9L12 16l-1.9-5.1L5 9l5.1-1.9L12 2Z"/><path d="m18.5 16 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></symbol>
+  <symbol id="i-ai-bot" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="12" rx="3"/><path d="M12 8V4.5M9 4.5h6"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/><path d="M1.5 13v2M22.5 13v2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+</svg>
+
+<div class="page-hd">
+  <div>
+    <h1>分组 / 标签多值展示 + AI 识别图标</h1>
+    <p>适配「分组」「标签」可能多值、含超长文案的列表场景 · 鼠标悬浮显示全部，移动端点击展开 · AI 图标已选定方案 B（机器人）</p>
+  </div>
+  <button class="btn" id="darkBtn" type="button"><svg class="ic"><use href="#i-moon"/></svg>切换暗色</button>
+</div>
+<div class="tokens">
+  <span class="tk"><b>b1ZzrZbu5</b> primary oklch(0.488 0.243 264.376)</span>
+  <span class="tk"><b>方案 A</b> HoverCard 250ms 开 / 150ms 关 · blur 2px</span>
+  <span class="tk"><b>方案 B</b> Popover 首值 + 计数 · 点击/悬浮展开</span>
+  <span class="tk"><b>方案 C</b> 截图同款浅灰胶囊横排 · 省略号 + 浮层</span>
+  <span class="tk"><b>AI 已选</b> 方案 B · 机器人图标</span>
+</div>
+
+<div class="schemes">
+  <!-- 方案 A -->
+  <section class="scheme" id="schemeA">
+    <div class="scheme-hd">
+      <span class="badge">方案 A</span>
+      <h2>单行省略「…」+ 悬浮全量浮层</h2>
+      <span class="sub">多值以「·」拼接，超长自动省略；悬浮显示每个完整值</span>
+      <span class="sp"></span>
+      <span class="hint">悬浮单元格试试 · 移动端点击</span>
+    </div>
+    <div class="tbl-wrap"><table>
+      <colgroup><col style="width:24%"><col style="width:16%"><col style="width:16%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:14%"></colgroup>
+      <thead><tr><th>商品名称</th><th>分组</th><th>标签</th><th>SKU 内部编码</th><th>销售价 (¥)</th><th>AI 识别</th><th>状态</th></tr></thead>
+      <tbody id="bodyA"></tbody>
+    </table></div>
+    <div class="scheme-ft"><b>分组/标签：</b>多值整串省略，浮层逐项列出并允许长文本换行；空值显示「—」。<b>AI 图标：</b>统一采用已选方案 B 机器人图标。</div>
+  </section>
+
+  <!-- 方案 B -->
+  <section class="scheme" id="schemeB">
+    <div class="scheme-hd">
+      <span class="badge">方案 B</span>
+      <h2>首值 +「+N」计数 + 展开浮层</h2>
+      <span class="sub">列宽稳定、视觉清爽；悬浮或点击展开全部值</span>
+      <span class="sp"></span>
+      <span class="hint">悬浮「+N」试试 · 移动端点击</span>
+    </div>
+    <div class="tbl-wrap"><table>
+      <colgroup><col style="width:24%"><col style="width:16%"><col style="width:16%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:14%"></colgroup>
+      <thead><tr><th>商品名称</th><th>分组</th><th>标签</th><th>SKU 内部编码</th><th>销售价 (¥)</th><th>AI 识别</th><th>状态</th></tr></thead>
+      <tbody id="bodyB"></tbody>
+    </table></div>
+    <div class="scheme-ft"><b>AI 图标：</b>机器人图标（22×22 柔底），语义更偏向「AI 识别引擎」。首值自身超长再省略，多余值收进「+N」；展开浮层内所有值完整换行显示。</div>
+  </section>
+
+  <!-- 方案 C：按截图还原浅灰胶囊 -->
+  <section class="scheme" id="schemeC">
+    <div class="scheme-hd">
+      <span class="badge">方案 C · 按截图</span>
+      <h2>浅灰胶囊横排 + 省略号 + 悬浮全量</h2>
+      <span class="sub">每个分组/标签一枚独立胶囊（#f7f7f7 / 全圆角 / 无边框），超出列宽显示「…」</span>
+      <span class="sp"></span>
+      <span class="hint">悬浮胶囊区域试试 · 移动端点击</span>
+    </div>
+    <div class="tbl-wrap"><table>
+      <colgroup><col style="width:24%"><col style="width:16%"><col style="width:16%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:14%"></colgroup>
+      <thead><tr><th>商品名称</th><th>分组</th><th>标签</th><th>SKU 内部编码</th><th>销售价 (¥)</th><th>AI 识别</th><th>状态</th></tr></thead>
+      <tbody id="bodyC"></tbody>
+    </table></div>
+    <div class="scheme-ft"><b>还原截图：</b>浅灰胶囊（<code>--muted</code> ≈ #f7f7f7）、999px 全圆角、无边框、常规字重、6px 间距；单元格超宽时按胶囊逐个截断并以「…」收尾，悬浮/点击浮层内所有胶囊换行完整显示。AI 列沿用已选方案 B 机器人图标。</div>
+  </section>
+</div>
+
+<div class="compare">
+  <h3>对比与落地建议</h3>
+  <table>
+    <thead><tr><th>维度</th><th>方案 A · 单行省略</th><th>方案 B · 首值 +「+N」</th><th>方案 C · 浅灰胶囊（按截图）</th></tr></thead>
+    <tbody>
+      <tr><td>多值可见性</td><td>悬浮前可见开头多个值的片段，信息密度略高</td><td>只显示首值与数量，列宽最稳定、最清爽</td><td>每个值一枚独立胶囊，一眼区分边界，最贴近截图</td></tr>
+      <tr><td>超长文本</td><td>省略号在行尾，浮层完整换行显示</td><td>首值自身省略，其余值全部在浮层完整显示</td><td>按胶囊逐个展示，放不下以「…」收尾；浮层内胶囊换行完整显示</td></tr>
+      <tr><td>交互方式</td><td>桌面 hover 120ms 显示 / 隐藏，移动端点击固定</td><td>桌面 hover 或点击，移动端点击展开，Esc 关闭</td><td>同 A：悬浮/点击弹出全量胶囊浮层，Esc 关闭</td></tr>
+      <tr><td>AI 图标</td><td colspan="3">已选定 <b>方案 B 机器人图标</b>（22×22 柔底，primary 色），无识别显示「无」</td></tr>
+      <tr><td>建议</td><td colspan="3">推荐 <b>方案 C</b>：按截图还原浅灰胶囊视觉，与现有 shadcn token 融合（<code>--muted</code> 底、999px 圆角、常规字重），多值与超长文案通过「…」+ 悬浮浮层兜底；AI 列统一用机器人图标。若追求最紧凑的列宽可选方案 B。</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script>
+const ROWS=[
+  {name:'百事可乐 330ml',sku:'6933266607185',price:'3.00',status:'启用',ai:true,
+   groups:['饮料组','碳酸饮料','促销组'],tags:['热销','夏季主推']},
+  {name:'农夫山泉饮用天然水 550ml',sku:'6921168509256',price:'2.00',status:'启用',ai:false,
+   groups:['饮料组','饮用水','区域重点推广商品集合A区（华东/华南门店专项）'],tags:['常备','全国门店统一零售价同步商品']},
+  {name:'乐事原味薯片 70g',sku:'6923450601123',price:'5.50',status:'启用',ai:true,
+   groups:['零食组'],tags:['热销']},
+  {name:'元气森林白桃气泡水',sku:'6970399920018',price:'5.00',status:'待激活',ai:true,
+   groups:['饮料组','气泡水','新品孵化组'],tags:['新品','限时促销','渠道专供','重点推荐']},
+  {name:'维达抽纸 3层',sku:'6901234009876',price:'4.80',status:'停用',ai:false,
+   groups:['日用组'],tags:[]},
+  {name:'康师傅冰红茶 500ml',sku:'6921317901234',price:'3.50',status:'启用',ai:true,
+   groups:['饮料组','茶饮','超长分组名称用于验证单行省略号与悬浮完整展示效果'],tags:['促销','高周转']}
+];
+const STATUS_BADGE={'启用':'oklch(0.84 0.16 155 / 45%)','停用':'oklch(0.93 0.02 0)','待激活':'oklch(0.96 0.08 85)'};
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+function statusHTML(s){return '<span class="badge" style="background:'+STATUS_BADGE[s]+';color:var(--foreground)">'+esc(s)+'</span>';}
+
+function renderA(){
+  document.getElementById('bodyA').innerHTML=ROWS.map((r,i)=>'<tr>'+
+    '<td class="name">'+esc(r.name)+'</td>'+
+    '<td><span class="a-val'+(r.groups.length?'':' is-empty')+'" data-tip="group" data-i="'+i+'">'+esc(r.groups.length?r.groups.join(' · '):'—')+'</span></td>'+
+    '<td><span class="a-val'+(r.tags.length?'':' is-empty')+'" data-tip="tag" data-i="'+i+'">'+esc(r.tags.length?r.tags.join(' · '):'—')+'</span></td>'+
+    '<td class="muted">'+esc(r.sku)+'</td><td>¥'+esc(r.price)+'</td>'+
+    '<td>'+(r.ai?'<span class="ai-icon-b" title="AI 识别"><svg class="ic"><use href="#i-ai-bot"/></svg></span>':'<span class="ai-none">无</span>')+'</td>'+
+    '<td>'+statusHTML(r.status)+'</td></tr>').join('');
+}
+function renderB(){
+  document.getElementById('bodyB').innerHTML=ROWS.map((r,i)=>'<tr>'+
+    '<td class="name">'+esc(r.name)+'</td>'+
+    '<td><span class="b-cell'+(r.groups.length?'':' b-empty')+'" data-tip="group" data-i="'+i+'">'+
+      (r.groups.length?'<span class="b-first">'+esc(r.groups[0])+'</span>'+(r.groups.length>1?'<span class="b-more">+'+(r.groups.length-1)+'</span>':''):'—')+'</span></td>'+
+    '<td><span class="b-cell'+(r.tags.length?'':' b-empty')+'" data-tip="tag" data-i="'+i+'">'+
+      (r.tags.length?'<span class="b-first">'+esc(r.tags[0])+'</span>'+(r.tags.length>1?'<span class="b-more">+'+(r.tags.length-1)+'</span>':''):'—')+'</span></td>'+
+    '<td class="muted">'+esc(r.sku)+'</td><td>¥'+esc(r.price)+'</td>'+
+    '<td>'+(r.ai?'<span class="ai-icon-b" title="AI 识别"><svg class="ic"><use href="#i-ai-bot"/></svg></span>':'<span class="ai-none">无</span>')+'</td>'+
+    '<td>'+statusHTML(r.status)+'</td></tr>').join('');
+}
+function renderC(){
+  document.getElementById('bodyC').innerHTML=ROWS.map((r,i)=>'<tr>'+
+    '<td class="name">'+esc(r.name)+'</td>'+
+    '<td><span class="c-cell" data-tip="group" data-i="'+i+'">'+(r.groups.length?r.groups.map(v=>'<span class="c-pill">'+esc(v)+'</span>').join(''):'<span class="c-empty">—</span>')+'</span></td>'+
+    '<td><span class="c-cell" data-tip="tag" data-i="'+i+'">'+(r.tags.length?r.tags.map(v=>'<span class="c-pill">'+esc(v)+'</span>').join(''):'<span class="c-empty">—</span>')+'</span></td>'+
+    '<td class="muted">'+esc(r.sku)+'</td><td>¥'+esc(r.price)+'</td>'+
+    '<td>'+(r.ai?'<span class="ai-icon-b" title="AI 识别"><svg class="ic"><use href="#i-ai-bot"/></svg></span>':'<span class="ai-none">无</span>')+'</td>'+
+    '<td>'+statusHTML(r.status)+'</td></tr>').join('');
+  fitC();
+}
+function fitC(){
+  document.querySelectorAll('#bodyC .c-cell').forEach(cell=>{
+    const pills=[...cell.querySelectorAll('.c-pill')];
+    const old=cell.querySelector('.c-ellipsis'); if(old)old.remove();
+    pills.forEach(p=>p.style.display='inline-block');
+    if(!pills.length)return;
+    const avail=cell.clientWidth;
+    let used=0,idx=0;
+    for(;idx<pills.length;idx++){
+      const w=pills[idx].offsetWidth+(idx?6:0);
+      if(used+w+(idx<pills.length-1?16:0)>avail)break;
+      used+=w;
+    }
+    if(idx<pills.length){
+      pills.forEach((p,j)=>p.style.display=j<idx?'inline-block':'none');
+      const e=document.createElement('span');e.className='c-ellipsis';e.textContent='…';cell.appendChild(e);
+    }
+  });
+}
+
+const tip=document.getElementById('tip');
+let showTimer=null,hideTimer=null,pinned=false;
+function tipHTML(kind,i){
+  const r=ROWS[i], list=kind==='group'?r.groups:r.tags, title=kind==='group'?'全部分组':'全部标签';
+  return '<div class="tip-t"><span>'+title+'（'+list.length+'）</span><span>'+esc(r.name)+'</span></div>'+
+    '<div class="tip-list">'+(list.length?list.map((v,j)=>'<span class="tip-chip'+(j===0?' primary':'')+'">'+esc(v)+'</span>').join(''):'<span class="tip-empty">暂无'+title.replace('全部','')+'</span>')+'</div>';
+}
+function placeTip(el){
+  const rect=el.getBoundingClientRect();
+  tip.classList.remove('is-closing');
+  tip.hidden=false;tip.classList.add('open');
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  const up=window.innerHeight-rect.bottom<h+8 && rect.top>h+8;
+  const left=Math.max(8,Math.min(rect.left,window.innerWidth-w-8));
+  const top=up?rect.top-h-6:rect.bottom+6;
+  tip.style.left=Math.round(left)+'px';tip.style.top=Math.round(Math.max(8,top))+'px';
+}
+function showTip(el){
+  clearTimeout(showTimer);clearTimeout(hideTimer);
+  const i=Number(el.dataset.i),kind=el.dataset.tip;
+  tip.classList.toggle('is-c',!!el.closest('#schemeC'));
+  tip.innerHTML=tipHTML(kind,i);
+  placeTip(el);
+}
+function scheduleHide(){
+  if(pinned)return;
+  clearTimeout(showTimer);clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>{
+    tip.classList.remove('open');tip.classList.add('is-closing');
+    hideTimer=setTimeout(()=>{tip.hidden=true;tip.classList.remove('is-closing');pinned=false;},150);
+  },120);
+}
+document.addEventListener('mouseover',e=>{
+  const el=e.target.closest('[data-tip]');
+  if(!el){scheduleHide();return;}
+  if(pinned&&tip.dataset.key===(el.closest('.scheme')?.id||'')+el.dataset.tip+el.dataset.i)return;
+  pinned=false;
+  showTimer=setTimeout(()=>showTip(el),120);
+});
+document.addEventListener('mouseout',e=>{
+  const el=e.target.closest('[data-tip]');
+  if(el) scheduleHide();
+});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-tip]');
+  if(el){
+    e.stopPropagation();
+    const key=(el.closest('.scheme')?.id||'')+el.dataset.tip+el.dataset.i;
+    if(pinned&&tip.dataset.key===key&&tip.classList.contains('open')){scheduleHide();pinned=false;return;}
+    pinned=true;tip.dataset.key=key;showTip(el);
+  }else if(!tip.contains(e.target)){
+    pinned=false;scheduleHide();
+  }
+});
+tip.addEventListener('mouseenter',()=>clearTimeout(hideTimer));
+tip.addEventListener('mouseleave',scheduleHide);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){pinned=false;clearTimeout(showTimer);clearTimeout(hideTimer);tip.classList.remove('open');tip.hidden=true;}});
+window.addEventListener('scroll',()=>{if(!tip.hidden&&!pinned)scheduleHide();},true);
+document.getElementById('darkBtn').addEventListener('click',()=>document.documentElement.classList.toggle('dark'));
+window.addEventListener('resize',fitC);
+renderA();renderB();renderC();
+</script>
+</body>
+</html>

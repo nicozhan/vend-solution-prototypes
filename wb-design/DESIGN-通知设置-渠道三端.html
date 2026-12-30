@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>通知设置 · 方案（通知成员在上 / 站内信·APP·小程序）</title>
+<style>
+/* ============================================================
+   通知设置 · 方案 V2
+   一级：单卡 6 行 —— 通知成员在最上面，下面 5 个分类
+   通知成员页：成员列表右侧三列可勾选通知方式（站内信 / APP / 小程序）
+   分类二级页：通知方式列表 = 站内信 / APP / 小程序
+   外壳沿用方案 A 侧栏，内容区沿用 shadcn preset base-mira 语义 token
+   ============================================================ */
+:root{
+  --nav-w:196px;--sub-w:208px;--top-h:54px;
+  --sidebar:oklch(0.985 0 0);--sidebar-foreground:oklch(0.145 0 0);
+  --sidebar-primary:oklch(0.546 0.245 262.881);--sidebar-primary-foreground:oklch(0.97 0.014 254.604);
+  --sidebar-accent:oklch(0.97 0 0);--sidebar-accent-foreground:oklch(0.205 0 0);
+  --sidebar-border:oklch(0.922 0 0);--muted-3:oklch(0.58 0 0);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:14px;line-height:22px;background:var(--sidebar);color:var(--sidebar-foreground);-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
+/* ---------- 外壳：方案 A 一级 + 二级 ---------- */
+.app{display:grid;grid-template-columns:var(--nav-w) var(--sub-w) minmax(0,1fr);min-height:100vh}
+.nav,.subnav{position:sticky;top:0;height:100vh;background:var(--sidebar);border-right:1px solid var(--sidebar-border);padding:12px 8px;overflow-y:auto}
+.nav-hd,.subnav-hd{display:flex;align-items:center;gap:8px;padding:4px 8px 12px;font-size:14px;font-weight:600;min-height:40px}
+.nav-hd .logo{width:24px;height:24px;border-radius:6px;background:var(--sidebar-primary);color:var(--sidebar-primary-foreground);display:grid;place-items:center;font-size:11px;font-weight:700}
+.nav-sec{font-size:11px;color:var(--muted-3);padding:14px 8px 6px}
+.nav-item,.sub-item{display:flex;align-items:center;gap:9px;width:100%;height:32px;padding:0 9px;border:0;background:none;border-radius:6px;color:var(--sidebar-foreground);font-size:12.5px;text-align:left;margin-bottom:1px}
+.nav-item:hover,.sub-item:hover{background:var(--sidebar-accent)}
+.nav-item.on,.sub-item.on{background:var(--sidebar-accent);color:var(--sidebar-primary);font-weight:600}
+.nav-item .badge{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--sidebar-primary);color:var(--sidebar-primary-foreground);font-size:10px;font-weight:700;line-height:18px;text-align:center}
+.subnav{padding:12px 8px}
+.subnav-hd{font-size:12.5px}
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{height:var(--top-h);flex:0 0 var(--top-h);position:sticky;top:0;z-index:10;background:oklch(0.985 0 0);border-bottom:1px solid var(--sidebar-border);display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.crumbs{font-size:12.5px;color:oklch(0.45 0 0)}
+.crumbs b{color:oklch(0.145 0 0);font-weight:600}
+.avatar{width:26px;height:26px;border-radius:50%;background:oklch(0.93 0.02 265);color:var(--sidebar-primary);display:grid;place-items:center;font-size:12px;font-weight:600}
+
+/* ---------- 暗色内容区 ---------- */
+.content{
+  flex:1;min-height:calc(100vh - var(--top-h));padding:28px 30px 48px;
+  --background:oklch(0.145 0 0);--foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0);--popover:oklch(0.205 0 0);
+  --primary:oklch(0.424 0.199 265.638);--primary-foreground:oklch(0.97 0.014 254.604);
+  --secondary:oklch(0.274 0.006 286.033);--secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0);--muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.269 0 0);--accent-foreground:oklch(0.985 0 0);
+  --border:oklch(1 0 0 / 10%);--input:oklch(1 0 0 / 15%);--radius:8px;
+  background:var(--background);color:var(--foreground);
+}
+.page{max-width:720px;margin:0 auto}
+.page.wide{max-width:1040px}
+.h1{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.01em}
+.dirty{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:1px 8px;border-radius:999px;background:color-mix(in oklch,var(--primary) 22%,transparent);color:oklch(0.82 0.12 265);font-size:11px;font-weight:600;vertical-align:3px}
+.dirty[hidden]{display:none}
+.dirty i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.back{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px -6px;padding:4px 6px;border:0;border-radius:6px;background:none;color:var(--muted-foreground);font-size:12.5px}
+.back:hover{background:var(--muted);color:var(--foreground)}
+
+/* ---------- 一级：单卡 6 行 ---------- */
+.list-card{margin-top:22px;border:1px solid var(--border);border-radius:12px;background:var(--card);overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;min-height:68px;padding:0 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .14s}
+.row:last-child{border-bottom:0}
+.row:hover{background:color-mix(in oklch,var(--muted) 65%,transparent)}
+.row.locked{cursor:default}
+.row.locked:hover{background:transparent}
+.row.off .row-title{color:var(--muted-foreground)}
+.row-icon{width:36px;height:36px;border-radius:9px;background:var(--muted);color:var(--muted-foreground);display:grid;place-items:center;flex:0 0 auto}
+.row-icon svg{width:18px;height:18px}
+.row-title{font-size:14px;font-weight:600;color:var(--foreground)}
+.row-actions{margin-left:auto;display:flex;align-items:center;gap:14px;color:var(--muted-foreground)}
+.row-actions .chev{width:16px;height:16px;opacity:.75}
+.row-actions .lock{width:14px;height:14px;opacity:.7}
+.count{font-size:12px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.switch{position:relative;width:36px;height:20px;border:1px solid var(--input);border-radius:999px;background:var(--muted);flex:0 0 auto;padding:0;transition:background .15s}
+.switch:after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--muted-foreground);transition:transform .15s,background .15s}
+.switch[aria-checked="true"]{background:var(--primary);border-color:transparent}
+.switch[aria-checked="true"]:after{transform:translateX(16px);background:var(--primary-foreground)}
+.switch[aria-disabled="true"]{cursor:default;opacity:.85}
+.switch-lock{position:absolute;right:3px;top:4px;width:10px;height:10px;color:var(--primary-foreground)}
+
+/* ---------- 二级页通用 ---------- */
+.section{margin-top:24px}
+.card{border:1px solid var(--border);border-radius:var(--radius);background:var(--card);overflow:hidden}
+.card-title{height:40px;display:flex;align-items:center;padding:0 16px;font-size:11.5px;font-weight:600;color:var(--muted-foreground);border-bottom:1px solid var(--border)}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 16px;font-size:13px;font-weight:600;border-bottom:1px solid var(--border)}
+.set-row:last-child{border-bottom:0}
+.inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini-select{height:30px;min-width:110px;padding:0 26px 0 9px;cursor:pointer;border:1px solid var(--input);border-radius:6px;background:var(--background);color:var(--foreground);font-size:12px;outline:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted-foreground) 50%),linear-gradient(135deg,var(--muted-foreground) 50%,transparent 50%);background-position:calc(100% - 13px) 13px,calc(100% - 8px) 13px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.mini-select:focus{border-color:var(--primary)}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{height:36px;padding:0 16px;font-size:11.5px;font-weight:600;color:var(--muted-foreground);background:var(--muted);border-bottom:1px solid var(--border)}
+td{height:48px;padding:0 16px;font-size:12.5px;border-bottom:1px solid var(--border)}
+tbody tr:last-child td{border-bottom:0}
+td.name{font-weight:600}
+td.muted{color:var(--muted-foreground)}
+td.right{text-align:right}
+.member-cell{display:flex;align-items:center;gap:10px}
+th.chan,td.chan{text-align:center;width:78px}
+td.chan .checkbox{margin:0 auto}
+tr.is-muted .checkbox[aria-disabled="true"]{opacity:.35}
+.checkbox{width:16px;height:16px;border:1px solid var(--input);border-radius:4px;background:var(--background);display:grid;place-items:center;flex:0 0 auto;padding:0;color:transparent}
+.checkbox[aria-checked="true"]{background:var(--primary);border-color:transparent;color:var(--primary-foreground)}
+.checkbox[aria-checked="true"] svg{width:12px;height:12px;stroke-width:3}
+.checkbox[aria-disabled="true"]{opacity:.75;cursor:default}
+.avatar-sm{width:28px;height:28px;border-radius:50%;background:var(--muted);color:var(--foreground);display:grid;place-items:center;font-size:12px;font-weight:600;flex:0 0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--input);background:var(--secondary);color:var(--secondary-foreground);font-size:12.5px;font-weight:600}
+.btn-primary{background:var(--primary);border-color:transparent;color:var(--primary-foreground)}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px;padding-top:18px;border-top:1px solid var(--border)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="nav">
+    <div class="nav-hd"><span class="logo">V</span><span>VendSolution</span></div>
+    <div class="nav-sec">运营</div>
+    <button class="nav-item">数据看板</button>
+    <button class="nav-item">租户管理</button>
+    <button class="nav-item">商品 <span style="margin-left:auto;color:var(--muted-3)">›</span></button>
+    <button class="nav-item">品牌组件 <span style="margin-left:auto;color:var(--muted-3)">›</span></button>
+    <button class="nav-item">机器</button>
+    <button class="nav-item">订单</button>
+    <button class="nav-item">支付管理</button>
+    <button class="nav-item">报表与分析</button>
+    <div class="nav-sec">NEW</div>
+    <button class="nav-item on">通知中心 <span class="badge">6</span></button>
+    <button class="nav-item">告警</button>
+    <button class="nav-item">系统设置</button>
+  </nav>
+  <aside class="subnav">
+    <div class="subnav-hd">通知中心</div>
+    <button class="sub-item">通知列表</button>
+    <button class="sub-item on">通知设置</button>
+    <button class="sub-item">系统消息管理</button>
+  </aside>
+  <div class="main">
+    <header class="topbar"><div class="crumbs" id="crumbs">通知中心 / <b>通知设置</b></div><span class="avatar">祥</span></header>
+    <div class="content"><div class="page" id="page"></div></div>
+  </div>
+</div>
+
+<script>
+const ICON={
+  users:'<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  cpu:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+  ops:'<svg viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
+  order:'<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>',
+  ticket:'<svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>',
+  shield:'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  chev:'<svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+  lock:'<svg class="lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>'
+};
+/* 单卡 6 行：通知成员在最上面，下面 5 个分类 */
+const ROWS=[
+  {id:'members',title:'通知成员',icon:ICON.users,type:'member'},
+  {id:'machine',title:'机器通知',icon:ICON.cpu,type:'category'},
+  {id:'operations',title:'运营通知',icon:ICON.ops,type:'category'},
+  {id:'order',title:'订单通知',icon:ICON.order,type:'category'},
+  {id:'workorder',title:'工单通知',icon:ICON.ticket,type:'category'},
+  {id:'platform',title:'平台通知',icon:ICON.shield,type:'locked'}
+];
+const CATEGORY_NAMES={machine:'机器通知',operations:'运营通知',order:'订单通知',workorder:'工单通知'};
+const CHANNELS=[['inSite','站内信'],['app','APP'],['mini','小程序']];
+const ITEMS={
+  machine:['机器告警','设备状态变化','设备离线 / 上线','库存不足'],
+  operations:['补货任务','补货完成','维护提醒','运营异常'],
+  order:['订单创建','订单状态变化','支付失败','退款通知'],
+  workorder:['工单创建','工单指派','工单进度更新','工单关闭']
+};
+const MEMBERS=[
+  {name:'陈祥',role:'超级管理员',email:'chen.xiang@vendsolution.com',phone:'+852 9123 4567',on:true,def:true,channels:{inSite:true,app:true,mini:true}},
+  {name:'林嘉怡',role:'运营管理员',email:'lin.jiayi@vendsolution.com',phone:'+852 9234 5678',on:true,channels:{inSite:true,app:true,mini:false}},
+  {name:'张伟明',role:'区域管理员',email:'zhang.weiming@vendsolution.com',phone:'+86 138 0013 8000',on:true,channels:{inSite:true,app:false,mini:false}},
+  {name:'黄思琪',role:'财务管理员',email:'huang.siqi@vendsolution.com',phone:'+852 9456 7890',on:false,channels:{inSite:true,app:false,mini:false}},
+  {name:'吴俊杰',role:'客服管理员',email:'wu.junjie@vendsolution.com',phone:'+86 139 0013 9000',on:false,channels:{inSite:true,app:true,mini:false}},
+  {name:'周雅婷',role:'门店经理',email:'zhou.yating@vendsolution.com',phone:'+852 9567 8901',on:false,channels:{inSite:true,app:false,mini:false}}
+];
+const state={
+  view:'list',
+  on:{machine:true,operations:true,order:true,workorder:true},
+  channels:{inSite:true,app:true,mini:false},
+  window:'全天',frequency:'实时',
+  items:Object.fromEntries(Object.entries(ITEMS).map(([k,v])=>[k,Object.fromEntries(v.map((n,i)=>[n,i<2]))])),
+  members:MEMBERS.map(m=>({...m,channels:{...m.channels}}))
+};
+const sw=(on,disabled=false,attrs='')=>'<button class="switch" role="switch" aria-checked="'+on+'"'+attrs+(disabled?' aria-disabled="true"':'')+'>'+(disabled?'<svg class="switch-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>':'')+'</button>';
+const cb=(on,disabled=false,attrs='')=>'<button class="checkbox" role="checkbox" aria-checked="'+on+'"'+attrs+(disabled?' aria-disabled="true"':'')+'>'+(on?ICON.check:'')+'</button>';
+
+function render(){
+  const p=document.getElementById('page'), crumbs=document.getElementById('crumbs');
+  p.classList.toggle('wide',state.view==='members');
+  if(state.view==='list'){
+    crumbs.innerHTML='通知中心 / <b>通知设置</b>';
+    const rows=ROWS.map(r=>{
+      const on=r.type==='locked'?true:state.on[r.id];
+      const cls='row'+(r.type==='locked'?' locked':(on?'':' off'));
+      let right='';
+      if(r.type==='member') right='<span class="count">'+state.members.filter(m=>m.on).length+' 人</span>'+ICON.chev;
+      else if(r.type==='locked') right=sw(true,true)+ICON.lock;
+      else right=sw(on,false,' data-sw="'+r.id+'"')+ICON.chev;
+      return '<div class="'+cls+'"'+(r.type==='locked'?'':' data-open="'+r.id+'"')+'><span class="row-icon">'+r.icon+'</span><span class="row-title">'+r.title+'</span><span class="row-actions">'+right+'</span></div>';
+    }).join('');
+    p.innerHTML='<div class="h1">通知设置</div>'+
+      '<div class="list-card">'+rows+'</div>'+
+      '<div class="actions"><button class="btn">放弃</button><button class="btn btn-primary">保存</button></div>';
+  }else if(state.view==='members'){
+    crumbs.innerHTML='通知中心 / 通知设置 / <b>通知成员</b>';
+    p.innerHTML='<button class="back" data-back>'+ICON.back+'返回</button><div class="h1">通知成员<span class="dirty"><i></i>未保存</span></div>'+
+      '<div class="section"><div class="card"><table><thead><tr><th>成员</th><th>角色</th><th>email</th><th>电话</th>'+
+      CHANNELS.map(([c,l])=>'<th class="chan">'+l+'</th>').join('')+'</tr></thead><tbody>'+
+      state.members.map((m,i)=>'<tr class="'+(m.on?'':'is-muted')+'"><td><div class="member-cell">'+cb(m.on,m.def,' data-mem="'+i+'"')+'<span class="avatar-sm">'+m.name.slice(0,1)+'</span><span class="name">'+m.name+'</span></div></td><td class="muted">'+m.role+'</td><td class="muted">'+m.email+'</td><td class="muted">'+m.phone+'</td>'+
+      CHANNELS.map(([c])=>'<td class="chan">'+cb(m.channels[c],!m.on,' data-mem-ch="'+i+':'+c+'"')+'</td>').join('')+'</tr>').join('')+
+      '</tbody></table></div></div><div class="actions"><button class="btn" data-back>放弃</button><button class="btn btn-primary" data-back>保存</button></div>';
+  }else{
+    const k=state.view,name=CATEGORY_NAMES[k];
+    crumbs.innerHTML='通知中心 / 通知设置 / <b>'+name+'</b>';
+    p.innerHTML='<button class="back" data-back>'+ICON.back+'返回</button><div class="h1">'+name+'<span class="dirty"><i></i>未保存</span></div>'+
+      '<div class="section"><div class="card"><div class="card-title">通知方式</div>'+
+      CHANNELS.map(([c,l])=>'<div class="set-row"><span>'+l+'</span>'+sw(state.channels[c],false,' data-ch="'+c+'"')+'</div>').join('')+'</div></div>'+
+      '<div class="section"><div class="card"><div class="set-row"><span>接收时段</span><div class="inline"><select class="mini-select"><option>全天</option><option>工作时间</option><option>夜间免打扰</option><option>自定义</option></select></div></div>'+
+      '<div class="set-row"><span>接收频率</span><select class="mini-select"><option>实时</option><option>每小时汇总</option><option>每日汇总</option><option>每周汇总</option></select></div></div></div>'+
+      '<div class="section"><div class="card"><div class="card-title">紧急程度</div><table><tbody>'+
+      ITEMS[k].map(n=>'<tr><td class="name">'+n+'</td><td class="right" style="width:80px">'+sw(state.items[k][n],false,' data-item="'+n+'"')+'</td></tr>').join('')+
+      '</tbody></table></div></div><div class="actions"><button class="btn" data-back>放弃</button><button class="btn btn-primary" data-back>保存</button></div>';
+  }
+}
+document.getElementById('page').addEventListener('click',e=>{
+  const swEl=e.target.closest('[data-sw]');
+  if(swEl){ e.stopPropagation(); const k=swEl.dataset.sw; state.on[k]=!state.on[k]; render(); return; }
+  const chEl=e.target.closest('[data-ch]');
+  if(chEl){ const k=chEl.dataset.ch; state.channels[k]=!state.channels[k]; render(); return; }
+  const memEl=e.target.closest('[data-mem]');
+  if(memEl){ const i=Number(memEl.dataset.mem); state.members[i].on=!state.members[i].on; render(); return; }
+  const memChEl=e.target.closest('[data-mem-ch]');
+  if(memChEl){ const [i,c]=memChEl.dataset.memCh.split(':'); state.members[Number(i)].channels[c]=!state.members[Number(i)].channels[c]; render(); return; }
+  const itemEl=e.target.closest('[data-item]');
+  if(itemEl){ const n=itemEl.dataset.item; state.items[state.view][n]=!state.items[state.view][n]; render(); return; }
+  if(e.target.closest('[data-back]')){ state.view='list'; render(); return; }
+  const row=e.target.closest('[data-open]');
+  if(row){ state.view=row.dataset.open; render(); }
+});
+render();
+</script>
+</body>
+</html>
