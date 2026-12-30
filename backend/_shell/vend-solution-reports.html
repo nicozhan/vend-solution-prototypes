@@ -128,16 +128,16 @@
   body.bc-inline .nav-item.bc-open .nav-caret{transform:rotate(90deg)}
   .content.bc-mode{padding:0;max-width:none}
   .content.ord-mode{padding:0;max-width:none}
-  .ord-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
+  .ord-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#f6f8fb}
   /* 告警中心：告警列表整页嵌入 alerts.html，配置类页面待接入 */
   .content.alert-mode{padding:0;max-width:none}
-  .alert-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
+  .alert-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#f6f8fb}
   /* 通知中心：亮色组件版以 ?embed=1 隐藏自带侧栏，避免双层菜单 */
   .content.nc-mode{padding:0;max-width:none}
-  .nc-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
-  /* 通知模块全屏态：整栏隐藏宿主顶栏（通知中心 / 通知列表 + 通知铃铛） */
-  body.nc-fulltop .topbar{display:none}
-  body.nc-fulltop .nc-frame{height:100vh;height:100dvh}
+  .nc-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#fff}
+  /* 状态：Toast 与进度条（方案 A：shadcn/ui × transitions.dev）整页嵌入 */
+  .content.status-mode{padding:0;max-width:none}
+  .status-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#fff}
   /* 告警设置：在右侧内容区显示白底设置页，左侧菜单保持正常可见可点 */
   .alert-settings-host{position:fixed;top:0;right:0;bottom:0;left:var(--nav-w);z-index:35;background:oklch(1 0 0);opacity:1;transform:none;filter:none;transition:opacity var(--duration-fast) var(--ease-smooth-out),transform var(--duration-fast) var(--ease-smooth-out),filter var(--duration-fast) var(--ease-smooth-out);will-change:opacity,transform,filter}
   .alert-settings-host[hidden]{display:none}
@@ -222,30 +222,24 @@
   .as-frame{flex:1;width:100%;border:0;background:var(--ds-surface)}
   /* 预包装 2.0：同目录 prepack2/index.html 整页嵌入，保留生产 UI */
   .content.pp2-mode{padding:0;max-width:none}
-  .pp2-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
+  .pp2-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#f6f8fb}
   /* 现制商品 3.0：同目录 freshmade-v3.html 整页嵌入，沿用平台原 UI */
   .content.freshmade-v3-mode{padding:0;max-width:none}
-  .freshmade-v3-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
+  .freshmade-v3-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#f6f8fb}
   /* 预包装商品：同目录 prepack-catalog.html 整页嵌入（embed=1 隐藏导出页侧栏，列表与右侧抽屉完整保留） */
   .content.prepack-catalog-mode{padding:0;max-width:none}
-  .prepack-catalog-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
+  .prepack-catalog-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#fff}
   /* 预包装产品 2：shadcn preset b1ZzrZbu5 列表页整页嵌入（embed=1 由宿主菜单接管导航） */
   .content.prepack-v2-mode{padding:0;max-width:none}
-  .prepack-v2-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
-  body.pv2-fulltop .topbar{display:none}
-  body.pv2-fulltop .prepack-v2-frame{height:100vh;height:100dvh}
+  .prepack-v2-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#fff}
   /* 原料库：同目录 material-v2.html 整页嵌入（embed=1 隐藏自带侧栏，格式与 prepackv2 一致） */
   .content.material-catalog-mode{padding:0;max-width:none}
-  .material-catalog-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
-  body.pv2-fulltop .material-catalog-frame{height:100vh;height:100dvh}
-  /* 机器列表 · prepackv2 同构格式（preset b1ZzrZbu5）：隐藏宿主顶栏，白底铺满 */
-  body.machine-fulltop .topbar{display:none}
+  .material-catalog-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#fff}
+  /* 机器列表 · prepackv2 同构格式（preset b1ZzrZbu5）：白底铺满 */
   .content.machine-fulltop{padding:24px 28px 20px;max-width:none;background:#fff}
   /* 机器列表二：DESIGN-机器列表二-方案.html 整页嵌入（embed=1 隐藏自带侧栏，与 prepackv2 一致） */
   .content.machine2-mode{padding:0;max-width:none}
-  .machine2-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
-  body.machine2-fulltop .topbar{display:none}
-  body.machine2-fulltop .machine2-frame{height:100vh;height:100dvh}
+  .machine2-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#fff}
   .mv2{
     --background:oklch(1 0 0);--foreground:oklch(0.145 0 0);
     --card:oklch(1 0 0);--card-foreground:oklch(0.145 0 0);
@@ -302,23 +296,21 @@
   .mv2 .pager button{min-width:26px;height:26px;padding:0 7px;border:1px solid transparent;border-radius:var(--radius-sm);background:none;color:var(--foreground);font:inherit;font-size:12px;cursor:pointer}
   .mv2 .pager button:hover{background:var(--muted)}
   .mv2 .pager button[aria-current="page"]{background:var(--muted);border-color:var(--border);font-weight:500}
-  /* 客户模块全屏态：整栏隐藏宿主顶栏（客户 / 客户列表 + 通知铃铛），列表与详情均无此栏 */
-  body.tenant-fulltop .topbar{display:none}
+  /* 客户模块全屏态：列表与详情均无宿主顶栏 */
   body.tenant-fulltop .content{padding:0;max-width:none}
-  body.tenant-fulltop .customer-frame{height:100vh;height:100dvh}
   /* 商品模板：同目录 product-template/index.html 整页嵌入（embed=1 隐藏原型外壳） */
   .content.tpl-mode{padding:0;max-width:none}
-  .tpl-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
-  .bc-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:var(--surface)}
+  .tpl-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#fff}
+  .bc-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:var(--surface)}
   /* 支付管理：无二级菜单，内容整页嵌入 */
   body.no-sub .app{grid-template-columns:var(--nav-w) minmax(0,1fr)}
   body.no-sub .subnav{display:none}
   body.no-sub .sub-expand{display:none}
   .content.pay-mode{padding:0;max-width:none}
-  .pay-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
+  .pay-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#f6f8fb}
   /* 系统设置 · 平台原 UI 页面（企业信息 / 用户管理 / 角色权限）整页嵌入 */
   .content.settings-platform-mode{padding:0;max-width:none}
-  .settings-platform-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#f6f8fb}
+  .settings-platform-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#f6f8fb}
 
   /* 一级菜单 · 方案 A（shadcn Sidebar 语义 token） */
   .nav{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--sidebar);color:var(--sidebar-foreground);border-right:1px solid var(--sidebar-border);padding:12px 8px}
@@ -398,7 +390,6 @@
   body.settings-sub .sub-item .sub-svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--ds-text-3)}
   body.settings-sub .sub-item.active .sub-svg{color:var(--sidebar-primary)}
   body.settings-sub .subnav-hd .sub-collapse,body.settings-sub .subnav-sub,body.settings-sub .sub-foot,body.settings-sub .sub-expand{display:none!important}
-  body.settings-sub .topbar .crumbs{display:none}
 
   /* 图标轨 / 可收起二级面板 */
   @media (min-width:901px){
@@ -486,7 +477,7 @@
 
   /* 主区 */
   .main{display:flex;flex-direction:column;min-width:0}
-  .topbar{height:54px;flex:0 0 54px;position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:14px}
+  .topbar{display:none!important}
   .crumbs{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .crumbs b{color:var(--text);font-weight:600}
   .top-right{display:none;align-items:center;gap:14px;color:var(--text-2);font-size:12px;flex:0 0 auto}
@@ -866,9 +857,9 @@
   body.mdr-open{overflow:hidden}
   .mdr-mask{display:none;position:fixed;inset:0;background:rgba(26,26,26,.42);z-index:80;opacity:0;pointer-events:none;transition:opacity .22s ease}
   .mdr-mask.on{opacity:1;pointer-events:auto}
-  .mdr{position:fixed;top:54px;left:calc(var(--nav-w) + var(--sub-w));right:0;height:calc(100vh - 54px);width:auto;background:#F1F1F1;z-index:81;display:flex;flex-direction:column;box-shadow:none;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .18s ease,transform .18s ease}
+  .mdr{position:fixed;top:0;left:calc(var(--nav-w) + var(--sub-w));right:0;height:100vh;height:100dvh;width:auto;background:#F1F1F1;z-index:81;display:flex;flex-direction:column;box-shadow:none;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .18s ease,transform .18s ease}
   .mdr.on{transform:none;opacity:1;pointer-events:auto}
-  body.machine-fulltop .mdr{top:0;left:var(--nav-w);height:100vh;height:100dvh;background:#fff}
+  body.machine-fulltop .mdr{background:#fff}
   body.machine-fulltop .mdr-frame{background:#fff}
   /* 方案 C：VS-0088 整页详情（无遮罩，灰底白卡） */
   .mdr.mdr-page{background:#F1F1F1}
@@ -1310,7 +1301,7 @@ body.catalog-inline .nav-item.catalog-open .nav-caret:after{transform:rotate(225
 .nav-bottom .nav-caret:after{display:none}
 
 /* 客户组：参考页右侧内容 iframe 承载 + 就地 accordion 子菜单 */
-.customer-frame{display:block;width:100%;height:calc(100vh - 54px);height:calc(100dvh - 54px);border:0;background:#fff}
+.customer-frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#fff}
 .cust-empty{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ds-text-3);text-align:center}
 .cust-empty-ic{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:var(--secondary);color:var(--muted-foreground)}
 .cust-empty-ic .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1468,6 +1459,7 @@ body:not(.nav-rail):not(.settings-sub) #trialPop.nav-pop{width:208px!important}
 <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol>
 <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a8 8 0 0 1-9.8 11.6L5.5 23l-1.5-1.5 5.9-5.9a8 8 0 0 1 11.6-9.8l-3.8 3.8z"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-status" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
 </svg>
 <div class="app">
   <!-- 一级菜单 -->
@@ -1476,6 +1468,8 @@ body:not(.nav-rail):not(.settings-sub) #trialPop.nav-pop{width:208px!important}
     <div class="brand"><img class="brand-logo" src="data:image/png;base64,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" alt="VendSolution"><img class="brand-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEYAAABQCAYAAACkoQMCAAAD4UlEQVR42u2cPU4bQRiG30VpkXsUUZCIJq2ldUjviAsYDuDCKQJxDoIDKXCRC8QXQNDHYSW3ERJSKFBEb3GAoTBLsHd2d36+mfl22WmMbAnZj7/3mX9HQgg0LdvWGgQNmAYMRXv1oj7tTSJwfgRcT7Kvfb4EtuLICszl7F78nt0DAN631wEAnfZ6xB7M9478+d3jJSgAEJn0Svv9KzGdzaWv7bRbAID48ZENuNM9Ia0UABiJyHmUUmDp4+j/SyIYuIuTfCi7x9KnySvGtpGDuzgRODvMh9I9iCohX9KKu0nyoQDA27g+vVIeuOFgUwwHG5GSbHOEW7txzHCwiQyU071iR+REyEnFTH68e/o77c4BIJnN4cpJUihFsi0QrtMopVnvPGZ/0TaWxkBU4HbaLTmUIq8UCDeoYyjBfRm81pOtQoTYylcVnLQnKpKtYoQq2yvljmfKZKtRLcZg4nbraRyh9KZdtzLZalaL8ciXVSuTrYZw6wPmJhGlXsmZJKLWC1UqUDQjlO+YYaRfQgalSrKMoNIM39eadCVLt50dLsqak2wtqkUOZiuOsN3T/0/nR3xkS1DFcsd8/Kr/n64nizftWrYqUCwiVAxmK46MytB1pFRkK4nQaHwn6Hql7gGvSKnKdruXqZbR+JZ4X8k0UtRVoypbAHjzwbpaysGYili15CllKxHuaHwnTKpFbYBnUjXpB/IpW4lwE4vFsXIwIUWsU3kS4U6dggklYlXZ5oxZTCOkP1fyKWId2QKZbRBT4ZqB8SViHdlKtkFshGs+u3YtYl3ZEgvXHIxrEetWl8UkkX49xpWIdWTrYanDbKGKWsS6siWYJLoBQyliXdk6jpD90uann5G1iE1k66Fa7Nd8bUVsMqfyUC2A7YZb9yDC31/6fliImPXasv0ugamIdWF6ihAdGNOxDdMIWYHJzEV8fJOet2eMwCSz+dKpAwBm2y5Mq8UqSr3+H5qxDcfNPFvHZCJlOslkFCEiMLfLkaIWcYAIkfVK38b/3HzDkm2QSoGZzubZSFGIeGUbpJL3lTIrZrYiDiRcJ+dj9vtXdCIODIUUzHR1bGMq4oDC9XeiSne1j0GE/B0104lUwW2Q+oFRFXHJbZB63qJVqRomEfILpkzETIQb5jhrnogZCTfcOV9ZpBhC8Q9mVcQMIxTuZPjzqmFaLUCIazkLEZOf7ExH3VRXDMPcV7KolOc34JKVG7Uv4kcvfAFgCyY0gOBguALwBoYbgB3JFUXvYDJbKgEAxO0WyS+MVO4WLTWAyoHxBYAtmNAAgoPhCsAbmKoBIAdTFwCo7U395pcTGzANGM7tAXwwDUHiYbhkAAAAAElFTkSuQmCC" alt="VendSolution"></div>
     <!-- 方案 C 13 项 + 原菜单增量恢复项；data-mod / data-go / data-ph 沿用本地页面映射，只增不删 -->
     <button class="nav-item" data-mod="placeholder" data-ph="主页" data-tip="主页"><svg class="ic"><use href="#i-dash"/></svg><span class="nav-label">主页</span></button>
+    <!-- 状态：方案 A 右下角 Toast 与进度条，主页下方新增入口（只增不删） -->
+    <button class="nav-item" data-mod="status" data-tip="状态"><svg class="ic"><use href="#i-status"/></svg><span class="nav-label">状态</span></button>
     <!-- 恢复① 原菜单第 1 项「数据看板」（原环境无独立页面，沿用占位态） -->
     <button class="nav-item" data-mod="placeholder" data-ph="数据看板" data-tip="数据看板"><svg class="ic"><use href="#i-dash"/></svg><span class="nav-label">数据看板</span></button>
     <button class="nav-item" data-mod="customer" data-group="customer" data-tip="客户"><svg class="ic"><use href="#i-tenant"/></svg><span class="nav-label">客户</span><span class="nav-caret"><svg class="ic"><use href="#i-down"/></svg></span></button>
@@ -1592,22 +1586,9 @@ body:not(.nav-rail):not(.settings-sub) #trialPop.nav-pop{width:208px!important}
 
   <!-- 主区 -->
   <div class="main">
-    <header class="topbar">
-      <div class="crumbs-wrap"><button class="icon-btn sub-expand" data-sub-toggle="expand" title="展开二级菜单" aria-label="展开二级菜单"><svg class="ic" viewBox="0 0 24 24"><path d="m13 17 5-5-5-5"/><path d="m6 17 5-5-5-5"/></svg></button><div class="crumbs" id="crumbs">报表与分析 / 经营总览</div></div>
-      <div class="host-pop-wrap" id="hostPopWrap">
-        <button class="host-bell" id="hostBell" title="通知" aria-label="通知" aria-expanded="false" aria-controls="hostPop"><svg class="ic"><use href="#i-alert"/></svg><span class="host-bell-badge" id="hostBellBadge" hidden></span></button>
-        <section class="host-pop b-compact" id="hostPop" data-slot="popover-content" role="dialog" aria-label="最近通知" hidden>
-          <div class="host-pop-hd">
-            <span class="host-pop-title">通知</span>
-            <span class="host-pop-cnt" id="hostPopCnt" hidden></span>
-            <button class="host-pop-icon" id="hostPopFilterBtn" type="button" title="筛选" aria-label="筛选" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
-            <button class="host-pop-readall" id="hostPopReadAll" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.3 2.3 4.7-4.8"/></svg><span>全部已读</span></button>
-          </div>
-          <div class="host-pop-filter" id="hostPopFilter" hidden></div>
-          <div class="host-pop-list" id="hostPopList"></div>
-          <div class="host-pop-foot" id="hostPopFoot" hidden>没有更多通知</div>
-        </section>
-      </div>
+    <!-- 顶栏整栏取消（参考 #/machine/list2）：保留 DOM 节点以兼容既有 crumb / roleSel 赋值，仅由 CSS 隐藏 -->
+    <header class="topbar" aria-hidden="true">
+      <div class="crumbs-wrap"><div class="crumbs" id="crumbs">报表与分析 / 经营总览</div></div>
       <div class="top-right">
         <select class="role-sel" id="roleSel">
           <option value="admin">租户 Admin</option>
@@ -1619,6 +1600,21 @@ body:not(.nav-rail):not(.settings-sub) #trialPop.nav-pop{width:208px!important}
     </header>
     <div class="content" id="content"></div>
   </div>
+</div>
+<!-- 通知浮层移出顶栏，供左下角账户区 #sideBellBtn 复用（side-anchor 固定定位） -->
+<div class="host-pop-wrap" id="hostPopWrap">
+  <button class="host-bell" id="hostBell" title="通知" aria-label="通知" aria-expanded="false" aria-controls="hostPop" hidden><svg class="ic"><use href="#i-alert"/></svg><span class="host-bell-badge" id="hostBellBadge" hidden></span></button>
+  <section class="host-pop b-compact" id="hostPop" data-slot="popover-content" role="dialog" aria-label="最近通知" hidden>
+    <div class="host-pop-hd">
+      <span class="host-pop-title">通知</span>
+      <span class="host-pop-cnt" id="hostPopCnt" hidden></span>
+      <button class="host-pop-icon" id="hostPopFilterBtn" type="button" title="筛选" aria-label="筛选" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
+      <button class="host-pop-readall" id="hostPopReadAll" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.3 2.3 4.7-4.8"/></svg><span>全部已读</span></button>
+    </div>
+    <div class="host-pop-filter" id="hostPopFilter" hidden></div>
+    <div class="host-pop-list" id="hostPopList"></div>
+    <div class="host-pop-foot" id="hostPopFoot" hidden>没有更多通知</div>
+  </section>
 </div>
 <div id="toast"></div>
 <div class="as-mask" id="asMask" onclick="if(event.target===this)closeAlertSettingsModal()">
@@ -1819,6 +1815,9 @@ const SECTIONS={
   /* Localization: English source (en-US), standalone from Chinese settings */
   localization:{name:'Localization',sub:'',foot:'',
     subs:[{id:'lang',name:'Language'},{id:'matrix',name:'Content Matrix'}]},
+  /* 状态：方案 A 右下角 Toast 与进度条（主页下方新增，只增不删） */
+  status:{name:'状态',sub:'Toast 与进度条 · 操作反馈',foot:'',flat:true,
+    subs:[{id:'toast',name:'Toast 与进度条'}]},
   /* 方案 C：参考页中本地尚无对应页面的菜单项统一落到此占位页，菜单项保留 */
   placeholder:{name:'页面占位',sub:'',foot:'',flat:true,
     subs:[{id:'list',name:'页面'}]}
@@ -5582,6 +5581,10 @@ let BC_LAST='models';
 function prepackCatalogPage(){
   return '<iframe id="prepackCatalogFrame" class="prepack-catalog-frame" src="prepack-catalog.html?embed=1" title="预包装商品" loading="eager"></iframe>';
 }
+/* 状态：方案 A 右下角 Toast 与进度条（status-toast.html 整页嵌入，embed=1 由宿主菜单接管导航） */
+function statusPage(){
+  return '<iframe id="statusFrame" class="status-frame" src="status-toast.html?embed=1" title="状态 · Toast 与进度条" loading="eager"></iframe>';
+}
 /* 方案 C：参考页菜单中本地尚未接入页面的统一空态，菜单项仍保留可点击 */
 function navPlaceholderPage(){
   return '<div class="cust-empty"><div class="cust-empty-ic"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M14 9h4M14 14h4"/></svg></div><h2>'+esc(NAVPH_LABEL||'页面')+'</h2><p>该页面尚未接入，菜单项保留。</p></div>';
@@ -5770,6 +5773,7 @@ function contentHTML(){
   if(state.sec==='orders') return ordersPage();
   if(state.sec==='alert') return alertsPage();
   if(state.sec==='notification') return notificationPage();
+  if(state.sec==='status') return statusPage();
   if(state.sec==='brandcomp') return bcPage();
   if(state.sec==='payment'||(state.sec==='settings'&&state.mod==='payment')) return payPage();
   if(state.sec==='settings') return SET_PLATFORM_FILES[state.mod]?settingsPlatformPage():(state.mod==='alertsettings'?alertSettingsPage():((state.mod==='lang'||state.mod==='matrix')?localizationPage():tagGroupAdminPage()));
@@ -5830,15 +5834,13 @@ function render(){
   document.getElementById('content').classList.toggle('ord-mode',state.sec==='orders');
   document.getElementById('content').classList.toggle('alert-mode',state.sec==='alert');
   document.getElementById('content').classList.toggle('nc-mode',state.sec==='notification');
+  document.getElementById('content').classList.toggle('status-mode',state.sec==='status');
   document.getElementById('content').classList.toggle('prepack-catalog-mode',state.sec==='catalog'&&state.mod==='prepack');
   document.getElementById('content').classList.toggle('prepack-v2-mode',state.sec==='catalog'&&state.mod==='prepackv2');
-  document.body.classList.toggle('pv2-fulltop',state.sec==='catalog'&&(state.mod==='prepackv2'||state.mod==='material'));
   document.body.classList.toggle('machine-fulltop',state.sec==='machine'&&state.mod==='list');
   document.getElementById('content').classList.toggle('machine-fulltop',state.sec==='machine'&&state.mod==='list');
-  document.body.classList.toggle('machine2-fulltop',state.sec==='machine'&&state.mod==='list2');
   document.getElementById('content').classList.toggle('machine2-mode',state.sec==='machine'&&state.mod==='list2');
   document.body.classList.toggle('tenant-fulltop',state.sec==='customer');
-  document.body.classList.toggle('nc-fulltop',state.sec==='notification');
   document.getElementById('content').classList.toggle('material-catalog-mode',state.sec==='catalog'&&state.mod==='material');
   document.getElementById('content').classList.toggle('pp2-mode',state.sec==='catalog'&&state.mod==='prepack2');
   document.getElementById('content').classList.toggle('freshmade-v3-mode',state.sec==='catalog'&&state.mod==='freshmadev3');
