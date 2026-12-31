@@ -324,19 +324,18 @@ body.embed .wrap{max-width:none;margin:0;padding:0}
 body.embed .wf-head,body.embed .spec,body.embed .vp-topbar,body.embed .vp-tabs,body.embed .wf-note{display:none!important}
 body.embed .viewport{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
 body.embed .vp-body{padding:6px var(--sp-5) 6px}
-body.embed .door-row{height:32px;margin-bottom:6px}
+body.embed .door-row{height:32px;margin-bottom:8px}
 body.embed .door{height:32px}
+body.embed .meta-row{display:none!important}
 body.embed .matrix{gap:4px}
-body.embed .ruler{height:14px}
+body.embed .ruler{height:14px;grid-template-columns:56px 1fr}
 body.embed .ruler-cells{gap:4px}
+body.embed .level{grid-template-columns:56px 1fr}
 body.embed .cells{grid-auto-rows:78px;gap:4px}
 body.embed .cell{height:78px}
 body.embed .cell .thumb{width:38px;height:38px}
 body.embed .cell .c-top{padding-top:2px}
 body.embed .cell .c-bot{padding-bottom:3px}
-body.embed .meta-row{justify-content:flex-start;gap:14px;margin-bottom:4px}
-body.embed .meta-legend{margin-left:auto}
-body.embed .meta-row .seg{flex:none}
 </style>
 </head>
 <body>
@@ -579,7 +578,8 @@ function render(){
         cells+='<div class="cell empty" data-l="'+l+'" data-i="'+i+'"><span class="plus">+</span><span class="ph">添加商品</span></div>';
       }
     }
-    html+='<div class="level"><div class="level-label"><b>L'+l+'</b></div>'+
+    var lvLabel=document.body.classList.contains('embed')?['第一层','第二层','第三层','第四层','第五层','第六层'][l-1]:'L'+l;
+    html+='<div class="level"><div class="level-label"><b>'+lvLabel+'</b></div>'+
       '<div class="cells" style="grid-template-columns:repeat('+COLS+',1fr)">'+cells+'</div></div>';
   }
   m.innerHTML=html;
@@ -897,11 +897,9 @@ document.getElementById('themeBtn').addEventListener('click',function(){
   var dark=document.documentElement.classList.toggle('dark');
   this.textContent=dark?'亮色预览':'暗色预览';
 });
-/* 嵌入详情 tab：隐藏方案外壳，将列密度切换并入货柜信息行 */
+/* 嵌入详情 tab：隐藏方案外壳与信息行，固定 10 列，层标签中文化 */
 if(/[?&]embed=1(&|$)/.test(location.search)){
   document.body.classList.add('embed');
-  var meta=document.querySelector('.meta-row'), dens=document.getElementById('density');
-  if(meta&&dens)meta.appendChild(dens);
   var tb=document.getElementById('themeBtn');if(tb)tb.remove();
   var note=document.querySelector('.wf-note');if(note)note.remove();
 }

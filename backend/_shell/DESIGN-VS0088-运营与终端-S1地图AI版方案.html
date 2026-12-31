@@ -630,7 +630,6 @@ html.embed .main{height:100vh;height:100dvh;overflow:auto}
   </header>
   <nav class="ui-tabs" id="tabs">
     <button class="ui-tab on" data-p="ops">运营与终端</button>
-    <button class="ui-tab" data-p="overview">概览</button>
     <button class="ui-tab" data-p="info">设备信息</button>
     <button class="ui-tab" data-p="slots">货道与商品</button>
     <button class="ui-tab" data-p="other">运维与告警</button>
@@ -1129,7 +1128,7 @@ var IS_0142=/[?&]dev=VS-0142(&|$)/.test(location.search);
 var SLOT_SRC='WIREFRAME-'+encodeURIComponent('VS0088-货道与商品展示-8至10列6层')+'.html?embed=1';
 document.querySelectorAll('#tabs .ui-tab').forEach(function(b){b.addEventListener('click',function(){
   var p=b.dataset.p;
-  if(p==='other'||(p==='slots'&&!IS_0142)){toast('本方案仅设计「概览」「设备信息」「运营与终端」页');return;}
+  if(p==='other'||(p==='slots'&&!IS_0142)){toast('本方案仅设计「设备信息」「运营与终端」页');return;}
   if(CURRENT_TAB===p)return;
   CURRENT_TAB=p;
   document.querySelectorAll('#tabs .ui-tab').forEach(function(x){x.classList.toggle('on',x===b);});
@@ -1351,7 +1350,7 @@ function bindDynamics(){
   s.querySelectorAll('[data-remote]').forEach(function(b){b.addEventListener('click',function(){openConfirm(b.dataset.remote,false);});});
   s.querySelectorAll('[data-life]').forEach(function(b){b.addEventListener('click',function(){OV_STATE.life=b.dataset.life;renderOverviewSide();dirty(true);});});
   if(CURRENT_TAB==='info')bindDi();
-  h.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){toast('本方案仅设计「概览」「设备信息」「运营与终端」页');});});
+  h.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){toast('本方案仅设计「设备信息」「运营与终端」页');});});
 }
 function renderPage(){
   if(S1_MAP){S1_MAP.destroy();S1_MAP=null;S1_MARKER=null;}
