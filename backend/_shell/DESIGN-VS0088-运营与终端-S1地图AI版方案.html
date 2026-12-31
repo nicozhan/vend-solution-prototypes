@@ -167,6 +167,10 @@ select.ui-input{appearance:none;padding-right:26px;cursor:pointer;background-ima
 .ui-layout{display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:20px;align-items:start;max-width:1280px;width:100%;margin:0 auto;padding:20px 24px 56px}
 .ui-col{display:flex;flex-direction:column;gap:12px;min-width:0}
 .ui-side{position:sticky;top:60px}
+/* 货道与商品：全宽承载嵌入的货道矩阵 */
+.ui-layout.slot-mode{display:block;max-width:none;margin:0;padding:0;min-height:calc(100vh - 84px)}
+.ui-layout.slot-mode .ui-side{display:none}
+.slot-frame{display:block;width:100%;height:calc(100vh - 84px);border:0;background:var(--background)}
 
 /* S1 · 左表单 + 右地图 + 点位模式 */
 .s1-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:14px;align-items:stretch}
@@ -628,7 +632,7 @@ html.embed .main{height:100vh;height:100dvh;overflow:auto}
     <button class="ui-tab on" data-p="ops">运营与终端</button>
     <button class="ui-tab" data-p="overview">概览</button>
     <button class="ui-tab" data-p="info">设备信息</button>
-    <button class="ui-tab" data-p="other">货道与商品</button>
+    <button class="ui-tab" data-p="slots">货道与商品</button>
     <button class="ui-tab" data-p="other">运维与告警</button>
     <button class="ui-tab" data-p="other">固件</button>
   </nav>
@@ -1121,9 +1125,11 @@ function openMore(){
   r.querySelectorAll('input[type=range]').forEach(function(s){s.addEventListener('input',function(){r.querySelector('#'+s.dataset.tune).textContent=s.value+'%';});});
   r.querySelector('#applyTune').addEventListener('click',function(){closeMore();toast('参数调节已应用（演示）');});
 }
+var IS_0142=/[?&]dev=VS-0142(&|$)/.test(location.search);
+var SLOT_SRC='WIREFRAME-'+encodeURIComponent('VS0088-货道与商品展示-8至10列6层')+'.html?embed=1';
 document.querySelectorAll('#tabs .ui-tab').forEach(function(b){b.addEventListener('click',function(){
   var p=b.dataset.p;
-  if(p==='other'){toast('本方案仅设计「概览」「设备信息」「运营与终端」页');return;}
+  if(p==='other'||(p==='slots'&&!IS_0142)){toast('本方案仅设计「概览」「设备信息」「运营与终端」页');return;}
   if(CURRENT_TAB===p)return;
   CURRENT_TAB=p;
   document.querySelectorAll('#tabs .ui-tab').forEach(function(x){x.classList.toggle('on',x===b);});
@@ -1351,7 +1357,11 @@ function renderPage(){
   if(S1_MAP){S1_MAP.destroy();S1_MAP=null;S1_MARKER=null;}
   var h=document.getElementById('host'),s=document.getElementById('side');
   document.querySelector('.ui-layout').classList.toggle('di-mode',CURRENT_TAB==='info');
-  if(CURRENT_TAB==='overview'){
+  document.querySelector('.ui-layout').classList.toggle('slot-mode',CURRENT_TAB==='slots');
+  if(CURRENT_TAB==='slots'){
+    s.innerHTML='';
+    h.innerHTML='<iframe class="slot-frame" src="'+SLOT_SRC+'" title="货道与商品"></iframe>';
+  }else if(CURRENT_TAB==='overview'){
     h.innerHTML=OverviewMain();s.innerHTML=OverviewSide();
     bind(h);bind(s);
   }else if(CURRENT_TAB==='info'){

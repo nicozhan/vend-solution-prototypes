@@ -1198,8 +1198,9 @@ dialog.dlg-wide{width:min(92vw,520px)}
     b.closest('tr').classList.toggle('on', b.checked);
   });
 
-  /* VS-0088 详情页：加载 S1 地图点位模式方案；其余机器仍仅提示 */
+  /* VS-0142 / VS-0088 详情页：复用同一套 S1 地图点位模式详情内容；其余机器仍仅提示 */
   var DETAIL_SRC = 'DESIGN-VS0088-' + encodeURIComponent('运营与终端-S1地图AI版方案') + '.html?embed=1';
+  var DETAIL_IDS = { 'VS-0142': true, 'VS-0088': true };
   var detailHost = null;
   function closeDetail() {
     if (!detailHost) return;
@@ -1208,10 +1209,11 @@ dialog.dlg-wide{width:min(92vw,520px)}
     document.body.classList.remove('detail-open');
   }
   function openDetail(c) {
-    if (!c || c.id !== 'VS-0088') { toast('详情页暂未接入', (c ? c.name + ' · ' : '') + '本方案仅覆盖列表页'); return; }
+    if (!c || !DETAIL_IDS[c.id]) { toast('详情页暂未接入', (c ? c.name + ' · ' : '') + '本方案仅覆盖列表页'); return; }
     if (!detailHost) detailHost = document.getElementById('detailHost');
     if (!detailHost) return;
-    detailHost.innerHTML = '<iframe src="' + DETAIL_SRC + '" title="' + esc(c.name) + ' 设备详情" loading="eager"></iframe>';
+    var src = DETAIL_SRC + (c.id === 'VS-0142' ? '&dev=VS-0142' : '');
+    detailHost.innerHTML = '<iframe src="' + src + '" title="' + esc(c.name) + ' 设备详情" loading="eager"></iframe>';
     detailHost.hidden = false;
     document.body.classList.add('detail-open');
   }
